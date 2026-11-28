@@ -31037,6 +31037,24 @@
           "persistentUuid": "4be5fb6e-e1c8-4cc0-b028-ed52c5020254",
           "type": "number",
           "value": 0.2
+        },
+        {
+          "name": "BleedLeft",
+          "persistentUuid": "ab94755d-0171-44b6-ab04-f85177bc115e",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "BleedTime",
+          "persistentUuid": "80922d10-3ab2-42b6-a3f7-2d44379ae5b5",
+          "type": "number",
+          "value": 6
+        },
+        {
+          "name": "BleedDPS",
+          "persistentUuid": "a896dc16-bcc0-4bff-a63d-a716158f5ae1",
+          "type": "number",
+          "value": 1
         }
       ],
       "effects": [],

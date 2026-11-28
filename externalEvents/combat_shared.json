@@ -3630,7 +3630,7 @@
         "    },",
         "    // Zoomies (the Cat's pet ending): the friendly cat appears BEHIND the player (ZOOM_BACK px, behind the way he faces), play-bows for a moment (its tell) and",
         "    // sprints across the whole arena the way he faces. The moment it passes through a boss that can be hurt, Player.ZoomiesFire goes to 1 and an event of",
-        "    // Combat_Shared deals the hit (ZoomiesDamageMult times AttackDamage of HP, and ZoomiesPostureFrac of the posture bar, never to the maximum). Like Poison",
+        "    // Combat_Shared deals the hit (ZoomiesDamageMult times AttackDamage of HP, and ZoomiesPostureFrac of the posture bar, never to the maximum) and starts the boss BLEEDING (Player.BleedLeft; see the bleeding block below). Like Poison",
         "    // stab, no animation and no lock: the cat does the work. Cooldown 20 s. The numbers are PLACEHOLDERS.",
         "    zoomies: {",
         "      name: \"Zoomies\", cooldown: 20,",
@@ -3772,6 +3772,48 @@
         "      if (q.cat) { q.cat.setAnimationFrame(Math.floor((q.age - TELL) / 0.06) % 5); q.cat.setPosition(q.x, q.y); }",
         "      if (!q.struck && (before - bx) * q.dir < 0 && (q.x - bx) * q.dir >= 0 && pn(\"BossVulnerable\") === 1) { q.struck = true; pv.get(\"ZoomiesFire\").setNumber(1); }",
         "      if (q.x < -150 || q.x > W + 150) { if (!q.struck) { st.msg = \"Zoomies missed\"; st.msgLeft = 1.4; } done(); }",
+        "    }",
+        "  }",
+        "  // Bleeding (a Zoomies hit): the damage is in the events of Combat_Shared; this is its look, for ANY boss: drops running from its wound (Player.BossX, BossY:",
+        "  // the BloodPoint every boss has) that fall and leave small stains on the floor, and a blood drop left of the boss's HP bar while it lasts.",
+        "  {",
+        "    const on = pn(\"BleedLeft\") > 0 && !pb(\"IsDead\") && !runtimeScene.__hideBars;",
+        "    if (runtimeScene.__hideBars && pn(\"BleedLeft\") > 0) pv.get(\"BleedLeft\").setNumber(0);                  // Spared: the wound closes with the bars.",
+        "    if (on && !st.bleed) st.bleed = { age: 0, acc: 0, beat: 0, drops: [], stains: [], gfx: null, icon: null };",
+        "    const q = st.bleed;",
+        "    if (q) {",
+        "      q.age += dt;",
+        "      const bx = pn(\"BossX\"), by = pn(\"BossY\"), floor = player.getY() + 80 * player.getScaleX();",
+        "      const boss = [\"Samurai_NPC\", \"Leaf_Ranger\", \"Gunslinger_NPC\", \"Cat\", \"Bladekeeper\"].map(bossOf).find(o => o);",
+        "      const drop = (x, y, vx, vy, size) => { if (q.drops.length < 60) q.drops.push({ x: x, y: y, vx: vx, vy: vy, size: size }); };",
+        "      if (on && boss && !(boss.isHidden && boss.isHidden())) {                     // (Not while it is out of sight, as in the Cat's dig.)",
+        "        q.acc += dt * 9; while (q.acc >= 1) { q.acc -= 1; drop(bx + rnd(-14, 14), by + rnd(-8, 12), rnd(-18, 18), rnd(0, 40), rnd(2, 3.4)); }",
+        "        q.beat -= dt; if (q.beat <= 0) { q.beat = 0.8; for (let i = 0; i < 6; i++) drop(bx + rnd(-6, 6), by + rnd(-6, 6), rnd(-90, 90), -rnd(40, 140), rnd(1.8, 3.8)); }   // A pulse: a little spurt.",
+        "      }",
+        "      for (let i = q.drops.length - 1; i >= 0; i--) {",
+        "        const d = q.drops[i]; d.vy += 700 * dt; d.x += d.vx * dt; d.y += d.vy * dt;",
+        "        if (d.y >= floor) { q.drops.splice(i, 1); if (q.stains.length < 30) q.stains.push({ x: d.x, y: floor - rnd(0, 3), w: d.size * rnd(1.8, 3), age: 0 }); }",
+        "      }",
+        "      for (let i = q.stains.length - 1; i >= 0; i--) { q.stains[i].age += dt; if (q.stains[i].age >= 1.4) q.stains.splice(i, 1); }",
+        "      // A drop: a round belly with a point above it, stretched the way it falls.",
+        "      const teardrop = function (g, x, y, r, tail, col, alpha) { g.beginFill(col, alpha); g.drawPolygon([x, y - tail, x + r * 0.92, y - r * 0.4, x - r * 0.92, y - r * 0.4]); g.drawCircle(x, y, r); g.endFill(); };",
+        "      if (!q.gfx && typeof PIXI !== \"undefined\" && PIXI.Graphics) { try { q.gfx = new PIXI.Graphics(); q.gfx.zIndex = 1000002; runtimeScene.getLayer(\"\").getRenderer().getRendererObject().addChild(q.gfx); } catch (e) { q.gfx = null; } }",
+        "      if (q.gfx) {",
+        "        const g = q.gfx; g.clear();",
+        "        for (const m of q.stains) { g.beginFill(0x7a0a12, 0.75 * (1 - m.age / 1.4)); g.drawEllipse(m.x, m.y, m.w, m.w * 0.28); g.endFill(); }",
+        "        for (const d of q.drops) { teardrop(g, d.x, d.y, d.size, d.size * (2.2 + Math.min(1.6, Math.abs(d.vy) / 260)), 0x9c0f18, 0.95); g.beginFill(0xff5a5a, 0.8); g.drawCircle(d.x - d.size * 0.3, d.y - d.size * 0.2, d.size * 0.28); g.endFill(); }",
+        "      }",
+        "      // The icon, on the same layer as the bar, just left of it (the Metal coat's shield is on the right). It goes when the bar does.",
+        "      const bar = (runtimeScene.getObjects(\"Enemy_HP_Bar\") || [])[0];",
+        "      if (!q.icon && bar && typeof PIXI !== \"undefined\" && PIXI.Graphics) { try { q.icon = new PIXI.Graphics(); q.icon.zIndex = 800000; runtimeScene.getLayer(bar.getLayer ? bar.getLayer() : \"UI\").getRenderer().getRendererObject().addChild(q.icon); } catch (e) { q.icon = null; } }",
+        "      if (q.icon && bar) {",
+        "        const g = q.icon; g.clear();",
+        "        g.visible = on && !(bar.isHidden && bar.isHidden()) && !(bar.getOpacity && bar.getOpacity() < 40);",
+        "        const x = bar.getX() - 22, y = bar.getY() + bar.getHeight() / 2 + 3, r = 8.5 * (1 + 0.12 * Math.max(0, Math.sin(q.age * 7.85)));",
+        "        teardrop(g, x, y, r + 2, r * 2.45, 0x000000, 0.8); teardrop(g, x, y, r, r * 2.05, 0xc01822, 1);",
+        "        g.beginFill(0xff8a8a, 0.9); g.drawCircle(x - r * 0.35, y - r * 0.15, r * 0.24); g.endFill();",
+        "      }",
+        "      if (!on && !q.drops.length && !q.stains.length) { for (const o of [q.gfx, q.icon]) if (o && o.destroy) o.destroy(); st.bleed = null; }",
         "    }",
         "  }",
         "  // Pistol parry's sequence (see its entry above). It stands before Berserk's block, which shuts deflecting again after this one has opened it.",
@@ -6853,6 +6895,17 @@
           },
           "parameters": [
             "Player",
+            "BleedLeft",
+            "=",
+            "Player.Variable(BleedTime)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
             "ShakeLeft",
             "=",
             "Player.Variable(ShakeTime)"
@@ -6986,6 +7039,116 @@
             "ZoomiesFire",
             "=",
             "0"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Zoomies, bleeding: while Player.BleedLeft runs, a boss that can be hurt and is not on its knees loses BleedDPS HP a second. It never takes the last point: bleeding cannot end a life."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "BleedLeft",
+            ">",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Invulnerable",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "IsPostureBroken",
+            "False",
+            ""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Health",
+            "=",
+            "max(Enemy.Variable(Health) - Player.Variable(BleedDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Zoomies, bleeding: its time runs out."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "BleedLeft",
+            ">",
+            "0"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "BleedLeft",
+            "-",
+            "TimeDelta()"
           ]
         }
       ],

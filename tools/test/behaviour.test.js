@@ -3013,7 +3013,29 @@ module.exports = [
       s = make(); s.frame(); s.frame(["r"]); s.pv.get("BossVulnerable").setNumber(0); if (s.play().hits !== 0) bad.push("a boss that turned invulnerable takes nothing");
     } finally { global.PIXI = saved; }
     const events = JSON.stringify(load().sheets.find(x => x.name === "Combat_Shared").events);
-    for (const part of ["Zoomies, the hit", "Zoomies, the posture", "Zoomies: clear the request.", "ZoomiesPostureFrac), Enemy.Variable(MaxPosture) - 1)"]) if (!events.includes(part)) bad.push("Combat_Shared is missing: " + part);
+    for (const part of ["Zoomies, the hit", "Zoomies, the posture", "Zoomies: clear the request.", "Zoomies, bleeding: while", "Zoomies, bleeding: its time runs out.", "max(Enemy.Variable(Health) - Player.Variable(BleedDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))", "Player.Variable(BleedTime)", "ZoomiesPostureFrac), Enemy.Variable(MaxPosture) - 1)"]) if (!events.includes(part)) bad.push("Combat_Shared is missing: " + part);
+    // Bleeding's look: drops and an icon left of the HP bar while Player.BleedLeft runs, on any boss; gone afterwards, and at once with a mercy.
+    const made = [], Gfx = function () { const g = this; g.calls = 0; for (const m of ["clear", "beginFill", "endFill", "drawCircle", "drawEllipse", "drawPolygon"]) g[m] = () => { if (m.startsWith("draw")) g.calls++; }; g.destroy = () => { g.gone = true; }; made.push(g); };
+    for (const bossName of ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Cat", "Bladekeeper"]) {
+      made.length = 0; global.PIXI = { Graphics: Gfx };
+      try {
+        const G = vars({ LoadoutSlot1: "", LoadoutSlot2: "", LoadoutSlot3: "" }), pv = vars({ BleedLeft: 2, BossX: 700, BossY: 450 });
+        const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500 } });
+        let hidden = false;
+        const bar = { getX: () => 360, getY: () => 680, getHeight: () => 26, getLayer: () => "UI", isHidden: () => false }, boss = { isHidden: () => hidden };
+        const scene = { getName: () => "Cat_Fight", getObjects: n => n === "Player" ? [player] : n === "Enemy_HP_Bar" ? [bar] : n === bossName ? [boss] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+          getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+        const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { input: { wasKeyJustPressed: () => false, isKeyPressed: () => false } } };
+        for (let i = 0; i < 40; i++) fn(scene, gd);
+        const q = scene.__powers.bleed;
+        if (!q || !q.drops.length || !q.icon || !q.icon.visible || !q.icon.calls) { bad.push(bossName + ": it should drip and show the icon"); continue; }
+        hidden = true; for (let i = 0; i < 90; i++) fn(scene, gd); if (q.drops.length) bad.push(bossName + ": no new drops while it is hidden");
+        pv.get("BleedLeft").setNumber(0); for (let i = 0; i < 150; i++) fn(scene, gd);
+        if (scene.__powers.bleed || made.some(g => !g.gone)) bad.push(bossName + ": the overlay and the icon go when the bleeding ends");
+        pv.get("BleedLeft").setNumber(2); scene.__hideBars = true; fn(scene, gd);
+        if (pv.get("BleedLeft").getAsNumber() !== 0 || scene.__powers.bleed) bad.push(bossName + ": a mercy ends the bleeding at once");
+      } finally { global.PIXI = saved; }
+    }
     return bad;
   }],
 

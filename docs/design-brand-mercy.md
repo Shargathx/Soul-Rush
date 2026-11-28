@@ -261,7 +261,7 @@ Only tier 6 is a choice node for now; more choice nodes below it need two powers
 - The `PerfectFraction` value and the per-brand cost: both by playtest.
 - Whether the Petal step counts alongside the kill or spare outcome (assumed yes).
 - The Cat: petting counts as neither a brand nor a mercy, so a player who pets the Cat tops out at 5 mercies and misses Mercy 6. Intended as a dilemma (the Cat's ability against the capstone), or should the pet count as a mercy for the tree?
-- Zoomies, the Cat's pet ending power (decided 2026-11-28, built): the cat appears behind the player, bows, and dashes across the arena the way he faces, hitting a boss it passes through. An active (a loadout slot). It adds posture (never a break), by the user's call. Placeholders for playtest: 1.5 times attack damage, 20% of the posture bar, 20 s cooldown.
+- Zoomies, the Cat's pet ending power (decided 2026-11-28, built): the cat appears behind the player, bows, and dashes across the arena the way he faces, hitting a boss it passes through. An active (a loadout slot). It adds posture (never a break), by the user's call. Placeholders for playtest: 1.5 times attack damage, 20% of the posture bar, 20 s cooldown. A hit also starts **bleeding**: 1 HP a second for 6 s (mostly flavour; placeholders), never taking the last point, with dripping blood on the boss and a blood drop left of its HP bar.
 - Soul Rush: keep as a Brand 6 option or cut.
 - The Shade's fight design (see the trees section) and where the tree's art and interactable go.
 
