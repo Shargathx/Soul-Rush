@@ -36,6 +36,7 @@ const POWERS = [
   { id: "cinder_blade", name: "Cinder blade", kind: "active", source: { kill: "Fire_Knight_Fight" }, built: false },
   { id: "flame_attack", name: "Flame attack", kind: "active", source: { spare: "Fire_Knight_Fight" }, built: false },
   // Bonus powers.
+  { id: "zoomies", name: "Zoomies", kind: "active", source: { bonus: "Cat_Friend" }, built: true },   // The Cat's pet ending.
   { id: "petal_step", name: "Petal step", kind: "active", source: { bonus: "Samurai_Petal" }, built: true },
   { id: "petal_counter", name: "Petal counter", kind: "active", source: { bonus: "Samurai_Petal" }, built: true },   // The reactive version, kept beside it to compare.
 ];

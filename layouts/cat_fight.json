@@ -1892,7 +1892,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Cat",
-      "persistentUuid": "e6ecaaa6-5e0a-4a1e-9571-de1d45520e83",
+      "persistentUuid": "da47bfaa-7656-4767-95c3-686970f3b2f6",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -2079,6 +2079,12 @@
         {
           "name": "StateT",
           "persistentUuid": "c01cfaff-7fff-4c81-b589-49c23788825e",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "Spared",
+          "persistentUuid": "408c1842-c5cb-4469-885d-b7bdc055049d",
           "type": "number",
           "value": 0
         },

@@ -2966,8 +2966,94 @@ module.exports = [
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "petal_step") bad.push("a sixth debug X should equip Petal step");
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "petal_counter") bad.push("a seventh debug X should equip Petal counter");
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "pistol_parry") bad.push("an eighth debug X should equip Pistol parry");
-      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("a ninth debug X should go round to Blood pact");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "zoomies") bad.push("a ninth debug X should equip Zoomies");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("a tenth debug X should go round to Blood pact");
     } finally { global.PIXI = saved; }
+    return bad;
+  }],
+
+  ["Zoomies (the Cat's pet ending): owned only after the pet ending; R puts the cat behind the player, it bows, then sprints across the arena the way he faces and hits once as it passes a boss that can be hurt (a miss if the boss is the other way); no lock; the events take HP and add posture without filling it", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], PW = require("../powers/powers.js");
+    const own = beaten => PW.owned(PW.POWERS, beaten, { brand: 0, mercy: 0 }).indexOf("zoomies") >= 0;
+    if (!own({ Cat_Fight: true, Cat_Friend: true })) bad.push("the pet ending should give Zoomies");
+    if (own({ Cat_Fight: true }) || own({ Cat_Fight: true, Cat_Fight_Spared: true })) bad.push("neither killing nor sparing the Cat gives Zoomies");
+    const make = (over) => {
+      const G = vars({ LoadoutSlot1: "zoomies", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const init = Object.assign({ MaxHealth: 100, Health: 100, BossX: 700, BossY: 450, BossVulnerable: 1 }, ...["ControlsLocked", "IsDead", "IsDeathblow", "IsGrabbed", "IsPostureBroken", "DeflectDisabled", "ZoomiesFire", "BerserkLeft", "PetalGuardLeft", "PetalSoak"].map(n => ({ [n]: 0 })), over);
+      const pv = vars(init);
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, isFlippedX: () => !!(over && over.FacingLeft) } });
+      const cat = { xs: [], anims: [], flip: null, gone: false };
+      let pressed = new Set();
+      const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+        createObject: n => n !== "Player_Cat" ? null : { setAnimationName: a => cat.anims.push(a), pauseAnimation() {}, setAnimationFrame() {}, setScale() {}, flipX: v => { cat.flip = v; }, setPosition: x => cat.xs.push(x), setZOrder() {}, setOpacity() {}, deleteFromScene: () => { cat.gone = true; } },
+        getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+      const play = () => { let hits = 0, at = null, locked = false; for (let i = 0; i < 150; i++) { frame(); if (pv.get("ZoomiesFire").getAsNumber() === 1) { hits++; at = cat.xs[cat.xs.length - 1]; pv.get("ZoomiesFire").setNumber(0); } if (pv.get("ControlsLocked").getAsNumber()) locked = true; } return { hits, at, locked }; };
+      return { frame, play, cat, pv, active: () => !!(scene.__powers && scene.__powers.zoomies) };
+    };
+    const saved = global.PIXI; global.PIXI = {};
+    try {
+      for (const [left, bossX, label] of [[0, 700, "facing right"], [1, 150, "facing left"]]) {
+        const s = make({ FacingLeft: left, BossX: bossX }); s.frame(); s.frame(["r"]);
+        const behind = 400 + (left ? 120 : -120);
+        if (s.cat.xs[0] !== behind) bad.push(label + ": the cat should appear behind him at " + behind + ", was " + s.cat.xs[0]);
+        const r = s.play();
+        if (r.hits !== 1 || Math.abs(r.at - bossX) > 25) bad.push(label + ": one hit as it passes the boss, got " + r.hits + " at " + r.at);
+        if (r.locked) bad.push(label + ": the player must stay free");
+        if (s.cat.flip !== !!left) bad.push(label + ": the cat faces the way it runs");
+        if (s.cat.anims.join() !== "Bow,Dash") bad.push(label + ": the bow, then the dash, got " + s.cat.anims);
+        const end = s.cat.xs[s.cat.xs.length - 1];
+        if (!s.cat.gone || s.active() || (left ? end > 0 : end < 1280)) bad.push(label + ": it should run off the far side and be removed, ended at " + end);
+        s.frame(["r"]); if (s.active()) bad.push(label + ": Zoomies has a cooldown");
+      }
+      { const h = make(); h.frame(); h.frame(["r"]); h.play(); if (h.pv.get("PistolParried").getAsNumber() !== 1) bad.push("a hit should also cut off what a flinch cannot (the stun)"); }
+      let s = make({ BossX: 150 }); s.frame(); s.frame(["r"]); if (s.play().hits !== 0) bad.push("a boss behind the cat's path is missed");
+      s = make({ BossVulnerable: 0 }); s.frame(); s.frame(["r"]); if (s.active()) bad.push("refused on a boss that cannot be hurt");
+      s = make(); s.frame(); s.frame(["r"]); s.pv.get("BossVulnerable").setNumber(0); if (s.play().hits !== 0) bad.push("a boss that turned invulnerable takes nothing");
+    } finally { global.PIXI = saved; }
+    const events = JSON.stringify(load().sheets.find(x => x.name === "Combat_Shared").events);
+    for (const part of ["Zoomies, the hit", "Zoomies, the posture", "Zoomies: clear the request.", "Zoomies, the stun", "Zoomies, bleeding: while", "Zoomies, bleeding: its time runs out.", "max(Enemy.Variable(Health) - Player.Variable(BleedDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))", "Player.Variable(BleedTime)", "ZoomiesPostureFrac), Enemy.Variable(MaxPosture) - 1)"]) if (!events.includes(part)) bad.push("Combat_Shared is missing: " + part);
+    // Bleeding's look: drops and an icon left of the HP bar while Player.BleedLeft runs, on any boss; gone afterwards, and at once with a mercy.
+    const made = [], Gfx = function () { const g = this; g.calls = 0; for (const m of ["clear", "beginFill", "endFill", "drawCircle", "drawEllipse", "drawPolygon"]) g[m] = () => { if (m.startsWith("draw")) g.calls++; }; g.destroy = () => { g.gone = true; }; made.push(g); };
+    for (const bossName of ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Cat", "Bladekeeper"]) {
+      made.length = 0; global.PIXI = { Graphics: Gfx };
+      try {
+        const G = vars({ LoadoutSlot1: "", LoadoutSlot2: "", LoadoutSlot3: "" }), pv = vars({ BleedLeft: 2, BossX: 700, BossY: 450, BossVulnerable: 1, IsDead: 0, IsDeathblow: 0 });
+        const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500 } });
+        let hidden = false;
+        const bar = { getX: () => 360, getY: () => 680, getWidth: () => 560, getHeight: () => 26, getLayer: () => "UI", isHidden: () => false }, bossVars = vars({ Lives: 2, IsPostureBroken: 0, AIState: "Neutral" }), boss = { isHidden: () => hidden, getVariables: () => bossVars };
+        const scene = { getName: () => "Cat_Fight", getObjects: n => n === "Player" ? [player] : n === "Enemy_HP_Bar" ? [bar] : n === bossName ? [boss] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+          getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+        const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { input: { wasKeyJustPressed: () => false, isKeyPressed: () => false } } };
+        for (let i = 0; i < 40; i++) fn(scene, gd);
+        const q = scene.__powers.bleed;
+        if (!q || !q.drops.length || !q.icon || !q.icon.visible || !q.icon.calls) { bad.push(bossName + ": it should drip and show the icon"); continue; }
+        hidden = true; for (let i = 0; i < 90; i++) fn(scene, gd); if (q.drops.length) bad.push(bossName + ": no new drops while it is hidden");
+        pv.get("BleedLeft").setNumber(0); for (let i = 0; i < 150; i++) fn(scene, gd);
+        if (scene.__powers.bleed || made.some(g => !g.gone)) bad.push(bossName + ": the overlay and the icon go when the bleeding ends");
+        // Anything that changes the fight cuts it at once: nothing carries over.
+        hidden = false;
+        for (const [why, set, undo, frames] of [
+          ["a posture break", () => bossVars.get("IsPostureBroken").setNumber(1), () => bossVars.get("IsPostureBroken").setNumber(0), 1],
+          ["a lost life", () => bossVars.get("Lives").setNumber(1), () => bossVars.get("Lives").setNumber(2), 1],
+          ["a deathblow", () => pv.get("IsDeathblow").setNumber(1), () => pv.get("IsDeathblow").setNumber(0), 1],
+          ["an intermission", () => bossVars.get("AIState").setString("Intermission"), () => bossVars.get("AIState").setString("Neutral"), 1],
+          ["a long protected stretch", () => pv.get("BossVulnerable").setNumber(0), () => pv.get("BossVulnerable").setNumber(1), 55]]) {
+          pv.get("BossVulnerable").setNumber(1); pv.get("BleedLeft").setNumber(6); for (let i = 0; i < 30; i++) fn(scene, gd);
+          made.length = 0; const live = scene.__powers.bleed; set(); for (let i = 0; i < frames; i++) fn(scene, gd);
+          if (!live || scene.__powers.bleed || pv.get("BleedLeft").getAsNumber() !== 0 || !live.gfx.gone || !live.icon.gone) bad.push(bossName + ": " + why + " should cut the bleeding at once");
+          undo();
+        }
+        pv.get("BossVulnerable").setNumber(1); pv.get("BleedLeft").setNumber(6); for (let i = 0; i < 10; i++) fn(scene, gd);
+        pv.get("BossVulnerable").setNumber(0); for (let i = 0; i < 30; i++) fn(scene, gd);
+        if (!scene.__powers.bleed) bad.push(bossName + ": a short dodge must not end the bleeding");
+        pv.get("BossVulnerable").setNumber(1);
+        pv.get("BleedLeft").setNumber(2); scene.__hideBars = true; fn(scene, gd);
+        if (pv.get("BleedLeft").getAsNumber() !== 0 || scene.__powers.bleed) bad.push(bossName + ": a mercy ends the bleeding at once");
+      } finally { global.PIXI = saved; }
+    }
     return bad;
   }],
 

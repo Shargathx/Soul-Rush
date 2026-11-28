@@ -887,7 +887,7 @@ const catJs = [
   "const CAT = " + JSON.stringify(HUB.cat) + ";",
   "const progress = (runtimeScene.__hubGates || {}).progress;",
   "const st = runtimeScene.__hubCat || (runtimeScene.__hubCat = { o: null });",
-  "const friend = !!(progress && progress.beaten && progress.beaten.Cat_Friend);",
+  "const friend = !!(progress && progress.beaten && (progress.beaten.Cat_Friend || progress.beaten.Cat_Fight_Spared));",
   "if (!friend) { if (st.o) { st.o.hide(true); } return; }",
   "if (!st.o) {",
   "  const game = runtimeScene.getGame();",
