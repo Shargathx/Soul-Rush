@@ -136,6 +136,43 @@ module.exports = [
     return bad;
   }],
 
+  ["hub card: a hidden skill new to the save (the Cat petted, the Samurai's petal trial) shows HIDDEN SKILL OBTAINED once, after the gate's cutscene; old ones and ordinary wins don't", () => {
+    const code = script("HUB_Area", "Hub gates."), bad = [], saved = { PIXI: global.PIXI, localStorage: global.localStorage };
+    const run = (stored, gains, from) => {
+      const texts = [], boxes = [];
+      const Node = function () { const n = this; n.children = []; n.addChild = c => n.children.push(c); for (const m of ["clear", "beginFill", "endFill", "drawRect", "drawPolygon"]) n[m] = () => {}; n.destroy = () => { n.gone = true; }; };
+      global.PIXI = { Graphics: Node, Container: function () { Node.call(this); boxes.push(this); }, Text: function (s) { this.s = s; texts.push(s); } };
+      const gvars = vars(); gvars.get("JustBeaten").setString(from); for (const f of gains) gvars.get("BossesBeaten").getChild(f).setBoolean(true);
+      const store = { "SoulRush.progress": JSON.stringify({ awakened: {}, beaten: stored }) };
+      global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
+      const gate = Object.assign(obj("Hub_Gate_Cat", { vars: { Scene: "Cat_Fight", Label: "Ferocious Beast", State: "active", Order: "6", Note: "", Shown: "" }, extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x: 1000, y: 420, h: 236 });
+      const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }); player.x = 100; player.y = 600;
+      const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 1000, y: 360 }, getObjects: n => ({ Player: [player], Hub_Gate_Cat: [gate] })[n] || [],
+        getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+        getLayer: () => ({ getCameraX: () => 1000, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+        getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
+      const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { input: { wasKeyJustPressed: () => false }, runtimeScene: { replaceScene() {} } } };
+      let early = false; const looks = [];
+      for (let i = 0; i < 900; i++) { fn(scene, gd); if (looks[looks.length - 1] !== gate.anim) looks.push(gate.anim); if (scene.__hubGates.cut && boxes.length) early = true; }
+      return { texts, boxes, early, looks };
+    };
+    try {
+      for (const [why, gains, from, names] of [["the Cat petted", ["Cat_Fight", "Cat_Friend"], "Cat_Fight", ["Zoomies"]], ["the petal trial", ["Samurai_Fight", "Samurai_Petal"], "Samurai_Fight", ["Petal step", "Petal counter"]]]) {
+        const r = run({}, gains, from);
+        if (r.boxes.length !== 1 || r.texts[0] !== "HIDDEN SKILL OBTAINED" || !names.every(n => String(r.texts[1]).includes(n))) bad.push(why + ": expected one card naming " + names + ", got " + r.boxes.length + " " + r.texts);
+        else if (!r.boxes[0].gone) bad.push(why + ": the card should go by itself");
+        if (r.early) bad.push(why + ": the card must wait for the gate's cutscene");
+      }
+      // Back from the Cat, its gate never shows the tabby again: the live loop with an empty perch, then the completed art.
+      for (const gains of [["Cat_Fight"], ["Cat_Fight", "Cat_Fight_Spared"], ["Cat_Fight", "Cat_Friend"]]) { const looks = run({}, gains, "Cat_Fight").looks.join(" > "); if (looks !== "emptied > completed") bad.push("the Cat's gate on the way back (" + gains + ") showed " + looks); }
+      const late = run({ Samurai_Fight: true }, ["Samurai_Petal"], "Samurai_Fight");
+      if (late.boxes.length !== 1) bad.push("earned on a rematch it should still show");
+      if (run({ Cat_Fight: true, Cat_Friend: true }, ["Cat_Fight", "Cat_Friend"], "Cat_Fight").boxes.length) bad.push("one already in the save must not show again");
+      if (run({}, ["Cat_Fight", "Cat_Fight_Spared"], "Cat_Fight").boxes.length) bad.push("a mercy is not a hidden skill");
+    } finally { global.PIXI = saved.PIXI; global.localStorage = saved.localStorage; }
+    return bad;
+  }],
+
   ["fight UI: the boss block stays hidden through the Samurai's opening; Desperation shows x1-x3 after the curse flames", () => {
     const code = script("Combat_Shared", "Fight UI layout"), bad = [];
     let cb = null; const gd = { registerRuntimeScenePostEventsCallback: f => { cb = f; } };

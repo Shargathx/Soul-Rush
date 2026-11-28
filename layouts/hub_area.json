@@ -6654,7 +6654,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Hub_Gate_Cat",
-      "persistentUuid": "3f2645fd-718a-49a5-b219-63004ecbd62a",
+      "persistentUuid": "ca2da8c8-4864-4f31-959b-1864b16561b9",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -6954,6 +6954,222 @@
                 {
                   "hasCustomCollisionMask": false,
                   "image": "assets/backgrounds/hub/cat_gate/completed_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "emptied",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "timeBetweenFrames": 0.1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_03.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_04.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_05.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_06.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_07.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_08.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_09.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_10.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_11.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -13053,6 +13269,10 @@
         "const ART_REACH = 70; // How far from an art gate's centre the player still counts as standing in its doorway.",
         "const CUT = { glideIn: 1.2, wait: 0.5, hold: 1.8, glideOut: 1.0, zoom: 1.45 }; // Cutscene timings (seconds) and zoom.",
         "const LEAVE_FADE = 0.45; // Seconds of the fade to black when stepping into a gate.",
+        "// The hidden skills (the bonus powers in tools/powers/powers.js): progress flag -> the names it unlocks. A flag new to the save shows a card.",
+        "const HIDDEN = {\"Cat_Friend\":[\"Zoomies\"],\"Samurai_Petal\":[\"Petal step\",\"Petal counter\"]};",
+        "const CARD = { fadeIn: 0.6, hold: 4.5, fadeOut: 0.9 }; // The card's timings (seconds).",
+        "const GONG = \"assets/Sfx/hub/gate_gong.wav\";",
         "const DUMMY_SCENE = \"Tutorial_Level\"; // Back from this scene, the player starts at the training dummy.",
         "const st = runtimeScene.__hubGates || (runtimeScene.__hubGates = { t: 0, ready: false, fronts: [], cut: null });",
         "const time = runtimeScene.getTimeManager();",
@@ -13079,10 +13299,11 @@
         "  const jb = game.getVariables().get(\"JustBeaten\");",
         "  st.returnFrom = jb.getAsString(); jb.setString(\"\");",
         "  st.freshWin = !!st.returnFrom && !st.progress.beaten[st.returnFrom];",
+        "  st.hidden = [];",
         "  for (const scene in st.progress.beaten) beaten.getChild(scene).setBoolean(true);",
         "}",
         "for (const scene of Object.keys(beaten.getAllChildren())) {",
-        "  if (beaten.getChild(scene).getAsBoolean() && !st.progress.beaten[scene]) { st.progress.beaten[scene] = true; save(); }",
+        "  if (beaten.getChild(scene).getAsBoolean() && !st.progress.beaten[scene]) { st.progress.beaten[scene] = true; save(); for (const name of HIDDEN[scene] || []) st.hidden.push(name); }",
         "}",
         "const isBeaten = function (scene) { return !!scene && !!st.progress.beaten[scene]; };",
         "// Brand and Mercy counts (docs/design-brand-mercy.md, phase 1), worked out from the saved progress every frame and written into",
@@ -13175,7 +13396,9 @@
         "  const cutHere = st.cut && st.cut.gate === o;",
         "  const shown = cutHere && !st.cut.woke ? (st.cut.kind === \"defeat\" ? \"active\" : \"ready\") : state;",
         "  o.getVariables().get(\"Shown\").setString(shown);",
-        "  const anim = shown === \"locked\" || shown === \"ready\" ? \"inactive\" : shown;",
+        "  // The Cat is gone once its fight is over, so its gate keeps the live loop with an empty perch until it turns.",
+        "  const emptied = cutHere && !st.cut.woke && st.cut.kind === \"defeat\" && o.getVariables().get(\"Scene\").getAsString() === \"Cat_Fight\";",
+        "  const anim = emptied ? \"emptied\" : shown === \"locked\" || shown === \"ready\" ? \"inactive\" : shown;",
         "  if (o.getAnimationName() !== anim) { o.setAnimationName(anim); o.setAnimationFrame(0); }",
         "  const inFront = player && Math.abs(player.getCenterXInScene() - o.getCenterXInScene()) < ART_REACH && feet > o.getY() + o.getHeight() / 2;",
         "  if (inFront) near = { o: o, state: state, promptY: o.getY() - 30 };",
@@ -13242,6 +13465,37 @@
         "    }",
         "  }",
         "  if (st.cut) runtimeScene.__cameraOverride = c.cam;",
+        "}",
+        "// The HIDDEN SKILL OBTAINED card: after a hidden unlock (st.hidden), once any cutscene is over. It takes no input and locks nothing (F stays free for the gate",
+        "// he stands at): it fades in, holds and fades out by itself.",
+        "if (st.hidden.length && st.returned && !st.cut) {",
+        "  const c = st.card || (st.card = { t: 0, box: null, lines: null });",
+        "  if (c.t === 0) {",
+        "    game.getSoundManager().playSound(GONG, false, 55, 1.35);",
+        "    if (typeof PIXI !== \"undefined\" && PIXI.Graphics && PIXI.Container) {",
+        "      try {",
+        "        const W = game.getGameResolutionWidth(), box = new PIXI.Container(), band = new PIXI.Graphics(), lines = new PIXI.Graphics();",
+        "        // A dark band, faded at its ends.",
+        "        for (let i = 0; i < 24; i++) { band.beginFill(0x05030a, 0.075); band.drawRect(-410 + i * 8, -78, 820 - i * 16, 156); band.endFill(); }",
+        "        box.addChild(band); box.addChild(lines);",
+        "        const text = function (str, y, style) { const t = new PIXI.Text(str, Object.assign({ fontFamily: \"Georgia, serif\", stroke: 0x000000, strokeThickness: 4 }, style)); if (t.anchor) t.anchor.set(0.5); t.y = y; box.addChild(t); };",
+        "        text(\"HIDDEN SKILL OBTAINED\", -38, { fontSize: 32, fill: 0xf2d27a, letterSpacing: 5 });",
+        "        text(st.hidden.join(\"   \\u00b7   \"), 14, { fontSize: 27, fill: 0xfff1f5 });",
+        "        text(\"Equip it at the altar\", 52, { fontSize: 16, fontStyle: \"italic\", fill: 0xb9b2c8 });",
+        "        box.x = W / 2; box.y = 200; box.zIndex = 800000; box.alpha = 0;",
+        "        runtimeScene.getLayer(\"UI\").getRenderer().getRendererObject().addChild(box);",
+        "        c.box = box; c.lines = lines;",
+        "      } catch (e) { c.box = null; }",
+        "    }",
+        "  }",
+        "  c.t += dt;",
+        "  if (c.box) {",
+        "    c.box.alpha = Math.max(0, Math.min(1, c.t / CARD.fadeIn, (CARD.fadeIn + CARD.hold + CARD.fadeOut - c.t) / CARD.fadeOut));",
+        "    // Two gold rules drawing out from the middle, each with a diamond on it.",
+        "    const w = 300 * (1 - Math.pow(1 - Math.min(1, c.t / 0.9), 3)), g = c.lines; g.clear();",
+        "    for (const y of [-72, 72]) { g.beginFill(0xf2d27a, 0.9); g.drawRect(-w, y - 1, w * 2, 2); g.drawPolygon([0, y - 7, 7, y, 0, y + 7, -7, y]); g.endFill(); }",
+        "  }",
+        "  if (c.t >= CARD.fadeIn + CARD.hold + CARD.fadeOut) { if (c.box && c.box.destroy) c.box.destroy({ children: true }); st.card = null; st.hidden = []; }",
         "}",
         "// Prompt and the F key.",
         "const prompts = runtimeScene.getObjects(\"Hub_Prompt\");",
@@ -13472,7 +13726,8 @@
         "ball.c.x = ball.x; ball.c.y = floorY - R;",
         "",
         "const shown = g.getVariables().get(\"Shown\").getAsString();",
-        "if (players.length && shown !== \"completed\") {",
+        "const cut = runtimeScene.__hubGates && runtimeScene.__hubGates.cut, leaving = !!cut && cut.gate === g && cut.kind === \"defeat\";   // Back from the fight: the perch is already empty.",
+        "if (players.length && shown !== \"completed\" && !leaving) {",
         "  const d = Math.abs(players[0].getCenterXInScene() - (gx + 128));",
         "  st.purr -= dt;",
         "  if (d < 320 && st.purr <= 0) {",
@@ -13652,7 +13907,7 @@
         "    const g = runtimeScene.getGame().getVariables(), bb = g.get(\"BossesBeaten\");",
         "    for (const scene of Object.keys(bb.getAllChildren())) bb.removeChild(scene);",
         "    g.get(\"JustBeaten\").setString(\"\");",
-        "    if (runtimeScene.__hubGates) runtimeScene.__hubGates.progress = { awakened: {}, beaten: {} };",
+        "    if (runtimeScene.__hubGates) { runtimeScene.__hubGates.progress = { awakened: {}, beaten: {} }; runtimeScene.__hubGates.hidden = []; }",
         "    st.talk = 0; st.read = 0;",
         "  }",
         "  if (!r.restored && r.t >= REST / 2) {",

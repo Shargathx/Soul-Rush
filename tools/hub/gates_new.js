@@ -6,7 +6,7 @@
 //   sealed, it is criss-crossed with yarn like the torii's ties.
 //   The Bladekeeper's gate is steel: pillars of riveted plates, a crown of blades round a pointed arch with a cog and a gem on
 //   top, swords planted either side. The portal is slashes of light; sealed, a great sword bars it, with chains.
-// Output: assets/backgrounds/hub/cat_gate/{inactive,active_00..11,completed}.png and blade_gate/ likewise.
+// Output: assets/backgrounds/hub/cat_gate/{inactive,active_00..11,completed}.png and blade_gate/ likewise, plus cat_gate/emptied_00..11 (awake, no tabby).
 // Run: node tools/hub/gates_new.js
 const fs = require("fs");
 const path = require("path");
@@ -270,6 +270,8 @@ for (let f = 0; f < FRAMES; f++) {
   const n = "active_" + String(f).padStart(2, "0");
   emit("cat_gate", n, composite(catPortal("active", f), catFrame(false, f / FRAMES)));
   emit("blade_gate", n, bladeGate("active", f));
+  // The woken doorway with the perch empty: what the Cat's gate shows on the way back from its fight, until the gong seals it.
+  emit("cat_gate", "emptied_" + String(f).padStart(2, "0"), composite(catPortal("active", f), catFrame(null, f / FRAMES)));
 }
 console.log("gates_new: " + files.length + " frames written to " + OUT + "cat_gate and blade_gate");
 module.exports = { files };
