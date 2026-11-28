@@ -68,7 +68,8 @@ ball.c.x = ball.x; ball.c.y = floorY - R;
 
 // The purr.
 const shown = g.getVariables().get("Shown").getAsString();
-if (players.length && shown !== "completed") {
+const cut = runtimeScene.__hubGates && runtimeScene.__hubGates.cut, leaving = !!cut && cut.gate === g && cut.kind === "defeat";   // Back from the fight: the perch is already empty.
+if (players.length && shown !== "completed" && !leaving) {
   const d = Math.abs(players[0].getCenterXInScene() - (gx + 128));
   st.purr -= dt;
   if (d < 320 && st.purr <= 0) {

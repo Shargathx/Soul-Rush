@@ -6654,7 +6654,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Hub_Gate_Cat",
-      "persistentUuid": "3f2645fd-718a-49a5-b219-63004ecbd62a",
+      "persistentUuid": "ca2da8c8-4864-4f31-959b-1864b16561b9",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -6954,6 +6954,222 @@
                 {
                   "hasCustomCollisionMask": false,
                   "image": "assets/backgrounds/hub/cat_gate/completed_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "emptied",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "timeBetweenFrames": 0.1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_03.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_04.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_05.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_06.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_07.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_08.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_09.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_10.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cat_gate/emptied_11.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -13180,7 +13396,9 @@
         "  const cutHere = st.cut && st.cut.gate === o;",
         "  const shown = cutHere && !st.cut.woke ? (st.cut.kind === \"defeat\" ? \"active\" : \"ready\") : state;",
         "  o.getVariables().get(\"Shown\").setString(shown);",
-        "  const anim = shown === \"locked\" || shown === \"ready\" ? \"inactive\" : shown;",
+        "  // The Cat is gone once its fight is over, so its gate keeps the live loop with an empty perch until it turns.",
+        "  const emptied = cutHere && !st.cut.woke && st.cut.kind === \"defeat\" && o.getVariables().get(\"Scene\").getAsString() === \"Cat_Fight\";",
+        "  const anim = emptied ? \"emptied\" : shown === \"locked\" || shown === \"ready\" ? \"inactive\" : shown;",
         "  if (o.getAnimationName() !== anim) { o.setAnimationName(anim); o.setAnimationFrame(0); }",
         "  const inFront = player && Math.abs(player.getCenterXInScene() - o.getCenterXInScene()) < ART_REACH && feet > o.getY() + o.getHeight() / 2;",
         "  if (inFront) near = { o: o, state: state, promptY: o.getY() - 30 };",
@@ -13508,7 +13726,8 @@
         "ball.c.x = ball.x; ball.c.y = floorY - R;",
         "",
         "const shown = g.getVariables().get(\"Shown\").getAsString();",
-        "if (players.length && shown !== \"completed\") {",
+        "const cut = runtimeScene.__hubGates && runtimeScene.__hubGates.cut, leaving = !!cut && cut.gate === g && cut.kind === \"defeat\";   // Back from the fight: the perch is already empty.",
+        "if (players.length && shown !== \"completed\" && !leaving) {",
         "  const d = Math.abs(players[0].getCenterXInScene() - (gx + 128));",
         "  st.purr -= dt;",
         "  if (d < 320 && st.purr <= 0) {",
