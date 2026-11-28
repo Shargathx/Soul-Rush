@@ -152,9 +152,9 @@ module.exports = [
         getLayer: () => ({ getCameraX: () => 1000, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
         getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
       const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { input: { wasKeyJustPressed: () => false }, runtimeScene: { replaceScene() {} } } };
-      let early = false;
-      for (let i = 0; i < 900; i++) { fn(scene, gd); if (scene.__hubGates.cut && boxes.length) early = true; }
-      return { texts, boxes, early };
+      let early = false; const looks = [];
+      for (let i = 0; i < 900; i++) { fn(scene, gd); if (looks[looks.length - 1] !== gate.anim) looks.push(gate.anim); if (scene.__hubGates.cut && boxes.length) early = true; }
+      return { texts, boxes, early, looks };
     };
     try {
       for (const [why, gains, from, names] of [["the Cat petted", ["Cat_Fight", "Cat_Friend"], "Cat_Fight", ["Zoomies"]], ["the petal trial", ["Samurai_Fight", "Samurai_Petal"], "Samurai_Fight", ["Petal step", "Petal counter"]]]) {
@@ -163,6 +163,8 @@ module.exports = [
         else if (!r.boxes[0].gone) bad.push(why + ": the card should go by itself");
         if (r.early) bad.push(why + ": the card must wait for the gate's cutscene");
       }
+      // Back from the Cat, its gate never shows the tabby again: the live loop with an empty perch, then the completed art.
+      for (const gains of [["Cat_Fight"], ["Cat_Fight", "Cat_Fight_Spared"], ["Cat_Fight", "Cat_Friend"]]) { const looks = run({}, gains, "Cat_Fight").looks.join(" > "); if (looks !== "emptied > completed") bad.push("the Cat's gate on the way back (" + gains + ") showed " + looks); }
       const late = run({ Samurai_Fight: true }, ["Samurai_Petal"], "Samurai_Fight");
       if (late.boxes.length !== 1) bad.push("earned on a rematch it should still show");
       if (run({ Cat_Fight: true, Cat_Friend: true }, ["Cat_Fight", "Cat_Friend"], "Cat_Fight").boxes.length) bad.push("one already in the save must not show again");
