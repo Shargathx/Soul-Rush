@@ -3428,8 +3428,8 @@
         "// loadout and writes it into the globals LoadoutSlot1 to LoadoutSlot3 (tools/powers/powers.js, the altar screen picks them). Here:",
         "//   R        uses the SELECTED power (the first filled slot at the start of a fight).",
         "//   E (tap)  selects the next filled slot. A tap is a press shorter than a quarter of a second, so the mercy hold (one second) never counts.",
-        "//   U        (debug; it must not be J or K: those are the player's attack and deflect) toggles UNLIMITED actives: Requiem with no once-per-fight limit and at any boss HP, Bloom even at full HP, and no cooldowns at all (Poison stab, Blood pact, Bloom, Berserk, Petal step, Petal counter, Pistol parry); range and vulnerability still count.",
-        "//   X        (debug) puts the next built active in slot 1 for this fight (Blood pact, Requiem, Poison stab, Bloom, Berserk, Petal step, Petal counter, Pistol parry, then round again), to try them without earning them.",
+        "//   U        (debug; it must not be J or K: those are the player's attack and deflect) toggles UNLIMITED actives: Requiem with no once-per-fight limit and at any boss HP, Bloom even at full HP, and no cooldowns at all (Poison stab, Blood pact, Bloom, Berserk, Petal step, Petal counter, Pistol parry, Zoomies); range and vulnerability still count.",
+        "//   X        (debug) puts the next built active in slot 1 for this fight (Blood pact, Requiem, Poison stab, Bloom, Berserk, Petal step, Petal counter, Pistol parry, Zoomies, then round again), to try them without earning them.",
         "// The tutorial and the hub are exempt: no powers there. The selected power and a message show bottom left. Each power below says what it",
         "// needs and does; paying in HP goes through Player.SacrificeHP (an event in this sheet takes it off, never kills, and rally cannot win it back).",
         "const EXEMPT = [\"Tutorial_Level\", \"HUB_Area\"];",
@@ -3628,6 +3628,19 @@
         "        return \"Pistol parry\";",
         "      }",
         "    },",
+        "    // Zoomies (the Cat's pet ending): the friendly cat appears BEHIND the player (ZOOM_BACK px, behind the way he faces), play-bows for a moment (its tell) and",
+        "    // sprints across the whole arena the way he faces. The moment it passes through a boss that can be hurt, Player.ZoomiesFire goes to 1 and an event of",
+        "    // Combat_Shared deals the hit (ZoomiesDamageMult times AttackDamage of HP, and ZoomiesPostureFrac of the posture bar, never to the maximum). Like Poison",
+        "    // stab, no animation and no lock: the cat does the work. Cooldown 20 s. The numbers are PLACEHOLDERS.",
+        "    zoomies: {",
+        "      name: \"Zoomies\", cooldown: 20,",
+        "      use: function () {",
+        "        if (st.zoomies) return \"Too soon\";",
+        "        if (pn(\"BossVulnerable\") !== 1) return \"Too early: he cannot be hurt now\";",
+        "        st.zoomies = { age: 0, started: false, struck: false, cat: null, x: 0, y: 0, dir: player.isFlippedX && player.isFlippedX() ? -1 : 1 };",
+        "        return \"Zoomies\";",
+        "      }",
+        "    },",
         "    blood_pact: {",
         "      name: \"Blood pact\", cooldown: 1.5,",
         "      // Pay a part of max HP (BloodPactCost) and get all the stamina back at once. Not if it would leave less than BloodPactFloor of max HP.",
@@ -3641,7 +3654,7 @@
         "    }",
         "  };",
         "  if (input.wasKeyJustPressed(runtimeScene, \"x\")) {                                                          // Debug: the next built active in slot 1.",
-        "    const ids = [\"blood_pact\", \"requiem\", \"poison_stab\", \"bloom\", \"berserk\", \"petal_step\", \"petal_counter\", \"pistol_parry\"].filter(i => POWER[i]), now = ids.indexOf(g.get(\"LoadoutSlot1\").getAsString());   // (add each new built active here)",
+        "    const ids = [\"blood_pact\", \"requiem\", \"poison_stab\", \"bloom\", \"berserk\", \"petal_step\", \"petal_counter\", \"pistol_parry\", \"zoomies\"].filter(i => POWER[i]), now = ids.indexOf(g.get(\"LoadoutSlot1\").getAsString());   // (add each new built active here)",
         "    g.get(\"LoadoutSlot1\").setString(ids[(now + 1) % ids.length]);",
         "  }",
         "  if (input.wasKeyJustPressed(runtimeScene, \"u\")) { st.requiemDebug = !st.requiemDebug; st.msg = \"Debug: unlimited powers \" + (st.requiemDebug ? \"ON (Requiem at any HP, no cooldowns)\" : \"OFF\"); st.msgLeft = 2.5; }",
@@ -3734,6 +3747,31 @@
         "        g.beginFill(s.col, 0.9 * (1 - u) * (u < 0.15 ? u / 0.15 : 1)); g.drawCircle(s.x, s.y, s.size * (1 - 0.5 * u)); g.endFill();",
         "      }",
         "      g.visible = on || st.spores.length > 0;",
+        "    }",
+        "  }",
+        "  // Zoomies' sequence (see its entry above). The cat's frames are stepped by hand.",
+        "  if (st.zoomies) {",
+        "    const q = st.zoomies, TELL = 0.4, SPEED = 1150, ZOOM_BACK = 120, SCALE = 7, W = runtimeScene.getGame().getGameResolutionWidth ? runtimeScene.getGame().getGameResolutionWidth() : 1280;",
+        "    const done = function () { if (q.cat) q.cat.deleteFromScene(runtimeScene); st.zoomies = null; };",
+        "    const sound = function (file, volume) { try { runtimeScene.getGame().getSoundManager().playSound(file, false, volume, 1); } catch (e) { /* no sound */ } };",
+        "    if (!q.started) {",
+        "      q.started = true;",
+        "      q.x = player.getCenterXInScene() - q.dir * ZOOM_BACK; q.y = player.getY() + 80 * player.getScaleX();",
+        "      const o = runtimeScene.createObject(\"Player_Cat\");",
+        "      if (o) { o.setAnimationName(\"Bow\"); if (o.pauseAnimation) o.pauseAnimation(); o.setScale(SCALE); if (o.flipX) o.flipX(q.dir < 0); o.setPosition(q.x, q.y); o.setZOrder(player.getZOrder() + 1); q.cat = o; }",
+        "      sound(\"assets/Sfx/cat/meow_1.wav\", 55);",
+        "    }",
+        "    q.age += dt;",
+        "    if (pb(\"IsDead\")) done();",
+        "    else if (q.age < TELL) {                                                      // It appears (fading in) and plays its bow.",
+        "      if (q.cat) { q.cat.setAnimationFrame(Math.min(7, Math.floor(q.age / TELL * 8))); q.cat.setOpacity(Math.round(255 * Math.min(1, q.age / 0.15))); }",
+        "    } else {",
+        "      if (!q.running) { q.running = true; if (q.cat) { q.cat.setAnimationName(\"Dash\"); q.cat.setOpacity(255); } sound(\"assets/Sfx/dashswoosh.mp3\", 60); }",
+        "      const before = q.x, bx = pn(\"BossX\");",
+        "      q.x += q.dir * SPEED * dt;",
+        "      if (q.cat) { q.cat.setAnimationFrame(Math.floor((q.age - TELL) / 0.06) % 5); q.cat.setPosition(q.x, q.y); }",
+        "      if (!q.struck && (before - bx) * q.dir < 0 && (q.x - bx) * q.dir >= 0 && pn(\"BossVulnerable\") === 1) { q.struck = true; pv.get(\"ZoomiesFire\").setNumber(1); }",
+        "      if (q.x < -150 || q.x > W + 150) { if (!q.struck) { st.msg = \"Zoomies missed\"; st.msgLeft = 1.4; } done(); }",
         "    }",
         "  }",
         "  // Pistol parry's sequence (see its entry above). It stands before Berserk's block, which shuts deflecting again after this one has opened it.",
@@ -5115,8 +5153,8 @@
         "    Samurai_Fight: { obj: \"Samurai_NPC\", name: \"The Samurai\", fake: true, trueName: \"Two-Shadow\", pause: 1.8 },",
         "    Leaf_Ranger_Fight: { obj: \"Leaf_Ranger\", name: \"The Leaf Ranger\" },",
         "    Tutorial_Level: { obj: \"Samurai_NPC\", name: \"Sparring Samurai\" },",
-        "    Cat_Fight: { obj: \"Cat\", name: \"Ferocious Beast\" },",
-        "    Bladekeeper_Fight: { obj: \"Bladekeeper\", name: \"The Bladekeeper\" }",
+        "    Bladekeeper_Fight: { obj: \"Bladekeeper\", name: \"The Bladekeeper\" },",
+        "    Cat_Fight: { obj: \"Cat\", name: \"Ferocious Beast\" }",
         "  };",
         "  const OPENING = [\"Kneel\", \"Rise\", \"Bow\"]; // Boss AIStates that keep the boss block hidden.",
         "  const HP_W = 560, POSTURE_W = 380, HP_H = 26, POST_H = 22, MARGIN = 12, NAME_SIZE = 16; // Slim bars: they stand on the ground band under the lifted floor.",
@@ -5270,6 +5308,7 @@
         "//   - Samurai: he kneels, stands, bows, and vanishes into petals (his Hidden_Ending frames).",
         "//   - Gunslinger: a text exchange in binary: \"friend?\", \"...\", \"friend!\".",
         "//   - Bladekeeper: a duel salute; the generated boss kit plays her side (tools/bosses/bladekeeper.js, spared()).",
+        "//   - Cat: the knight kneels and pets it, the same scene as its pet ending (tools/bosses/cat.js, spared()).",
         "// It runs after all the events each frame (a post-events callback), so what it sets on the boss wins over the boss's own sheet.",
         "runtimeScene.__mercy = true;",
         "if (!gdjs.__soulRushMercy) {",
@@ -5455,7 +5494,8 @@
         "    Samurai_Fight: { obj: \"Samurai_NPC\", run: samurai, ok: v => num(v, \"DeathStep\") <= 2, prep: (o, v) => { if (v.has(\"AIState\")) v.get(\"AIState\").setString(\"Dead\"); o.setAnimationName(\"Samurai_Posture_Broken\"); }, hold: v => { if (v.has(\"DeathStep\")) v.get(\"DeathStep\").setNumber(99); } },",
         "    Gunslinger: { obj: \"Gunslinger_NPC\", run: gunslinger },",
         "    Leaf_Ranger_Fight: { obj: \"Leaf_Ranger\", run: ranger, prep: (o, v) => { if (v.has(\"AIState\")) v.get(\"AIState\").setString(\"Stunned\"); o.setAnimationName(\"Ranger_kneel\"); } },",
-        "    Bladekeeper_Fight: { obj: \"Bladekeeper\", kit: true }",
+        "    Bladekeeper_Fight: { obj: \"Bladekeeper\", kit: true },",
+        "    Cat_Fight: { obj: \"Cat\", kit: true }",
         "  };",
         "",
         "  gdjs.registerRuntimeScenePostEventsCallback(function (scene) {",
@@ -6742,6 +6782,214 @@
           ]
         }
       ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Zoomies, the hit: the cat has passed through a boss that can be hurt (Player.ZoomiesFire): ZoomiesDamageMult times AttackDamage of HP, with a hit sound and a shake (no hit-stop)."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ZoomiesFire",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Invulnerable",
+            "False",
+            ""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Health",
+            "-",
+            "Player.Variable(AttackDamage) * Player.Variable(ZoomiesDamageMult)"
+          ]
+        },
+        {
+          "type": {
+            "value": "PlaySound"
+          },
+          "parameters": [
+            "",
+            "assets/Sfx/hits/hit_1.mp3",
+            "",
+            "85",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ShakeLeft",
+            "=",
+            "Player.Variable(ShakeTime)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ShakeStrength",
+            "=",
+            "max(Player.Variable(ShakeStrength), Player.Variable(ShakeHit))"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Zoomies, the posture: a boss that is not on its knees gains ZoomiesPostureFrac of its posture bar, never to the maximum, so the cat cannot break it."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ZoomiesFire",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Invulnerable",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "IsPostureBroken",
+            "False",
+            ""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Posture",
+            "=",
+            "max(Enemy.Variable(Posture), min(Enemy.Variable(Posture) + Enemy.Variable(MaxPosture) * Player.Variable(ZoomiesPostureFrac), Enemy.Variable(MaxPosture) - 1))"
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Enemy",
+            "\"PostureRegenTimer\""
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Zoomies: clear the request."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ZoomiesFire",
+            "=",
+            "1"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ZoomiesFire",
+            "=",
+            "0"
+          ]
+        }
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",

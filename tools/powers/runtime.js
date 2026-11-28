@@ -2,8 +2,8 @@
 // loadout and writes it into the globals LoadoutSlot1 to LoadoutSlot3 (tools/powers/powers.js, the altar screen picks them). Here:
 //   R        uses the SELECTED power (the first filled slot at the start of a fight).
 //   E (tap)  selects the next filled slot. A tap is a press shorter than a quarter of a second, so the mercy hold (one second) never counts.
-//   U        (debug; it must not be J or K: those are the player's attack and deflect) toggles UNLIMITED actives: Requiem with no once-per-fight limit and at any boss HP, Bloom even at full HP, and no cooldowns at all (Poison stab, Blood pact, Bloom, Berserk, Petal step, Petal counter, Pistol parry); range and vulnerability still count.
-//   X        (debug) puts the next built active in slot 1 for this fight (Blood pact, Requiem, Poison stab, Bloom, Berserk, Petal step, Petal counter, Pistol parry, then round again), to try them without earning them.
+//   U        (debug; it must not be J or K: those are the player's attack and deflect) toggles UNLIMITED actives: Requiem with no once-per-fight limit and at any boss HP, Bloom even at full HP, and no cooldowns at all (Poison stab, Blood pact, Bloom, Berserk, Petal step, Petal counter, Pistol parry, Zoomies); range and vulnerability still count.
+//   X        (debug) puts the next built active in slot 1 for this fight (Blood pact, Requiem, Poison stab, Bloom, Berserk, Petal step, Petal counter, Pistol parry, Zoomies, then round again), to try them without earning them.
 // The tutorial and the hub are exempt: no powers there. The selected power and a message show bottom left. Each power below says what it
 // needs and does; paying in HP goes through Player.SacrificeHP (an event in this sheet takes it off, never kills, and rally cannot win it back).
 const EXEMPT = ["Tutorial_Level", "HUB_Area"];
@@ -202,6 +202,19 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
         return "Pistol parry";
       }
     },
+    // Zoomies (the Cat's pet ending): the friendly cat appears BEHIND the player (ZOOM_BACK px, behind the way he faces), play-bows for a moment (its tell) and
+    // sprints across the whole arena the way he faces. The moment it passes through a boss that can be hurt, Player.ZoomiesFire goes to 1 and an event of
+    // Combat_Shared deals the hit (ZoomiesDamageMult times AttackDamage of HP, and ZoomiesPostureFrac of the posture bar, never to the maximum). Like Poison
+    // stab, no animation and no lock: the cat does the work. Cooldown 20 s. The numbers are PLACEHOLDERS.
+    zoomies: {
+      name: "Zoomies", cooldown: 20,
+      use: function () {
+        if (st.zoomies) return "Too soon";
+        if (pn("BossVulnerable") !== 1) return "Too early: he cannot be hurt now";
+        st.zoomies = { age: 0, started: false, struck: false, cat: null, x: 0, y: 0, dir: player.isFlippedX && player.isFlippedX() ? -1 : 1 };
+        return "Zoomies";
+      }
+    },
     blood_pact: {
       name: "Blood pact", cooldown: 1.5,
       // Pay a part of max HP (BloodPactCost) and get all the stamina back at once. Not if it would leave less than BloodPactFloor of max HP.
@@ -215,7 +228,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     }
   };
   if (input.wasKeyJustPressed(runtimeScene, "x")) {                                                          // Debug: the next built active in slot 1.
-    const ids = ["blood_pact", "requiem", "poison_stab", "bloom", "berserk", "petal_step", "petal_counter", "pistol_parry"].filter(i => POWER[i]), now = ids.indexOf(g.get("LoadoutSlot1").getAsString());   // (add each new built active here)
+    const ids = ["blood_pact", "requiem", "poison_stab", "bloom", "berserk", "petal_step", "petal_counter", "pistol_parry", "zoomies"].filter(i => POWER[i]), now = ids.indexOf(g.get("LoadoutSlot1").getAsString());   // (add each new built active here)
     g.get("LoadoutSlot1").setString(ids[(now + 1) % ids.length]);
   }
   if (input.wasKeyJustPressed(runtimeScene, "u")) { st.requiemDebug = !st.requiemDebug; st.msg = "Debug: unlimited powers " + (st.requiemDebug ? "ON (Requiem at any HP, no cooldowns)" : "OFF"); st.msgLeft = 2.5; }
@@ -308,6 +321,31 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
         g.beginFill(s.col, 0.9 * (1 - u) * (u < 0.15 ? u / 0.15 : 1)); g.drawCircle(s.x, s.y, s.size * (1 - 0.5 * u)); g.endFill();
       }
       g.visible = on || st.spores.length > 0;
+    }
+  }
+  // Zoomies' sequence (see its entry above). The cat's frames are stepped by hand.
+  if (st.zoomies) {
+    const q = st.zoomies, TELL = 0.4, SPEED = 1150, ZOOM_BACK = 120, SCALE = 7, W = runtimeScene.getGame().getGameResolutionWidth ? runtimeScene.getGame().getGameResolutionWidth() : 1280;
+    const done = function () { if (q.cat) q.cat.deleteFromScene(runtimeScene); st.zoomies = null; };
+    const sound = function (file, volume) { try { runtimeScene.getGame().getSoundManager().playSound(file, false, volume, 1); } catch (e) { /* no sound */ } };
+    if (!q.started) {
+      q.started = true;
+      q.x = player.getCenterXInScene() - q.dir * ZOOM_BACK; q.y = player.getY() + 80 * player.getScaleX();
+      const o = runtimeScene.createObject("Player_Cat");
+      if (o) { o.setAnimationName("Bow"); if (o.pauseAnimation) o.pauseAnimation(); o.setScale(SCALE); if (o.flipX) o.flipX(q.dir < 0); o.setPosition(q.x, q.y); o.setZOrder(player.getZOrder() + 1); q.cat = o; }
+      sound("assets/Sfx/cat/meow_1.wav", 55);
+    }
+    q.age += dt;
+    if (pb("IsDead")) done();
+    else if (q.age < TELL) {                                                      // It appears (fading in) and plays its bow.
+      if (q.cat) { q.cat.setAnimationFrame(Math.min(7, Math.floor(q.age / TELL * 8))); q.cat.setOpacity(Math.round(255 * Math.min(1, q.age / 0.15))); }
+    } else {
+      if (!q.running) { q.running = true; if (q.cat) { q.cat.setAnimationName("Dash"); q.cat.setOpacity(255); } sound("assets/Sfx/dashswoosh.mp3", 60); }
+      const before = q.x, bx = pn("BossX");
+      q.x += q.dir * SPEED * dt;
+      if (q.cat) { q.cat.setAnimationFrame(Math.floor((q.age - TELL) / 0.06) % 5); q.cat.setPosition(q.x, q.y); }
+      if (!q.struck && (before - bx) * q.dir < 0 && (q.x - bx) * q.dir >= 0 && pn("BossVulnerable") === 1) { q.struck = true; pv.get("ZoomiesFire").setNumber(1); }
+      if (q.x < -150 || q.x > W + 150) { if (!q.struck) { st.msg = "Zoomies missed"; st.msgLeft = 1.4; } done(); }
     }
   }
   // Pistol parry's sequence (see its entry above). It stands before Berserk's block, which shuts deflecting again after this one has opened it.

@@ -9,6 +9,7 @@
 //   - Samurai: he kneels, stands, bows, and vanishes into petals (his Hidden_Ending frames).
 //   - Gunslinger: a text exchange in binary: "friend?", "...", "friend!".
 //   - Bladekeeper: a duel salute; the generated boss kit plays her side (tools/bosses/bladekeeper.js, spared()).
+//   - Cat: the knight kneels and pets it, the same scene as its pet ending (tools/bosses/cat.js, spared()).
 // It runs after all the events each frame (a post-events callback), so what it sets on the boss wins over the boss's own sheet.
 runtimeScene.__mercy = true;
 if (!gdjs.__soulRushMercy) {
@@ -194,7 +195,8 @@ if (!gdjs.__soulRushMercy) {
     Samurai_Fight: { obj: "Samurai_NPC", run: samurai, ok: v => num(v, "DeathStep") <= 2, prep: (o, v) => { if (v.has("AIState")) v.get("AIState").setString("Dead"); o.setAnimationName("Samurai_Posture_Broken"); }, hold: v => { if (v.has("DeathStep")) v.get("DeathStep").setNumber(99); } },
     Gunslinger: { obj: "Gunslinger_NPC", run: gunslinger },
     Leaf_Ranger_Fight: { obj: "Leaf_Ranger", run: ranger, prep: (o, v) => { if (v.has("AIState")) v.get("AIState").setString("Stunned"); o.setAnimationName("Ranger_kneel"); } },
-    Bladekeeper_Fight: { obj: "Bladekeeper", kit: true }
+    Bladekeeper_Fight: { obj: "Bladekeeper", kit: true },
+    Cat_Fight: { obj: "Cat", kit: true }
   };
 
   gdjs.registerRuntimeScenePostEventsCallback(function (scene) {

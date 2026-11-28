@@ -23,6 +23,7 @@ const add = L.variables({
   BerserkDamageMult: 1.4, BerserkRallyBonus: 0.25, BerserkDodgeDiscount: 0.5,             // What it gives: hit damage, extra rally per hit (of MaxRally), and the part of the roll's price it takes off.
   PistolFire: 0, PistolHit: 0, PistolTimed: 0, PistolParried: 0,                           // Pistol parry: the bang, a hit and a timed hit (requests for the events; PistolParried is for the Cat's and Bladekeeper's kit).
   PistolRange: 840, PistolWindow: 0.35, PistolPostureFrac: 0.3,                            // Its reach, how long before a strike the shot still counts as timed, and the part of the posture bar a timed shot adds.
+  ZoomiesFire: 0, ZoomiesDamageMult: 1.5, ZoomiesPostureFrac: 0.2,                       // Zoomies: the cat passes through the boss (a request for the events), its HP hit and the part of the posture bar it adds (placeholders).
   PetalFire: 0, PetalGap: 90, PlayerHits: 0,                                              // Petal step: its stagger request and how far past the boss he lands; PlayerHits counts the hits he takes (the Samurai's trial).
   PetalGuardLeft: 0, PetalGuardTime: 0.5, PetalSoak: 0, PetalShield: 0,                    // Petal counter: how long it stands, a caught hit (for the script), and 1 while nothing may touch him.
   DodgeSpeed: 400, DodgeMoveTime: 99, DodgeIframe: 0.32, DodgeIframeActive: 0.32, DodgeStamina: 30,                // What the next roll uses (written every frame).
@@ -135,6 +136,21 @@ cs.events.splice(cs.events.indexOf(hit) + 1, 0,
     set("Player", "HitStopLeft", "=", "max(Player.Variable(HitStopLeft), Player.Variable(HitStopDeflect))"),
     set("Player", "ShakeStrength", "=", "max(Player.Variable(ShakeStrength), Player.Variable(ShakeDeflect))")], []),
   L.comment(SHOT_CLEAR), L.standard([flagged("PistolHit")], [set("Player", "PistolHit", "=", "0"), set("Player", "PistolTimed", "=", "0")], []));
+
+// 3c3. Zoomies: the cat passes through the boss (Player.ZoomiesFire). HP and posture; the posture stops 1 short of the maximum, so it never breaks him.
+const ZOOM_HIT = "Zoomies, the hit: the cat has passed through a boss that can be hurt (Player.ZoomiesFire): ZoomiesDamageMult times AttackDamage of HP, with a hit sound and a shake (no hit-stop).";
+const ZOOM_POSTURE = "Zoomies, the posture: a boss that is not on its knees gains ZoomiesPostureFrac of its posture bar, never to the maximum, so the cat cannot break it.";
+const ZOOM_CLEAR = "Zoomies: clear the request.";
+for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Zoomies")) cs.events.splice(i, 2);
+cs.events.splice(cs.events.indexOf(hit) + 1, 0,
+  L.comment(ZOOM_HIT), L.standard([flagged("ZoomiesFire"), L.cond("BooleanObjectVariable", ["Enemy", "Invulnerable", "False", ""])], [
+    set("Enemy", "Health", "-", "Player.Variable(AttackDamage) * Player.Variable(ZoomiesDamageMult)"),
+    L.act("PlaySound", ["", "assets/Sfx/hits/hit_1.mp3", "", "85", ""]),
+    set("Player", "ShakeLeft", "=", "Player.Variable(ShakeTime)"), set("Player", "ShakeStrength", "=", "max(Player.Variable(ShakeStrength), Player.Variable(ShakeHit))")], []),
+  L.comment(ZOOM_POSTURE), L.standard([flagged("ZoomiesFire"), ...hurtable()], [
+    set("Enemy", "Posture", "=", "max(" + posture + ", min(" + posture + " + " + most + " * Player.Variable(ZoomiesPostureFrac), " + most + " - 1))"),
+    L.act("ResetObjectTimer", ["Enemy", "\"PostureRegenTimer\""])], []),
+  L.comment(ZOOM_CLEAR), L.standard([flagged("ZoomiesFire")], [set("Player", "ZoomiesFire", "=", "0")], []));
 
 // 3d. Petal counter: in front of each event that hurts the player, one that catches the hit while the counter stands (PetalGuardLeft). It uses up the attack,
 // and sets PetalSoak (the script starts the vanish) and PetalShield. (The Samurai's grab is in tools/brand, which orders it behind the sword's block.)
