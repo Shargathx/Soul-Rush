@@ -2874,6 +2874,48 @@ module.exports = [
     return bad;
   }],
 
+  ["Altar talent trees: T on the loadout screen shows Mercy left and Brand right from the counts; WASD move (the four tier VI diamonds too) and change no loadout; T goes back; F or Esc close all; every tier matches the power registry", () => {
+    const bad = [], PW = require("../powers/powers.js"), T = require("../loadout/tree.js");
+    // The trees show exactly the count powers of the registry, tier by tier.
+    for (const [col, key] of [[0, "mercy"], [1, "brand"]]) for (let i = 0; i < 5; i++) {
+      const p = PW.POWERS.find(x => x.source[key] === i + 1), n = T.TREE[col].nodes[i];
+      if (!p || p.id !== n.id || p.name !== n.name) bad.push(key + " tier " + (i + 1) + ": the tree shows " + n.name + ", the registry has " + (p && p.name));
+    }
+    if (T.treeState(0, 0) !== "next" || T.treeState(2, 3) !== "unlocked" || T.treeState(4, 3) !== "locked") bad.push("node states are wrong");
+    let c = { col: 0, row: 5, pick: 0 }; const walk = []; for (let i = 0; i < 4; i++) { c = T.treeMove(c, 1, 0); walk.push(c.col * 2 + c.pick); }
+    if (walk.join() !== "1,2,3,0") bad.push("A/D on tier VI should walk the four diamonds, got " + walk);
+    const code = script("HUB_Area", "Hub interactions"), saved = global.PIXI, texts = [];
+    const Node = function () { this.children = []; this.visible = true; this.addChild = o => { o.parent = this; this.children.push(o); }; this.removeChild = o => { this.children = this.children.filter(x => x !== o); }; for (const m of ["beginFill", "endFill", "drawRect", "drawCircle", "drawPolygon", "lineStyle", "moveTo", "lineTo", "clear"]) this[m] = () => this; this.destroy = () => { this.destroyed = true; }; };
+    global.PIXI = Object.assign({}, saved, { Graphics: Node, Container: Node, Text: function (s) { this.text = s; this.destroy = () => {}; texts.push(this); } });
+    try {
+      const altar = obj("Hub_Altar", { vars: { Action: "loadout" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
+      altar.x = 500; altar.w = 52; player.x = 500; prompt.hidden = true;
+      const gvars = vars(); gvars.get("PowersOwned").setString("poise,respite,steady_hand,shadow_echo,riposte"); gvars.get("MercyCount").setNumber(3); gvars.get("BrandCount").setNumber(2);
+      let pressed = new Set(); global.localStorage = { setItem() {}, getItem() {} };
+      const root = new Node();
+      const progress = { awakened: {}, beaten: {}, loadout: { slots: ["", "", ""], dodge: "roll" } };
+      const scene = { __hubGates: { progress }, getName: () => "HUB_Area", getObjects: n => ({ Player: [player], Hub_Altar: [altar], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
+        getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }),
+        getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars }) };
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
+      const fn = new Function("runtimeScene", "gdjs", code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
+      const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean(), view = () => scene.__hubInteract && scene.__hubInteract.menu;
+      const shows = s => texts.some(t => String(t.text).includes(s));
+      frame(); frame(); frame("f"); frame();
+      if (!shows("T  talent trees")) bad.push("the loadout screen should say T opens the trees");
+      frame("t");
+      if (root.children.length !== 3) { bad.push("T should add the tree screen, got " + root.children.length + " things"); return bad; }
+      for (const s of ["MERCY", "BRAND", "3 spared", "2 slain", "Poise", "Grace", "Shadow echo", "Roll deflect", "Kindred", "Soul Rush", "Passive. Stamina comes back faster."]) if (!shows(s)) bad.push("the tree screen should show " + s);
+      frame("d"); if (!shows("Passive. A shadow repeats each swing")) bad.push("D should move to the Brand tree");
+      frame("s"); frame("s"); if (!shows("Requiem   (needs 3 slain)")) bad.push("a locked talent should say what it needs");
+      if (progress.loadout.slots.join("") !== "" || progress.loadout.dodge !== "roll") bad.push("moving in the trees must not change the loadout");
+      frame("t"); if (root.children.length !== 2 || !locked()) bad.push("T should go back to the loadout screen");
+      frame("t"); frame("Escape"); frame();
+      if (root.children.length || locked()) bad.push("Esc in the trees should close everything and free the player, " + root.children.length + " left");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+
   ["Altar loadout screen (phase 4): F opens it and locks the player; W/S pick a row, A/D change it (only built, owned powers; one power in one slot; the dodge slot), it is saved at once, and F or Esc close it and free the player", () => {
     const code0 = script("HUB_Area", "Hub interactions"), bad = [], saved = global.PIXI;
     // Blood pact (an active) and the Flash step (a dodge) are built. For this test Poison stab (a second active) counts as built too.

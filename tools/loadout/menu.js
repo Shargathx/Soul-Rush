@@ -46,7 +46,7 @@ function menuText(powers, loadout, ownedIds, row) {
     "", "Dodge (Space)", line(3, "Dodge", loadout.dodge),
     "", "Always on:  " + names("passive", true),
     "Owned, not ready yet:  " + [names("active", false), names("dodge", false), names("passive", false)].filter(function (s) { return s !== "none"; }).join(", ").replace(/^$/, "none"),
-    "", "W / S choose a row    A / D change it    F or Esc close"
+    "", "W / S choose a row    A / D change it    F or Esc close", "T  talent trees"
   ].join("\n");
 }
 
