@@ -216,6 +216,8 @@ Hub: spared bosses stay in the hub as figures (some may give a hint line about a
 
 ## The talent trees (decided 2026-11-24)
 
+**Built 2026-11-29 as a view** (`tools/loadout/tree.js`, `hubtree.js`): **T** on the altar's loadout screen shows both trees (Mercy left, Brand right), lit by the spare and kill counts, with a line about each talent. Tier VI (the choice nodes) is drawn locked and is not built.
+
 The two ladders become two talent trees, in the style of a World of Warcraft talent tree: the Brand tree in shadowy art, the Mercy tree in warm light, side by side on one hub interactable (the same altar that switches the loadout, or the glossary). One kill is one Brand point and one spare is one Mercy point, so a mixed run fills half of each tree. Some nodes are fixed (they simply unlock), some are choice nodes (pick one of several). Respeccing the choice nodes is free in the hub, so a choice is a preference and not a trap; the counts themselves are permanent.
 
 | Tier | Brand tree (kills) | Mercy tree (spares, above the HP band) |

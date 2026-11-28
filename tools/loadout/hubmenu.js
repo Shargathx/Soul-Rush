@@ -26,6 +26,7 @@ const openMenu = function () {
 };
 const closeMenu = function () {
   const m = st.menu;
+  closeTree();
   if (m) { for (const o of [m.panel, m.text]) { if (o.parent) o.parent.removeChild(o); if (o.destroy) o.destroy(); } }
   st.menu = null;
   pv.get("ControlsLocked").setBoolean(false);
@@ -33,11 +34,19 @@ const closeMenu = function () {
 if (st.menu) {
   const m = st.menu;
   const keyDown = function (keys) { return keys.some(function (k) { return input.wasKeyJustPressed(runtimeScene, k); }); };
+  const shown = runtimeScene.getObjects("Hub_Prompt"); if (shown.length) shown[0].hide(true);
+  // The talent trees: T opens them and T goes back; F or Esc close the whole screen from either.
+  if (m.tree) {
+    const dx = (keyDown(["d", "Right"]) ? 1 : 0) - (keyDown(["a", "Left"]) ? 1 : 0), dy = (keyDown(["s", "Down"]) ? 1 : 0) - (keyDown(["w", "Up"]) ? 1 : 0);
+    if (dx || dy) { m.tree.cursor = treeMove(m.tree.cursor, dx, dy); drawTree(); }
+    if (keyDown([KEY, "Return", "Escape"])) closeMenu(); else if (keyDown(["t"])) closeTree();
+    return;
+  }
+  if (keyDown(["t"])) { openTree(); return; }
   if (keyDown(["s", "Down"])) m.row = (m.row + 1) % 4;
   if (keyDown(["w", "Up"])) m.row = (m.row + 3) % 4;
   const dir = keyDown(["d", "Right"]) ? 1 : keyDown(["a", "Left"]) ? -1 : 0;
   if (dir) { progress.loadout = cycle(POWERS, progress.loadout || EMPTY_LOADOUT, ownedNow(), m.row, dir); gdjs.__soulRushDebugDodge = null; saveProgress(); }
   if (keyDown([KEY, "Return", "Escape"])) closeMenu(); else drawMenu();
-  const shown = runtimeScene.getObjects("Hub_Prompt"); if (shown.length) shown[0].hide(true);
   return;
 }

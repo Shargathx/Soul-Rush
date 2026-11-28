@@ -8,9 +8,11 @@ const crypto = require("crypto");
 const HUB = require("./hub.js");
 const PW = require("../powers/powers.js");
 const MENU = require("../loadout/menu.js");
+const TT = require("../loadout/tree.js");
 // The source of some functions as lines, to copy into a generated script (the line endings made plain first).
 const fnLines = fns => fns.flatMap(f => f.toString().split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).split(String.fromCharCode(10)));
 const menuSnippet = fs.readFileSync(path.join(__dirname, "..", "loadout", "hubmenu.js"), "utf8").split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).split(String.fromCharCode(10)).filter(l => l !== "");
+const treeSnippet = fs.readFileSync(path.join(__dirname, "..", "loadout", "hubtree.js"), "utf8").split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).split(String.fromCharCode(10)).filter(l => l !== "");
 const root = process.argv.slice(2).find(a => !a.startsWith("--")) || path.join(__dirname, "..", "..");
 const P = f => path.join(root, f);
 const load = f => JSON.parse(fs.readFileSync(P(f), "utf8"));
@@ -711,6 +713,11 @@ const interactJs = [
   "// The altar's loadout screen (tools/loadout): the power rules and text, then the screen itself.",
   "const POWERS = " + JSON.stringify(PW.POWERS) + ";",
   ...fnLines([PW.tidy, PW.equip, MENU.candidates, MENU.cycle, MENU.menuText]),
+  "// The talent trees (tools/loadout/tree.js: their rules; hubtree.js: the screen), opened with T from the loadout screen.",
+  "const TREE = " + JSON.stringify(TT.TREE) + ";",
+  "const TREE_TOP = 5;",
+  ...fnLines([TT.treeMove, TT.treeState, TT.treeInfo]),
+  ...treeSnippet,
   ...menuSnippet,
   "// Questions (the dummy's, the bench's): the player stands still while one is open, and it stays up until answered.",
   "const progressLine = function () {",
