@@ -143,6 +143,7 @@ cs.events.splice(cs.events.indexOf(hit) + 1, 0,
 const ZOOM_HIT = "Zoomies, the hit: the cat has passed through a boss that can be hurt (Player.ZoomiesFire): ZoomiesDamageMult times AttackDamage of HP, with a hit sound and a shake (no hit-stop).";
 const ZOOM_POSTURE = "Zoomies, the posture: a boss that is not on its knees gains ZoomiesPostureFrac of its posture bar, never to the maximum, so the cat cannot break it.";
 const ZOOM_CLEAR = "Zoomies: clear the request.";
+const ZOOM_STUN = "Zoomies, the stun: a boss that is not on its knees flinches (JustStaggered: what it was doing stops). The power's script cuts off what a flinch cannot.";
 const ZOOM_BLEED = "Zoomies, bleeding: while Player.BleedLeft runs, a boss that can be hurt and is not on its knees loses BleedDPS HP a second. It never takes the last point: bleeding cannot end a life.";
 const ZOOM_BLEED_TIME = "Zoomies, bleeding: its time runs out.";
 for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Zoomies")) cs.events.splice(i, 2);
@@ -154,6 +155,7 @@ cs.events.splice(cs.events.indexOf(hit) + 1, 0,
   L.comment(ZOOM_POSTURE), L.standard([flagged("ZoomiesFire"), ...hurtable()], [
     set("Enemy", "Posture", "=", "max(" + posture + ", min(" + posture + " + " + most + " * Player.Variable(ZoomiesPostureFrac), " + most + " - 1))"),
     L.act("ResetObjectTimer", ["Enemy", "\"PostureRegenTimer\""])], []),
+  L.comment(ZOOM_STUN), L.standard([flagged("ZoomiesFire"), ...hurtable()], [L.act("SetBooleanObjectVariable", ["Enemy", "JustStaggered", "True", ""])], []),
   L.comment(ZOOM_CLEAR), L.standard([flagged("ZoomiesFire")], [set("Player", "ZoomiesFire", "=", "0")], []),
   L.comment(ZOOM_BLEED), L.standard([L.cond("NumberObjectVariable", ["Player", "BleedLeft", ">", "0"]), ...hurtable()], [
     set("Enemy", "Health", "=", "max(Enemy.Variable(Health) - Player.Variable(BleedDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))")], []),
