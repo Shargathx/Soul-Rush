@@ -284,8 +284,8 @@ function catAI(k) {
   function tickHearts() { for (const h of hearts.slice()) { h.t += k.dt; h.g.y -= 60 * k.dt; h.g.x += h.dx * k.dt + Math.sin(h.t * 5 + h.ph) * 0.6; h.g.alpha = Math.max(0, 1 - h.t / 1.6); if (h.t > 1.6) { h.g.destroy(); hearts.splice(hearts.indexOf(h), 1); } } }
   function tidyUi() { showPrompt(false); for (const h of hearts.splice(0)) h.g.destroy(); if (prompt) { prompt.destroy(); prompt = null; } }
   function* angry() { showPrompt(false); k.facePlayer(); cry("hiss"); yield* k.play("aggress"); k.invuln(false); }
-  function* petting() {
-    showPrompt(false); k.setState("Petting");
+  // The scene both gentle endings share (the pet ending and the mercy): the knight steps up, kneels and strokes the cat, and the screen fades to black.
+  function* petScene() {
     const P = k.player(), pv = P.getVariables();
     for (const n of ["IsAttacking", "IsDeflecting", "IsRolling", "IsLunging", "AllowCombo"]) pv.get(n).setBoolean(false);
     pv.get("ControlsLocked").setBoolean(true); pv.get("Iframe").setBoolean(true);
@@ -293,8 +293,12 @@ function catAI(k) {
     const setAnim = n => { if (P.getAnimationName() !== n) { P.setAnimationName(n); P.setAnimationFrame(0); P.playAnimation(); } };
     // The cat is drawn IN FRONT of the knight from here on: his reaching arm is behind its body, which hides the rough parts.
     if (k.o.setZOrder && P.getZOrder) k.o.setZOrder(P.getZOrder() + 1);
-    // Step up to the cat (close: the reaching hand ends inside the cat's outline), then kneel.
-    let t = 0; while (Math.abs(k.px() - k.x) > 96 && t < 2) { yield; t += k.dt; setAnim("Player_Run"); P.setX(P.getX() + dir * 330 * k.dt); }
+    // Step to the cat (close: the reaching hand ends inside the cat's outline), then kneel. At a mercy he may be right on top of it, so he
+    // steps back as well as up; against a wall with no room on his side, he goes round to the other.
+    let side = dir; if (k.x - side * 96 < 40 || k.x - side * 96 > 1240) side = -side;
+    const spot = k.x - side * 96;
+    let t = 0; while (Math.abs(k.px() - spot) > 1 && t < 2) { yield; t += k.dt; setAnim("Player_Run"); const d = spot - k.px(); P.flipX(d < 0); P.setX(P.getX() + Math.sign(d) * Math.min(Math.abs(d), 330 * k.dt)); }
+    P.flipX(side < 0); k.face(-side);
     setAnim("Player_Pet");
     // He kneels (3 frames, then holds) while the cat lies down in front of him; only then does the arm come out.
     t = 0; let f = 0, ft = 0; const lie = k.CFG.anims.rest_in.n;
@@ -306,6 +310,18 @@ function catAI(k) {
     let fade = 0, overlay = null;
     if (typeof PIXI !== "undefined" && layer()) { overlay = new PIXI.Graphics(); overlay.beginFill(0x000000, 1); overlay.drawRect(-100, -100, 1500, 900); overlay.endFill(); overlay.zIndex = 2000000; overlay.alpha = 0; layer().addChild(overlay); }
     while (fade < 1.2) { yield; fade += k.dt; tickHearts(); if (overlay) overlay.alpha = Math.min(1, fade / 1.2); }
+  }
+  // Mercy (hold E at the last kneel, tools/mercy): the same scene. Combat_Shared has already saved Cat_Fight_Spared; the cat is then removed
+  // behind the black, and the victory event takes the fight back to the hub.
+  function* spared() {
+    k.invuln(true); k.clearShots(); for (const m of mounds.splice(0)) k.dropFx(m); k.o.hide(false);
+    yield* petScene();
+    tidyUi(); k.finish();
+    while (true) yield;
+  }
+  function* petting() {
+    showPrompt(false); k.setState("Petting");
+    yield* petScene();
     const g = k.scene.getGame().getVariables(), bb = g.get("BossesBeaten");
     bb.getChild("Cat_Fight").setBoolean(true); bb.getChild("Cat_Friend").setBoolean(true); g.get("JustBeaten").setString("Cat_Fight");
     tidyUi();
@@ -361,7 +377,7 @@ function catAI(k) {
   // Every move by name, for the debug keys and the tests (kit.force).
   const moves = { swipeA: () => swipes("A"), swipeB: hindKick, swipeC: () => swipes("C"), pounce: () => pounce(phase() === 3 ? 2 : 1), zoom: zoomies, burrow, flurry, maul, hiss: hissFeint, dodge, stagger, lifeLost };
   return {
-    director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves, peaceful: () => !provokedYet,
+    director, idle, died, lifeLost, stunned, recover, stagger, dodge, spared, moves, peaceful: () => !provokedYet,
     canStagger: s => ["Neutral", "Stalk", "Swipe", "Hiss"].indexOf(s) >= 0,
     cleanup() { for (const m of mounds.splice(0)) k.dropFx(m); k.o.hide(false); k.o.setOpacity && k.o.setOpacity(255); tidyUi(); },
     tick() { if (k.state === "Befriend") { showPrompt(k.dist() <= 260 && !provokedYet && promptReady()); } tickHearts(); },

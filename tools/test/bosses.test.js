@@ -547,7 +547,7 @@ function mercyRun(sceneName, bossName, kitSheet, setup) {
   const saved = global.PIXI;
   global.PIXI = {
     Container: function () { this.addChild = () => {}; this.destroy = () => {}; this.x = 0; this.y = 0; },
-    Graphics: function () { for (const m of ["clear", "beginFill", "endFill", "drawRoundedRect", "drawCircle", "lineStyle", "arc"]) this[m] = () => this; },
+    Graphics: function () { for (const m of ["clear", "beginFill", "endFill", "drawRoundedRect", "drawCircle", "drawPolygon", "drawRect", "lineStyle", "arc"]) this[m] = () => this; this.destroy = () => {}; },
     Text: function (t) { let v = t; Object.defineProperty(this, "text", { get: () => v, set: x => { v = x; hist.push(x); } }); this.anchor = { set() {} }; texts.push(this); }
   };
   const gd = { registerRuntimeScenePostEventsCallback: f => { cb = f; }, evtTools: { input: { isKeyPressed: (s, k) => held && k === "e", wasKeyJustPressed: (s, k) => jp === k } } };
@@ -576,7 +576,7 @@ tests.push(["Mercy (Samurai): choosing the deathblow gives the death kneel its o
   return bad;
 }]);
 
-for (const [label, scene, boss, kit] of [["Bladekeeper", "Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss"], ["Samurai", "Samurai_Fight", "Samurai_NPC", null], ["Gunslinger", "Gunslinger", "Gunslinger_NPC", null], ["Leaf Ranger", "Leaf_Ranger_Fight", "Leaf_Ranger", null]]) {
+for (const [label, scene, boss, kit] of [["Bladekeeper", "Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss"], ["Samurai", "Samurai_Fight", "Samurai_NPC", null], ["Gunslinger", "Gunslinger", "Gunslinger_NPC", null], ["Leaf Ranger", "Leaf_Ranger_Fight", "Leaf_Ranger", null], ["Cat", "Cat_Fight", "Cat", "Cat_Boss"]]) {
   tests.push(["Mercy (" + label + "): holding E for a second at the last kneel, in range, spares the boss; it is not hurt and leaves, which ends the fight; E does nothing on an earlier life, out of range, or when only tapped", () => {
     const bad = [];
     // Not allowed: an earlier life, out of range, not kneeling, a tap.
@@ -620,6 +620,24 @@ for (const [label, scene, boss, kit] of [["Bladekeeper", "Bladekeeper_Fight", "B
   }]);
 }
 
+tests.push(["Mercy (Cat): the same scene as the pet ending: the knight steps to 96 px of it (stepping back if he is on top of it, and not into a wall), kneels and strokes it, it is not hurt, and it is not counted as a friend", () => {
+  const bad = [];
+  for (const [why, catX, playerX] of [["on top of it", 600, 610], ["from the edge of deathblow range", 600, 710], ["against the left wall", 110, 112]]) {
+    const r = mercyRun("Cat_Fight", "Cat", "Cat_Boss", (bv, p, boss) => { kneelLast(bv, p); boss.x = catX; p.x = playerX; });
+    try {
+      for (let i = 0; i < 70; i++) r.frame(true);
+      let gap = null;
+      for (let i = 0; i < 60 * 20 && !r.boss.deleted; i++) { r.frame(false); if (r.player.anim === "Player_PetStroke") gap = Math.abs(r.player.getCenterXInScene() - r.boss.x); }
+      if (!r.player.animLog.has("Player_Pet") || !r.player.animLog.has("Player_PetStroke")) bad.push(why + ": he should kneel and stroke the cat");
+      if (gap === null || Math.abs(gap - 96) > 6) bad.push(why + ": he should pet from 96 px, was " + gap);
+      if (r.player.getCenterXInScene() < 0 || r.player.getCenterXInScene() > 1280) bad.push(why + ": he left the arena");
+      if (!r.boss.deleted) bad.push(why + ": the cat is removed after the scene, so the victory fade can run");
+      if (r.sc.globals.get("BossesBeaten").getChild("Cat_Friend").v === true) bad.push(why + ": a mercy is not the pet ending");
+    } finally { r.restore(); }
+  }
+  return bad;
+}]);
+
 tests.push(["Mercy camera: it does not jump when the boss's hitbox jumps (his petal frames are another size), and the player's own move is followed smoothly", () => {
   const bad = [], r = mercyRun("Samurai_Fight", "Samurai_NPC", null, kneelLast);
   try {
@@ -652,7 +670,7 @@ tests.push(["Mercy camera (the hub gates' logic): the zoomed view never shows pa
   return bad;
 }]);
 
-for (const [label, scene, boss, kit] of [["Bladekeeper", "Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss"], ["Samurai", "Samurai_Fight", "Samurai_NPC", null], ["Gunslinger", "Gunslinger", "Gunslinger_NPC", null], ["Leaf Ranger", "Leaf_Ranger_Fight", "Leaf_Ranger", null]]) {
+for (const [label, scene, boss, kit] of [["Bladekeeper", "Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss"], ["Samurai", "Samurai_Fight", "Samurai_NPC", null], ["Gunslinger", "Gunslinger", "Gunslinger_NPC", null], ["Leaf Ranger", "Leaf_Ranger_Fight", "Leaf_Ranger", null], ["Cat", "Cat_Fight", "Cat", "Cat_Boss"]]) {
   tests.push(["Mercy debug key M (" + label + "): at once, from any state (full lives, not kneeling, far away), it spares the boss and the farewell ends the fight; nothing happens without the key", () => {
     const bad = [];
     let r = mercyRun(scene, boss, kit, (bv, p) => { p.x = 200; });                     // far away, full lives, not kneeling
