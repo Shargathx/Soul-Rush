@@ -131,7 +131,7 @@
     { name: "the rug", x: HEARTH + 20, y: FLOOR - 4, anim: "idle", flip: true, z: 1051 }
   ] };
 
-  // The hall's other cats, scenery only (tools/hub/strays.runtime.js). Six coats (assets/hub_cats/cat1 to cat6, 50 px frames, drawn facing right, feet at
+  // The hall's other cats, scenery only (tools/hub/strays.runtime.js), there only once the Cat has been spared or befriended, like CAT's. Six coats (assets/hub_cats/cat1 to cat6, 50 px frames, drawn facing right, feet at
   // [25, 32]); each time the hub loads a few are picked, with no coat twice: gate.count of them on gate.spots by the cat tree, and roam.count (least, most)
   // wandering the floor between the two staircases, right of the tree. Spots: x, y is where the feet go; poses: what it may do there ("stand", "sit",
   // "lie"); narrow: no stretching or sleeping flat. The spots keep clear of the befriended Cat's perch on the tree (CAT).
@@ -149,7 +149,20 @@
       { name: "the low stair", x: 160, y: 608, z: 1160, poses: ["sit", "lie"], narrow: true },
       { name: "the middle stair", x: 96, y: 544, z: 1160, poses: ["sit", "lie"], narrow: true }
     ] },
-    roam: { count: [1, 2], range: [660, 4200], y: FLOOR, z: 1160, apart: 700 },
+    // The wanderers. spots: furniture they rest on (x, y: the feet; z: just behind the piece, as for CAT's). They start on one with the chance onSpot, and
+    // from the floor head for a free one within `near` px with the chance `visit` each time they choose what to do; they stay `stay` s (least, most), then
+    // hop down. A spot the befriended Cat (or the other wanderer) is on is not free. `hop`: the jump's seconds and how high it arcs.
+    roam: { count: [1, 2], range: [660, 4200], y: FLOOR, z: 1160, apart: 700, onSpot: 0.4, visit: 0.2, near: 900, stay: [25, 70], hop: { time: 0.45, height: 34 },
+      spots: [
+        { name: "the first pew, left end", x: PEWS[0] - 40, y: FLOOR - 44, z: 122 },
+        { name: "the first pew, right end", x: PEWS[0] + 44, y: FLOOR - 44, z: 122 },
+        { name: "the far pew, left end", x: PEWS[1] - 40, y: FLOOR - 44, z: 122 },
+        { name: "the far pew, right end", x: PEWS[1] + 44, y: FLOOR - 44, z: 122 },
+        { name: "the bench", x: BENCH + 4, y: FLOOR - 24, z: 123 },
+        { name: "the lectern", x: LECTERN, y: FLOOR - 54, z: 125, narrow: true },
+        { name: "the plinth", x: BOW_PLINTH, y: FLOOR - 60, z: 130, narrow: true },
+        { name: "the rug", x: HEARTH + 20, y: FLOOR - 4, z: 1051 }
+      ].map(s => Object.assign(s, { poses: ["sit", "lie"] })) },
     speed: { walk: 55, run: 210 },
     change: { stand: 0.22, sit: 0.4, lie: 0.3 }, // How likely the next thing is a change of pose.
     meow: { files: [1, 2, 3, 4].map(k => "assets/Sfx/cat/meow_" + k + ".wav"), volume: 24, hear: 520 }
