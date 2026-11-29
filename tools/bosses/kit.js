@@ -28,7 +28,11 @@ function makeKit(scene, CFG, defineAI) {
   k.setFlag = (n, b) => V.get(n).setBoolean(b);
   k.str = n => V.get(n).getAsString();
   k.player = () => one("Player");
-  k.px = () => { const p = one("Player"); return p ? p.getCenterXInScene() : k.x; };
+  // WHERE THE BOSS BELIEVES HE IS. px() (and dist(), dirToPlayer(), facePlayer()) is the AIM: his Decoy while the boss is fooled by one (k.lure, below),
+  // else the player. Anything that really touches him (a grab, his blood, a trap he steps on, a swing of his it may dodge) must use realX() / realDist().
+  k.realX = () => { const p = one("Player"); return p ? p.getCenterXInScene() : k.x; };
+  k.realDist = () => Math.abs(k.realX() - k.x);
+  k.px = () => (k.lure ? k.lure.d.x : k.realX());
   k.pv = n => { const p = one("Player"); return p ? p.getVariables().get(n) : null; };
   k.pflag = n => { const v = k.pv(n); return !!v && v.getAsBoolean(); };
   Object.defineProperty(k, "x", { get: () => o.getX(), set: x => o.setX(Math.max(CFG.minX, Math.min(CFG.maxX, x))) });
@@ -193,6 +197,28 @@ function makeKit(scene, CFG, defineAI) {
     k.air = false; if (k.y !== CFG.ground) k.y = CFG.ground;
     k.script = gen; if (state) k.setState(state);
   };
+  // ---- Decoy (tools/powers/runtime.js writes scene.__decoy = { x, left, hit }) ------------------------------------------
+  // A new decoy lures a boss that is fighting. It lasts until the decoy's time is up; once an attack has struck it, the boss still believes in that spot
+  // until the move it was making ends (FOOLED_MOST s at most), and then stands open for FOOLED_REST s. It is not stunned.
+  const UNLURABLE = ["Intro", "Befriend", "Curious", "Petting", "Dead", "Spared", "Idle", "Stunned", "LifeLost"], FOOLED_MOST = 1.5, FOOLED_REST = 0.9;
+  k.lure = null;
+  k.fool = () => { if (k.lure) k.lure.d.hit = true; };     // for a strike with no hitbox (the Cat's grab)
+  function lureStep() {
+    const d = scene.__decoy;
+    if (d && d !== k.lureSeen) { k.lureSeen = d; if (!d.hit && d.left > 0 && UNLURABLE.indexOf(k.state) < 0) { k.lure = { d: d, after: 0 }; k.owed = false; } }
+    if (!k.lure) return;
+    if (UNLURABLE.indexOf(k.state) >= 0) { k.lure = null; k.owed = false; return; }
+    if (k.lure.d.hit) { k.owed = true; k.lure.after += k.dt; if (k.lure.after >= FOOLED_MOST) k.lure = null; }
+    else if (k.lure.d.left <= 0) k.lure = null;
+  }
+  // Does anything of the boss's reach the decoy this frame? His body there: 22 px to each side, 100 px up from the floor.
+  function lureStruck() {
+    if (!k.lure || k.lure.d.hit) return;
+    const l = k.lure.d.x - 22, r = k.lure.d.x + 22, t = CFG.ground - 100, b = CFG.ground;
+    for (const h of k.hits) { const x = h.o.getX(), y = h.o.getY(); if (x < r && x + h.w > l && y < b && y + h.h > t) { k.fool(); return; } }
+    for (const s of k.shots) { const x = s.o.getX(), y = s.o.getY(); if (!s.landed && x > l - 12 && x < r + 12 && y > t - 12 && y < b + 12) { k.fool(); return; } }
+  }
+
   // Start one of the boss's moves now (debug keys, tests): it replaces whatever is running, and the director takes over after.
   k.force = function (name) {
     const m = AI.moves && AI.moves[name]; if (!m) return false;
@@ -255,11 +281,15 @@ function makeKit(scene, CFG, defineAI) {
     }
     // A kneeling boss during a hold can't be hurt by plain hits: only the deathblow (which sets HP directly) ends it.
     if ((k.num("DeathHold") === 1 || k.num("LifeHold") === 1) && k.flag("IsPostureBroken")) k.invuln(true);
+    lureStep();
     // Run the move.
     if (k.state !== "Dead" || k.script) {
       if (!k.script) k.script = k.state === "Idle" ? AI.idle() : AI.director();
       const r = k.script.next();
-      if (r.done) k.script = null;
+      if (r.done) {
+        k.script = null;
+        if (k.owed && UNLURABLE.indexOf(k.state) < 0) { k.owed = false; k.lure = null; k.script = (function* () { yield* k.idleFor(FOOLED_REST); })(); }   // the opening after a wasted attack
+      }
     }
     o.__strikeIn = k.strikeAt !== undefined && k.strikeAt >= k.t - 0.03 ? Math.max(0, k.strikeAt - k.t) : -1;
     // Hitboxes: follow the boss, expire.
@@ -276,6 +306,7 @@ function makeKit(scene, CFG, defineAI) {
       if (hitIt || out) { p.deleteFromScene(scene); k.shots.splice(k.shots.indexOf(r), 1); continue; }
       if (r.floor !== undefined && p.getY() >= r.floor) { p.setY(r.floor); if (r.onLand) r.onLand(r); r.landed = r.landLife || 0.4; r.vx = r.vy = 0; p.getVariables().get("HasHit").setBoolean(true); }
     }
+    lureStruck();
     k.tickFx();
     if (AI.tick) AI.tick();
     // The enemy bars stay with him: Combat_Shared's fight UI lays them out; only their visibility is decided here.
