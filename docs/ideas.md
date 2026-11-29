@@ -17,7 +17,7 @@ The Curse, Brand and Mercy design (the HP budget, the powers, the loadout, the t
 
 ## The Cat's pounce is a grab attack (the user's idea, 2026-11-25; built 2026-11-29)
 
-**Built** in `tools/bosses/cat.js` (the user's choices: it pins and mauls, 26 damage, a true grab for both pounces of the last life). The text below is the idea as it was first noted.
+**Built** in `tools/bosses/cat.js` (it pins and mauls, a true grab in the second and third life; the first life keeps the plain pounce; its numbers are in `docs/balance.md`). The text below is the idea as it was first noted.
 
 The pounce should seize the player like the Samurai's grab does (a roll or dash still avoids it; the Roll deflect passive's perfect-window sword block should stop it too, as it does for his grab), instead of being a plain landing hit. To work out when it is built: what the Cat does with a caught player (a bite or a pin, a short held pose like the Samurai's back stab), how much damage, and the whiff punish window. The Samurai's grab events in `externalEvents/samurai_boss.json` (GrabReach, GrabHold, GrabWhiff) are the model; the Cat is generated from `tools/bosses/cat.js`.
 
