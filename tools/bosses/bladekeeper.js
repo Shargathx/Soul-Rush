@@ -225,7 +225,7 @@ function bladekeeperAI(k) {
         if (t.t >= k.num("TrapArm") && (Math.abs(k.realX() - t.x1) < 95 || t.t >= k.num("TrapLife"))) {
           t.mode = "boom"; t.t = 0; o.hide(false); o.setAnimationName("Detonate"); o.setAnimationFrame(0);
           k.sfx("assets/Sfx/stab_flesh_01.wav", 55);
-          k.hitbox({ dmg: dmg("TrapDamage"), dx: 0, w: 250, dy: -125, h: 125, life: 0.25, follow: false, x: t.x1 - 125, directional: 0 });
+          k.hitbox({ thrown: true, dmg: dmg("TrapDamage"), dx: 0, w: 250, dy: -125, h: 125, life: 0.25, follow: false, x: t.x1 - 125, directional: 0 });
         }
       } else if (t.mode === "boom") {
         t.t += k.dt; o.setAnimationFrame(Math.min(4, Math.floor(t.t / 0.06)));
