@@ -37088,7 +37088,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 52,
+                      "y": 56
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37124,7 +37130,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 51,
+                      "y": 55
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37160,7 +37172,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 52,
+                      "y": 60
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37196,7 +37214,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 50,
+                      "y": 60
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37232,7 +37256,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 47,
+                      "y": 65
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37268,7 +37298,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 45,
+                      "y": 68
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37304,7 +37340,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 45,
+                      "y": 68
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37340,7 +37382,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 45,
+                      "y": 71
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37376,7 +37424,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death9.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 44,
+                      "y": 73
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37412,7 +37466,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death10.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 44,
+                      "y": 73
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
