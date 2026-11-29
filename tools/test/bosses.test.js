@@ -533,6 +533,8 @@ tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown rea
     const x = make(opt); x.frame(); x.dodge(); if (x.made() !== 0) bad.push(label + ": no afterimage");
   }
   const b = make({ scene: "Bladekeeper_Fight", boss: "Bladekeeper" }); b.frame(); b.dodge(); if (b.made() !== 1) bad.push("the Bladekeeper can be fooled too");
+  const lr = make({ scene: "Leaf_Ranger_Fight", boss: "Leaf_Ranger" }); lr.frame(); lr.dodge(); if (lr.made() !== 1) bad.push("the Leaf Ranger can be fooled too");
+  for (const state of ["Overgrowth", "PerchStun", "Rally"]) { const x = make({ scene: "Leaf_Ranger_Fight", boss: "Leaf_Ranger", state }); x.frame(); x.dodge(); if (x.made() !== 0) bad.push("the Ranger in " + state + ": no afterimage"); }
   // R does nothing and spends nothing.
   r = make(); r.frame(); r.frame("r"); r.dodge(); if (r.made() !== 1) bad.push("pressing R with Decoy selected must not spend its cooldown");
   global.PIXI = saved;
@@ -593,6 +595,53 @@ tests.push(["Decoy fools the Bladekeeper: her combo, throw, dive and garden go f
     if (before.some(h => h.l <= 1150 && h.r >= 1150) && move !== "roll" && move !== "air") bad.push(move + ": a hit landed on the player's spot");
   }
   return bad;
+}]);
+
+tests.push(["Decoy fools the Leaf Ranger: Player.SeenX points at the afterimage while he is fooled (not in his intermissions); an arrow, a hitbox or the rising bramble that reaches it strikes it (a spent one does not); he believes in the spot until he is back in Neutral (1.5 s at most), then stands open 0.9 s as Fooled and carries on; anything else taking over ends that; his aiming events read SeenX and only what touches the player reads him", () => {
+  const bad = [], { Scene } = require("./sim"), sc0 = load().scenes.find(x => x.name === "Leaf_Ranger_Fight"), sheet = load().sheets.find(x => x.name === "Leaf_Ranger_Boss");
+  const at = sheet.events.findIndex(e => e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("tools/powers/rangerlure.js"));
+  if (at < 0) return ["the Ranger sheet needs the lure script (node tools/powers/build.js)"];
+  if (/SeenX|Player.CenterX/.test(JSON.stringify(sheet.events.slice(0, at).filter(e => e.type !== "BuiltinCommonInstructions::Comment")))) bad.push("the lure script must run before any event that reads where the player is");
+  const fn = new Function("runtimeScene", "gdjs", codeOf(sheet.events[at]));
+  const make = state => {
+    const sc = new Scene(sc0, "Leaf_Ranger_Fight"), player = sc.spawn("Player", 1000, 481), ranger = sc.spawn("Leaf_Ranger", 600, 600);
+    ranger.vars.get("AIState").setString(state || "Neutral");
+    const r = { sc, player, ranger, seen: () => player.vars.get("SeenX").getAsNumber(), state: () => ranger.vars.get("AIState").getAsString(), set: x => ranger.vars.get("AIState").setString(x),
+      frame: n => { for (let i = 0; i < (n || 1); i++) { sc.time += 1 / 60; if (sc.__decoy) sc.__decoy.left -= 1 / 60; fn(sc, {}); } },
+      decoy: (x, left) => (sc.__decoy = { x: x, left: left || 2, hit: false }),
+      thing: (name, x, y, w, h) => { const o = sc.spawn(name, x, y); o.w = w || 40; o.h = h || 40; o.setWidth(o.w); return o; } };
+    return r;
+  };
+  let r = make(); r.frame(); if (r.seen() !== 1000) bad.push("without a decoy SeenX is the player (1000), got " + r.seen());
+  const d = r.decoy(300); r.frame(); if (r.seen() !== 300) bad.push("fooled: SeenX should be the decoy's 300, got " + r.seen());
+  r.player.x = 1100; r.frame(); if (r.seen() !== 300) bad.push("it stays on the decoy while the player moves");
+  r.frame(60 * 2); if (r.seen() !== 1100 || r.state() !== "Neutral") bad.push("unstruck and out of time: back to the player, no opening, got " + r.seen() + " " + r.state());
+  for (const state of ["Intro", "Overgrowth", "PerchStun"]) { const x = make(state); x.decoy(300); x.frame(); if (x.seen() !== 1000) bad.push("in " + state + " he is not fooled"); }
+  // Struck: by an arrow at the afterimage; not by one far off or already spent.
+  const feet = 481 + 80;
+  for (const [label, name, x, spent, want] of [["an arrow through it", "Ranger_Arrow", 285, false, true], ["a hitbox on it", "Ranger_Hitbox", 290, false, true], ["the rising bramble", "Ranger_Bramble", 280, false, true], ["an arrow far away", "Ranger_Arrow", 700, false, false], ["a spent arrow", "Ranger_Arrow", 285, true, false]]) {
+    const q = make("Shot"), dd = q.decoy(300); q.frame();
+    const o = q.thing(name, x, feet - 60); if (spent) o.vars.get("HasHit").setBoolean(true); if (name === "Ranger_Bramble") { o.getAnimationFrame = () => 4; }
+    q.frame(); if (dd.hit !== want) bad.push(label + (want ? " should strike the decoy" : " must not strike it"));
+  }
+  // The opening.
+  r = make("Shot"); let dd = r.decoy(300); r.frame(); dd.hit = true; r.frame(20);
+  if (r.seen() !== 300 || r.state() !== "Shot") bad.push("struck mid-attack: he still believes in the spot and finishes it");
+  r.set("Neutral"); r.frame(); if (r.state() !== "Fooled" || r.seen() !== 1000 || r.ranger.anim !== "Ranger_idle") bad.push("back in Neutral after a wasted attack he stands open (Fooled, idle), got " + r.state() + " " + r.ranger.anim);
+  r.frame(45); if (r.state() !== "Fooled") bad.push("the opening lasts about 0.9 s, over after " + "0.75");
+  r.frame(15); if (r.state() !== "Neutral") bad.push("after the opening he carries on, is " + r.state());
+  r = make("Beam"); dd = r.decoy(300); r.frame(); dd.hit = true; r.frame(100); if (r.seen() !== 1000) bad.push("1.5 s after the strike he looks at the player again even mid-attack");
+  r = make("Shot"); dd = r.decoy(300); r.frame(); dd.hit = true; r.set("Neutral"); r.frame(5); r.set("Stagger"); r.frame(90); if (r.state() !== "Stagger") bad.push("something taking over must not be overridden by the end of the opening, is " + r.state());
+  // The events: who reads the real player.
+  const real = ["It hit: an entangle arrow", "It hit: a poison arrow", "Thorn wall trap", "Debug, page 2, Numpad 6"]; let aimed = 0;
+  (function check(list) { let note = ""; for (const e of list) { if (e.type === "BuiltinCommonInstructions::Comment") { note = String(e.comment); continue; }
+    const own = JSON.stringify([e.conditions, e.actions]); if (own.includes("Player.Variable(SeenX)")) aimed++;
+    if (own.includes("Player.CenterX()") && !real.some(x => note.startsWith(x))) bad.push("an aiming event still reads the real player: " + note.slice(0, 80));
+    if (own.includes("SeenX") && real.some(x => note.startsWith(x))) bad.push("a contact event reads SeenX: " + note.slice(0, 80));
+    if (own.includes('\\"Fooled\\"')) bad.push("no event may act in the Fooled state");
+    if (e.events) check(e.events); } })(sheet.events);
+  if (aimed < 60) bad.push("expected the Ranger's aiming to read SeenX, only " + aimed + " events do");
+  return [...new Set(bad)].slice(0, 8);
 }]);
 
 tests.push(["Cat pounce grab: no hitbox (a deflect does nothing); a standing player is pinned on his back, locked, and clawed twice for GrabDamage (18) that can be rallied back, then bleeds at once for 20 that cannot, with blood; the cat is untouchable meanwhile, then hops off and he is free and idle again", () => {
