@@ -323,6 +323,33 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       g.visible = on || st.spores.length > 0;
     }
   }
+  // The padlock: while Player.StabPoison lasts the boss's posture cannot recover, and a green lock just right of his posture bar says so. It snaps shut as it
+  // appears, and it follows the bar's place, fade and hiding (the fight UI script moves and fades the bar).
+  {
+    const bar = (runtimeScene.getObjects("Enemy_Posture_Bar") || [])[0], on = pn("StabPoison") > 0 && !!bar;
+    if (on && !st.lock && typeof PIXI !== "undefined" && PIXI.Graphics) {
+      try { const g = new PIXI.Graphics(); g.zIndex = 800000; runtimeScene.getLayer(bar.getLayer()).getRenderer().getRendererObject().addChild(g); st.lock = { gfx: g, age: 0 }; } catch (e) { st.lock = null; }
+    }
+    if (st.lock && !on) { if (st.lock.gfx.destroy) st.lock.gfx.destroy(); st.lock = null; }
+    if (st.lock) {
+      const q = st.lock, g = q.gfx; q.age += dt;
+      const alpha = (bar.getOpacity ? bar.getOpacity() / 255 : 1) * Math.min(1, pn("StabPoison") / 0.25);
+      const SNAP = 0.16, shut = Math.min(1, q.age / SNAP), size = 1 + 0.5 * Math.max(0, 1 - Math.max(0, q.age - SNAP) / 0.2) * shut;   // It pops as it shuts, then settles.
+      const x = bar.getX() + bar.getWidth() + 15, y = bar.getY() + bar.getHeight() / 2, w = 16 * size, h = 12 * size, top = y - 2 * size;
+      const arc = top - (4 + 5 * (1 - shut)) * size, r = 5 * size;                                                                    // The shackle drops closed.
+      g.clear(); g.visible = !(bar.isHidden && bar.isHidden()) && alpha > 0.02 && !runtimeScene.__hideBars;
+      for (const [width, col] of [[5.5, 0x000000], [2.5, 0xc8ff9c]]) {
+        g.lineStyle(width * size, col, alpha); g.moveTo(x - r, top); g.lineTo(x - r, arc);
+        for (let i = 1; i <= 8; i++) { const t = Math.PI * (1 - i / 8); g.lineTo(x + Math.cos(t) * r, arc - Math.sin(t) * r); }
+        g.lineTo(x + r, top - 5 * size * (1 - shut));
+      }
+      g.lineStyle(0);
+      g.beginFill(0x000000, alpha); g.drawRect(x - w / 2 - 1.5, top - 1.5, w + 3, h + 3); g.endFill();
+      g.beginFill(0x4fae3e, alpha); g.drawRect(x - w / 2, top, w, h); g.endFill();
+      g.beginFill(0xa6ec7c, alpha); g.drawRect(x - w / 2, top, w, 2.5 * size); g.endFill();
+      g.beginFill(0x10240c, alpha); g.drawCircle(x, top + 5.5 * size, 2.2 * size); g.drawRect(x - size, top + 5.5 * size, 2 * size, 4 * size); g.endFill();
+    }
+  }
   // Zoomies' sequence (see its entry above). The cat's frames are stepped by hand. THE ENTRANCE: embers spiral in to a spot behind him over a darkening ring
   // (GATHER s), it bursts (a flash, a pillar of light, rays and rings) and the cat POPS out of it, over-sized then settling, and bows. In the sprint it
   // leaves streaks behind. THE HIT: a short stun, the boss flinches (an event) and what a flinch cannot stop is cut off (as a timed Pistol parry does),
