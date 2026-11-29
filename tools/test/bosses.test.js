@@ -191,6 +191,73 @@ tests.push(["The Cat's hidden ending: it hisses and walks over; if the player ne
   return bad;
 }]);
 
+tests.push(["hub strays: each load draws 2 cats about the cat tree and 1 or 2 wandering cats, no coat twice, in different places from load to load; the gate cats stay put, the wanderers keep to the floor between the staircases; poses change only through the laying frames; every animation gets used; a meow is only heard near the player; no other scene has them", () => {
+  const bad = [], { Scene } = require("./sim"), HUB = require("../hub/hub.js"), CFG = HUB.strays;
+  const hub = load().scenes.find(s => s.name === "HUB_Area");
+  let code = null; walk(hub.events, e => { const c = codeOf(e); if (e.type === "BuiltinCommonInstructions::JsCode" && c.includes("tools/hub/strays.runtime.js")) code = c; });
+  if (!code) return ["the hub has no strays script (node tools/hub/build.js)"];
+  for (const coat of CFG.coats) {
+    const obj = hub.objects.find(o => o.name === "Hub_Stray_" + coat);
+    if (!obj) return ["no Hub_Stray_" + coat + " object"];
+    for (const [n, a] of Object.entries(CFG.anims)) {
+      const have = obj.animations.find(x => x.name === n);
+      if (!have || have.directions[0].sprites.length !== a.frames) bad.push("coat " + coat + ": " + n + " should have " + a.frames + " frames");
+      else for (const sp of have.directions[0].sprites) if (!exists(sp.image)) bad.push(sp.image + " is missing");
+    }
+  }
+  for (const other of load().scenes) if (other.name !== "HUB_Area" && (other.objects || []).some(o => /^Hub_Stray/.test(o.name))) bad.push(other.name + " has the hub's cats");
+  const fn = new Function("runtimeScene", "gdjs", code), saved = Math.random;
+  let seed = 7; Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  try {
+    const open = playerX => { const sc = new Scene(hub, "HUB_Area"); if (playerX !== undefined) sc.spawn("Player", playerX, 481); fn(sc, {}); return sc; };
+    const coatsSeen = new Set(), spotsSeen = new Set(), counts = new Set(), starts = new Set();
+    for (let i = 0; i < 200; i++) {
+      const cats = open().__strays.cats, gate = cats.filter(c => c.kind === "gate"), roam = cats.filter(c => c.kind === "roam");
+      counts.add(roam.length);
+      if (gate.length !== 2 || roam.length < 1 || roam.length > 2) { bad.push("a load has " + gate.length + " gate cats and " + roam.length + " wanderers"); break; }
+      if (new Set(cats.map(c => c.coat)).size !== cats.length) { bad.push("two cats with one coat"); break; }
+      if (gate[0].spot.name === gate[1].spot.name) { bad.push("two cats on one spot"); break; }
+      if (roam.length === 2 && Math.abs(roam[0].x - roam[1].x) < 500) bad.push("the two wanderers start " + Math.round(Math.abs(roam[0].x - roam[1].x)) + " px apart");
+      for (const c of cats) coatsSeen.add(c.coat); for (const c of gate) spotsSeen.add(c.spot.name); for (const c of roam) starts.add(Math.round(c.x / 400));
+    }
+    if (counts.size !== 2) bad.push("loads should have sometimes 1 and sometimes 2 wanderers");
+    if (coatsSeen.size !== 6) bad.push("all six coats should turn up, saw " + coatsSeen.size);
+    if (spotsSeen.size !== CFG.gate.spots.length) bad.push("every gate spot should get used, saw " + [...spotsSeen].join(", "));
+    if (starts.size < 6) bad.push("the wanderers should start all over the hall");
+    // A long stay, a few times over.
+    const used = new Set(), group = a => (["idle", "walk", "run", "meow", "stretch"].includes(a) ? "stand" : ["sit", "lick_sit", "itch"].includes(a) ? "sit" : a === "laying" ? null : "lie");
+    let walked = 0;
+    for (let round = 0; round < 6; round++) {
+      const sc = open(), cats = sc.__strays.cats, was = cats.map(c => ({ x: c.x, y: c.y, anim: c.anim }));
+      for (let i = 0; i < 60 * 60 * 6 && bad.length < 6; i++) {
+        sc.time += 1 / 60; fn(sc, {});
+        cats.forEach((c, k) => {
+          used.add(c.anim);
+          if (c.kind === "gate" && (c.x !== was[k].x || c.y !== was[k].y)) bad.push("a gate cat left its spot (" + c.spot.name + ")");
+          if (c.kind === "gate" && group(c.anim) && !c.spot.poses.includes(group(c.anim))) bad.push(c.spot.name + " has no room for " + c.anim);
+          if (c.kind === "gate" && c.spot.narrow && (c.anim === "flat" || c.anim === "stretch")) bad.push(c.spot.name + " is too narrow for " + c.anim);
+          if (c.kind === "roam") { if (c.x < CFG.roam.range[0] - 0.5 || c.x > CFG.roam.range[1] + 0.5 || c.y !== 657) bad.push("a wanderer left the floor: " + Math.round(c.x) + ", " + c.y); walked = Math.max(walked, Math.abs(c.x - was[k].x)); }
+          if (Math.abs(c.x - was[k].x) > 1 && c.kind === "roam" && !["walk", "run"].includes(c.anim) && Math.abs(c.o.x - c.x) > 5) bad.push("it slid while " + c.anim);
+          const a = group(was[k].anim), b = group(c.anim);
+          if (a && b && a !== b) bad.push("it jumped from " + was[k].anim + " to " + c.anim + " without the laying frames");
+          was[k].anim = c.anim;
+        });
+      }
+      if (sc.list("Hub_Meow").length > cats.length) bad.push("meow puffs pile up");
+    }
+    if (walked < 800) bad.push("a wanderer should get around the hall, got " + Math.round(walked) + " px from where it started");
+    const never = Object.keys(CFG.anims).filter(a => !used.has(a));
+    if (never.length) bad.push("never used: " + never.join(", "));
+    // Meows: heard (with the puff) only near the player.
+    for (const [px, want] of [[-5000, false], [400, true]]) {
+      const sc = open(px);
+      for (let i = 0; i < 60 * 60 * 10; i++) { sc.time += 1 / 60; if (want) { const m = sc.__strays.cats[sc.__strays.cats.length - 1]; sc.list("Player")[0].x = m.x; } fn(sc, {}); }
+      if (want !== !!sc.sounds.length || want !== !!sc.created.Hub_Meow) bad.push(want ? "no meow was heard beside a cat in 10 minutes" : "a meow was heard from the other end of the world");
+    }
+  } finally { Math.random = saved; }
+  return [...new Set(bad)].slice(0, 8);
+}]);
+
 tests.push(["hub: the befriended Cat sits in the hall (not before), at a different spot each load, on real furniture, and the cat-tree gate's completed art has no painted cat", () => {
   const bad = [], { Obj, Scene } = require("./sim"), hub = load().scenes.find(s => s.name === "HUB_Area"), HUB = require(path.join(ROOT, "tools", "hub", "hub.js"));
   let code = null; walk(hub.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode" && /Hub_Cat/.test(codeOf(e)) && codeOf(e).includes("Generated by tools"+String.fromCharCode(47)+"hub")) code = codeOf(e); });
