@@ -12,8 +12,8 @@
 // into a roll's 400 px/s in the middle of the dash). The i-frame length is copied into DodgeIframeActive when the dodge starts, and the i-frames end by that.
 // A dash is a vanish and a reappear, not a tumble: the player is invisible while he crosses (the speed lines of dashfx.js show the way), and after
 // DashEndTime seconds the roll is ended at once (idle pose, free to act, the i-frames carry on), so he can attack straight out of it.
-// A dodge never leaves the arena: after all the events of a frame the player is put back inside the walls (Invisible_Wall, and the Ruins_Tiles steps) that were beside him before
-// the dodge (a dash moves about 55 px a frame, and the walls are only 64 px thick). Boxes are the collision masks (getHitBoxes), not the 120x80 frames.
+// The player never leaves the arena: after all the events of every frame he is put back between its outer walls (Invisible_Wall); while dodging, the hub's
+// steps (Ruins_Tiles) that were beside him before the dodge stop him too (a dash moves about 55 px a frame, and the walls are only 64 px thick). Boxes are the collision masks (getHitBoxes), not the 120x80 frames.
 // Light step (mercy 4, above the HP band, the Composure script sets ComposureOn): charges come back faster and the roll costs less stamina.
 // Berserk (Player.BerserkLeft above 0, runtime.js): NO DASHES (the loadout's Flash step or Wraith dash is a plain roll while it lasts; the charges still
 // come back at their usual pace), and the roll costs BerserkDodgeDiscount (half) less stamina.
@@ -33,13 +33,26 @@ if (!gdjs.__soulRushDodgeClamp) {
     const d = scene.__dodge, ps = scene.getObjects("Player");
     if (!d || !ps.length) return;
     const p = ps[0], me = bodyBox(p);
-    // Not dodging: remember where he is. The first frame of a dodge has already moved him (a dash: up to 55 px), so the side of each wall comes from here.
-    if (!p.getVariables().get("IsRolling").getAsBoolean()) { d.lastX = (me.l + me.r) / 2; return; }
+    // THE ARENA'S OUTER WALLS, every frame, whatever moved him. Which side a wall is on comes from the walls themselves (the upright Invisible_Walls, left or
+    // right of the middle between the outermost two), never from where he stands: his collision box is off the middle of his sprite, so turning round beside
+    // a wall moves it about 25 px, which could leave his middle past the wall's face, and a wall judged from his side was then ignored (he flashed out of the map).
+    const sides = (scene.getObjects("Invisible_Wall") || []).map(bodyBox).filter(w => w.b - w.t > w.r - w.l);
+    const middle = sides.length ? (Math.min.apply(null, sides.map(w => w.l)) + Math.max.apply(null, sides.map(w => w.r))) / 2 : 0;
     let lo = -Infinity, hi = Infinity;
-    // The solid things beside him: the invisible walls, and the hub's staircases (Ruins_Tiles pieces: a dash went into a step and the platform physics then put
-    // him on top of it, out of bounds). A tile map's box is its whole rectangle (getAABB*), not the hit boxes of single tiles.
-    const solids = (scene.getObjects("Invisible_Wall") || []).map(bodyBox).concat((scene.getObjects("Ruins_Tiles") || []).map(w => ({ l: w.getAABBLeft(), r: w.getAABBRight(), t: w.getAABBTop(), b: w.getAABBBottom() })));
-    for (const wb of solids) {
+    for (const w of sides) { if ((w.l + w.r) / 2 < middle) lo = Math.max(lo, w.r); else hi = Math.min(hi, w.l); }
+    if (sides.length < 2) { lo = -Infinity; hi = Infinity; }
+    if (!p.getVariables().get("IsRolling").getAsBoolean()) {
+      // Not dodging: only the arena's walls hold him (stairs are for walking up). Remember where he is: the first frame of a dodge has already moved him
+      // (a dash: up to 55 px), so the side of each staircase comes from here.
+      let moved = 0;
+      if (me.l < lo) moved = lo - me.l; else if (me.r > hi) moved = hi - me.r;
+      if (moved) p.setX(p.getX() + moved);
+      d.lastX = (me.l + me.r) / 2 + moved;
+      return;
+    }
+    // Dodging: the hub's staircases too (Ruins_Tiles pieces: a dash went into a step and the platform physics then put him on top of it, out of bounds).
+    // A tile map's box is its whole rectangle (getAABB*), not the hit boxes of single tiles.
+    for (const wb of (scene.getObjects("Ruins_Tiles") || []).map(w => ({ l: w.getAABBLeft(), r: w.getAABBRight(), t: w.getAABBTop(), b: w.getAABBBottom() }))) {
       if (wb.b <= me.t || wb.t >= me.b - 4) continue;                                // Only what is beside him, not the floor under his feet (4 px of leeway) or the ceiling.
       if (wb.r <= d.lastX) lo = Math.max(lo, wb.r);
       else if (wb.l >= d.lastX) hi = Math.min(hi, wb.l);

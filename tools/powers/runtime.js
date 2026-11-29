@@ -218,8 +218,8 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     // Decoy (the Leaf Ranger's second kill power): it is not used with R. While it is in a slot, a dodge (the roll, the Flash step or the Wraith dash) leaves
     // a leaf-green afterimage where the dodge BEGAN, for DecoyTime s, and the boss aims at it instead of the player. Only with the cooldown ready (12 s; a
     // dodge during it leaves nothing, so dashes cannot spam decoys). No HP cost. Hit, it puffs into leaves; the boss is not stunned, but an attack spent on it
-    // leaves it open for a moment (tools/bosses/kit.js, which reads runtimeScene.__decoy and marks it hit). ONLY the bosses built on that kit are fooled so far
-    // (the Cat and the Bladekeeper); with any other boss nothing is spawned and no cooldown spent. The block below spawns and draws it.
+    // leaves it open for a moment (tools/bosses/kit.js, which reads runtimeScene.__decoy and marks it hit). ONLY the Cat, the Bladekeeper and the Leaf Ranger are fooled so far (the Ranger through tools/powers/rangerlure.js);
+    // with any other boss nothing is spawned and no cooldown spent. The block below spawns and draws it.
     decoy: {
       name: "Decoy", cooldown: 12,
       use: function () { st.msg = "Decoy comes with your dodge"; st.msgLeft = 1.4; return ""; }
@@ -363,10 +363,11 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   {
     const rolling = pb("IsRolling");
     if (rolling && !st.wasRolling && st.stoodAt && slots.indexOf("decoy") >= 0 && !pb("IsDead") && ((st.cool.decoy || 0) <= 0 || st.requiemDebug)) {
-      const boss = ["Cat", "Bladekeeper"].map(bossOf).find(o => o);
+      const boss = ["Cat", "Bladekeeper", "Leaf_Ranger"].map(bossOf).find(o => o);
       const state = boss && boss.getVariables ? boss.getVariables().get("AIState").getAsString() : "";
       // Not before the fight, nor while the boss is down, gone or in its farewell: it would be wasted.
-      if (boss && ["Intro", "Befriend", "Curious", "Petting", "Dead", "Spared", "Idle", "Stunned", "LifeLost"].indexOf(state) < 0) {
+      if (boss && ["Intro", "Befriend", "Curious", "Petting", "Dead", "Spared", "Idle", "Stunned", "LifeLost",
+        "Inactive", "InactiveNow", "PerchStun", "PerchFall", "Rally", "Overgrowth", "OverOpen"].indexOf(state) < 0) {   // (the second line: the Leaf Ranger's)
         if (st.decoy && st.decoy.o) st.decoy.o.deleteFromScene(runtimeScene);
         const at = st.stoodAt, o = runtimeScene.createObject("Player_Decoy");
         if (o) { o.setAnimationName("Idle"); o.setScale(player.getScaleX()); o.flipX(at.flip); o.setPosition(at.x, at.y); o.setZOrder(player.getZOrder() - 1); if (o.setColor) o.setColor("140;255;170"); o.setOpacity(170); }
