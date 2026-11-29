@@ -49,7 +49,9 @@ const VARS = {
   JustLostLife: false, JustDied: false, JustDeflected: false, JustStaggered: false, Invulnerable: false, WillDodgeHit: false, HasDeathAnimation: true,
   MeleeDamagesPosture: true, DeflectAnySide: 0, AimX: -1, PostureRegenDelay: 1.2, PostureRegenFull: 5, PostureRegenEmpty: 2, DeathHold: 0, LifeHold: 0, StateT: 0, Spared: 0,
   // Tuning (cat.js): damage per hit, speeds in px/s, the dodge cooldown in seconds.
-  SwipeDamage: 10, PounceDamage: 26, DashDamage: 12, ScratchDamage: 8, MaulDamage: 22, BurrowDamage: 14,
+  SwipeDamage: 10, PounceDamage: 14, GrabDamage: 18, DashDamage: 12, ScratchDamage: 8, MaulDamage: 22, BurrowDamage: 14,
+  // Bleed (cat.js): what each landed claw adds to the player's meter, the meter's size and drain a second, and the flat HP a burst takes.
+  BleedSwipe: 30, BleedSpin: 35, BleedFlurry: 15, BleedMaul: 50, BleedMax: 100, BleedDecay: 4, BleedDamage: 20,
   WalkSpeed: 200, PeaceSpeed: 150, RunSpeed: 520, DashSpeed: 1150, MoundSpeed: 320, DodgeCooldown: 2.5
 };
 

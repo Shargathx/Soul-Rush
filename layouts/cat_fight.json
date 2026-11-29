@@ -2098,7 +2098,7 @@
           "name": "PounceDamage",
           "persistentUuid": "4c1a046f-1476-45fe-b5a4-32452259e6d8",
           "type": "number",
-          "value": 26
+          "value": 14
         },
         {
           "name": "DashDamage",
@@ -2123,6 +2123,54 @@
           "persistentUuid": "e5fb7090-7fb9-42e2-8933-eb32a34d3693",
           "type": "number",
           "value": 14
+        },
+        {
+          "name": "GrabDamage",
+          "persistentUuid": "12308cfe-1f93-4940-b582-9917d77f8418",
+          "type": "number",
+          "value": 18
+        },
+        {
+          "name": "BleedSwipe",
+          "persistentUuid": "4e525b56-bcf7-4e29-8b9c-c1b27e642759",
+          "type": "number",
+          "value": 30
+        },
+        {
+          "name": "BleedSpin",
+          "persistentUuid": "58e630d6-5c77-4704-a82d-121faac55647",
+          "type": "number",
+          "value": 35
+        },
+        {
+          "name": "BleedFlurry",
+          "persistentUuid": "76f26421-486c-4a88-af8b-f82a01e59c4a",
+          "type": "number",
+          "value": 15
+        },
+        {
+          "name": "BleedMaul",
+          "persistentUuid": "5e95cd9f-0882-43c1-b89b-7f398ca2cfa0",
+          "type": "number",
+          "value": 50
+        },
+        {
+          "name": "BleedMax",
+          "persistentUuid": "c8f2cc56-8fd3-4b09-bfe4-959fec2c57ee",
+          "type": "number",
+          "value": 100
+        },
+        {
+          "name": "BleedDecay",
+          "persistentUuid": "ea66c20e-2ae6-4510-9ab4-effb8ef0228c",
+          "type": "number",
+          "value": 4
+        },
+        {
+          "name": "BleedDamage",
+          "persistentUuid": "0b1a80df-432e-4d59-8e7f-16f7e651834b",
+          "type": "number",
+          "value": 20
         },
         {
           "name": "WalkSpeed",
