@@ -13940,6 +13940,8 @@
         "if (runtimeScene.getObjects(\"Player_Death_Fade\").length > 0) return; // The player died too: the death fade handles it.",
         "const time = runtimeScene.getTimeManager();",
         "const dt = time.getElapsedTime() / 1000 / time.getTimeScale(); // Real seconds, through hit-stops.",
+        "// A farewell that has already faded the screen to black (the Cat's mercy) sets __blackedOut: no second wait or fade, straight back to the hub.",
+        "if (runtimeScene.__blackedOut) { st.hold = HOLD; st.fade = Math.max(st.fade, FADE); }",
         "if (dying > 0 && st.settle < MAX_SETTLE) { st.settle += dt; return; }",
         "if (st.hold < HOLD) { st.hold += dt; return; }",
         "// Fade: a black rectangle over everything, on the UI layer (or the base layer in scenes without one).",
