@@ -46,7 +46,7 @@ Three lives are its phases. It fights close and fast; every strike has a held wi
 | Move | What it does | Answer |
 | --- | --- | --- |
 | Swipes A / B / C | Two high claws, two low ones, or two and a spinning double sweep that reaches both sides | Deflect each (adds posture) |
-| Pounce | A GRAB (red glint): creeps in, crouches, leaps onto where you stood (twice in life 3 if the first misses); caught, you are pinned and clawed twice (26 in all) | Roll or dash clear; no deflect (only Roll deflect's perfect block, or Petal counter) |
+| Pounce | A GRAB: a hiss, a red glare, then a low flat leap onto where you stood (twice in life 3 if the first misses); caught, you are pinned and clawed twice (26 in all) | Roll or dash clear; no deflect (only Roll deflect's perfect block, or Petal counter) |
 | Zoomies | A play bow, then a sprint through you to the far wall and a skid (two passes in life 3) | Roll through it |
 | Burrow (life 2+) | Digs in and vanishes; a mound creeps under you, freezes and shakes, the cat erupts straight up | Leave the mound when it shakes |
 | Claw flurry (life 2+) | Rears up and scratches three times on both sides; one deflect stops all three | Deflect once |

@@ -105,10 +105,13 @@ function catAI(k) {
     }
     yield* k.idleFor(k.rand(0.35, 0.6));
   }
-  // Pounce: creep toward the player (telegraph), crouch, then a leap that lands where the player stood. IT IS A GRAB: caught, he is pinned on his back and
+  // Pounce: a hiss and a red glare (the tell), a crouch, then a low flat leap that lands where the player stood. IT IS A GRAB: caught, he is pinned on his back and
   // mauled (two claws, PounceDamage between them). No hitbox, so a normal deflect does nothing: roll or dash clear of the landing. Like the Samurai's grab,
   // the sword stops it only with Roll deflect, in the perfect window, and a standing Petal counter lets it close on petals. Metal coat breaks the pin.
-  const GRAB = { reach: LAND.w / 2 + 20, open: 0.25, slam: 0.25, claws: [0.45, 0.85], hop: 1.15, lift: 24 };
+  const GRAB = { reach: LAND.w / 2 + 20, open: 0.25, slam: 0.25, claws: [0.45, 0.85], hop: 1.15, paws: 48 };   // paws: how far in front of itself the cat claws
+  const LEAP_HEIGHT = 55;
+  // Where the claws land: the Claws point on the knight's frames (Player_Death; move it in GDevelop's point editor). Without it, low on his middle.
+  function clawSpot() { const P = k.player(); return P && P.getPointX ? [P.getPointX("Claws"), P.getPointY("Claws")] : [k.px(), k.CFG.ground - 18]; }
   let pinned = null;                                       // while it holds the player: what release() has to put back
   const pnum = n => { const v = k.pv(n); return v ? v.getAsNumber() : 0; };
   const pset = (n, x) => { const v = k.pv(n); if (v) v.setNumber(x); };
@@ -141,13 +144,14 @@ function catAI(k) {
     pset("HitStopLeft", Math.max(pnum("HitStopLeft"), pnum("HitStopHit"))); pset("ShakeLeft", pnum("ShakeTime")); pset("ShakeStrength", Math.max(pnum("ShakeStrength"), pnum(n ? "ShakeBreak" : "ShakeHit")));
     if (!n) pset("PlayerHits", pnum("PlayerHits") + 1);
     k.setFlag("JustHitPlayer", true);
-    k.sfx("assets/Sfx/slash_flesh_01.wav", 85); clawSlash(n ? "CrossX" : "Diagonal", false, 10);
-    // The blood: as for the Samurai's grab stab (tools/fx/grab_blood.js), a splash flying away from the attacker, from the body (here lying low).
+    const spot = clawSpot();
+    k.sfx("assets/Sfx/slash_flesh_01.wav", 85); k.fxOnce("Cat_Slash", n ? "CrossX" : "Diagonal", spot[0], spot[1], k.facing < 0);
+    // The blood: as for the Samurai's grab stab (tools/fx/grab_blood.js), a splash flying away from the attacker, from where the claws landed.
     const blood = k.scene.createObject("BloodSprite");
     if (blood) {
       const left = k.facing > 0;                             // the cat faces right, so it is on the left of him: the blood flies right, unflipped
       if (blood.setLayer) blood.setLayer("Background");
-      blood.setPosition(k.px() + (left ? -10 : 10), P.getY() + 70 * (P.getScaleY ? P.getScaleY() : 1));
+      blood.setPosition(spot[0] + (left ? -10 : 10), spot[1]);
       if (blood.setAnimationIndex) blood.setAnimationIndex(Math.floor(k.rand(0, 9)));
       if (blood.setScale) blood.setScale(k.rand(1, 1.4));
       if (blood.flipX) blood.flipX(!left);
@@ -178,9 +182,9 @@ function catAI(k) {
     const over = () => !k.pflag("IsGrabbed") || pnum("Lives") < lives;
     let t = 0, n = 0;
     while (t < GRAB.hop) {
-      k.x = k.px(); k.y = k.CFG.ground - GRAB.lift;
       knight(Math.floor(t / GRAB.slam * 10));
-      k.show("scratch", Math.min(3, Math.floor((n ? t - GRAB.claws[n - 1] : t) / 0.07)));
+      k.x = clawSpot()[0] - k.facing * GRAB.paws; k.y = k.CFG.ground;   // on the floor, just short of the spot, its front paws on it
+      k.show("dig", Math.floor(t / 0.06) % k.CFG.anims.dig.n);              // low over him, the front paws working (the rearing scratch pose clawed the air)
       if (n < GRAB.claws.length && t >= GRAB.claws[n]) claw(n++);
       yield; t += k.dt;
       if (over()) { release(); yield* k.play("hurt"); yield* k.wait(0.3); return; }
@@ -188,7 +192,7 @@ function catAI(k) {
     // It hops off backwards (or to the other side if there is no room), and he gets up.
     let to = clampX(k.x - k.facing * 200); if (Math.abs(to - k.x) < 120) to = clampX(k.x + k.facing * 200);
     cry("meow");
-    yield* k.arc(to, 110, 0.4, u => { knight(Math.floor((1 - u) * 10)); k.show(u < 0.5 ? "jumpUp" : "jumpDown", Math.min(3, Math.floor((u < 0.5 ? u * 2 : (u - 0.5) * 2) * 4))); });
+    yield* k.arc(to, LEAP_HEIGHT, 0.4, u => { knight(Math.floor((1 - u) * 10)); k.show(u < 0.5 ? "jumpUp" : "jumpDown", Math.min(3, Math.floor((u < 0.5 ? u * 2 : (u - 0.5) * 2) * 4))); });
     release(); k.facePlayer(); landDust();
     yield* k.play("stop", { speed: 1.2 }); yield* k.idleFor(0.3);
   }
@@ -196,17 +200,16 @@ function catAI(k) {
     k.setState("Pounce");
     for (let n = 0; n < (times || 1); n++) {
       k.facePlayer();
-      let t = 0; const creepTime = n ? 0.3 : byPhase(0.7, 0.55, 0.4), f = { i: 0, t: 0 };
-      while (t < creepTime) { // creeping: slinks toward the player, the tail low. The longer it creeps the nearer it comes.
-        yield; t += k.dt; f.t += k.dt; if (f.t >= 0.12) { f.t = 0; f.i = (f.i + 1) % 4; }
-        k.facePlayer(); if (Math.abs(k.px() - k.x) > 220) k.x = k.x + k.facing * 130 * k.dt; k.show("creep", f.i);
-      }
-      const target = clampX(k.px() + k.facing * -20), dur = 0.5;   // fixed when the crouch starts: the zone shows where it will land
+      const hiss = n ? 1.8 : byPhase(1.15, 1.35, 1.6), crouch = byPhase(0.3, 0.25, 0.2), dur = 0.4;
+      k.telegraph(k.duration("aggress") / hiss + 0.14 + crouch + dur);   // the landing is the hit
+      cry("hiss"); yield* k.play("aggress", { speed: hiss });          // THE TELL: a hiss, fur up...
+      k.facePlayer();
+      const target = clampX(k.px() + k.facing * -20);                  // fixed from the glare on: the zone shows where it will land
       const land = k.zoneOn({ dx: 0, w: LAND.w, dy: LAND.dy, h: LAND.h, follow: false, x: target - LAND.w / 2 }, "body");
-      k.telegraph(0.14 + byPhase(0.3, 0.25, 0.2) + dur);       // the landing is the hit
-      glint("Red"); yield* k.hold("pounce", 0, 0.14);   // RED: a grab, no deflecting it yield* k.hold("pounce", 1, byPhase(0.3, 0.25, 0.2)); // the crouch: nothing moves for a moment
+      glint("Red"); yield* k.wait(0.14);                               // ...then the red glare: a grab, no deflecting it
+      yield* k.hold("pounce", 0, 0.06); yield* k.hold("pounce", 1, crouch); // the crouch: nothing moves for a moment
       cry("meow"); swish();
-      yield* k.arc(target, 190, dur, u => k.show("pounce", 2 + Math.min(3, Math.floor(u * 4))));   // nothing hurts in the air or at the push-off
+      yield* k.arc(target, LEAP_HEIGHT, dur, u => k.show("pounce", 2 + Math.min(3, Math.floor(u * 4))));   // a low, flat leap; nothing hurts in the air or at the push-off
       landDust(1.3);
       if (land) land.hit = true;                            // the zone flashes while the grab is live
       let caught = null, open = 0;
@@ -455,7 +458,7 @@ function catAI(k) {
     if (k.dist() < 150 && pick === "prowl") pick = "A"; // crowded: claw first
     if (pick === "prowl") { k.setState("Stalk"); yield* prowl(1.6); pick = k.dist() < 300 ? "A" : "pounce"; }
     k.setFlag("WillDodgeHit", false);
-    if (phase() >= 2 && (pick === "pounce" || pick === "B") && Math.random() < 0.4) yield* hissFeint();
+    if (phase() >= 2 && pick === "B" && Math.random() < 0.4) yield* hissFeint();   // (not before a pounce: the hiss is the pounce's own tell)
     if (pick === "A" || pick === "B" || pick === "C") yield* swipes(pick);
     else if (pick === "pounce") yield* pounce(phase() === 3 ? 2 : 1);
     else if (pick === "zoom") yield* zoomies();

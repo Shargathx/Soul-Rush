@@ -338,7 +338,7 @@ tests.push(["Cat landing dust: each pounce (two in the last life) puffs a Cat_Du
     const fn = new Function("runtimeScene", "gdjs", code); fn(sc, {}); const kit = sc.__bossKit; kit.force("pounce");
     const spots = []; let airborne = false;
     for (let i = 0; i < 60 * 8 && kit.script; i++) {
-      sc.time += 1 / 60; fn(sc, {}); if (boss.y < 640) airborne = true;
+      sc.time += 1 / 60; fn(sc, {}); if (boss.y < 645) airborne = true;
       for (const d of sc.list("Cat_Dust")) if (!d.seen) { d.seen = true; spots.push({ cx: d.x, midY: d.y, cat: boss.x, y: boss.y, wasAirborne: airborne }); }
     }
     if (spots.length !== want) bad.push(lives + " lives: expected " + want + " dust cloud(s), got " + spots.length);
@@ -406,6 +406,9 @@ tests.push(["Cat pounce grab: no hitbox (a deflect does nothing); a standing pla
   const bad = [];
   for (const lives of [3, 1]) {
     const tag = lives + " lives: ", r = pounceRun({ lives, set: { IsDeflecting: 1 }, since: 0 });
+    r.player.getPointX = n => (n === "Claws" ? 470 : r.player.x); r.player.getPointY = n => (n === "Claws" ? 640 : 560);   // the knight's Claws point
+    const marks = [];
+    const make = r.sc.createObject.bind(r.sc); r.sc.createObject = n => { const o = make(n); if (n === "Cat_Slash" || n === "BloodSprite") marks.push(o); return o; };
     if (!r.run(() => r.b("IsGrabbed"))) return [tag + "a player who stands (even with his sword up, without Roll deflect) must be caught"];
     if (!r.b("ControlsLocked") || r.b("IsDeflecting")) bad.push(tag + "caught: locked, and the deflect is dropped");
     if (!r.boss.vars.get("Invulnerable").getAsBoolean()) bad.push(tag + "the cat is untouchable while it holds him");
@@ -413,13 +416,15 @@ tests.push(["Cat pounce grab: no hitbox (a deflect does nothing); a standing pla
     const hits = []; let last = 100, flat = false, under = false;
     r.run(() => {
       if (r.n("Health") !== last) { hits.push(last - r.n("Health")); last = r.n("Health"); }
-      if (r.b("IsGrabbed") && r.player.anim === "Player_Death" && r.player.frame === 9 && !r.player.playing) { flat = true; if (Math.abs(r.boss.x - r.player.x) < 5 && r.boss.y < 657) under = true; }
+      if (r.b("IsGrabbed") && r.player.anim === "Player_Death" && r.player.frame === 9 && !r.player.playing) { flat = true; if (Math.abs(Math.abs(r.boss.x - 470) - 48) < 2 && Math.abs(r.boss.y - 657) < 1 && r.boss.anim === "dig") under = true; }
       return !r.b("IsGrabbed");
     });
     if (hits.join() !== "13,13") bad.push(tag + "two claws of 13, got " + JSON.stringify(hits));
     if (r.n("PendingRally") !== 26 || r.n("MaxRally") !== 26) bad.push(tag + "the damage can be rallied back");
     if (!flat) bad.push(tag + "he lies flat (the death animation's last frame, held) while pinned");
-    if (!under) bad.push(tag + "the cat stands on top of him");
+    if (!under) bad.push(tag + "the cat stays low on the floor (dig), 48 px short of the Claws point (its paws on it)");
+    for (const o of marks) if (Math.abs(o.x - 470) > 12 || Math.abs(o.y - 640) > 1) { bad.push(tag + o.name + " should be on the Claws point (470, 640), is at " + Math.round(o.x) + ", " + Math.round(o.y)); break; }
+    if (marks.length !== 4) bad.push(tag + "a slash and blood for each claw, got " + marks.length);
     if (!r.sc.created.BloodSprite) bad.push(tag + "no blood");
     if (r.b("IsGrabbed") || r.b("ControlsLocked") || r.player.anim !== "Player_Idle" || !r.player.playing) bad.push(tag + "released: free, idle and playing again, got " + r.player.anim);
     if (r.boss.vars.get("Invulnerable").getAsBoolean() || Math.abs(r.boss.y - 657) > 1) bad.push(tag + "the cat is back on the floor and can be hurt again");
@@ -474,11 +479,34 @@ tests.push(["Cat pounce grab against the defences: Roll deflect's perfect block 
   return bad;
 }]);
 
+tests.push(["Cat pounce tell and leap: no creeping in; it hisses where it stands, THEN glints red, and the leap is low and flat (well under 80 px high); the knight's fall frames carry a Claws point", () => {
+  const bad = [];
+  for (const lives of [3, 1]) {
+    const r = catRun("pounce", 300, lives); r.player.vars.get("Iframe").setBoolean(true);
+    let hiss = -1, glintAt = -1, crept = 0, high = 0, movedBeforeGlint = 0;
+    for (let i = 0; i < 60 * 8 && r.kit.script; i++) {
+      r.frame();
+      if (hiss < 0 && r.boss.anim === "aggress") hiss = i;
+      if (glintAt < 0 && r.sc.created.Cat_Glint) glintAt = i;
+      if (glintAt < 0) movedBeforeGlint = Math.max(movedBeforeGlint, Math.abs(r.boss.x - 1000));
+      if (r.boss.anim === "creep") crept++;
+      high = Math.max(high, 657 - r.boss.y);
+    }
+    if (crept) bad.push(lives + " lives: it must not creep before the leap");
+    if (hiss < 0 || glintAt - hiss < 20) bad.push(lives + " lives: the hiss comes first, then the glare (hiss at frame " + hiss + ", glint at " + glintAt + ")");
+    if (movedBeforeGlint > 1) bad.push(lives + " lives: it moved " + Math.round(movedBeforeGlint) + " px before the glare");
+    if (!(high > 30 && high < 80)) bad.push(lives + " lives: the leap should be low and flat, rose " + Math.round(high) + " px");
+  }
+  const fall = load().project.objects.find(o => o.name === "Player").animations.find(a => a.name === "Player_Death").directions[0].sprites;
+  if (!fall.every(f => f.points.some(p => p.name === "Claws"))) bad.push("every Player_Death frame needs a Claws point");
+  return bad;
+}]);
+
 tests.push(["Cat pounce: nothing catches at the push-off or in the air; the grab and the dust come with the landing", () => {
   const bad = [], r = pounceRun({}); let airborne = false, landed = -1, grabAt = -1, dustAt = -1;
   for (let i = 0; i < 60 * 6 && r.kit.script; i++) {
     r.frame();
-    if (r.boss.y < 600) airborne = true;
+    if (r.boss.y < 630) airborne = true;
     if (airborne && landed < 0 && (r.boss.y >= 656 || r.b("IsGrabbed"))) landed = i;
     if (grabAt < 0 && r.b("IsGrabbed")) grabAt = i;
     if (dustAt < 0 && r.sc.created.Cat_Dust) dustAt = i;
@@ -581,7 +609,7 @@ tests.push(["Cat pounce landing: a bigger dust cloud, and the grab reaches 150 p
   if (!(dust > 1.2)) bad.push("the landing dust should be scaled up (1.3), is " + dust);
   for (const [off, want] of [[140, true], [175, false]]) {
     const x = pounceRun({}); let grabbed = false, moved = false;
-    for (let i = 0; i < 60 * 6 && x.kit.script; i++) { if (!moved && x.boss.y < 600) { moved = true; x.player.x = 520 + off; } x.frame(); grabbed = grabbed || x.b("IsGrabbed"); }   // (the spot it leaps at is x 520: 20 px short of where he stood, from a cat on his right)
+    for (let i = 0; i < 60 * 6 && x.kit.script; i++) { if (!moved && x.boss.y < 630) { moved = true; x.player.x = 520 + off; } x.frame(); grabbed = grabbed || x.b("IsGrabbed"); }   // (the spot it leaps at is x 520: 20 px short of where he stood, from a cat on his right)
     if (grabbed !== want) bad.push("a player " + off + " px past x 520 should " + (want ? "" : "not ") + "be caught");
   }
   return bad;
