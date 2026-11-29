@@ -131,6 +131,43 @@
     { name: "the rug", x: HEARTH + 20, y: FLOOR - 4, anim: "idle", flip: true, z: 1051 }
   ] };
 
+  // The hall's other cats, scenery only (tools/hub/strays.runtime.js), there only once the Cat has been spared or befriended, like CAT's. Six coats (assets/hub_cats/cat1 to cat6, 50 px frames, drawn facing right, feet at
+  // [25, 32]); each time the hub loads a few are picked, with no coat twice: gate.count of them on gate.spots by the cat tree, and roam.count (least, most)
+  // wandering the floor between the two staircases, right of the tree. Spots: x, y is where the feet go; poses: what it may do there ("stand", "sit",
+  // "lie"); narrow: no stretching or sleeping flat. The spots keep clear of the befriended Cat's perch on the tree (CAT).
+  const GATE_X = catGate.cx - 128, GATE_Y = FLOOR - (catGate.ground + 1) * 2; // The cat tree art's top-left (it is drawn at 2x).
+  const STRAY_ANIMS = { idle: [10, 0.14], walk: [8, 0.11], run: [8, 0.07], laying: [8, 0.13], stretch: [13, 0.13], lick_sit: [5, 0.16], lick_lie: [5, 0.16], itch: [2, 0.14],
+    meow: [4, 0.14], sit: [1, 0.2], loaf: [1, 0.2], flat: [1, 0.2] }; // [frames, seconds a frame]
+  const STRAYS = {
+    coats: [1, 2, 3, 4, 5, 6], scale: 3,
+    anims: Object.fromEntries(Object.entries(STRAY_ANIMS).map(([n, [frames, time]]) => [n, { frames, time }])),
+    gate: { count: 2, spots: [
+      { name: "the tree's top shelf", x: GATE_X + 132, y: GATE_Y + 41, z: 1102, poses: ["sit", "lie"], narrow: true },
+      { name: "the roof of the hide", x: GATE_X + 192, y: GATE_Y + 9, z: 1102, poses: ["sit", "lie"], narrow: true },
+      { name: "the foot of the tree", x: GATE_X + 228, y: GATE_Y + 229, z: 1107, poses: ["sit", "lie"], narrow: true },
+      { name: "the floor right of the tree", x: GATE_X + 312, y: FLOOR, z: 1160, poses: ["stand", "sit", "lie"] },
+      { name: "the low stair", x: 160, y: 608, z: 1160, poses: ["sit", "lie"], narrow: true },
+      { name: "the middle stair", x: 96, y: 544, z: 1160, poses: ["sit", "lie"], narrow: true }
+    ] },
+    // The wanderers. spots: furniture they rest on (x, y: the feet; z: just behind the piece, as for CAT's). They start on one with the chance onSpot, and
+    // from the floor head for a free one within `near` px with the chance `visit` each time they choose what to do; they stay `stay` s (least, most), then
+    // hop down. A spot the befriended Cat (or the other wanderer) is on is not free. `hop`: the jump's seconds and how high it arcs.
+    roam: { count: [1, 2], range: [660, 4200], y: FLOOR, z: 1160, apart: 700, onSpot: 0.4, visit: 0.2, near: 900, stay: [25, 70], hop: { time: 0.45, height: 34 },
+      spots: [
+        { name: "the first pew, left end", x: PEWS[0] - 40, y: FLOOR - 44, z: 122 },
+        { name: "the first pew, right end", x: PEWS[0] + 44, y: FLOOR - 44, z: 122 },
+        { name: "the far pew, left end", x: PEWS[1] - 40, y: FLOOR - 44, z: 122 },
+        { name: "the far pew, right end", x: PEWS[1] + 44, y: FLOOR - 44, z: 122 },
+        { name: "the bench", x: BENCH + 4, y: FLOOR - 24, z: 123 },
+        { name: "the lectern", x: LECTERN, y: FLOOR - 54, z: 125, narrow: true },
+        { name: "the plinth", x: BOW_PLINTH, y: FLOOR - 60, z: 130, narrow: true },
+        { name: "the rug", x: HEARTH + 20, y: FLOOR - 4, z: 1051 }
+      ].map(s => Object.assign(s, { poses: ["sit", "lie"] })) },
+    speed: { walk: 55, run: 210 },
+    change: { stand: 0.22, sit: 0.4, lie: 0.3 }, // How likely the next thing is a change of pose.
+    meow: { files: [1, 2, 3, 4].map(k => "assets/Sfx/cat/meow_" + k + ".wav"), volume: 24, hear: 520 }
+  };
+
   const items = [
     // Cathedral backdrop: endless Tiled Sprites. width is the editor size; the game keeps them covering the view.
     { name: "Hub_Cathedral_Far", img: H + "cathedral_far.png", layer: "Far", tiled: true, at: [[-320, 0]], width: 2880 },
@@ -176,6 +213,10 @@
     // (chosen at random) each time the hub loads. Its frames are the fight's own (assets/Enemies/Cat).
     { name: "Hub_Cat", animations: ["sit", "rest", "dream", "idle"].map(n => ({ name: n, frames: Array.from({ length: 8 }, (_, k) => "assets/Enemies/Cat/" + n + "/Cat_" + n + "_" + (k + 1) + ".png"),
       time: n === "dream" ? 0.16 : 0.14, loop: true, origin: [16, 32] })), at: [] },
+    // The hall's other cats (STRAYS), one object per coat, made at runtime.
+    ...STRAYS.coats.map(coat => ({ name: "Hub_Stray_" + coat, at: [], animations: Object.entries(STRAY_ANIMS).map(([n, [frames, time]]) => ({ name: n, time, loop: true,
+      origin: [25, 32], frames: Array.from({ length: frames }, (_, k) => "assets/hub_cats/cat" + coat + "/" + n + "_" + (k + 1) + ".png") })) })),
+    { name: "Hub_Meow", at: [], animations: [{ name: "puff", frames: [1, 2, 3].map(k => "assets/hub_cats/meow_" + k + ".png"), time: 0.15, loop: false, origin: [8, 8] }] },
     { name: "Hub_Construction_Tape_X", img: H + "construction_tape_x.png", scale: 1, z: GAG_Z, at: [[gateX("The Fire Knight") - 56, 500]] },
     { name: "Hub_Construction_Sign", img: H + "construction_sign.png", scale: 1, z: GAG_Z + 1,
       at: [[gateX("The Fire Knight") + 30, FLOOR - 72]] },
@@ -230,7 +271,7 @@
   ];
 
   const HUB = {
-    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT,
+    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT, strays: STRAYS,
     // handmade: animations made in the editor (Piskel and the like) that a rebuild must keep: { objectName: [animation names] }. build.js copies them from the existing
     // scene before it regenerates the hub objects and puts them back, with the object's id. The desert door's completed loop (20 frames) is one.
     handmade: { Hub_Gate_Desert: ["completed"] },

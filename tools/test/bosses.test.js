@@ -191,6 +191,107 @@ tests.push(["The Cat's hidden ending: it hisses and walks over; if the player ne
   return bad;
 }]);
 
+tests.push(["hub strays: there are none until the Cat is spared or befriended (killing it is not enough), as for the befriended Cat; once so, each load draws 2 cats about the cat tree and 1 or 2 wandering cats, no coat twice, in different places from load to load; the gate cats stay put, the wanderers keep between the staircases, on the floor or resting on the hall's furniture (hopping up and down, never one the befriended Cat is on); poses change only through the laying frames; every animation gets used; a meow is only heard near the player; no other scene has them", () => {
+  const bad = [], { Scene } = require("./sim"), HUB = require("../hub/hub.js"), CFG = HUB.strays;
+  const hub = load().scenes.find(s => s.name === "HUB_Area");
+  let code = null; walk(hub.events, e => { const c = codeOf(e); if (e.type === "BuiltinCommonInstructions::JsCode" && c.includes("tools/hub/strays.runtime.js")) code = c; });
+  if (!code) return ["the hub has no strays script (node tools/hub/build.js)"];
+  for (const coat of CFG.coats) {
+    const obj = hub.objects.find(o => o.name === "Hub_Stray_" + coat);
+    if (!obj) return ["no Hub_Stray_" + coat + " object"];
+    for (const [n, a] of Object.entries(CFG.anims)) {
+      const have = obj.animations.find(x => x.name === n);
+      if (!have || have.directions[0].sprites.length !== a.frames) bad.push("coat " + coat + ": " + n + " should have " + a.frames + " frames");
+      else for (const sp of have.directions[0].sprites) if (!exists(sp.image)) bad.push(sp.image + " is missing");
+    }
+  }
+  for (const other of load().scenes) if (other.name !== "HUB_Area" && (other.objects || []).some(o => /^Hub_Stray/.test(o.name))) bad.push(other.name + " has the hub's cats");
+  const fn = new Function("runtimeScene", "gdjs", code), saved = Math.random;
+  let seed = 7; Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  try {
+    const open = (playerX, beaten) => { const sc = new Scene(hub, "HUB_Area"); sc.__hubGates = { progress: { beaten: beaten || { Cat_Friend: true } } }; if (playerX !== undefined) sc.spawn("Player", playerX, 481); fn(sc, {}); return sc; };
+    // The condition: mercy or the pet ending, nothing else.
+    for (const [label, beaten, want] of [["a fresh game", {}, false], ["the Cat killed", { Cat_Fight: true }, false], ["another boss spared", { Samurai_Fight: true, Samurai_Fight_Spared: true }, false], ["the Cat spared", { Cat_Fight: true, Cat_Fight_Spared: true }, true], ["the Cat befriended", { Cat_Fight: true, Cat_Friend: true }, true]]) {
+      const sc = open(undefined, beaten), n = sc.objs.filter(o => /^Hub_Stray/.test(o.name)).length;
+      if (want ? n < 3 : n !== 0) bad.push(label + ": there should be " + (want ? "3 or 4 cats" : "no cats") + ", got " + n);
+    }
+    { const sc = open(); delete sc.__hubGates.progress.beaten.Cat_Friend; sc.time += 1 / 60; fn(sc, {}); if (sc.objs.some(o => /^Hub_Stray/.test(o.name))) bad.push("after Start over the cats must go"); }
+    { const sc = new Scene(hub, "HUB_Area"); fn(sc, {}); if (sc.objs.length) bad.push("before the progress is loaded there are no cats"); sc.__hubGates = { progress: { beaten: { Cat_Friend: true } } }; fn(sc, {}); if (!sc.objs.length) bad.push("they appear once the progress says so"); }
+    const coatsSeen = new Set(), spotsSeen = new Set(), counts = new Set(), starts = new Set();
+    for (let i = 0; i < 200; i++) {
+      const cats = open().__strays.cats, gate = cats.filter(c => c.kind === "gate"), roam = cats.filter(c => c.kind === "roam");
+      counts.add(roam.length);
+      if (gate.length !== 2 || roam.length < 1 || roam.length > 2) { bad.push("a load has " + gate.length + " gate cats and " + roam.length + " wanderers"); break; }
+      if (new Set(cats.map(c => c.coat)).size !== cats.length) { bad.push("two cats with one coat"); break; }
+      if (gate[0].spot.name === gate[1].spot.name) { bad.push("two cats on one spot"); break; }
+      if (roam.length === 2 && !roam.some(c => c.spot) && Math.abs(roam[0].x - roam[1].x) < 500) bad.push("the two wanderers start " + Math.round(Math.abs(roam[0].x - roam[1].x)) + " px apart");
+      for (const c of cats) coatsSeen.add(c.coat); for (const c of gate) spotsSeen.add(c.spot.name); for (const c of roam) starts.add(Math.round(c.x / 400));
+    }
+    if (counts.size !== 2) bad.push("loads should have sometimes 1 and sometimes 2 wanderers");
+    if (coatsSeen.size !== 6) bad.push("all six coats should turn up, saw " + coatsSeen.size);
+    if (spotsSeen.size !== CFG.gate.spots.length) bad.push("every gate spot should get used, saw " + [...spotsSeen].join(", "));
+    if (starts.size < 6) bad.push("the wanderers should start all over the hall");
+    // The wanderers' furniture: some loads start one resting on it, never two on one piece, never where the befriended Cat sits.
+    let startedOn = 0;
+    for (let i = 0; i < 300; i++) {
+      const on = open().__strays.cats.filter(c => c.kind === "roam" && c.spot);
+      startedOn += on.length;
+      if (on.length === 2 && on[0].spot === on[1].spot) bad.push("two wanderers on one spot");
+      for (const c of on) if (c.x !== c.spot.x || c.y !== c.spot.y || !["sit", "lick_sit", "itch", "loaf", "flat", "lick_lie"].includes(c.anim)) bad.push("a cat starting on " + c.spot.name + " should rest there, is " + c.anim + " at " + c.x + ", " + c.y);
+    }
+    if (startedOn < 40) bad.push("loads should often start a wanderer on furniture, did " + startedOn + " times in 300");
+    for (let i = 0; i < 200; i++) {
+      const taken = CFG.roam.spots[i % CFG.roam.spots.length], sc = new Scene(hub, "HUB_Area");
+      sc.__hubGates = { progress: { beaten: { Cat_Friend: true } } }; sc.__hubCat = { o: { getX: () => taken.x, getY: () => taken.y } }; fn(sc, {});
+      if (sc.__strays.cats.some(c => c.spot && c.spot.name === taken.name)) { bad.push("a wanderer took " + taken.name + " from the befriended Cat"); break; }
+    }
+    const visited = new Set(); let ups = 0, downs = 0;
+    // A long stay, a few times over.
+    const used = new Set(), group = a => (["idle", "walk", "run", "meow", "stretch"].includes(a) ? "stand" : ["sit", "lick_sit", "itch"].includes(a) ? "sit" : a === "laying" ? null : "lie");
+    let walked = 0;
+    for (let round = 0; round < 14; round++) {
+      const sc = open(), cats = sc.__strays.cats, was = cats.map(c => { c.startX = c.x; return { x: c.x, y: c.y, px: c.x, anim: c.anim, spot: c.spot, doing: c.doing }; });
+      for (let i = 0; i < 60 * 60 * 6 && bad.length < 6; i++) {
+        sc.time += 1 / 60; fn(sc, {});
+        cats.forEach((c, k) => {
+          used.add(c.anim);
+          if (c.kind === "gate" && (c.x !== was[k].x || c.y !== was[k].y)) bad.push("a gate cat left its spot (" + c.spot.name + ")");
+          if (c.kind === "gate" && group(c.anim) && !c.spot.poses.includes(group(c.anim))) bad.push(c.spot.name + " has no room for " + c.anim);
+          if (c.kind === "gate" && c.spot.narrow && (c.anim === "flat" || c.anim === "stretch")) bad.push(c.spot.name + " is too narrow for " + c.anim);
+          if (c.kind === "roam") {
+            if (c.x < CFG.roam.range[0] - 0.5 || c.x > CFG.roam.range[1] + 0.5) bad.push("a wanderer left its range: " + Math.round(c.x));
+            if (c.doing !== "hop" && c.spot && (c.x !== c.spot.x || c.y !== c.spot.y)) bad.push("resting off " + c.spot.name + ": " + c.x + ", " + c.y);
+            if (c.doing !== "hop" && !c.spot && c.y !== 657) bad.push("a wanderer off the floor with no spot: " + c.y);
+            if (c.spot && c.doing !== "hop" && ["walk", "run", "idle", "stretch", "meow"].includes(c.anim)) bad.push(c.anim + " on " + c.spot.name);
+            if (c.spot && c.spot.narrow && c.anim === "flat") bad.push("flat on the narrow " + c.spot.name);
+            if (c.spot && !was[k].spot) { ups++; visited.add(c.spot.name); if (was[k].doing !== "hop") bad.push("it got onto " + c.spot.name + " without a hop"); }
+            if (!c.spot && was[k].spot) { downs++; if (c.doing !== "hop") bad.push("it left " + was[k].spot.name + " without a hop"); }
+            if (Math.abs(c.x - was[k].px) > 9) bad.push("a wanderer teleported " + Math.round(Math.abs(c.x - was[k].px)) + " px");
+            walked = Math.max(walked, Math.abs(c.x - cats[k].startX));
+          }
+          if (Math.abs(c.x - was[k].x) > 1 && c.kind === "roam" && !["walk", "run"].includes(c.anim) && Math.abs(c.o.x - c.x) > 5) bad.push("it slid while " + c.anim);
+          const a = group(was[k].anim), b = group(c.anim), hopping = c.doing === "hop" || was[k].doing === "hop";
+          if (!hopping && a && b && a !== b) bad.push("it jumped from " + was[k].anim + " to " + c.anim + " without the laying frames");
+          Object.assign(was[k], { anim: c.anim, spot: c.spot, doing: c.doing, px: c.x });
+        });
+      }
+      if (sc.list("Hub_Meow").length > cats.length) bad.push("meow puffs pile up");
+    }
+    if (ups < 5 || downs < 5) bad.push("wanderers should hop up and down in a long stay, did " + ups + " up and " + downs + " down");
+    if (visited.size < 5) bad.push("wanderers should get to most of the furniture, only " + [...visited].join(", "));
+    if (walked < 800) bad.push("a wanderer should get around the hall, got " + Math.round(walked) + " px from where it started");
+    const never = Object.keys(CFG.anims).filter(a => !used.has(a));
+    if (never.length) bad.push("never used: " + never.join(", "));
+    // Meows: heard (with the puff) only near the player.
+    for (const [px, want] of [[-5000, false], [400, true]]) {
+      const sc = open(px);
+      for (let i = 0; i < 60 * 60 * 10; i++) { sc.time += 1 / 60; if (want) { const m = sc.__strays.cats[sc.__strays.cats.length - 1]; sc.list("Player")[0].x = m.x; } fn(sc, {}); }
+      if (want !== !!sc.sounds.length || want !== !!sc.created.Hub_Meow) bad.push(want ? "no meow was heard beside a cat in 10 minutes" : "a meow was heard from the other end of the world");
+    }
+  } finally { Math.random = saved; }
+  return [...new Set(bad)].slice(0, 8);
+}]);
+
 tests.push(["hub: the befriended Cat sits in the hall (not before), at a different spot each load, on real furniture, and the cat-tree gate's completed art has no painted cat", () => {
   const bad = [], { Obj, Scene } = require("./sim"), hub = load().scenes.find(s => s.name === "HUB_Area"), HUB = require(path.join(ROOT, "tools", "hub", "hub.js"));
   let code = null; walk(hub.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode" && /Hub_Cat/.test(codeOf(e)) && codeOf(e).includes("Generated by tools"+String.fromCharCode(47)+"hub")) code = codeOf(e); });
@@ -753,6 +854,38 @@ tests.push(["Mercy (Cat): the same scene as the pet ending: the knight steps to 
       if (r.sc.globals.get("BossesBeaten").getChild("Cat_Friend").v === true) bad.push(why + ": a mercy is not the pet ending");
     } finally { r.restore(); }
   }
+  return bad;
+}]);
+
+tests.push(["Mercy (Cat), back to the hub: its fade covers the UI (the bars do not show over the black), and the victory event then goes straight to the hub; without that black screen the usual wait and fade still happen", () => {
+  const bad = [], cs = load().sheets.find(s => s.name === "Combat_Shared"); let code = null;
+  walk(cs.events, e => { const c = e.type === "BuiltinCommonInstructions::JsCode" ? codeOf(e) : ""; if (c.includes("runtimeScene.__victory")) code = c; });
+  if (!code) return ["no victory script"];
+  // The Cat's farewell, with a UI layer in the scene.
+  const r = mercyRun("Cat_Fight", "Cat", "Cat_Boss", (bv, p, boss) => { kneelLast(bv, p); boss.x = 600; p.x = 700; });
+  try {
+    const added = { "": [], UI: [] }, layerOf = r.sc.getLayer.bind(r.sc);
+    r.sc.hasLayer = n => n === "UI";
+    r.sc.getLayer = n => Object.assign(layerOf(n), { getRenderer: () => ({ getRendererObject: () => ({ addChild(c) { c.parent = this; (added[n || ""] || (added[n || ""] = [])).push(c); } }) }) });
+    for (let i = 0; i < 70; i++) r.frame(true);
+    for (let i = 0; i < 60 * 20 && !r.boss.deleted; i++) r.frame(false);
+    if (!r.sc.__blackedOut) bad.push("the farewell must say the screen is black");
+    if (!added.UI.some(c => c.zIndex === 2000000 && c.alpha >= 1)) bad.push("the black must be on the UI layer, fully opaque");
+  } finally { r.restore(); }
+  // The victory script: how long from the boss being gone to the hub.
+  const { Scene } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), saved = global.PIXI;
+  for (const [black, least, most] of [[true, 0, 0.1], [false, 3.6, 3.9]]) {
+    const sc = new Scene(sc0, "Cat_Fight"); let left = null, t = 0;
+    const game = sc.getGame.bind(sc); sc.getGame = () => Object.assign(game(), { getSceneData: () => ({ objectsGroups: [{ name: "Enemy", objects: [{ name: "Cat" }] }] }) });
+    sc.getTimeManager = () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 });
+    const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { runtimeScene: { replaceScene: (s, to) => { left = to; } } } };
+    const cat = sc.spawn("Cat", 600, 657); cat.vars.get("Lives").setNumber(1); fn(sc, gd);
+    sc.remove(cat); if (black) sc.__blackedOut = true;
+    while (!left && t < 10) { t += 1 / 60; fn(sc, gd); }
+    if (left !== "HUB_Area" || t < least || t > most) bad.push((black ? "already black" : "not black") + ": to the hub after " + t.toFixed(2) + " s, expected " + least + " to " + most);
+    if (!sc.globals.get("BossesBeaten").getChild("Cat_Fight").v || sc.globals.get("JustBeaten").getAsString() !== "Cat_Fight") bad.push("the win must still be saved");
+  }
+  global.PIXI = saved;
   return bad;
 }]);
 
