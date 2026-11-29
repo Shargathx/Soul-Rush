@@ -52,7 +52,7 @@ Related: `docs/balance.md` (the current combat numbers, which this design change
 
 - **The Cat's pounce is a grab (2026-11-29, played and confirmed):** no hitbox, so no normal deflect. A catch knocks the knight on his back (the death frames, held) and the Cat claws twice (13 + 13, can be rallied back, no posture), then hops off; a catch ends the move, so the last life's second pounce only follows a miss. A roll or dash avoids it; Roll deflect's perfect block stops it (posture on the Cat, a punish window); Petal counter catches it; Metal coat (or a lost life) ends the pin. Its tell is a hiss and then the red eye glint (it no longer creeps in), and the leap is low and flat. The claws and blood land on the `Claws` point of the `Player_Death` frames (movable in GDevelop). Numbers are in `LEAP_HEIGHT`, `GRAB` in `tools/bosses/cat.js` and `PounceDamage`. The Cat is untouchable while pinning, as the Samurai is in his grab.
 
-- **The Cat's bleed, and its pounce split in two (2026-11-29, not yet played):** the plain deflectable pounce is back in its first life, the grab (18 plus an instant bleed) is for the second and third. Its claws build a bleed meter on the player that drains 4 a second; full, it takes 20 flat HP that cannot be rallied back (details in `tools/bosses/README.md`). All numbers are first guesses.
+- **The Cat's bleed, and its pounce split in two (2026-11-29, played and confirmed):** the plain deflectable pounce is back in its first life, the grab (18 plus an instant bleed) is for the second and third. Its claws build a bleed meter on the player that drains 4 a second; full, it takes 20 flat HP that cannot be rallied back (details in `tools/bosses/README.md`). All numbers are first guesses.
 
 ### Playtest state
 
