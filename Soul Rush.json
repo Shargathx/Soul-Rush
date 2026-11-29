@@ -34349,6 +34349,12 @@
           "persistentUuid": "5bcce6be-ca17-49b8-9e64-d6ea6bc7fb4a",
           "type": "number",
           "value": 2
+        },
+        {
+          "name": "SeenX",
+          "persistentUuid": "3059d27d-2941-4a7f-a0ba-98cc7a4e13cd",
+          "type": "number",
+          "value": 0
         }
       ],
       "effects": [],
