@@ -857,6 +857,38 @@ tests.push(["Mercy (Cat): the same scene as the pet ending: the knight steps to 
   return bad;
 }]);
 
+tests.push(["Mercy (Cat), back to the hub: its fade covers the UI (the bars do not show over the black), and the victory event then goes straight to the hub; without that black screen the usual wait and fade still happen", () => {
+  const bad = [], cs = load().sheets.find(s => s.name === "Combat_Shared"); let code = null;
+  walk(cs.events, e => { const c = e.type === "BuiltinCommonInstructions::JsCode" ? codeOf(e) : ""; if (c.includes("runtimeScene.__victory")) code = c; });
+  if (!code) return ["no victory script"];
+  // The Cat's farewell, with a UI layer in the scene.
+  const r = mercyRun("Cat_Fight", "Cat", "Cat_Boss", (bv, p, boss) => { kneelLast(bv, p); boss.x = 600; p.x = 700; });
+  try {
+    const added = { "": [], UI: [] }, layerOf = r.sc.getLayer.bind(r.sc);
+    r.sc.hasLayer = n => n === "UI";
+    r.sc.getLayer = n => Object.assign(layerOf(n), { getRenderer: () => ({ getRendererObject: () => ({ addChild(c) { c.parent = this; (added[n || ""] || (added[n || ""] = [])).push(c); } }) }) });
+    for (let i = 0; i < 70; i++) r.frame(true);
+    for (let i = 0; i < 60 * 20 && !r.boss.deleted; i++) r.frame(false);
+    if (!r.sc.__blackedOut) bad.push("the farewell must say the screen is black");
+    if (!added.UI.some(c => c.zIndex === 2000000 && c.alpha >= 1)) bad.push("the black must be on the UI layer, fully opaque");
+  } finally { r.restore(); }
+  // The victory script: how long from the boss being gone to the hub.
+  const { Scene } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), saved = global.PIXI;
+  for (const [black, least, most] of [[true, 0, 0.1], [false, 3.6, 3.9]]) {
+    const sc = new Scene(sc0, "Cat_Fight"); let left = null, t = 0;
+    const game = sc.getGame.bind(sc); sc.getGame = () => Object.assign(game(), { getSceneData: () => ({ objectsGroups: [{ name: "Enemy", objects: [{ name: "Cat" }] }] }) });
+    sc.getTimeManager = () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 });
+    const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { runtimeScene: { replaceScene: (s, to) => { left = to; } } } };
+    const cat = sc.spawn("Cat", 600, 657); cat.vars.get("Lives").setNumber(1); fn(sc, gd);
+    sc.remove(cat); if (black) sc.__blackedOut = true;
+    while (!left && t < 10) { t += 1 / 60; fn(sc, gd); }
+    if (left !== "HUB_Area" || t < least || t > most) bad.push((black ? "already black" : "not black") + ": to the hub after " + t.toFixed(2) + " s, expected " + least + " to " + most);
+    if (!sc.globals.get("BossesBeaten").getChild("Cat_Fight").v || sc.globals.get("JustBeaten").getAsString() !== "Cat_Fight") bad.push("the win must still be saved");
+  }
+  global.PIXI = saved;
+  return bad;
+}]);
+
 tests.push(["Mercy camera: it does not jump when the boss's hitbox jumps (his petal frames are another size), and the player's own move is followed smoothly", () => {
   const bad = [], r = mercyRun("Samurai_Fight", "Samurai_NPC", null, kneelLast);
   try {
