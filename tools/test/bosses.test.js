@@ -53,7 +53,7 @@ for (const B of BOSSES) {
     const bad = [], sc = load().scenes.find(s => s.name === B.scene), obj = sc.objects.find(o => o.name === B.boss), names = new Set(obj.animations.map(a => a.name));
     const code = codeOf(load().sheets.find(s => s.name === B.sheet).events.find(e => e.type === "BuiltinCommonInstructions::JsCode"));
     const used = new Set([...code.matchAll(/\b(?:play|hold|show)\("([A-Za-z_0-9]+)"/g)].map(m => m[1])); for (const m of code.matchAll(/setAnimationName\("([A-Za-z_0-9]+)"/g)) used.add(m[1]);
-    for (const u of used) if (!names.has(u) && !sc.objects.some(o => (o.animations || []).some(a => a.name === u))) bad.push("the script plays \"" + u + "\", which no object has");
+    for (const u of used) if (!names.has(u) && !sc.objects.concat(load().project.objects).some(o => (o.animations || []).some(a => a.name === u))) bad.push("the script plays \"" + u + "\", which no object has");
     const cfg = JSON.parse(code.match(/const CFG = (\{.*\});/)[1]);
     for (const a of obj.animations) {
       const n = a.directions[0].sprites.length; if (!cfg.anims[a.name] || cfg.anims[a.name].n !== n) bad.push(a.name + ": the script's table says " + (cfg.anims[a.name] || {}).n + " frames, the object has " + n);
@@ -81,7 +81,8 @@ for (const B of BOSSES) {
       if (R.minX < 60 || R.maxX > 1230) bad.push(tag + "left the arena: x " + Math.round(R.minX) + " to " + Math.round(R.maxX));
       if (Math.abs(R.boss.y - 657) > 1) bad.push(tag + "ended off the floor (y " + R.boss.y + ")");
       if (R.scene.list("EnemyHitbox").length) bad.push(tag + R.scene.list("EnemyHitbox").length + " hitboxes still alive at the end");
-      if (B.attacks.includes(m)) { if (!R.hitboxes && !R.shots) bad.push(tag + "made no hitbox or projectile"); else if (!R.touched && !R.shots) bad.push(tag + "no hitbox reached a player standing 400 px away (it should close in)"); }
+      if (B.boss === "Cat" && m === "pounce") { if (!R.scene.created.BloodSprite) bad.push(tag + "the grab never caught a player standing 400 px away"); }
+      else if (B.attacks.includes(m)) { if (!R.hitboxes && !R.shots) bad.push(tag + "made no hitbox or projectile"); else if (!R.touched && !R.shots) bad.push(tag + "no hitbox reached a player standing 400 px away (it should close in)"); }
     }
     return bad;
   }]);
@@ -332,7 +333,8 @@ tests.push(["Cat claw slash: each high claw swipe draws a red Cat_Slash in front
 tests.push(["Cat landing dust: each pounce (two in the last life) puffs a Cat_Dust where it lands, on the floor, and removes it again", () => {
   const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), code = bossScript("Cat_Boss");
   for (const [lives, want] of [[3, 1], [1, 2]]) {
-    const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657); sc.spawn("Player", 500, 457); boss.vars.get("Lives").setNumber(lives);
+    const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657), player = sc.spawn("Player", 500, 457); boss.vars.get("Lives").setNumber(lives);
+    player.vars.get("Iframe").setBoolean(true);     // (he rolls through them: a catch has its own dust, as the cat hops off)
     const fn = new Function("runtimeScene", "gdjs", code); fn(sc, {}); const kit = sc.__bossKit; kit.force("pounce");
     const spots = []; let airborne = false;
     for (let i = 0; i < 60 * 8 && kit.script; i++) {
@@ -387,20 +389,103 @@ function catRun(move, px, lives) {
   return { sc, boss, player, kit, frame() { sc.time += 1 / 60; fn(sc, {}); } };
 }
 
-tests.push(["Cat pounce: nothing hurts at the push-off or in the air; the hit and the dust come with the landing", () => {
-  const bad = [], r = catRun("pounce", 500); let airborne = false, landed = -1, hitAt = -1, dustAt = -1, hitsInAir = 0;
+// The Cat's pounce grab: a running pounce against a standing player, with what he has up (`set`: player variables; `since`: seconds on his DeflectTimer).
+function pounceRun(opt) {
+  opt = opt || {};
+  const r = catRun("pounce", 500, opt.lives), pv = r.player.getVariables();
+  r.player.getTimerElapsedTimeInSeconds = () => (opt.since === undefined ? 99 : opt.since);
+  r.player.playing = true; r.player.pauseAnimation = () => { r.player.playing = false; }; r.player.playAnimation = () => { r.player.playing = true; };
+  pv.get("Health").setNumber(100); pv.get("FacingOk").setNumber(1);
+  for (const [n, v] of Object.entries(opt.set || {})) pv.get(n).setNumber(v);
+  r.pv = pv; r.n = n => pv.get(n).getAsNumber(); r.b = n => pv.get(n).getAsBoolean();
+  r.run = (until, max) => { for (let i = 0; i < (max || 600) && r.kit.script; i++) { r.frame(); if (until && until()) return true; } return false; };
+  return r;
+}
+
+tests.push(["Cat pounce grab: no hitbox (a deflect does nothing); a standing player is pinned on his back, locked, and clawed twice for PounceDamage (26) that can be rallied back, with blood; the cat is untouchable meanwhile, then hops off and he is free and idle again", () => {
+  const bad = [];
+  for (const lives of [3, 1]) {
+    const tag = lives + " lives: ", r = pounceRun({ lives, set: { IsDeflecting: 1 }, since: 0 });
+    if (!r.run(() => r.b("IsGrabbed"))) return [tag + "a player who stands (even with his sword up, without Roll deflect) must be caught"];
+    if (!r.b("ControlsLocked") || r.b("IsDeflecting")) bad.push(tag + "caught: locked, and the deflect is dropped");
+    if (!r.boss.vars.get("Invulnerable").getAsBoolean()) bad.push(tag + "the cat is untouchable while it holds him");
+    if (r.n("Health") !== 100) bad.push(tag + "the catch itself does no damage, the claws do");
+    const hits = []; let last = 100, flat = false, under = false;
+    r.run(() => {
+      if (r.n("Health") !== last) { hits.push(last - r.n("Health")); last = r.n("Health"); }
+      if (r.b("IsGrabbed") && r.player.anim === "Player_Death" && r.player.frame === 9 && !r.player.playing) { flat = true; if (Math.abs(r.boss.x - r.player.x) < 5 && r.boss.y < 657) under = true; }
+      return !r.b("IsGrabbed");
+    });
+    if (hits.join() !== "13,13") bad.push(tag + "two claws of 13, got " + JSON.stringify(hits));
+    if (r.n("PendingRally") !== 26 || r.n("MaxRally") !== 26) bad.push(tag + "the damage can be rallied back");
+    if (!flat) bad.push(tag + "he lies flat (the death animation's last frame, held) while pinned");
+    if (!under) bad.push(tag + "the cat stands on top of him");
+    if (!r.sc.created.BloodSprite) bad.push(tag + "no blood");
+    if (r.b("IsGrabbed") || r.b("ControlsLocked") || r.player.anim !== "Player_Idle" || !r.player.playing) bad.push(tag + "released: free, idle and playing again, got " + r.player.anim);
+    if (r.boss.vars.get("Invulnerable").getAsBoolean() || Math.abs(r.boss.y - 657) > 1) bad.push(tag + "the cat is back on the floor and can be hurt again");
+    if (Math.abs(r.boss.x - r.player.x) < 120) bad.push(tag + "it hops off him, ends " + Math.round(Math.abs(r.boss.x - r.player.x)) + " px away");
+    r.run();
+    if (r.n("Health") !== 74 || r.sc.created.Cat_Hitbox) bad.push(tag + "a catch ends the move (no second pounce), and no hitbox is ever made");
+  }
+  return bad;
+}]);
+
+tests.push(["Cat pounce grab, avoided: a roll or dash (Iframe), the respawn grace, or being out of reach at the landing; nothing happens to him, and the last life's second pounce still comes", () => {
+  const bad = [];
+  for (const [label, set] of [["rolling", { Iframe: 1 }], ["just respawned", { RespawnIframe: 1 }]]) {
+    const r = pounceRun({ lives: 1, set }); let grabbed = false; r.run(() => { grabbed = grabbed || r.b("IsGrabbed"); });
+    if (grabbed || r.n("Health") !== 100) bad.push(label + ": he must not be caught");
+    if (r.sc.created.Cat_Dust !== 2) bad.push(label + ": a miss leaves both pounces of the last life, got " + r.sc.created.Cat_Dust);
+  }
+  const r = pounceRun({}); let grabbed = false;
+  for (let i = 0; i < 600 && r.kit.script; i++) { if (r.boss.y < 650) r.player.x = 120; r.frame(); grabbed = grabbed || r.b("IsGrabbed"); }   // he steps away while it is in the air
+  if (grabbed) bad.push("out of reach of the landing: no catch");
+  return bad;
+}]);
+
+tests.push(["Cat pounce grab against the defences: Roll deflect's perfect block stops it (posture on the cat, a perfect count, no damage); a late block, a back turned or no power does not; a standing Petal counter closes it on petals; Metal coat releasing him ends the pin at once, as does a lost life", () => {
+  const bad = [], up = { IsDeflecting: 1, RollDeflectOn: 1, DeflectWindow: 0.25, PerfectFractionNow: 0.33, DeflectPostureDamage: 14, PerfectCount: 0 };
+  let r = pounceRun({ set: up, since: 0.05 }); let grabbed = false; r.run(() => { grabbed = grabbed || r.b("IsGrabbed"); });
+  if (grabbed || r.n("Health") !== 100) bad.push("the perfect block must stop the grab");
+  if (r.n("PerfectCount") !== 1 || r.boss.vars.get("Posture").getAsNumber() !== 14 || !r.sc.created.Deflect_Spark) bad.push("a block: one perfect count, 14 posture on the cat and a spark, got " + r.n("PerfectCount") + " and " + r.boss.vars.get("Posture").getAsNumber());
+  for (const [label, opt] of [["a late block", { set: up, since: 0.15 }], ["his back turned", { set: Object.assign({}, up, { FacingOk: 0 }), since: 0.05 }], ["no Roll deflect", { set: Object.assign({}, up, { RollDeflectOn: 0 }), since: 0.05 }]]) {
+    const x = pounceRun({ set: Object.assign({}, opt.set), since: opt.since }); if (opt.set.FacingOk === 0) x.pv.get("FacingOk").setNumber(0);
+    if (!x.run(() => x.b("IsGrabbed"))) bad.push(label + ": he must be caught");
+  }
+  r = pounceRun({ lives: 1, set: { PetalGuardLeft: 0.4 } });
+  if (!r.run(() => r.n("PetalSoak") === 1)) bad.push("a standing Petal counter must catch the pounce");
+  if (r.n("PetalShield") !== 1 || r.n("PetalGuardLeft") !== 0 || !r.b("IsGrabbed") || r.n("Health") !== 100) bad.push("petals: shielded, the stance spent, no damage");
+  r.run(); if (r.n("Health") !== 100 || r.sc.created.Cat_Dust !== 1) bad.push("petals end the move: no damage and no second pounce");
+  // Metal coat: Combat_Shared releases him (IsGrabbed off) after a claw.
+  r = pounceRun({}); r.run(() => r.n("Health") < 100);
+  r.pv.get("IsGrabbed").setBoolean(false); r.pv.get("ControlsLocked").setBoolean(false); r.frame(); r.run();
+  if (r.n("Health") !== 87 || r.player.anim !== "Player_Idle" || !r.player.playing || r.boss.vars.get("Invulnerable").getAsBoolean() || Math.abs(r.boss.y - 657) > 1) bad.push("a broken pin: no second claw, he is idle, the cat is down and can be hurt, got HP " + r.n("Health") + " " + r.player.anim);
+  // A life lost to the first claw.
+  r = pounceRun({ set: { Lives: 3 } }); r.run(() => r.n("Health") < 100);
+  r.pv.get("Lives").setNumber(2); r.pv.get("Health").setNumber(85); r.frame(); r.run();
+  if (r.n("Health") !== 85 || r.b("IsGrabbed") || r.b("ControlsLocked")) bad.push("a lost life ends the pin: free, and no second claw on the new life");
+  // Dying: never left grabbed-and-paused (the death waits for his animation to end), and the lock stays with death.
+  r = pounceRun({}); r.run(() => r.n("Health") < 100);
+  r.pv.get("IsDead").setBoolean(true); r.frame(); r.frame();
+  if (!r.player.playing || !r.b("ControlsLocked")) bad.push("dead in the pin: his animation plays on and he stays locked");
+  // Any interrupt lets him go (here a posture break).
+  r = pounceRun({}); r.run(() => r.b("IsGrabbed")); r.boss.vars.get("JustPostureBroken").setBoolean(true); r.frame();
+  if (r.b("IsGrabbed") || r.b("ControlsLocked")) bad.push("an interrupted pin must release him");
+  return bad;
+}]);
+
+tests.push(["Cat pounce: nothing catches at the push-off or in the air; the grab and the dust come with the landing", () => {
+  const bad = [], r = pounceRun({}); let airborne = false, landed = -1, grabAt = -1, dustAt = -1;
   for (let i = 0; i < 60 * 6 && r.kit.script; i++) {
     r.frame();
-    if (r.boss.y < 650) airborne = true;
-    if (airborne && landed < 0 && r.boss.y >= 656) landed = i;
-    if (hitAt < 0 && r.sc.created.Cat_Hitbox) { hitAt = i; if (landed < 0) hitsInAir++; }
+    if (r.boss.y < 600) airborne = true;
+    if (airborne && landed < 0 && (r.boss.y >= 656 || r.b("IsGrabbed"))) landed = i;
+    if (grabAt < 0 && r.b("IsGrabbed")) grabAt = i;
     if (dustAt < 0 && r.sc.created.Cat_Dust) dustAt = i;
   }
   if (!airborne) bad.push("the cat never left the ground");
-  if (hitsInAir) bad.push("a hitbox existed before the cat landed (the push-off or the flight hurt)");
-  if (hitAt < 0) bad.push("the landing made no hitbox");
-  else if (hitAt - landed > 2) bad.push("the landing hit came " + (hitAt - landed) + " frames after touchdown");
-  if (dustAt !== hitAt) bad.push("the dust (frame " + dustAt + ") should come with the landing hit (frame " + hitAt + ")");
+  if (grabAt < 0) bad.push("the landing caught nobody");
+  else if (grabAt < dustAt || grabAt - dustAt > 2) bad.push("the grab (frame " + grabAt + ") should come with the landing's dust (frame " + dustAt + ")");
   return bad;
 }]);
 
@@ -417,9 +502,9 @@ tests.push(["Cat hind kick: it leaps over the player and lands close enough that
   return bad;
 }]);
 
-tests.push(["Cat tells: an eye glint starts a move (yellow for the combo, kick, pounce and charge; RED for the flurry and the maul), once per move and never on follow-up swings; no body flash", () => {
+tests.push(["Cat tells: an eye glint starts a move (yellow for the combo, kick and charge; RED for the pounce grab, the flurry and the maul), once per move and never on follow-up swings; no body flash", () => {
   const bad = [];
-  for (const [move, color, lives] of [["swipeA", "Yellow", 3], ["swipeC", "Yellow", 3], ["swipeB", "Yellow", 3], ["pounce", "Yellow", 3], ["zoom", "Yellow", 3], ["flurry", "Red", 2], ["maul", "Red", 1]]) {
+  for (const [move, color, lives] of [["swipeA", "Yellow", 3], ["swipeC", "Yellow", 3], ["swipeB", "Yellow", 3], ["pounce", "Red", 3], ["zoom", "Yellow", 3], ["flurry", "Red", 2], ["maul", "Red", 1]]) {
     const r = catRun(move, 500, lives), glints = [];
     for (let i = 0; i < 60 * 12 && r.kit.script; i++) { r.frame(); for (const g of r.sc.list("Cat_Glint")) if (!g.noted) { g.noted = true; glints.push({ anim: g.anim, x: g.x, y: g.y, cat: r.boss.x, pose: r.boss.anim, frame: r.boss.frame }); } }
     if (glints.length !== 1) bad.push(move + ": expected exactly one glint, got " + glints.length);
@@ -479,9 +564,9 @@ tests.push(["Cat flurry (Numpad7) reaches the player: each of its three claw rou
   return bad;
 }]);
 
-tests.push(["Cat deflect facing: the pounce landing and the burrow eruption can be deflected from any side (Directional 0); the claws keep the facing rule", () => {
+tests.push(["Cat deflect facing: the burrow eruption can be deflected from any side (Directional 0); the claws keep the facing rule", () => {
   const bad = [];
-  for (const [move, lives, expect] of [["pounce", 3, 0], ["burrow", 2, 0], ["swipeA", 3, 1]]) {
+  for (const [move, lives, expect] of [["burrow", 2, 0], ["swipeA", 3, 1]]) {
     const r = catRun(move, 500, lives); let got = null;
     for (let i = 0; i < 60 * 8 && r.kit.script; i++) { r.frame(); for (const h of r.sc.list("Cat_Hitbox")) if (got === null) got = h.vars.get("Directional").getAsNumber(); }
     if (got === null) bad.push(move + ": made no hitbox");
@@ -490,12 +575,15 @@ tests.push(["Cat deflect facing: the pounce landing and the burrow eruption can 
   return bad;
 }]);
 
-tests.push(["Cat pounce landing: a wide, tall hitbox (about 260 x 130) with a bigger dust cloud", () => {
-  const bad = [], r = catRun("pounce", 500); let box = null, dust = null;
-  for (let i = 0; i < 60 * 6 && r.kit.script; i++) { r.frame(); for (const h of r.sc.list("Cat_Hitbox")) if (!box) box = { w: h.w, h: h.h }; for (const d of r.sc.list("Cat_Dust")) if (!dust) dust = d.scale; }
-  if (!box) return ["no landing hitbox"];
-  if (box.w < 250 || box.h < 125) bad.push("the landing hitbox should be about 260 x 130, is " + Math.round(box.w) + " x " + Math.round(box.h));
+tests.push(["Cat pounce landing: a bigger dust cloud, and the grab reaches 150 px each side of the spot", () => {
+  const bad = [], r = catRun("pounce", 500); let dust = null;
+  for (let i = 0; i < 60 * 6 && r.kit.script; i++) { r.frame(); for (const d of r.sc.list("Cat_Dust")) if (!dust) dust = d.scale; }
   if (!(dust > 1.2)) bad.push("the landing dust should be scaled up (1.3), is " + dust);
+  for (const [off, want] of [[140, true], [175, false]]) {
+    const x = pounceRun({}); let grabbed = false, moved = false;
+    for (let i = 0; i < 60 * 6 && x.kit.script; i++) { if (!moved && x.boss.y < 600) { moved = true; x.player.x = 520 + off; } x.frame(); grabbed = grabbed || x.b("IsGrabbed"); }   // (the spot it leaps at is x 520: 20 px short of where he stood, from a cat on his right)
+    if (grabbed !== want) bad.push("a player " + off + " px past x 520 should " + (want ? "" : "not ") + "be caught");
+  }
   return bad;
 }]);
 
