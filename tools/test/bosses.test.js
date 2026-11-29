@@ -81,7 +81,7 @@ for (const B of BOSSES) {
       if (R.minX < 60 || R.maxX > 1230) bad.push(tag + "left the arena: x " + Math.round(R.minX) + " to " + Math.round(R.maxX));
       if (Math.abs(R.boss.y - 657) > 1) bad.push(tag + "ended off the floor (y " + R.boss.y + ")");
       if (R.scene.list("EnemyHitbox").length) bad.push(tag + R.scene.list("EnemyHitbox").length + " hitboxes still alive at the end");
-      if (B.boss === "Cat" && m === "pounce") { if (!R.scene.created.BloodSprite) bad.push(tag + "the grab never caught a player standing 400 px away"); }
+      if (B.boss === "Cat" && m === "pounce" && lives < 3) { if (!R.scene.created.BloodSprite) bad.push(tag + "the grab never caught a player standing 400 px away"); }
       else if (B.attacks.includes(m)) { if (!R.hitboxes && !R.shots) bad.push(tag + "made no hitbox or projectile"); else if (!R.touched && !R.shots) bad.push(tag + "no hitbox reached a player standing 400 px away (it should close in)"); }
     }
     return bad;
@@ -392,6 +392,7 @@ tests.push(["Cat strike zones: every zone drawn for a wind-up or a hitbox is rem
       made = 0; destroyed = 0;
       const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657); sc.spawn("Player", 500, 457);
       boss.vars.get("Lives").setNumber(lives);
+      sc.__hideBars = true;      // no bleed meter: only the zones' drawings are counted here
       const fn = new Function("runtimeScene", "gdjs", code); fn(sc, {}); const kit = sc.__bossKit; kit.force(m);
       let firstZone = -1, firstHit = -1;
       for (let i = 0; i < 60 * 20 && kit.script; i++) {
@@ -493,7 +494,7 @@ function catRun(move, px, lives) {
 // The Cat's pounce grab: a running pounce against a standing player, with what he has up (`set`: player variables; `since`: seconds on his DeflectTimer).
 function pounceRun(opt) {
   opt = opt || {};
-  const r = catRun("pounce", 500, opt.lives), pv = r.player.getVariables();
+  const r = catRun(opt.move || "pounce", 500, opt.lives || (opt.move ? undefined : 2)), pv = r.player.getVariables();
   r.player.getTimerElapsedTimeInSeconds = () => (opt.since === undefined ? 99 : opt.since);
   r.player.playing = true; r.player.pauseAnimation = () => { r.player.playing = false; }; r.player.playAnimation = () => { r.player.playing = true; };
   pv.get("Health").setNumber(100); pv.get("FacingOk").setNumber(1);
@@ -503,9 +504,9 @@ function pounceRun(opt) {
   return r;
 }
 
-tests.push(["Cat pounce grab: no hitbox (a deflect does nothing); a standing player is pinned on his back, locked, and clawed twice for PounceDamage (26) that can be rallied back, with blood; the cat is untouchable meanwhile, then hops off and he is free and idle again", () => {
+tests.push(["Cat pounce grab: no hitbox (a deflect does nothing); a standing player is pinned on his back, locked, and clawed twice for GrabDamage (18) that can be rallied back, then bleeds at once for 20 that cannot, with blood; the cat is untouchable meanwhile, then hops off and he is free and idle again", () => {
   const bad = [];
-  for (const lives of [3, 1]) {
+  for (const lives of [2, 1]) {
     const tag = lives + " lives: ", r = pounceRun({ lives, set: { IsDeflecting: 1 }, since: 0 });
     r.player.getPointX = n => (n === "Claws" ? 470 : r.player.x); r.player.getPointY = n => (n === "Claws" ? 640 : 560);   // the knight's Claws point
     const marks = [];
@@ -520,18 +521,18 @@ tests.push(["Cat pounce grab: no hitbox (a deflect does nothing); a standing pla
       if (r.b("IsGrabbed") && r.player.anim === "Player_Death" && r.player.frame === 9 && !r.player.playing) { flat = true; if (Math.abs(Math.abs(r.boss.x - 470) - 48) < 2 && Math.abs(r.boss.y - 657) < 1 && r.boss.anim === "dig") under = true; }
       return !r.b("IsGrabbed");
     });
-    if (hits.join() !== "13,13") bad.push(tag + "two claws of 13, got " + JSON.stringify(hits));
-    if (r.n("PendingRally") !== 26 || r.n("MaxRally") !== 26) bad.push(tag + "the damage can be rallied back");
+    if (hits.join() !== "9,9,20") bad.push(tag + "two claws of 9, then the bleed's 20, got " + JSON.stringify(hits));
+    if (r.n("PendingRally") !== 18 || r.n("MaxRally") !== 18) bad.push(tag + "the damage can be rallied back");
     if (!flat) bad.push(tag + "he lies flat (the death animation's last frame, held) while pinned");
     if (!under) bad.push(tag + "the cat stays low on the floor (dig), 48 px short of the Claws point (its paws on it)");
-    for (const o of marks) if (Math.abs(o.x - 470) > 12 || Math.abs(o.y - 640) > 1) { bad.push(tag + o.name + " should be on the Claws point (470, 640), is at " + Math.round(o.x) + ", " + Math.round(o.y)); break; }
-    if (marks.length !== 4) bad.push(tag + "a slash and blood for each claw, got " + marks.length);
+    for (const o of marks.slice(0, 4)) if (Math.abs(o.x - 470) > 12 || Math.abs(o.y - 640) > 1) { bad.push(tag + o.name + " should be on the Claws point (470, 640), is at " + Math.round(o.x) + ", " + Math.round(o.y)); break; }
+    if (marks.length !== 6) bad.push(tag + "a slash and blood for each claw, and the bleed's two splashes, got " + marks.length);
     if (!r.sc.created.BloodSprite) bad.push(tag + "no blood");
     if (r.b("IsGrabbed") || r.b("ControlsLocked") || r.player.anim !== "Player_Idle" || !r.player.playing) bad.push(tag + "released: free, idle and playing again, got " + r.player.anim);
     if (r.boss.vars.get("Invulnerable").getAsBoolean() || Math.abs(r.boss.y - 657) > 1) bad.push(tag + "the cat is back on the floor and can be hurt again");
     if (Math.abs(r.boss.x - r.player.x) < 120) bad.push(tag + "it hops off him, ends " + Math.round(Math.abs(r.boss.x - r.player.x)) + " px away");
     r.run();
-    if (r.n("Health") !== 74 || r.sc.created.Cat_Hitbox) bad.push(tag + "a catch ends the move (no second pounce), and no hitbox is ever made");
+    if (r.n("Health") !== 62 || r.sc.created.Cat_Hitbox) bad.push(tag + "a catch ends the move (no second pounce), and no hitbox is ever made");
   }
   return bad;
 }]);
@@ -565,7 +566,7 @@ tests.push(["Cat pounce grab against the defences: Roll deflect's perfect block 
   // Metal coat: Combat_Shared releases him (IsGrabbed off) after a claw.
   r = pounceRun({}); r.run(() => r.n("Health") < 100);
   r.pv.get("IsGrabbed").setBoolean(false); r.pv.get("ControlsLocked").setBoolean(false); r.frame(); r.run();
-  if (r.n("Health") !== 87 || r.player.anim !== "Player_Idle" || !r.player.playing || r.boss.vars.get("Invulnerable").getAsBoolean() || Math.abs(r.boss.y - 657) > 1) bad.push("a broken pin: no second claw, he is idle, the cat is down and can be hurt, got HP " + r.n("Health") + " " + r.player.anim);
+  if (r.n("Health") !== 91 || r.player.anim !== "Player_Idle" || !r.player.playing || r.boss.vars.get("Invulnerable").getAsBoolean() || Math.abs(r.boss.y - 657) > 1) bad.push("a broken pin: no second claw, he is idle, the cat is down and can be hurt, got HP " + r.n("Health") + " " + r.player.anim);
   // A life lost to the first claw.
   r = pounceRun({ set: { Lives: 3 } }); r.run(() => r.n("Health") < 100);
   r.pv.get("Lives").setNumber(2); r.pv.get("Health").setNumber(85); r.frame(); r.run();
@@ -580,9 +581,9 @@ tests.push(["Cat pounce grab against the defences: Roll deflect's perfect block 
   return bad;
 }]);
 
-tests.push(["Cat pounce tell and leap: no creeping in; it hisses where it stands, THEN glints red, and the leap is low and flat (well under 80 px high); the knight's fall frames carry a Claws point", () => {
+tests.push(["Cat grab tell and leap (second and third life): no creeping in; it hisses where it stands, THEN glints red, and the leap is low and flat (well under 80 px high); the knight's fall frames carry a Claws point", () => {
   const bad = [];
-  for (const lives of [3, 1]) {
+  for (const lives of [2, 1]) {
     const r = catRun("pounce", 300, lives); r.player.vars.get("Iframe").setBoolean(true);
     let hiss = -1, glintAt = -1, crept = 0, high = 0, movedBeforeGlint = 0; const airAnims = new Set();
     for (let i = 0; i < 60 * 8 && r.kit.script; i++) {
@@ -602,6 +603,63 @@ tests.push(["Cat pounce tell and leap: no creeping in; it hisses where it stands
   }
   const fall = load().project.objects.find(o => o.name === "Player").animations.find(a => a.name === "Player_Death").directions[0].sprites;
   if (!fall.every(f => f.points.some(p => p.name === "Claws"))) bad.push("every Player_Death frame needs a Claws point");
+  return bad;
+}]);
+
+tests.push(["Cat pounce (first life): a plain hit again, no hiss and no creep: a yellow glint, a low leap, and a landing hitbox about 260 x 130 (14 damage, deflected from any side, no bleed); it never grabs", () => {
+  const bad = [], r = catRun("pounce", 500); let box = null, hiss = false, crept = false, color = null, high = 0, grabbed = false;
+  for (let i = 0; i < 60 * 6 && r.kit.script; i++) {
+    r.frame(); if (r.boss.anim === "aggress") hiss = true; if (r.boss.anim === "creep") crept = true; high = Math.max(high, 657 - r.boss.y);
+    if (r.player.vars.get("IsGrabbed").getAsBoolean()) grabbed = true;
+    for (const g of r.sc.list("Cat_Glint")) color = g.anim;
+    for (const h of r.sc.list("Cat_Hitbox")) if (!box) box = { w: h.w, h: h.h, d: h.vars.get("Damage").getAsNumber(), dir: h.vars.get("Directional").getAsNumber() };
+  }
+  if (hiss || crept) bad.push("the first life's pounce neither hisses nor creeps");
+  if (color !== "Yellow") bad.push("its glint is yellow, was " + color);
+  if (grabbed) bad.push("it must not grab");
+  if (!box) bad.push("no landing hitbox"); else { if (box.w < 250 || box.h < 125) bad.push("the landing box is " + box.w + " x " + box.h); if (box.d !== 14 || box.dir !== 0) bad.push("14 damage from any side, got " + box.d + ", Directional " + box.dir); }
+  if (!(high > 30 && high < 80)) bad.push("the leap is low and flat, rose " + Math.round(high));
+  return bad;
+}]);
+
+// A cat fight where each of the Cat's hitboxes meets the player the way Combat_Shared does it: hurt (HasHit and PlayerHits) or deflected (HasHit only).
+function bleedRun(move, lives, how, frames) {
+  const r = pounceRun({ lives, move }), pv = r.pv; r.taken = 0; r.bursts = 0; r.peak = 0; let last = 100;
+  pv.get("Lives").setNumber(5);
+  const seen = new Set(); r.boxes = [];
+  r.step = () => {
+    for (const h of r.sc.list("Cat_Hitbox")) if (!seen.has(h)) { seen.add(h); if (how !== "none") { h.vars.get("HasHit").setBoolean(true); if (how === "hurt") pv.get("PlayerHits").setNumber(r.n("PlayerHits") + 1); } }
+    r.frame();
+    const hp = r.n("Health"); if (last - hp === 20) r.bursts++; last = hp;
+  };
+  return r;
+}
+const catMeter = r => r.sc.__bossKit.AI.bleed();
+
+tests.push(["Cat bleed: only claws that hurt build the meter (swipe and kick 30, the spin 35, each flurry claw 15, the maul 50); deflected claws and body hits add nothing; it drains 4 a second whatever the player does; at 100 it takes 20 flat HP that rally cannot win back and starts over; a lost life empties it", () => {
+  const bad = [], one = (move, lives, how) => { const r = bleedRun(move, lives, how); let top = 0; for (let i = 0; i < 60 * 12 && r.kit.script; i++) { r.step(); top = Math.max(top, catMeter(r).meter); } return { r, top }; };
+  const near = (a, b, tol) => Math.abs(a - b) <= (tol || 6);
+  for (const [move, lives, want] of [["swipeA", 3, 60], ["swipeC", 3, 95], ["flurry", 2, 45], ["maul", 1, 50]]) {
+    const hurt = one(move, lives, "hurt"); if (!near(hurt.top, want)) bad.push(move + ": all its claws landing should fill about " + want + ", got " + hurt.top.toFixed(1));
+    const parried = one(move, lives, "deflect"); if (parried.top !== 0) bad.push(move + ": deflected claws add nothing, got " + parried.top.toFixed(1));
+  }
+  for (const [move, lives] of [["pounce", 3], ["zoom", 3], ["burrow", 2]]) { const x = one(move, lives, "hurt"); if (x.top !== 0) bad.push(move + " is a body hit: no bleed, got " + x.top.toFixed(1)); }
+  const kick = one("swipeB", 3, "hurt"); if (!(kick.top > 20 && kick.top <= 60)) bad.push("the hind kick builds the meter, got " + kick.top.toFixed(1));
+  // The drain: steady, 4 a second, whatever the player is doing.
+  const d = bleedRun("maul", 1, "hurt"); for (let i = 0; i < 60 * 12 && d.kit.script; i++) d.step();
+  d.kit.debugIdle = true; const from = catMeter(d).meter; for (const n of ["IsAttacking", "IsDeflecting", "IsRolling"]) d.pv.get(n).setBoolean(true);
+  for (let i = 0; i < 300; i++) { d.sc.time += 0; d.step(); }
+  if (!near(from - catMeter(d).meter, Math.min(from, 20), 0.5)) bad.push("5 s should drain 20, drained " + (from - catMeter(d).meter).toFixed(1));
+  // The burst.
+  const b = bleedRun("maul", 1, "hurt"); catMeter(b).meter = 80; b.pv.get("PendingRally").setNumber(7);
+  for (let i = 0; i < 60 * 12 && b.kit.script; i++) b.step();
+  if (b.bursts !== 1 || b.n("Health") !== 80) bad.push("a full meter takes 20 once, got " + b.bursts + " bursts and HP " + b.n("Health"));
+  if (catMeter(b).meter !== 0) bad.push("the meter starts over after a burst");
+  if (b.n("PendingRally") !== 7) bad.push("bleed damage cannot be rallied back");
+  if (!b.sc.created.BloodSprite) bad.push("a burst shows blood");
+  // A lost life.
+  const l = bleedRun("maul", 1, "hurt"); for (let i = 0; i < 60 * 12 && l.kit.script; i++) l.step();
+  l.pv.get("Lives").setNumber(4); l.step(); if (catMeter(l).meter !== 0) bad.push("a lost life empties the meter");
   return bad;
 }]);
 
@@ -633,9 +691,9 @@ tests.push(["Cat hind kick: it leaps over the player and lands close enough that
   return bad;
 }]);
 
-tests.push(["Cat tells: an eye glint starts a move (yellow for the combo, kick and charge; RED for the pounce grab, the flurry and the maul), once per move and never on follow-up swings; no body flash", () => {
+tests.push(["Cat tells: an eye glint starts a move (yellow for the combo, kick and charge; RED for the pounce grab, the flurry and the maul; the first life's pounce is yellow), once per move and never on follow-up swings; no body flash", () => {
   const bad = [];
-  for (const [move, color, lives] of [["swipeA", "Yellow", 3], ["swipeC", "Yellow", 3], ["swipeB", "Yellow", 3], ["pounce", "Red", 3], ["zoom", "Yellow", 3], ["flurry", "Red", 2], ["maul", "Red", 1]]) {
+  for (const [move, color, lives] of [["swipeA", "Yellow", 3], ["swipeC", "Yellow", 3], ["swipeB", "Yellow", 3], ["pounce", "Yellow", 3], ["pounce", "Red", 2], ["zoom", "Yellow", 3], ["flurry", "Red", 2], ["maul", "Red", 1]]) {
     const r = catRun(move, 500, lives), glints = [];
     for (let i = 0; i < 60 * 12 && r.kit.script; i++) { r.frame(); for (const g of r.sc.list("Cat_Glint")) if (!g.noted) { g.noted = true; glints.push({ anim: g.anim, x: g.x, y: g.y, cat: r.boss.x, pose: r.boss.anim, frame: r.boss.frame }); } }
     if (glints.length !== 1) bad.push(move + ": expected exactly one glint, got " + glints.length);
@@ -695,9 +753,9 @@ tests.push(["Cat flurry (Numpad7) reaches the player: each of its three claw rou
   return bad;
 }]);
 
-tests.push(["Cat deflect facing: the burrow eruption can be deflected from any side (Directional 0); the claws keep the facing rule", () => {
+tests.push(["Cat deflect facing: the first life's pounce and the burrow eruption can be deflected from any side (Directional 0); the claws keep the facing rule", () => {
   const bad = [];
-  for (const [move, lives, expect] of [["burrow", 2, 0], ["swipeA", 3, 1]]) {
+  for (const [move, lives, expect] of [["pounce", 3, 0], ["burrow", 2, 0], ["swipeA", 3, 1]]) {
     const r = catRun(move, 500, lives); let got = null;
     for (let i = 0; i < 60 * 8 && r.kit.script; i++) { r.frame(); for (const h of r.sc.list("Cat_Hitbox")) if (got === null) got = h.vars.get("Directional").getAsNumber(); }
     if (got === null) bad.push(move + ": made no hitbox");
@@ -707,7 +765,7 @@ tests.push(["Cat deflect facing: the burrow eruption can be deflected from any s
 }]);
 
 tests.push(["Cat pounce landing: a bigger dust cloud, and the grab reaches 150 px each side of the spot", () => {
-  const bad = [], r = catRun("pounce", 500); let dust = null;
+  const bad = [], r = catRun("pounce", 500, 2); let dust = null;
   for (let i = 0; i < 60 * 6 && r.kit.script; i++) { r.frame(); for (const d of r.sc.list("Cat_Dust")) if (!dust) dust = d.scale; }
   if (!(dust > 1.2)) bad.push("the landing dust should be scaled up (1.3), is " + dust);
   for (const [off, want] of [[140, true], [175, false]]) {
