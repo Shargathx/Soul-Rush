@@ -27,6 +27,7 @@ const add = L.variables({
   BleedLeft: 0, BleedTime: 6, BleedDPS: 1,                                                 // Bleeding (from a Zoomies hit): seconds left, how long, and the boss HP it takes per second (minor, placeholders).
                                                                                            // Zoomies: the cat passes through the boss (a request for the events), its HP hit and the part of the posture bar it adds (placeholders).
   PetalFire: 0, PetalGap: 90, PlayerHits: 0,                                              // Petal step: its stagger request and how far past the boss he lands; PlayerHits counts the hits he takes (the Samurai's trial).
+  DecoyTime: 2,                                                                            // Decoy: how long the afterimage stands.
   PetalGuardLeft: 0, PetalGuardTime: 0.5, PetalSoak: 0, PetalShield: 0,                    // Petal counter: how long it stands, a caught hit (for the script), and 1 while nothing may touch him.
   DodgeSpeed: 400, DodgeMoveTime: 99, DodgeIframe: 0.32, DodgeIframeActive: 0.32, DodgeStamina: 30,                // What the next roll uses (written every frame).
   DodgeSpeedBase: 400, DodgeMoveTimeBase: 99, DodgeIframeBase: 0.32, DodgeStaminaBase: 30, // The plain roll (it moves for its whole length).

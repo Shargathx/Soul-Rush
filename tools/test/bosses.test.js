@@ -504,6 +504,97 @@ function pounceRun(opt) {
   return r;
 }
 
+tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown ready (12 s) and a boss that can be fooled fighting (the Cat or the Bladekeeper); it stands where the dodge began; no HP cost; R does not use it; it puffs when hit or after 2 s", () => {
+  const bad = [], { Scene } = require("./sim"), saved = global.PIXI;
+  const cs = load().sheets.find(x => x.name === "Combat_Shared"); let code = null; walk(cs.events, e => { const c = e.type === "BuiltinCommonInstructions::JsCode" ? codeOf(e) : ""; if (c.includes("const POWER = {")) code = c; });
+  const make = (opt) => {
+    opt = opt || {};
+    const name = opt.scene || "Cat_Fight", sc = new Scene(load().scenes.find(x => x.name === name), name), player = sc.spawn("Player", 400, 481), boss = name === "HUB_Area" ? null : sc.spawn(opt.boss || "Cat", 900, 657), pv = player.vars;
+    if (boss) boss.vars.get("AIState").setString(opt.state || "Neutral");
+    const slot = n => sc.globals.get(n); slot("LoadoutSlot1").setString(opt.slot === undefined ? "decoy" : opt.slot); slot("LoadoutSlot2").setString(""); slot("LoadoutSlot3").setString("");
+    pv.get("Health").setNumber(100);
+    let keys = new Set();
+    const gd = { evtTools: { input: { wasKeyJustPressed: (x, k) => keys.has(k), isKeyPressed: () => false } } }, fn = new Function("runtimeScene", "gdjs", code);
+    const frame = (...k) => { sc.time += 1 / 60; keys = new Set(k); fn(sc, gd); keys = new Set(); };
+    const dodge = () => { frame(); pv.get("IsRolling").setBoolean(true); player.x += 7; frame(); for (let i = 0; i < 20; i++) { player.x += 7; frame(); } pv.get("IsRolling").setBoolean(false); frame(); };
+    return { sc, player, boss, pv, frame, dodge, made: () => sc.created.Player_Decoy || 0, up: () => sc.list("Player_Decoy").length };
+  };
+  let r = make(); r.frame(); r.dodge();
+  if (r.made() !== 1 || !r.sc.__decoy) return ["a dodge with Decoy in a slot should leave an afterimage"];
+  const o = r.sc.list("Player_Decoy")[0];
+  if (o.x !== 400 || r.sc.__decoy.x !== 400) bad.push("it stands where the dodge began (400), got " + o.x + " and aim " + r.sc.__decoy.x);
+  if (r.pv.get("Health").getAsNumber() !== 100 || r.pv.get("SacrificeHP").getAsNumber() !== 0) bad.push("no HP cost");
+  r.dodge(); if (r.made() !== 1) bad.push("a dodge during the cooldown leaves nothing");
+  for (let i = 0; i < 60 * 2; i++) r.frame(); if (r.up() !== 0 || r.sc.__decoy.left > 0) bad.push("it is gone after 2 s");
+  for (let i = 0; i < 60 * 8; i++) r.frame(); r.dodge(); if (r.made() !== 1) bad.push("still cooling down at about 11 s");
+  for (let i = 0; i < 60 * 2; i++) r.frame(); r.dodge(); if (r.made() !== 2) bad.push("ready again after 12 s");
+  r.sc.__decoy.hit = true; r.frame(); if (r.up() !== 0) bad.push("a struck decoy puffs away at once");
+  for (const [label, opt] of [["without Decoy equipped", { slot: "bloom" }], ["before the fight (Intro)", { state: "Intro" }], ["while the Cat is down", { state: "Stunned" }], ["against the Samurai (not taught yet)", { scene: "Samurai_Fight", boss: "Samurai_NPC", state: "AggroReady" }], ["in the hub", { scene: "HUB_Area" }]]) {
+    const x = make(opt); x.frame(); x.dodge(); if (x.made() !== 0) bad.push(label + ": no afterimage");
+  }
+  const b = make({ scene: "Bladekeeper_Fight", boss: "Bladekeeper" }); b.frame(); b.dodge(); if (b.made() !== 1) bad.push("the Bladekeeper can be fooled too");
+  // R does nothing and spends nothing.
+  r = make(); r.frame(); r.frame("r"); r.dodge(); if (r.made() !== 1) bad.push("pressing R with Decoy selected must not spend its cooldown");
+  global.PIXI = saved;
+  return bad;
+}]);
+
+// A fight with a decoy: the player has moved away to playerX, the afterimage stands at decoyX.
+// (`stands`: how long the decoy lasts. In the game it is 2 s, which a slow wind-up can outlast; the aim is tested with one that stays.)
+function lureRun(boss, move, lives, decoyX, playerX, stands) {
+  const { Scene, bossScript } = require("./sim"), sheet = boss + "_Boss", sc = new Scene(load().scenes.find(x => x.name === boss + "_Fight"), boss + "_Fight");
+  const o = sc.spawn(boss, 900, 657), player = sc.spawn("Player", playerX, 457); o.vars.get("Lives").setNumber(lives);
+  const fn = new Function("runtimeScene", "gdjs", bossScript(sheet)); fn(sc, {}); const kit = sc.__bossKit; kit.force(move);
+  const d = { x: decoyX, left: stands || 2, hit: false }; sc.__decoy = d;
+  const seen = new Set(), hits = [];
+  const frame = () => { sc.time += 1 / 60; d.left -= 1 / 60; fn(sc, {}); for (const h of sc.list("EnemyHitbox")) if (!seen.has(h)) { seen.add(h); hits.push({ l: h.x, r: h.x + h.w }); } };
+  return { sc, boss: o, player, kit, d, frame, hits };
+}
+
+tests.push(["Decoy fools the Cat: it faces and attacks the afterimage, not the player; its swipes, pounce and grab land there (the grab catches nobody); a struck decoy is believed only until the move ends, then the Cat stands open about 0.9 s and goes back to the player", () => {
+  const bad = [];
+  for (const [move, lives] of [["swipeA", 3], ["pounce", 3], ["pounce", 2], ["burrow", 2], ["maul", 1]]) {
+    const tag = move + " (" + lives + "): ", r = lureRun("Cat", move, lives, 400, 1150, 6);
+    let near = 1e9, struckAt = -1, ended = -1, grabbed = false, stood = 0;
+    for (let i = 0; i < 60 * 14 && ended < 0; i++) {
+      r.frame(); near = Math.min(near, Math.abs(r.boss.x - 400));
+      if (r.d.hit && struckAt < 0) struckAt = i;
+      if (r.player.vars.get("IsGrabbed").getAsBoolean()) grabbed = true;
+      if (struckAt >= 0 && !r.kit.lure) ended = i;
+    }
+    if (near > 260) bad.push(tag + "it should go for the decoy at 400, came no nearer than " + Math.round(near));
+    if (struckAt < 0) { bad.push(tag + "no attack ever struck the decoy"); continue; }
+    if (grabbed) bad.push(tag + "the player, 750 px away, must not be grabbed");
+    if (r.hits.some(h => h.l <= 1150 && h.r >= 1150)) bad.push(tag + "a hit landed on the player's spot");
+    if (ended < 0) bad.push(tag + "the lure never ended");
+    else if (r.kit.px() !== 1150) bad.push(tag + "afterwards it aims at the player again");
+  }
+  // The opening: after the move that was wasted, it only stands (idle) before choosing anything.
+  const r = lureRun("Cat", "maul", 1, 700, 1150, 6); let idleFrames = 0, over = false;
+  for (let i = 0; i < 60 * 14; i++) { const owed = !!r.kit.owed; r.frame(); if (over) { if (r.boss.anim !== "idle") break; idleFrames++; } else if (owed && !r.kit.owed) over = true; }
+  if (idleFrames < 45) bad.push("after a wasted attack it should stand open about 0.9 s, stood " + (idleFrames / 60).toFixed(2) + " s");
+  // Time out without a strike: back to the player, no lingering.
+  const t = lureRun("Cat", "hiss", 3, 400, 1150); for (let i = 0; i < 60 * 2 + 5; i++) t.frame();
+  if (t.kit.lure || t.kit.px() !== 1150) bad.push("an unstruck decoy stops mattering when its 2 s are up");
+  // What touches him still uses where he really is: standing beside the grab's real target gets him caught.
+  const g = lureRun("Cat", "pounce", 2, 480, 560); let caught = false; for (let i = 0; i < 60 * 8 && g.kit.script; i++) { g.frame(); if (g.player.vars.get("IsGrabbed").getAsBoolean()) caught = true; }
+  if (!caught) bad.push("a player still within reach of where the grab lands is caught");
+  return bad;
+}]);
+
+tests.push(["Decoy fools the Bladekeeper: her combo, throw, dive and garden go for the afterimage and strike it, not the player", () => {
+  const bad = [];
+  for (const [move, lives] of [["combo", 2], ["throw", 2], ["air", 1], ["roll", 2]]) {
+    const r = lureRun("Bladekeeper", move, lives, 400, 1150, 6); let faced = true, first = null;
+    let before = [];
+    for (let i = 0; i < 60 * 14 && !r.d.hit; i++) { r.frame(); if (first === null && r.kit.lure) first = r.kit.px(); before = r.hits.slice(); }
+    if (first !== 400) bad.push(move + ": she should aim at 400, aimed at " + first);
+    if (!r.d.hit) bad.push(move + ": nothing of hers ever struck the decoy");
+    if (before.some(h => h.l <= 1150 && h.r >= 1150) && move !== "roll" && move !== "air") bad.push(move + ": a hit landed on the player's spot");
+  }
+  return bad;
+}]);
+
 tests.push(["Cat pounce grab: no hitbox (a deflect does nothing); a standing player is pinned on his back, locked, and clawed twice for GrabDamage (18) that can be rallied back, then bleeds at once for 20 that cannot, with blood; the cat is untouchable meanwhile, then hops off and he is free and idle again", () => {
   const bad = [];
   for (const lives of [2, 1]) {
