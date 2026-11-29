@@ -46,7 +46,7 @@ Three lives are its phases. It fights close and fast; every strike has a held wi
 | Move | What it does | Answer |
 | --- | --- | --- |
 | Swipes A / B / C | Two high claws, two low ones, or two and a spinning double sweep that reaches both sides | Deflect each (adds posture) |
-| Pounce | Creeps in, crouches, leaps onto where you stood (twice in life 3) | Deflect on landing, or roll under |
+| Pounce | A GRAB (red glint): creeps in, crouches, leaps onto where you stood (twice in life 3 if the first misses); caught, you are pinned and clawed twice (26 in all) | Roll or dash clear; no deflect (only Roll deflect's perfect block, or Petal counter) |
 | Zoomies | A play bow, then a sprint through you to the far wall and a skid (two passes in life 3) | Roll through it |
 | Burrow (life 2+) | Digs in and vanishes; a mound creeps under you, freezes and shakes, the cat erupts straight up | Leave the mound when it shakes |
 | Claw flurry (life 2+) | Rears up and scratches three times on both sides; one deflect stops all three | Deflect once |
@@ -94,3 +94,5 @@ Copy `cat.def.js` and `cat.js`, add the name to `NAMES` in `build.js`, give it a
 - **Cat hind kick** (the B swipes): the cat can only kick behind itself. With the player in front it crouches, leaps over him and lands facing away, then kicks (one or two). Its kick hitboxes are behind it.
 - **Cat opening:** 1.5 s of standing still, a hiss, then it runs over (to bait an attack) and skids; the hidden ending is unchanged.
 - **Bladekeeper guard (armor):** out of the rotation. After a connected hit she may guard: 10% after the 1st, 25% after the 2nd, 55% after the 3rd, 85% after the 4th or later (`GUARD_CHANCE` in `bladekeeper.js`; the count restarts after a guard or 5 s without a hit).
+
+A change to a boss's code alone (`kit.js`, `cat.js`, `bladekeeper.js`): `node tools/bosses/script.js cat` rebuilds only its script event and needs no source art (`build.js` does, from `assets (raw)`). A changed number in a `.def.js` also has to reach the boss object in the scene.
