@@ -6,7 +6,7 @@
 // A new decoy lures him while he is fighting. His arrow STAB (his one melee hitbox, IsMelee) striking it confuses him at once: it puffs away and he
 // aims at the player again; runtime.js sees it marked hit and has him flinch under a "?" (Player.PetalFire). His arrows, rain, beams and bramble
 // pass through it and it stands on.
-const UNLURABLE = ["Inactive", "InactiveNow", "Intro", "Dead", "Idle", "Stunned", "PerchStun", "PerchFall", "Rally", "Overgrowth", "OverOpen"];
+const UNLURABLE = ["Inactive", "InactiveNow", "Intro", "Dead", "Idle", "Stunned", "PerchStun", "PerchFall", "Rally", "Overgrowth", "OverOpen", "Illusion"];
 const players = runtimeScene.getObjects("Player"), rangers = runtimeScene.getObjects("Leaf_Ranger");
 if (!players.length) return;
 const player = players[0], seen = player.getVariables().get("SeenX");

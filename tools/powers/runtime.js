@@ -20,6 +20,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // Worked out from each boss's own state, step, animation frame and timers; the Cat and the Bladekeeper say it themselves (their kit sets __strikeIn).
   // What no parry can answer is left out: grabs, the protected sequences (they are invulnerable anyway), the Ranger's perch.
   const bossOf = n => (runtimeScene.getObjects(n) || [])[0];
+  const illusion = () => { const r = bossOf("Leaf_Ranger"); return !!r && !!r.getVariables && r.getVariables().get("AIState").getAsString() === "Illusion"; };   // her own decoys (tools/ranger)
   const strikeIn = function () {
     const read = o => { const v = o.getVariables(); return { n: k => v.get(k).getAsNumber(), s: k => v.get(k).getAsString(), b: k => v.get(k).getAsBoolean(),
       f: () => o.getAnimationFrame(), t: name => (o.getTimerElapsedTimeInSeconds ? o.getTimerElapsedTimeInSeconds(name) || 0 : 0) }; };
@@ -152,6 +153,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       name: "Petal step", cooldown: 18,
       use: function () {
         if (st.petal) return "Too soon";
+        if (illusion()) return "The petals cannot tell which one is her";
         if (pn("BerserkLeft") > 0) return "Too wild: no Petal step in Berserk";
         if (midAction()) return "Too busy to step";
         st.petal = { age: 0, started: false, moved: false, mark: null };
@@ -168,6 +170,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     petal_counter: {
       name: "Petal counter", cooldown: 12,
       use: function () {
+        if (illusion()) return "The petals cannot tell which one is her";
         if (st.petal && !st.petal.done) return "Too soon";
         if (pn("PetalGuardLeft") > 0) return "Too soon";
         if (pn("BerserkLeft") > 0) return "Too wild: no Petal counter in Berserk";
@@ -373,7 +376,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       const state = boss && boss.getVariables ? boss.getVariables().get("AIState").getAsString() : "";
       // Not before the fight, nor while the boss is down, gone or in its farewell: it would be wasted.
       if (boss && ["Intro", "Befriend", "Curious", "Petting", "Dead", "Spared", "Idle", "Stunned", "LifeLost",
-        "Inactive", "InactiveNow", "PerchStun", "PerchFall", "Rally", "Overgrowth", "OverOpen"].indexOf(state) < 0) {   // (the second line: the Leaf Ranger's)
+        "Inactive", "InactiveNow", "PerchStun", "PerchFall", "Rally", "Overgrowth", "OverOpen", "Illusion"].indexOf(state) < 0) {   // (the second line: the Leaf Ranger's)
         if (st.decoy && st.decoy.o) st.decoy.o.deleteFromScene(runtimeScene);
         if (st.decoy && st.decoy.mark && st.decoy.mark.text && st.decoy.mark.text.destroy) st.decoy.mark.text.destroy();
         const at = st.stoodAt, o = runtimeScene.createObject("Player_Decoy");
