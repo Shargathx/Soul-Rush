@@ -3470,7 +3470,7 @@ module.exports = [
     return bad;
   }],
 
-  ["Dodge numbers are frozen while a dodge is going (a second Flash step used to turn into a roll's 400 px/s mid-dash), the i-frames use the length copied at the start, and a dodge never leaves the arena (clamped between the walls beside the start)", () => {
+  ["Dodge numbers are frozen while a dodge is going (a second Flash step used to turn into a roll's 400 px/s mid-dash), the i-frames use the length copied at the start, and the player never leaves the arena (the outer walls hold every frame; a dodge also stops at the hub's stairs)", () => {
     const code = script("Combat_Shared", "const order = [\"roll\""), bad = [], saved = global.PIXI;
     global.PIXI = Object.assign({}, saved, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; } });
     try {
@@ -3519,7 +3519,14 @@ module.exports = [
       // Hugging a wall: 10 px from it, the first frame of the dash already throws him 55 px through it, before the script has seen the dash start.
       s = make("flash_step"); s.player.x = 22; s.frame(); cb(s.scene); s.rolling(true); s.player.x = -33; cb(s.scene); if (s.player.x !== 10) bad.push("hugging the left wall (10 px away) and dashing at it must stop at the wall (x 10), got " + s.player.x);
       s = make("flash_step"); s.player.x = 1258; s.frame(); cb(s.scene); s.rolling(true); s.player.x = 1313; cb(s.scene); if (s.player.x !== 1270) bad.push("hugging the right wall and dashing at it must stop at the wall (x 1270), got " + s.player.x);
-      s = make("flash_step"); s.player.x = 1200; s.frame(); s.player.x = 1350; cb(s.scene); if (s.player.x !== 1350) bad.push("when no dodge is going the clamp must leave the player alone");
+      // The arena's outer walls hold ALWAYS, not only mid-dash. (Escapes found in play, mostly on the right: turning round beside the wall moves his off-centre
+      // collision box about 25 px, which can leave its middle past the wall's face; the clamp then took that wall for one BEHIND him and ignored it. And the
+      // frame a dash ends, it is no longer rolling.)
+      s = make("flash_step"); s.player.x = 1200; s.frame(); cb(s.scene); s.player.x = 1283; cb(s.scene); if (s.player.x !== 1270) bad.push("standing with his middle past the right wall's face, he must be put back at 1270, got " + s.player.x);
+      s.rolling(true); s.frame(); s.player.x = 1338; cb(s.scene); if (s.player.x !== 1270) bad.push("a dash from there must still stop at the wall, got " + s.player.x);
+      s = make("flash_step"); s.player.x = 1250; s.frame(); cb(s.scene); s.player.x = 1400; cb(s.scene); if (s.player.x !== 1270) bad.push("moved past the right wall while not rolling (the frame a dash ends), he must be put back, got " + s.player.x);
+      s = make("flash_step"); s.player.x = 100; s.frame(); cb(s.scene); s.player.x = -3; cb(s.scene); if (s.player.x !== 10) bad.push("the same at the left wall (x 10), got " + s.player.x);
+      s = make("flash_step"); s.player.x = 640; s.frame(); cb(s.scene); s.player.x = 900; cb(s.scene); if (s.player.x !== 900) bad.push("inside the arena he is never moved, got " + s.player.x);
       // The hub's staircases (Ruins_Tiles pieces, seen only through their AABB): a dash stops at the lowest step's face; the floor piece under his feet (its top a
       // hair above them) and the ceiling piece are not walls.
       {
@@ -3528,6 +3535,7 @@ module.exports = [
         const stairs = x => { const q = make("flash_step"); const base = q.scene.getObjects; q.scene.getObjects = n => n === "Ruins_Tiles" ? tiles : base(n); q.player.x = x; q.frame(); cb(q.scene); q.rolling(true); return q; };
         let q = stairs(700); q.player.x = 1000; cb(q.scene); if (q.player.x !== 890) bad.push("a dash into the right-hand stairs must stop at the lowest step's face (x 890), got " + q.player.x);
         q = stairs(300); q.player.x = 60; cb(q.scene); if (q.player.x !== 138) bad.push("a dash into the left-hand stairs must stop at the step's face (x 138), got " + q.player.x);
+        q = stairs(700); q.rolling(false); q.player.x = 1000; cb(q.scene); if (q.player.x !== 1000) bad.push("the stairs only stop a dodge: walking onto them is allowed, got " + q.player.x);
         q = stairs(500); q.player.x = 800; cb(q.scene); if (q.player.x !== 800) bad.push("a dash along the open floor must not be stopped by the floor or ceiling pieces, got " + q.player.x);
       }
     } finally { global.PIXI = saved; }
