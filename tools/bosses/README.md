@@ -46,12 +46,15 @@ Three lives are its phases. It fights close and fast; every strike has a held wi
 | Move | What it does | Answer |
 | --- | --- | --- |
 | Swipes A / B / C | Two high claws, two low ones, or two and a spinning double sweep that reaches both sides | Deflect each (adds posture) |
-| Pounce | A GRAB: a hiss, a red glare, then a low flat leap onto where you stood (twice in life 3 if the first misses); caught, you are pinned and clawed twice (26 in all) | Roll or dash clear; no deflect (only Roll deflect's perfect block, or Petal counter) |
+| Pounce (life 1) | A yellow glint, a crouch, a low flat leap onto where you stood; the landing hits (14) | Deflect on landing, or roll |
+| Grab (life 2+) | The same leap after a hiss and a red glare (twice in the last life if the first misses); caught, you are pinned, clawed twice (18 in all) and bleed at once (20) | Roll or dash clear; no deflect (only Roll deflect's perfect block, or Petal counter) |
 | Zoomies | A play bow, then a sprint through you to the far wall and a skid (two passes in life 3) | Roll through it |
 | Burrow (life 2+) | Digs in and vanishes; a mound creeps under you, freezes and shakes, the cat erupts straight up | Leave the mound when it shakes |
 | Claw flurry (life 2+) | Rears up and scratches three times on both sides; one deflect stops all three | Deflect once |
 | Maul (life 1) | Rises high on its hind legs, slowly, then slams down in front of it | Deflect or roll |
 | Hiss feint (life 2+) | Fur up, a random pause, then the next move | Don't deflect early |
+
+**Bleed.** Claws that hurt you fill a meter (top left, under your bars): a swipe or kick 30, the spinning sweep 35, each flurry claw 15, the maul 50. Deflected claws and body hits (the pounce, the dash, the eruption) add nothing. It drains 4 a second and nothing changes that. At 100 you bleed: 20 flat HP that rally cannot win back (it can kill; Metal coat still saves), and the meter starts over. A grab bleeds at once. A lost life empties it. The numbers are the `Bleed*` variables on the Cat object.
 
 When it loses a life it is knocked flat, and returns from the ghost-cat halo (`spawn`) on the far side with a hiss. Stunned, it sits, lies down and dozes. It dodges every 2nd to 4th swing you make near it (re-rolled), by a back-flip.
 
