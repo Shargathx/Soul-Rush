@@ -596,20 +596,25 @@ tests.push(["Decoy fools the Cat: it faces and attacks the afterimage, not the p
   return bad;
 }]);
 
-tests.push(["Decoy fools the Bladekeeper: her combo, roll cut, dive and garden go for the afterimage and strike it, which confuses her at once; her thrown knife passes through it and does nothing", () => {
+tests.push(["Decoy fools the Bladekeeper: her combo, roll cut and garden go for the afterimage and strike it, which confuses her at once; her thrown knife and her dive (aimed at it) pass through it and do nothing", () => {
   const bad = [];
-  for (const [move, lives] of [["combo", 2], ["air", 1], ["roll", 2], ["garden", 1]]) {
+  for (const [move, lives] of [["combo", 2], ["roll", 2], ["garden", 1]]) {
     const r = lureRun("Bladekeeper", move, lives, 400, 1150, 6); let first = null, before = [];
     for (let i = 0; i < 60 * 14 && !r.d.hit; i++) { r.frame(); if (first === null && r.kit.lure) first = r.kit.px(); before = r.hits.slice(); }
     if (first !== 400) bad.push(move + ": she should aim at 400, aimed at " + first);
     if (!r.d.hit) { bad.push(move + ": nothing of hers ever struck the decoy"); continue; }
-    if (before.some(h => h.l <= 1150 && h.r >= 1150) && move !== "roll" && move !== "air") bad.push(move + ": a hit landed on the player's spot");
+    if (before.some(h => h.l <= 1150 && h.r >= 1150) && move !== "roll") bad.push(move + ": a hit landed on the player's spot");
     r.frame(); if (r.kit.state !== "Stagger" || r.boss.anim !== "hit" || r.kit.lure) bad.push(move + ": struck, she should flinch at once, is " + r.kit.state + " " + r.boss.anim);
   }
   const t = lureRun("Bladekeeper", "throw", 2, 400, 1150, 6); let passed = false, flinched = false;
   for (let i = 0; i < 70; i++) { t.frame(); if (t.kit.shots.some(s => s.o.getX() < 380)) passed = true; if (t.kit.state === "Stagger") flinched = true; }
   if (t.d.hit || flinched) bad.push("a thrown knife must do nothing to the decoy");
   if (!passed) bad.push("no knife flew past the decoy (the check proves nothing)");
+  // The dive: aimed at the decoy and landing on it, played through to the end; it stands, and she is not cut off.
+  const a = lureRun("Bladekeeper", "air", 1, 400, 1150, 6); let over = false, cut = false, landed = false;
+  for (let i = 0; i < 60 * 6 && !over; i++) { a.frame(); if (a.kit.state === "Stagger") cut = true; if (a.sc.list("EnemyHitbox").some(h => h.x <= 400 && h.x + h.w >= 400)) landed = true; if (a.kit.state === "Neutral") over = true; }
+  if (!landed) bad.push("the dive should come down on the decoy");
+  if (a.d.hit || cut || !over) bad.push("the dive must not strike the decoy or be cut off");
   return bad;
 }]);
 
