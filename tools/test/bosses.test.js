@@ -1313,4 +1313,93 @@ for (const B of BOSSES) tests.push([B.label + ": when the player is dead (the ob
   return bad;
 }]);
 
+// The Leaf Ranger's illusion: its script alone, on a stand-in scene.
+function illusionRun(opt) {
+  opt = opt || {};
+  const { Scene } = require("./sim"), json = load().scenes.find(x => x.name === "Leaf_Ranger_Fight"), sheet = load().sheets.find(x => x.name === "Leaf_Ranger_Boss");
+  const ev = sheet.events.find(e => e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("tools/ranger/illusion.js"));
+  const fn = new Function("runtimeScene", "gdjs", codeOf(ev)), sc = new Scene(json, "Leaf_Ranger_Fight");
+  const player = sc.spawn("Player", 5000, 481), ranger = sc.spawn("Leaf_Ranger", 600, 533), swing = sc.spawn("Player_Hitbox", 5000, 500), pv = player.vars, rv = ranger.vars;
+  pv.get("Health").setNumber(100); rv.get("Lives").setNumber(1); rv.get("Phase").setNumber(opt.phase || 1); rv.get("AIState").setString(opt.state || "Rally"); rv.get("Invulnerable").setBoolean(true);
+  if (opt.health !== undefined) rv.get("Health").setNumber(opt.health);
+  const frame = n => { for (let i = 0; i < (n || 1); i++) { sc.time += 1 / 60; fn(sc, {}); } };
+  const copies = () => sc.list("Ranger_Copy"), up = () => copies().filter(o => !o.hidden);
+  // Waits until everyone stands in new places.
+  const placed = () => { for (let i = 0; i < 260; i++) { frame(); if (!ranger.hidden && up().length === copies().length) return true; } return false; };
+  // One swing on a body (each its own swing), then it is put away.
+  const hit = o => { pv.get("IsAttacking").setBoolean(true); pv.get("HasHitThisSwing").setBoolean(false); swing.x = o.x + 10; swing.y = o.y + 10; swing.w = 20; swing.h = 20; frame(); pv.get("IsAttacking").setBoolean(false); swing.x = 5000; };
+  const R = n => rv.get(n).getAsNumber();
+  return { sc, player, ranger, pv, rv, frame, copies, up, placed, hit, R, state: () => rv.get("AIState").getAsString(), hp: () => pv.get("Health").getAsNumber() };
+}
+
+tests.push(["Leaf Ranger's illusion, first: after her first life (Rally) she and 2 copies appear on the ground, she cannot be hurt, only her arrow is real and the copies' break; a copy hit costs 15 HP and it is back after they change places; hitting her ends it with posture damage only (never a break) and then phase 2 starts from Rally; it happens once", () => {
+  const bad = [], saved = global.PIXI;
+  const r = illusionRun();
+  r.frame();
+  if (r.state() !== "Illusion") return ["in Rally after the first life the illusion should start, state " + r.state()];
+  if (r.copies().length !== 2) bad.push("2 copies the first time, got " + r.copies().length);
+  if (!r.placed()) return bad.concat(["they never appeared"]);
+  if (r.up().concat([r.ranger]).some(o => o.y !== r.R("GroundCY"))) bad.push("all three stand on the floor");
+  const xs = r.up().concat([r.ranger]).map(o => o.x).sort((a, b) => a - b); if (xs[1] - xs[0] < 200 || xs[2] - xs[1] < 200) bad.push("they stand apart: " + xs.map(Math.round));
+  if (!r.rv.get("Invulnerable").getAsBoolean()) bad.push("she cannot be hurt in it");
+  // The volley: one real shot asked of the sheet, a harmless arrow for each copy, gone before long.
+  let asked = 0, fake = 0, real = 0; for (let i = 0; i < 170; i++) { r.frame(); if (r.R("SpawnArrow") === 1) { asked++; r.rv.get("SpawnArrow").setNumber(0); } fake = Math.max(fake, r.sc.list("Ranger_Copy_Arrow").length); real += r.sc.list("EnemyHitbox").length; }
+  if (asked !== 1) bad.push("her one real arrow per volley, asked " + asked);
+  if (fake !== 2 || real) bad.push("each copy shoots a harmless arrow (2), got " + fake + ", things that hurt: " + real);
+  if (r.sc.list("Ranger_Copy_Arrow").length) bad.push("the copies' arrows should have broken into leaves");
+  // A wrong guess.
+  r.placed(); const c = r.up()[0]; r.hit(c);
+  if (r.hp() !== 85) bad.push("a copy hit costs 15 HP, player at " + r.hp());
+  if (!c.hidden || r.R("Posture") !== 0 || r.R("Health") !== 200 || r.state() !== "Illusion") bad.push("the copy bursts and nothing else changes");
+  r.frame(); if (r.hp() !== 85) bad.push("it costs HP once");
+  let back = false; for (let i = 0; i < 400 && !back; i++) { r.frame(); back = !c.hidden && !r.ranger.hidden; } if (!back) bad.push("the copy is back after they change places");
+  r.pv.get("RespawnIframe").setBoolean(true); r.hit(r.up()[0]); if (r.hp() !== 85) bad.push("no damage during respawn protection"); r.pv.get("RespawnIframe").setBoolean(false);
+  // The right one.
+  r.placed(); r.hit(r.ranger);
+  if (r.R("Posture") !== 35 || r.R("Health") !== 200) bad.push("found: 35 posture and no HP, got posture " + r.R("Posture") + " HP " + r.R("Health"));
+  if (r.copies().length) bad.push("the copies are gone");
+  for (let i = 0; i < 8; i++) { r.hit(r.ranger); r.frame(3); }
+  if (r.R("Posture") !== r.R("MaxPosture") - 1 || r.R("Health") !== 200) bad.push("in the opening hits build posture but never break it or hurt her, posture " + r.R("Posture"));
+  r.frame(60 * 3);
+  if (r.state() !== "Rally" || r.ranger.hidden) bad.push("after the opening the sheet takes over from Rally, state " + r.state());
+  r.rv.get("Phase").setNumber(2); r.rv.get("AIState").setString("Neutral"); r.frame(30);
+  if (r.state() !== "Neutral") bad.push("at full HP in phase 2 nothing more happens");
+  r.rv.get("Phase").setNumber(1); r.rv.get("AIState").setString("Rally"); r.frame(); if (r.state() !== "Rally") bad.push("the first one happens once");
+  global.PIXI = saved;
+  return bad;
+}]);
+
+tests.push(["Leaf Ranger's illusion, second: in phase 2 at half HP from Neutral (once): her and 3 copies on the floor and one copy on each branch, never her up there; found, she goes back to Neutral and can be hurt; her death or the player's clears it; the debug key starts the one for her phase", () => {
+  const bad = [];
+  let r = illusionRun({ phase: 2, state: "Neutral", health: 101 }); r.frame(5); if (r.state() !== "Neutral") bad.push("above half HP it waits");
+  r.rv.get("Health").setNumber(100); r.rv.get("AIState").setString("PerchLeap"); r.frame(5); if (r.state() !== "PerchLeap") bad.push("it never cuts the perch off");
+  r.rv.get("AIState").setString("Neutral"); r.frame();
+  if (r.state() !== "Illusion" || r.copies().length !== 5) return bad.concat(["at half HP: the illusion with 5 copies, state " + r.state() + ", " + r.copies().length]);
+  for (let cycle = 0; cycle < 6; cycle++) {
+    if (!r.placed()) return bad.concat(["they never appeared"]);
+    const high = r.copies().filter(o => o.y < r.R("GroundCY") - 100);
+    if (high.length !== 2 || high.map(o => o.x).sort((a, b) => a - b).join() !== [r.R("PerchLeftX"), r.R("PerchRightX")].join()) { bad.push("one copy on each branch"); break; }
+    if (r.ranger.y !== r.R("GroundCY")) { bad.push("she is never on a branch"); break; }
+    let diag = 0; for (let i = 0; i < 200 && !r.ranger.hidden; i++) { r.frame(); diag = Math.max(diag, r.sc.list("Ranger_Copy_Diag").length); }
+    if (diag !== 2) { bad.push("the branch copies keep shooting, got " + diag); break; }
+  }
+  r.placed(); r.rv.get("Posture").setNumber(20); r.hit(r.ranger); r.frame(60 * 3);
+  if (r.state() !== "Neutral" || r.rv.get("Invulnerable").getAsBoolean() || r.R("Posture") !== 55 || r.R("Health") !== 100) bad.push("afterwards: Neutral, hurtable, 20+35 posture, HP kept: " + r.state() + " " + r.R("Posture") + " " + r.R("Health"));
+  r.frame(30); if (r.state() !== "Neutral") bad.push("the second one happens once");
+  for (const [label, end] of [["her death", x => x.rv.get("AIState").setString("Dead")], ["the player's death", x => x.pv.get("IsDead").setBoolean(true)]]) {
+    const q = illusionRun(); q.placed(); end(q); q.frame(2);
+    if (q.copies().length || q.sc.list("Ranger_Copy_Arrow").length || q.ranger.hidden) bad.push(label + " should clear it and leave her visible");
+    if (label === "her death" && q.state() !== "Dead") bad.push("her death is not overridden");
+  }
+  for (const [phase, n] of [[1, 2], [2, 5]]) { const q = illusionRun({ phase, state: "Inactive" }); q.rv.get("IllusionNow").setNumber(1); q.frame(); if (q.copies().length !== n || q.R("IllusionNow") !== 0) bad.push("the debug key in phase " + phase + " should make " + n + " copies, made " + q.copies().length); }
+  // It is the last thing on her sheet, and the other powers know about it.
+  const sheet = load().sheets.find(x => x.name === "Leaf_Ranger_Boss"), last = sheet.events[sheet.events.length - 1];
+  if (!codeOf(last).includes("tools/ranger/illusion.js")) bad.push("the script must stay last on her sheet (node tools/ranger/build.js after the other generators)");
+  let all = ""; walk(load().sheets.find(x => x.name === "Combat_Shared").events, e => { if (e.type === "BuiltinCommonInstructions::JsCode") all += codeOf(e); });
+  if ((all.match(/if \(illusion\(\)\) return/g) || []).length !== 2) bad.push("Petal step and Petal counter must refuse during it");
+  if (!all.includes('"Overgrowth", "OverOpen", "Illusion"')) bad.push("no Decoy during it");
+  if (!all.includes("a returned bolt would point her out")) bad.push("no returned bolt during it");
+  return bad;
+}]);
+
 module.exports = tests;

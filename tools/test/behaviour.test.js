@@ -2797,7 +2797,7 @@ module.exports = [
         if (!on.length) bad.push(name + ": nothing on page " + page + ", Numpad " + (i + 1));
         else if (!on.every(ev => new RegExp(mark).test(JSON.stringify([ev.actions, ev.events])))) bad.push(name + ": page " + page + ", Numpad " + (i + 1) + " should do \"" + mark + "\"");
       });
-      for (const ev of evs) { const k = keyNames(ev).join("|"); if (!/^(Numpad[0-9]|Add\|NumpadAdd)$/.test(k)) bad.push(name + ": a debug key outside the layout: " + k); if (/^Numpad[1-9]$/.test(k) && !pageOf(ev)) bad.push(name + ": " + k + " is not tied to a page"); }
+      for (const ev of evs) { const k = keyNames(ev).join("|"); if (!/^(Numpad[0-9]|Add\|NumpadAdd)$/.test(k) && !(name === "Leaf_Ranger_Boss" && k === "Multiply|NumpadMultiply")) bad.push(name + ": a debug key outside the layout: " + k); if (/^Numpad[1-9]$/.test(k) && !pageOf(ev)) bad.push(name + ": " + k + " is not tied to a page"); }
       if (!evs.some(ev => keyNames(ev).join("|") === "Add|NumpadAdd")) bad.push(name + ": no dodge on Numpad +");
       if (!evs.some(ev => keyNames(ev).join() === "Numpad0")) bad.push(name + ": no idle on Numpad 0");
     }
