@@ -209,7 +209,9 @@ function catAI(k) {
       glint("Red"); yield* k.wait(0.14);                               // ...then the red glare: a grab, no deflecting it
       yield* k.hold("pounce", 0, 0.06); yield* k.hold("pounce", 1, crouch); // the crouch: nothing moves for a moment
       cry("meow"); swish();
-      yield* k.arc(target, LEAP_HEIGHT, dur, u => k.show("pounce", 2 + Math.min(3, Math.floor(u * 4))));   // a low, flat leap; nothing hurts in the air or at the push-off
+      // A low, flat leap in the stretched sprint frames. (Not the pounce row's leap frames 2 to 5: one draws the cat much smaller, and they paint it up to
+      // 147 px above its feet, on top of the arc.) Nothing hurts in the air or at the push-off.
+      yield* k.arc(target, LEAP_HEIGHT, dur, u => k.show("dash", Math.min(k.CFG.anims.dash.n - 1, Math.floor(u * k.CFG.anims.dash.n))));
       landDust(1.3);
       if (land) land.hit = true;                            // the zone flashes while the grab is live
       let caught = null, open = 0;

@@ -483,7 +483,7 @@ tests.push(["Cat pounce tell and leap: no creeping in; it hisses where it stands
   const bad = [];
   for (const lives of [3, 1]) {
     const r = catRun("pounce", 300, lives); r.player.vars.get("Iframe").setBoolean(true);
-    let hiss = -1, glintAt = -1, crept = 0, high = 0, movedBeforeGlint = 0;
+    let hiss = -1, glintAt = -1, crept = 0, high = 0, movedBeforeGlint = 0; const airAnims = new Set();
     for (let i = 0; i < 60 * 8 && r.kit.script; i++) {
       r.frame();
       if (hiss < 0 && r.boss.anim === "aggress") hiss = i;
@@ -491,7 +491,9 @@ tests.push(["Cat pounce tell and leap: no creeping in; it hisses where it stands
       if (glintAt < 0) movedBeforeGlint = Math.max(movedBeforeGlint, Math.abs(r.boss.x - 1000));
       if (r.boss.anim === "creep") crept++;
       high = Math.max(high, 657 - r.boss.y);
+      if (r.boss.y < 656) airAnims.add(r.boss.anim);
     }
+    if ([...airAnims].join() !== "dash") bad.push(lives + " lives: in the air it should show the stretched dash frames only (the pounce row's leap frames shrink the cat and lift it), showed " + [...airAnims].join());
     if (crept) bad.push(lives + " lives: it must not creep before the leap");
     if (hiss < 0 || glintAt - hiss < 20) bad.push(lives + " lives: the hiss comes first, then the glare (hiss at frame " + hiss + ", glint at " + glintAt + ")");
     if (movedBeforeGlint > 1) bad.push(lives + " lives: it moved " + Math.round(movedBeforeGlint) + " px before the glare");
