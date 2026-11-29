@@ -2251,6 +2251,48 @@ module.exports = [
     return bad;
   }],
 
+  ["Poison stab's padlock: a lock shows just right of the boss's posture bar while StabPoison lasts, follows its place, fade and hiding, snaps shut as it appears, and is removed when the poison ends", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], savedPixi = global.PIXI;
+    const Gfx = function () { this.visible = true; this.rects = []; this.alphas = []; this.alpha = 1; this.clear = () => { this.rects = []; this.alphas = []; }; this.lineStyle = (w, c, a) => { if (a !== undefined) this.alphas.push(a); }; this.moveTo = () => {}; this.lineTo = () => {}; this.beginFill = (c, a) => { this.alphas.push(a); }; this.endFill = () => {}; this.drawRect = (x, y, w, h) => { this.rects.push([x, y, w, h]); }; this.drawCircle = () => {}; this.drawEllipse = () => {}; this.drawPolygon = () => {}; this.destroy = () => { this.destroyed = true; }; };
+    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.visible = true; }, Graphics: Gfx });
+    try {
+      const G = vars({ LoadoutSlot1: "poison_stab", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars({ MaxHealth: 100, Health: 100, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0, StabPoison: 0, BossX: 500, BossY: 450, BossVulnerable: 1 });
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10 } });
+      const B = { x: 450, y: 663, opacity: 255, hidden: false };
+      const bar = { getX: () => B.x, getY: () => B.y, getWidth: () => 380, getHeight: () => 22, getOpacity: () => B.opacity, isHidden: () => B.hidden, getLayer: () => "UI" };
+      const added = [];
+      const gd = { evtTools: { input: { wasKeyJustPressed: () => false, isKeyPressed: () => false } } };
+      const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : n === "Enemy_Posture_Bar" ? [bar] : [], getElapsedTime: () => 1000 / 60,
+        getLayer: name => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild: c => added.push([name, c]) }) }) }),
+        getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const run = n => { for (let i = 0; i < n; i++) fn(scene, gd); };
+      const lock = () => scene.__powers && scene.__powers.lock;
+      // The lock's body: the biggest rect drawn. Its centre and width.
+      const body = () => { const r = lock().gfx.rects.slice().sort((a, b) => b[2] * b[3] - a[2] * a[3])[0]; return { x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, w: r[2] }; };
+      run(3); if (lock()) bad.push("no padlock without poison");
+      pv.get("StabPoison").setNumber(5); run(1);
+      if (!lock()) return ["a padlock should appear while the boss is poisoned"];
+      const g = lock().gfx, first = body().w;
+      if (!added.some(a => a[0] === "UI" && a[1] === g)) bad.push("the padlock is drawn on the bar's own layer (UI)");
+      run(40);
+      const b = body();
+      if (!(b.x > 830 && b.x < 860)) bad.push("the padlock sits just right of the posture bar (it ends at x 830), got x " + Math.round(b.x));
+      if (!(Math.abs(b.y - 674) < 14)) bad.push("the padlock is level with the posture bar (middle y 674), got " + Math.round(b.y));
+      B.x = 400; run(1); if (!(body().x < 810)) bad.push("the padlock follows the bar when it moves"); B.x = 450;
+      if (!(first > body().w + 0.5)) bad.push("the padlock pops as it appears, then settles (first width " + first + ", settled " + body().w + ")");
+      B.opacity = 128; run(1); if (Math.max(...g.alphas) > 0.52) bad.push("the padlock fades with the bar");
+      B.opacity = 255; B.hidden = true; run(1); if (g.visible) bad.push("a hidden bar hides the padlock"); B.hidden = false;
+      scene.__hideBars = true; run(1); if (g.visible) bad.push("__hideBars (the mercy) hides the padlock"); scene.__hideBars = false;
+      run(1); if (!g.visible) bad.push("the padlock comes back with the bar");
+      pv.get("StabPoison").setNumber(0); run(2);
+      if (lock() || !g.destroyed) bad.push("the padlock is removed when the poison ends");
+      pv.get("StabPoison").setNumber(5); run(1); if (!lock() || lock().gfx === g) bad.push("a new poison brings a new padlock");
+    } finally { global.PIXI = savedPixi; }
+    return bad;
+  }],
+
   ["Poison stab (phase 6, the Leaf Ranger's kill power): R is refused when he cannot be hurt or is out of range (no cooldown spent); otherwise (no animation and no lock: the player stays free) a green charge over his head, an arrow driven in at about 0.18 s (StabFire once), a cooldown of 14 s; a boss that cannot be hurt at the strike takes nothing; the poison shows (drips and a countdown) while StabPoison lasts; the events do a small hit, hold the posture regen timer at zero every frame and count down", () => {
     const code = script("Combat_Shared", "const POWER = {"), bad = [], savedPixi = global.PIXI, texts = [], gfx = [];
     global.PIXI = Object.assign({}, savedPixi, { Text: function (s) { this.text = s; this.x = 0; this.y = 0; this.visible = true; texts.push(this); }, Graphics: function () { this.visible = true; this.cur = null; this.lines = []; this.circles = 0; this.maxCircles = 0; this.history = []; this.clear = () => { if (this.lines.length) this.history.push(this.lines); this.lines = []; this.circles = 0; }; this.lineStyle = () => {}; this.moveTo = (x, y) => { this.cur = [x, y]; }; this.lineTo = (x, y) => { this.lines.push([this.cur, [x, y]]); this.cur = [x, y]; }; this.beginFill = () => {}; this.endFill = () => {}; this.drawCircle = () => { this.circles++; this.maxCircles = Math.max(this.maxCircles, this.circles); }; this.destroy = () => { this.destroyed = true; }; gfx.push(this); } });
