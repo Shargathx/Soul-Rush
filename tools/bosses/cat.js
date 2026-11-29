@@ -69,7 +69,7 @@ function catAI(k) {
     k.sfx("assets/Sfx/stab_flesh_01.wav", 70);
     for (const side of [-1, 1]) {                              // blood both ways
       const b = k.scene.createObject("BloodSprite"); if (!b) continue;
-      if (b.setLayer) b.setLayer("Background"); b.setPosition(k.px() + side * 10, P.getY() + 60 * (P.getScaleY ? P.getScaleY() : 1));
+      if (b.setLayer) b.setLayer("Background"); b.setPosition(k.realX() + side * 10, P.getY() + 60 * (P.getScaleY ? P.getScaleY() : 1));
       if (b.setAnimationIndex) b.setAnimationIndex(Math.floor(k.rand(0, 9))); if (b.setScale) b.setScale(k.rand(1.2, 1.5)); if (b.flipX) b.flipX(side > 0);
     }
   }
@@ -173,7 +173,7 @@ function catAI(k) {
   const GRAB = { reach: LAND.w / 2 + 20, open: 0.25, slam: 0.25, claws: [0.45, 0.85], bleed: 1.02, hop: 1.15, paws: 48 };   // paws: how far in front of itself the cat claws
   const LEAP_HEIGHT = 55;
   // Where the claws land: the Claws point on the knight's frames (Player_Death; move it in GDevelop's point editor). Without it, low on his middle.
-  function clawSpot() { const P = k.player(); return P && P.getPointX ? [P.getPointX("Claws"), P.getPointY("Claws")] : [k.px(), k.CFG.ground - 18]; }
+  function clawSpot() { const P = k.player(); return P && P.getPointX ? [P.getPointX("Claws"), P.getPointY("Claws")] : [k.realX(), k.CFG.ground - 18]; }
   let pinned = null;                                       // while it holds the player: what release() has to put back
   const pnum = n => { const v = k.pv(n); return v ? v.getAsNumber() : 0; };
   const pset = (n, x) => { const v = k.pv(n); if (v) v.setNumber(x); };
@@ -181,7 +181,7 @@ function catAI(k) {
   // What the landing meets: null (nothing to catch), "petals" (Petal counter), "blocked" (Roll deflect's perfect block) or "caught".
   function tryGrab(at) {
     const P = k.player();
-    if (!P || Math.abs(k.px() - at) > GRAB.reach || ["Iframe", "RespawnIframe", "IsDead", "IsDeathblow", "IsGrabbed"].some(k.pflag)) return null;
+    if (!P || Math.abs(k.realX() - at) > GRAB.reach || ["Iframe", "RespawnIframe", "IsDead", "IsDeathblow", "IsGrabbed"].some(k.pflag)) return null;
     if (pnum("PetalGuardLeft") > 0) { pset("PetalSoak", 1); pset("PetalShield", 1); pset("PetalGuardLeft", 0); pbool("IsGrabbed", true); pbool("IsHurt", false); return "petals"; }   // (the powers script takes it from here)
     const since = P.getTimerElapsedTimeInSeconds ? P.getTimerElapsedTimeInSeconds("DeflectTimer") : null;
     if (k.pflag("IsDeflecting") && pnum("FacingOk") === 1 && pnum("RollDeflectOn") === 1 && since !== null && since <= pnum("DeflectWindow") * pnum("PerfectFractionNow")) return "blocked";
@@ -195,7 +195,7 @@ function catAI(k) {
     pset("HitStopLeft", Math.max(pnum("HitStopLeft"), pnum("HitStopDeflect"))); pset("ShakeLeft", pnum("ShakeTime")); pset("ShakeStrength", Math.max(pnum("ShakeStrength"), pnum("ShakeDeflect")));
     k.sfx("assets/Sfx/deflect_clash_mid_echo.wav", 51);
     const spark = k.scene.createObject("Deflect_Spark");
-    if (spark) { spark.setPosition(P.getPointX ? P.getPointX("Blade") : k.px(), P.getPointY ? P.getPointY("Blade") : k.CFG.ground - 90); if (spark.setAnimationIndex) spark.setAnimationIndex(Math.floor(k.rand(0, 3))); if (spark.setBlendMode) spark.setBlendMode(1); }
+    if (spark) { spark.setPosition(P.getPointX ? P.getPointX("Blade") : k.realX(), P.getPointY ? P.getPointY("Blade") : k.CFG.ground - 90); if (spark.setAnimationIndex) spark.setAnimationIndex(Math.floor(k.rand(0, 3))); if (spark.setBlendMode) spark.setBlendMode(1); }
     yield* k.arc(clampX(k.x - k.facing * 170), 70, 0.3, u => k.show(u < 0.5 ? "jumpUp" : "jumpDown", Math.min(3, Math.floor((u < 0.5 ? u * 2 : (u - 0.5) * 2) * 4))));
     yield* k.play("stop", { speed: 0.6 }); yield* k.idleFor(0.7);   // the punish window
   }
@@ -284,6 +284,7 @@ function catAI(k) {
         yield* k.hold("pounce", 7, byPhase(0.7, 0.55, 0.4));  // landed: a gap to punish
         continue;
       }
+      if (k.lure && Math.abs(k.lure.d.x - target) <= GRAB.reach) k.fool();   // it closes on the decoy (a grab has no hitbox to do it)
       if (land) land.hit = true;                            // the zone flashes while the grab is live
       let caught = null, open = 0;
       while (open < GRAB.open && !caught) { k.show("pounce", open < 0.12 ? 6 : 7); caught = tryGrab(target); if (!caught) { yield; open += k.dt; } }
@@ -446,7 +447,7 @@ function catAI(k) {
     // Hearts rise from the space BETWEEN the knight and the cat, at the height of his hand, in a few sizes.
     const h = new PIXI.Graphics(), sc = k.rand(0.9, 1.7); h.beginFill(k.pick([0xe0485c, 0xff6f86, 0xf2899b]), 1); h.drawCircle(-4, -3, 5); h.drawCircle(4, -3, 5); h.drawPolygon([-9, -1, 9, -1, 0, 10]); h.endFill();
     if (h.scale && h.scale.set) h.scale.set(sc);
-    h.x = (k.x + k.px()) / 2 + k.rand(-22, 22); h.y = k.CFG.ground - 100 + k.rand(-15, 15); h.zIndex = 1000001; layer().addChild(h); hearts.push({ g: h, t: 0, dx: k.rand(-14, 14), ph: k.rand(0, 6.28) });
+    h.x = (k.x + k.realX()) / 2 + k.rand(-22, 22); h.y = k.CFG.ground - 100 + k.rand(-15, 15); h.zIndex = 1000001; layer().addChild(h); hearts.push({ g: h, t: 0, dx: k.rand(-14, 14), ph: k.rand(0, 6.28) });
   }
   function tickHearts() { for (const h of hearts.slice()) { h.t += k.dt; h.g.y -= 60 * k.dt; h.g.x += h.dx * k.dt + Math.sin(h.t * 5 + h.ph) * 0.6; h.g.alpha = Math.max(0, 1 - h.t / 1.6); if (h.t > 1.6) { h.g.destroy(); hearts.splice(hearts.indexOf(h), 1); } } }
   function tidyUi() { showPrompt(false); for (const h of hearts.splice(0)) h.g.destroy(); if (prompt) { prompt.destroy(); prompt = null; } }
@@ -456,7 +457,7 @@ function catAI(k) {
     const P = k.player(), pv = P.getVariables();
     for (const n of ["IsAttacking", "IsDeflecting", "IsRolling", "IsLunging", "AllowCombo"]) pv.get(n).setBoolean(false);
     pv.get("ControlsLocked").setBoolean(true); pv.get("Iframe").setBoolean(true);
-    const dir = k.x >= k.px() ? 1 : -1; P.flipX(dir < 0); k.face(-dir);
+    const dir = k.x >= k.realX() ? 1 : -1; P.flipX(dir < 0); k.face(-dir);
     const setAnim = n => { if (P.getAnimationName() !== n) { P.setAnimationName(n); P.setAnimationFrame(0); P.playAnimation(); } };
     // The cat is drawn IN FRONT of the knight from here on: his reaching arm is behind its body, which hides the rough parts.
     if (k.o.setZOrder && P.getZOrder) k.o.setZOrder(P.getZOrder() + 1);
@@ -464,7 +465,7 @@ function catAI(k) {
     // steps back as well as up; against a wall with no room on his side, he goes round to the other.
     let side = dir; if (k.x - side * 96 < 40 || k.x - side * 96 > 1240) side = -side;
     const spot = k.x - side * 96;
-    let t = 0; while (Math.abs(k.px() - spot) > 1 && t < 2) { yield; t += k.dt; setAnim("Player_Run"); const d = spot - k.px(); P.flipX(d < 0); P.setX(P.getX() + Math.sign(d) * Math.min(Math.abs(d), 330 * k.dt)); }
+    let t = 0; while (Math.abs(k.realX() - spot) > 1 && t < 2) { yield; t += k.dt; setAnim("Player_Run"); const d = spot - k.realX(); P.flipX(d < 0); P.setX(P.getX() + Math.sign(d) * Math.min(Math.abs(d), 330 * k.dt)); }
     P.flipX(side < 0); k.face(-side);
     setAnim("Player_Pet");
     // He kneels (3 frames, then holds) while the cat lies down in front of him; only then does the arm come out.
@@ -556,7 +557,7 @@ function catAI(k) {
     watch() {
       bleedWatch();
       if (!provokedYet) provoked();                       // latched every frame: a swing is only flagged for one
-      if (k.pflag("AttackPressed") && k.dist() < 230 && (k.state === "Neutral" || k.state === "Stalk") && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
+      if (k.pflag("AttackPressed") && k.realDist() < 230 && (k.state === "Neutral" || k.state === "Stalk") && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
         dodgeCount++;
         if (dodgeCount >= dodgeEvery) { k.setFlag("WillDodgeHit", true); dodgeCount = 0; dodgeEvery = Math.floor(k.rand(2, 5)); wantDodge = k.t; }
       }

@@ -90,7 +90,7 @@ function bladekeeperAI(k) {
     let t = 0, struck = false; const hold = byPhase(1.2, 0.95);
     while (t < hold) {
       yield; t += k.dt; k.show("defend", 2 + (Math.floor(t * 8) % 8));
-      if (k.pflag("IsAttacking") && k.dist() < 240) { struck = true; break; }
+      if (k.pflag("IsAttacking") && k.realDist() < 240) { struck = true; break; }
     }
     k.invuln(false);
     if (struck) {
@@ -222,7 +222,7 @@ function bladekeeperAI(k) {
         t.t += k.dt; o.setAnimationFrame(Math.min(2, Math.floor(t.t / 0.1)));
         // Blinks while it waits, so it can be seen against the floor; the last half second it blinks fast.
         const late = t.t > k.num("TrapLife") - 0.5; o.hide(Math.floor(t.t * (late ? 16 : 5)) % 2 === 1 && t.t > 0.5);
-        if (t.t >= k.num("TrapArm") && (Math.abs(k.px() - t.x1) < 95 || t.t >= k.num("TrapLife"))) {
+        if (t.t >= k.num("TrapArm") && (Math.abs(k.realX() - t.x1) < 95 || t.t >= k.num("TrapLife"))) {
           t.mode = "boom"; t.t = 0; o.hide(false); o.setAnimationName("Detonate"); o.setAnimationFrame(0);
           k.sfx("assets/Sfx/stab_flesh_01.wav", 55);
           k.hitbox({ dmg: dmg("TrapDamage"), dx: 0, w: 250, dy: -125, h: 125, life: 0.25, follow: false, x: t.x1 - 125, directional: 0 });
@@ -284,7 +284,7 @@ function bladekeeperAI(k) {
           hitStreak = 0; k.interrupt((function* () { yield* guard(true); })(), "Guard");
         }
       }
-      if (k.pflag("AttackPressed") && k.dist() < 230 && k.state === "Neutral" && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
+      if (k.pflag("AttackPressed") && k.realDist() < 230 && k.state === "Neutral" && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
         dodgeCount++;
         if (dodgeCount >= dodgeEvery) { k.setFlag("WillDodgeHit", true); dodgeCount = 0; dodgeEvery = Math.floor(k.rand(2, 5)); wantDodge = k.t; }
       }

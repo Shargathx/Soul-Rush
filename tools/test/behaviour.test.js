@@ -2971,7 +2971,7 @@ module.exports = [
     try {
       const altar = obj("Hub_Altar", { vars: { Action: "loadout" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
       altar.x = 500; altar.w = 52; player.x = 500; prompt.hidden = true;
-      const gvars = vars(); gvars.get("PowersOwned").setString("blood_pact,poison_stab,decoy,flash_step,poise");
+      const gvars = vars(); gvars.get("PowersOwned").setString("blood_pact,poison_stab,cinder_blade,flash_step,poise");
       let pressed = new Set(); const store = {};
       global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
       const root = { children: [], addChild(o) { o.parent = root; this.children.push(o); }, removeChild(o) { o.parent = null; this.children = this.children.filter(x => x !== o); } };
@@ -2989,7 +2989,7 @@ module.exports = [
       frame("f"); frame();
       if (!/THE ALTAR/.test(text()) || !locked()) { bad.push("F at the altar should open the screen and lock the player (text " + JSON.stringify(text().slice(0, 30)) + ", locked " + locked() + ")"); return bad; }
       if (!/> 1:  <  nothing  >/.test(text())) bad.push("the first row should start marked and on nothing: " + JSON.stringify(text().split("\n").slice(3, 8)));
-      if (!/Owned, not ready yet:  .*Decoy/.test(text())) bad.push("an owned power that is not built should be listed as not ready yet");
+      if (!/Owned, not ready yet:  .*Cinder blade/.test(text())) bad.push("an owned power that is not built should be listed as not ready yet");
       if (!/Always on:  .*Poise/.test(text())) bad.push("an owned passive should be listed under Always on");
       frame("d"); if (loadout().slots[0] !== "poison_stab") bad.push("A/D on row 1 should equip the first built active (Poison stab), got " + JSON.stringify(loadout().slots));
       if (!/poison_stab/.test(store["SoulRush.progress"] || "")) bad.push("the loadout was not saved when changed: " + store["SoulRush.progress"]);
@@ -3088,7 +3088,8 @@ module.exports = [
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "petal_counter") bad.push("a seventh debug X should equip Petal counter");
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "pistol_parry") bad.push("an eighth debug X should equip Pistol parry");
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "zoomies") bad.push("a ninth debug X should equip Zoomies");
-      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("a tenth debug X should go round to Blood pact");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "decoy") bad.push("a tenth debug X should equip Decoy");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("an eleventh debug X should go round to Blood pact");
     } finally { global.PIXI = saved; }
     return bad;
   }],
