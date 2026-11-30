@@ -25,6 +25,9 @@ const add = L.variables({
   PistolRange: 840, PistolWindow: 0.35, PistolPostureFrac: 0.3,                            // Its reach, how long before a strike the shot still counts as timed, and the part of the posture bar a timed shot adds.
   ZoomiesFire: 0, ZoomiesDamageMult: 1.5, ZoomiesPostureFrac: 0.2,
   BleedLeft: 0, BleedTime: 6, BleedDPS: 1,                                                 // Bleeding (from a Zoomies hit): seconds left, how long, and the boss HP it takes per second (minor, placeholders).
+  CinderLeft: 0, CinderTime: 6, CinderCost: 0.08, CinderFloor: 0.2,                       // Cinder blade: seconds left (0 when off), how long, its price in max HP, and the HP it must leave.
+  BurnLeft: 0, BurnTime: 3, BurnDPS: 4,                                                    // Burning (Cinder blade's hits, the Flame attack): seconds left, how long a hit sets, boss HP per second (placeholders).
+  FlameFire: 0, FlameRange: 230, FlameDamageMult: 2, FlamePostureFrac: 0.2,                // Flame attack: the hit (a request for the events), its reach, HP (times AttackDamage) and the part of the posture bar.
                                                                                            // Zoomies: the cat passes through the boss (a request for the events), its HP hit and the part of the posture bar it adds (placeholders).
   PetalFire: 0, PetalGap: 90, PlayerHits: 0,                                              // Petal step: its stagger request and how far past the boss he lands; PlayerHits counts the hits he takes (the Samurai's trial).
   DecoyTime: 2,                                                                            // Decoy: how long the afterimage stands.
@@ -115,6 +118,11 @@ let saves = 0;
 } })(cs.events);
 if (saves !== 1) throw new Error("the Boss beaten script was not found once (" + saves + ")");
 
+// 3b2. Cinder blade's part of the player's hit: a hit that counts while Player.CinderLeft runs sets the boss burning, as a child event of the hit event.
+const CINDER_HIT = "Cinder blade, the hit: while Player.CinderLeft runs, a sword or lunge hit that counts sets the boss burning for BurnTime s (Player.BurnLeft; the burn event after this one takes the HP).";
+for (let i = hit.events.length - 1; i >= 0; i--) if (isComment(hit.events[i], "Cinder blade,")) hit.events.splice(i, 2);
+hit.events.push(L.comment(CINDER_HIT), L.standard([L.cond("NumberObjectVariable", ["Player", "CinderLeft", ">", "0"])], [set("Player", "BurnLeft", "=", "Player.Variable(BurnTime)")], []));
+
 // 3c2. Pistol parry: the bang, then the hit on the boss (after the player's hit, for the same reason as Petal step's flinch). Posture stops 1 short of the
 // maximum: it never breaks him. Its recovery timer is reset, so what the shot adds stays for a moment.
 const BANG = "Pistol parry, the bang: the shot has fired (Player.PistolFire).";
@@ -162,6 +170,30 @@ cs.events.splice(cs.events.indexOf(hit) + 1, 0,
   L.comment(ZOOM_BLEED), L.standard([L.cond("NumberObjectVariable", ["Player", "BleedLeft", ">", "0"]), ...hurtable()], [
     set("Enemy", "Health", "=", "max(Enemy.Variable(Health) - Player.Variable(BleedDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))")], []),
   L.comment(ZOOM_BLEED_TIME), L.standard([L.cond("NumberObjectVariable", ["Player", "BleedLeft", ">", "0"])], [set("Player", "BleedLeft", "-", "TimeDelta()")], []));
+
+// 3c4. The Flame attack's hit (Player.FlameFire: the eruption reached a boss that can be hurt) and burning (from it and from Cinder blade's hits). Posture stops 1
+// short of the maximum: the flames never break him. Burning, like bleeding, never takes the last point.
+const FLAME_HIT = "Flame attack, the hit: the eruption has reached a boss that can be hurt (Player.FlameFire): FlameDamageMult times AttackDamage of HP, and it burns for BurnTime s, with a hit sound, a spark and a shake.";
+const FLAME_POSTURE = "Flame attack, the posture and the flinch: a boss that is not on its knees gains FlamePostureFrac of its posture bar, never to the maximum, and flinches (JustStaggered).";
+const FLAME_CLEAR = "Flame attack: clear the request.";
+const BURN = "Burning: while Player.BurnLeft runs, a boss that can be hurt and is not on its knees loses BurnDPS HP a second. It never takes the last point: burning cannot end a life.";
+const BURN_TIME = "Burning: its time runs out.";
+for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Flame attack") || isComment(cs.events[i], "Burning")) cs.events.splice(i, 2);
+cs.events.splice(cs.events.indexOf(hit) + 1, 0,
+  L.comment(FLAME_HIT), L.standard([flagged("FlameFire"), L.cond("BooleanObjectVariable", ["Enemy", "Invulnerable", "False", ""])], [
+    set("Enemy", "Health", "-", "Player.Variable(AttackDamage) * Player.Variable(FlameDamageMult)"), set("Player", "BurnLeft", "=", "Player.Variable(BurnTime)"),
+    L.act("PlaySound", ["", "assets/Sfx/hits/hit_3.mp3", "", "85", ""]),
+    set("Player", "ShakeLeft", "=", "Player.Variable(ShakeTime)"), set("Player", "ShakeStrength", "=", "max(Player.Variable(ShakeStrength), Player.Variable(ShakeHit))"),
+    L.act("Create", ["", "Deflect_Spark", "Player.Variable(BossX)", "Player.Variable(BossY)", ""]),
+    L.act("AnimatableCapability::AnimatableBehavior::SetIndex", ["Deflect_Spark", "Animation", "=", "RandomInRange(0, 2)"])],
+    [L.jsEvent("// The new spark is drawn additively, as in Combat_Shared's deflect.\nfor (const s of runtimeScene.getObjects(\"Deflect_Spark\")) if (!s.__lit) { s.__lit = true; s.setBlendMode(1); }")]),
+  L.comment(FLAME_POSTURE), L.standard([flagged("FlameFire"), ...hurtable()], [
+    set("Enemy", "Posture", "=", "max(" + posture + ", min(" + posture + " + " + most + " * Player.Variable(FlamePostureFrac), " + most + " - 1))"),
+    L.act("ResetObjectTimer", ["Enemy", "\"PostureRegenTimer\""]), L.act("SetBooleanObjectVariable", ["Enemy", "JustStaggered", "True", ""])], []),
+  L.comment(FLAME_CLEAR), L.standard([flagged("FlameFire")], [set("Player", "FlameFire", "=", "0")], []),
+  L.comment(BURN), L.standard([L.cond("NumberObjectVariable", ["Player", "BurnLeft", ">", "0"]), ...hurtable()], [
+    set("Enemy", "Health", "=", "max(Enemy.Variable(Health) - Player.Variable(BurnDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))")], []),
+  L.comment(BURN_TIME), L.standard([L.cond("NumberObjectVariable", ["Player", "BurnLeft", ">", "0"])], [set("Player", "BurnLeft", "-", "TimeDelta()")], []));
 
 // 3d. Petal counter: in front of each event that hurts the player, one that catches the hit while the counter stands (PetalGuardLeft). It uses up the attack,
 // and sets PetalSoak (the script starts the vanish) and PetalShield. (The Samurai's grab is in tools/brand, which orders it behind the sword's block.)

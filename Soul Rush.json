@@ -35507,6 +35507,72 @@
           "persistentUuid": "3059d27d-2941-4a7f-a0ba-98cc7a4e13cd",
           "type": "number",
           "value": 0
+        },
+        {
+          "name": "CinderLeft",
+          "persistentUuid": "1df367fe-d88b-4d2e-bd53-a14c1428f864",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "CinderTime",
+          "persistentUuid": "7147e134-2829-4605-9845-64ef6591bf58",
+          "type": "number",
+          "value": 6
+        },
+        {
+          "name": "CinderCost",
+          "persistentUuid": "083751d4-7372-4ecf-9eac-346dccc208cd",
+          "type": "number",
+          "value": 0.08
+        },
+        {
+          "name": "CinderFloor",
+          "persistentUuid": "fb0e0b44-08d0-4687-94e0-9495e70f9009",
+          "type": "number",
+          "value": 0.2
+        },
+        {
+          "name": "BurnLeft",
+          "persistentUuid": "7912e24b-e8f9-452c-ab2a-223c69cd60d6",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "BurnTime",
+          "persistentUuid": "8bfd77b9-8ab7-425f-be27-15aaa01ae2a3",
+          "type": "number",
+          "value": 3
+        },
+        {
+          "name": "BurnDPS",
+          "persistentUuid": "75a5b99e-e6b7-4f3f-8eed-e4befefaacf9",
+          "type": "number",
+          "value": 4
+        },
+        {
+          "name": "FlameFire",
+          "persistentUuid": "929d578e-15e2-4b2c-b3e3-174580520b28",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "FlameRange",
+          "persistentUuid": "e9200748-6fa1-47e3-9b65-32be7f36f5f1",
+          "type": "number",
+          "value": 230
+        },
+        {
+          "name": "FlameDamageMult",
+          "persistentUuid": "04361070-8730-4b90-b564-e6ccca0aef11",
+          "type": "number",
+          "value": 2
+        },
+        {
+          "name": "FlamePostureFrac",
+          "persistentUuid": "4d1d7100-a4b3-4f62-b62d-934647fa75ef",
+          "type": "number",
+          "value": 0.2
         }
       ],
       "effects": [],

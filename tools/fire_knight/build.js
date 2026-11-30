@@ -51,8 +51,10 @@ resFiles.push(HITBOX_IMG);
 
 // ---------- 2. Objects ----------
 const MASK = [[{ x: 130, y: 84 }, { x: 158, y: 84 }, { x: 158, y: 126 }, { x: 130, y: 126 }]];
-const sprite = (image, mask, origin) => ({
-  hasCustomCollisionMask: !!mask, image, points: [],
+// BloodPoint: his wound, where blood lands and the powers aim (Combat_Shared's Player.BossX and BossY): his chest, as on the Leaf Ranger (the same pack).
+const BLOOD_POINT = [{ name: 'BloodPoint', x: 143, y: 101 }];
+const sprite = (image, mask, origin, points = []) => ({
+  hasCustomCollisionMask: !!mask, image, points,
   originPoint: { name: 'origine', x: origin[0], y: origin[1] },
   centerPoint: { automatic: true, name: 'centre', x: 0, y: 0 },
   customCollisionMask: mask || [],
@@ -113,7 +115,7 @@ const fkObject = {
     useRepeatedJump: false, xGrabTolerance: 10, yGrabOffset: 0,
   }],
   animations: ANIMS.map(([name, folder, n, t, loop]) =>
-    anim(name, Array.from({ length: n }, (_, i) => sprite(imgOf(folder, i + 1), MASK, [144, 64])), t, loop)),
+    anim(name, Array.from({ length: n }, (_, i) => sprite(imgOf(folder, i + 1), MASK, [144, 64], BLOOD_POINT)), t, loop)),
 };
 const hitboxObject = {
   adaptCollisionMaskAutomatically: false, assetStoreId: '', name: 'FK_Hitbox', persistentUuid: uuid(),

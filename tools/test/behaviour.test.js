@@ -475,6 +475,62 @@ module.exports = [
     return bad;
   }],
 
+  ["Cinder blade (the Fire Knight's kill power) and the Flame attack (his mercy gift): built; Cinder blade costs 8% of max HP (not under the 20% floor), burns for 6 s without locking him, has a 20 s cooldown and ends with a lost life; the Flame attack locks him for its swing (Player_Attack_Two, never its last frame), erupts the way he faces at 0.3 s (a hit only on a boss ahead and in reach), is refused mid-action; the events burn, cap the posture and never take the last point (simulated)", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], { POWERS } = require("../powers/powers.js");
+    // The flames are drawn with ellipses and circles too: give the stand-in Graphics those (real PIXI has them).
+    for (const m of ["drawEllipse", "drawCircle", "lineStyle"]) if (!global.PIXI.Graphics.prototype[m]) global.PIXI.Graphics.prototype[m] = function () { return this; };
+    for (const id of ["cinder_blade", "flame_attack"]) { const p = POWERS.find(x => x.id === id); if (!p || !p.built) bad.push(id + " must be built in the registry"); }
+    if ((POWERS.find(x => x.id === "cinder_blade") || {}).source.kill !== "Fire_Knight_Fight" || (POWERS.find(x => x.id === "flame_attack") || {}).source.spare !== "Fire_Knight_Fight") bad.push("Cinder blade comes from killing the Fire Knight, the Flame attack from sparing him");
+    const make = (slot, over, bossX) => {
+      const G = vars({ LoadoutSlot1: slot, LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars(Object.assign({ MaxHealth: 100, Health: 100, SacrificeHP: 0, SacrificedOwed: 0, Lives: 5, CinderLeft: 0, CinderTime: 6, CinderCost: 0.08, CinderFloor: 0.2,
+        FlameFire: 0, FlameRange: 230, BossX: bossX === undefined ? 600 : bossX, BossY: 500, BossVulnerable: 1, ComboStep: 0, BurnLeft: 0,
+        DeflectDisabled: 0, DeflectQueued: 0, RollQueued: 0, IsDeflecting: 0, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0, IsHurt: 0, IsRolling: 0, StabPoison: 0 }, over));
+      let anim = "Player_Idle", frameAt = 0, flipped = false; const frames = [];
+      const player = obj("Player", { extra: { getVariables: () => pv, getScaleX: () => 2.2, getCenterXInScene: () => 400, getY: () => 450, isFlippedX: () => flipped, setColor() {},
+        setAnimationName: n => { anim = n; }, setAnimationFrame: f => { frameAt = f; if (anim === "Player_Attack_Two") frames.push(f); }, pauseAnimation() {}, playAnimation() {}, getPointX: () => 430, getPointY: () => 470 } });
+      let pressed = new Set();
+      const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Fire_Knight_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60,
+        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+      return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), b: k => pv.get(k).getAsBoolean(), set: (k, v) => pv.get(k).setNumber(v), anim: () => anim, frames, face: f => { flipped = f; } };
+    };
+    // Cinder blade: the price, the time, no lock, no change to deflecting; then the end, the cooldown, a lost life, too weak.
+    let s = make("cinder_blade"); s.run(2); s.frame(["r"]);
+    if (s.n("SacrificeHP") !== 8) bad.push("Cinder blade should cost 8 of 100 max HP as sacrificed HP, got " + s.n("SacrificeHP"));
+    if (!(s.n("CinderLeft") > 5.9 && s.n("CinderLeft") <= 6)) bad.push("Cinder blade should run for 6 s, got " + s.n("CinderLeft"));
+    if (s.b("ControlsLocked") || s.b("DeflectDisabled")) bad.push("Cinder blade must not lock him or stop his deflect");
+    s.run(60 * 5.8); if (!(s.n("CinderLeft") > 0)) bad.push("Cinder blade ended before 6 s");
+    s.run(30); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade must end after 6 s");
+    s.run(60 * 12); s.frame(["r"]); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade has a 20 s cooldown (it worked again after about 19 s)");
+    s.run(60 * 2); s.frame(["r"]); if (!(s.n("CinderLeft") > 5)) bad.push("Cinder blade should work again after 20 s");
+    s.set("Lives", 4); s.frame(); if (s.n("CinderLeft") !== 0) bad.push("losing a life must end Cinder blade");
+    s = make("cinder_blade", { Health: 25 }); s.run(2); s.frame(["r"]); if (s.n("CinderLeft") !== 0 || s.n("SacrificeHP") !== 0) bad.push("Cinder blade must be refused when it would leave less than 20% of max HP");
+    // The Flame attack: locked for the swing, the strike at 0.3 s on a boss ahead and in reach, free again after.
+    s = make("flame_attack"); s.run(2); s.frame(["r"]);
+    if (!s.b("ControlsLocked") || !s.b("DeflectDisabled") || s.anim() !== "Player_Attack_Two") bad.push("the Flame attack must lock him in Player_Attack_Two, deflect off");
+    s.run(12); if (s.n("FlameFire") !== 0) bad.push("the flames come out too early (before 0.3 s)");
+    s.run(8); if (s.n("FlameFire") !== 1) bad.push("a boss ahead and in reach must be hit at 0.3 s (FlameFire 1)");
+    s.run(30); if (s.b("ControlsLocked") || s.b("DeflectDisabled") || s.anim() !== "Player_Idle") bad.push("after the swing he must be free and idle again");
+    if (s.frames.includes(5)) bad.push("the Flame attack must never show Player_Attack_Two's last frame (the movement sheet would end the attack)");
+    for (const [why, over, x, face] of [["behind him", {}, 300, false], ["out of reach", {}, 900, false], ["facing away", {}, 600, true], ["a boss that cannot be hurt", { BossVulnerable: 0 }, 600, false]]) {
+      s = make("flame_attack", over, x); s.face(face); s.run(2); s.frame(["r"]); s.run(25); if (s.n("FlameFire") !== 0) bad.push("the Flame attack must miss " + why);
+    }
+    s = make("flame_attack", { IsRolling: 1 }); s.run(2); s.frame(["r"]); if (s.b("ControlsLocked")) bad.push("the Flame attack must be refused mid-action (in a roll)");
+    s = make("flame_attack"); s.run(2); s.frame(["r"]); s.run(5); s.set("IsHurt", 1); s.run(30); if (s.n("FlameFire") !== 0 || s.b("ControlsLocked")) bad.push("a hit before the strike spoils it and frees him");
+    // The events: Cinder blade sets burning on a hit that counts; the flames hit, burn, cap the posture, flinch and are cleared; burning never takes the last point.
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), all = JSON.stringify(cs.events);
+    let hit = null; walk(cs.events, e => { if (!hit && e.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(e.conditions || []).includes("HasHitThisSwing") && JSON.stringify(e.actions || []).includes("JustHitByPlayer")) hit = e; });
+    const child = hit && JSON.stringify(hit.events || []);
+    if (!child || !child.includes("Cinder blade, the hit") || !child.includes('"CinderLeft",">","0"') || !child.includes('"BurnLeft","=","Player.Variable(BurnTime)"')) bad.push("the player's hit event needs Cinder blade's child event that sets BurnLeft while CinderLeft runs");
+    for (const part of ["Flame attack, the hit", "Flame attack, the posture and the flinch", "Flame attack: clear the request.", "Burning: while", "Burning: its time runs out.",
+      "Player.Variable(AttackDamage) * Player.Variable(FlameDamageMult)", "Enemy.Variable(MaxPosture) - 1", "max(Enemy.Variable(Health) - Player.Variable(BurnDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))"])
+      if (!all.includes(part.replace(/"/g, '\\"'))) bad.push("Combat_Shared is missing: " + part);
+    return bad;
+  }],
+
   ["Fire Knight mercy (hold E at his last kneel): he rises, salutes with his sword, the player nods, the clasped-forearms card shows, he fades and leaves; spared flag set; every pose he takes exists (simulated)", () => {
     const bad = [], { scenes } = load(), sc = scenes.find(s => s.name === "Fire_Knight_Fight");
     const code = script("Combat_Shared", "runtimeScene.__mercy = true;");
@@ -3053,7 +3109,8 @@ module.exports = [
     try {
       const altar = obj("Hub_Altar", { vars: { Action: "loadout" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
       altar.x = 500; altar.w = 52; player.x = 500; prompt.hidden = true;
-      const gvars = vars(); gvars.get("PowersOwned").setString("blood_pact,poison_stab,cinder_blade,flash_step,poise");
+      const gvars = vars(); const unbuilt = require("../powers/powers.js").POWERS.find(p => p.kind === "active" && !p.built);   // an owned power that is not ready yet, if any is left (none since the Fire Knight's two, 2026-11-30)
+      gvars.get("PowersOwned").setString("blood_pact,poison_stab," + (unbuilt ? unbuilt.id + "," : "") + "flash_step,poise");
       let pressed = new Set(); const store = {};
       global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
       const root = { children: [], addChild(o) { o.parent = root; this.children.push(o); }, removeChild(o) { o.parent = null; this.children = this.children.filter(x => x !== o); } };
@@ -3071,7 +3128,7 @@ module.exports = [
       frame("f"); frame();
       if (!/THE ALTAR/.test(text()) || !locked()) { bad.push("F at the altar should open the screen and lock the player (text " + JSON.stringify(text().slice(0, 30)) + ", locked " + locked() + ")"); return bad; }
       if (!/> 1:  <  nothing  >/.test(text())) bad.push("the first row should start marked and on nothing: " + JSON.stringify(text().split("\n").slice(3, 8)));
-      if (!/Owned, not ready yet:  .*Cinder blade/.test(text())) bad.push("an owned power that is not built should be listed as not ready yet");
+      if (unbuilt && !new RegExp("Owned, not ready yet:  .*" + unbuilt.name).test(text())) bad.push("an owned power that is not built should be listed as not ready yet");
       if (!/Always on:  .*Poise/.test(text())) bad.push("an owned passive should be listed under Always on");
       frame("d"); if (loadout().slots[0] !== "poison_stab") bad.push("A/D on row 1 should equip the first built active (Poison stab), got " + JSON.stringify(loadout().slots));
       if (!/poison_stab/.test(store["SoulRush.progress"] || "")) bad.push("the loadout was not saved when changed: " + store["SoulRush.progress"]);
@@ -3171,7 +3228,9 @@ module.exports = [
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "pistol_parry") bad.push("an eighth debug X should equip Pistol parry");
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "zoomies") bad.push("a ninth debug X should equip Zoomies");
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "decoy") bad.push("a tenth debug X should equip Decoy");
-      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("an eleventh debug X should go round to Blood pact");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "cinder_blade") bad.push("an eleventh debug X should equip Cinder blade");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "flame_attack") bad.push("a twelfth debug X should equip the Flame attack");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("a thirteenth debug X should go round to Blood pact");
     } finally { global.PIXI = saved; }
     return bad;
   }],
