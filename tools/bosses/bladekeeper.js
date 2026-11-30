@@ -26,6 +26,8 @@ function bladekeeperAI(k) {
   const blade = (damage, w, dy, h, life, extra) => Object.assign({ dmg: damage, dx: 10, w: w || 125, dy: dy === undefined ? -118 : dy, h: h || 80, life: life || 0.15 }, extra || {});
   // One slash animation: hold the wind-up pose (the tell), then play it, a hitbox on each frame in `hits`.
   function* slash(anim, windup, hits) {
+    const first = Math.min(...Object.keys(hits).map(Number));
+    k.telegraph(windup + (first > 1 ? k.duration(anim, 1, first - 1) : 0));
     k.facePlayer(); yield* k.hold(anim, 0, windup); swish();
     const on = {}; for (const f of Object.keys(hits)) on[f] = () => k.hitbox(hits[f]);
     yield* k.play(anim, { from: 1, on });
@@ -55,6 +57,7 @@ function bladekeeperAI(k) {
     const n = byPhase(1, 3);
     for (let i = 0; i < n; i++) {
       k.facePlayer();
+      k.telegraph(k.duration("cast", 0, 1) / (i ? 1.4 : 1));
       yield* k.play("cast", { speed: i ? 1.4 : 1, on: { 2: () => {
         k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40);
         k.shoot({ x: k.x + k.facing * 64, y: k.y - 78, vx: k.facing * k.num("KnifeSpeed"), vy: 0, dmg: dmg("ThrowDamage"), anim: "Fly", scale: 3, flip: k.facing < 0, life: 3 });
@@ -87,7 +90,7 @@ function bladekeeperAI(k) {
     let t = 0, struck = false; const hold = byPhase(1.2, 0.95);
     while (t < hold) {
       yield; t += k.dt; k.show("defend", 2 + (Math.floor(t * 8) % 8));
-      if (k.pflag("IsAttacking") && k.dist() < 240) { struck = true; break; }
+      if (k.pflag("IsAttacking") && k.realDist() < 240) { struck = true; break; }
     }
     k.invuln(false);
     if (struck) {
@@ -109,6 +112,7 @@ function bladekeeperAI(k) {
     while (t < 0.5) { yield; t += k.dt; const u = Math.min(1, t / 0.5); k.x = x0 + (x1 - x0) * u; k.y = k.CFG.ground - H * Math.sin(u * Math.PI / 2); k.show("jump", 1 + Math.min(8, Math.floor(u * 9))); }
     k.facePlayer(); t = 0;
     const hang = byPhase(0.55, 0.4);
+    k.telegraph(hang + 0.34);                                // the dive's end
     while (t < hang) { yield; t += k.dt; k.show("airAtk", t < hang * 0.5 ? 0 : 1); k.y = k.CFG.ground - H + Math.sin(t * 14) * 4; k.facePlayer(); }
     const sx = k.x, sy = k.y, tx = clamp(k.px() + k.facing * -10), dur = 0.34;
     swish(); const box = k.hitbox(Object.assign({ dmg: dmg("DiveDamage"), life: dur + 0.15 }, BODY));
@@ -143,6 +147,7 @@ function bladekeeperAI(k) {
     k.setState("Garden"); k.facePlayer();
     yield* approach(210, 1.6);
     k.facePlayer();
+    k.telegraph(k.duration("special", 0, 2) / 0.9 + 0.55);
     yield* k.play("special", { to: 2, speed: 0.9 });
     yield* k.wait(0.55);                                   // the pause: the blade is in the floor, nothing has happened yet
     swish(); clang();
@@ -189,6 +194,7 @@ function bladekeeperAI(k) {
   const ROT = { 1: ["combo", "throw", "roll", "combo", "air", "throw"], 2: ["trap", "combo", "garden", "throw", "roll", "air", "trap", "garden", "combo"] };
   function* director() {
     if (k.state === "Intro") { k.setState("Intro"); yield* intro(); }
+    if (k.debugIdle) { k.setState("DebugIdle"); k.facePlayer(); yield* k.idleFor(0.1); return; }   // debug idle (Numpad 0): no moves of her own, only the one a debug key starts
     k.setState("Neutral"); k.facePlayer();
     yield* k.idleFor(byPhase(0.4, 0.22));
     const list = ROT[phase()]; let pick = list[rot++ % list.length];
@@ -216,7 +222,7 @@ function bladekeeperAI(k) {
         t.t += k.dt; o.setAnimationFrame(Math.min(2, Math.floor(t.t / 0.1)));
         // Blinks while it waits, so it can be seen against the floor; the last half second it blinks fast.
         const late = t.t > k.num("TrapLife") - 0.5; o.hide(Math.floor(t.t * (late ? 16 : 5)) % 2 === 1 && t.t > 0.5);
-        if (t.t >= k.num("TrapArm") && (Math.abs(k.px() - t.x1) < 95 || t.t >= k.num("TrapLife"))) {
+        if (t.t >= k.num("TrapArm") && (Math.abs(k.realX() - t.x1) < 95 || t.t >= k.num("TrapLife"))) {
           t.mode = "boom"; t.t = 0; o.hide(false); o.setAnimationName("Detonate"); o.setAnimationFrame(0);
           k.sfx("assets/Sfx/stab_flesh_01.wav", 55);
           k.hitbox({ dmg: dmg("TrapDamage"), dx: 0, w: 250, dy: -125, h: 125, life: 0.25, follow: false, x: t.x1 - 125, directional: 0 });
@@ -278,7 +284,7 @@ function bladekeeperAI(k) {
           hitStreak = 0; k.interrupt((function* () { yield* guard(true); })(), "Guard");
         }
       }
-      if (k.pflag("AttackPressed") && k.dist() < 230 && k.state === "Neutral" && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
+      if (k.pflag("AttackPressed") && k.realDist() < 230 && k.state === "Neutral" && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
         dodgeCount++;
         if (dodgeCount >= dodgeEvery) { k.setFlag("WillDodgeHit", true); dodgeCount = 0; dodgeEvery = Math.floor(k.rand(2, 5)); wantDodge = k.t; }
       }

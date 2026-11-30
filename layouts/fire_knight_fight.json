@@ -67,7 +67,7 @@
       "keepRatio": true,
       "layer": "Background",
       "name": "Ground_Stuff",
-      "persistentUuid": "97453ada-58a8-47a1-b4de-96a0ebb6ce0c",
+      "persistentUuid": "2ddd563d-352a-4edd-a7cc-234388355a6b",
       "width": 1344,
       "x": -64,
       "y": 657,
@@ -89,7 +89,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Player",
-      "persistentUuid": "4f3495af-7133-42ac-b306-bf1dbc6f9ea3",
+      "persistentUuid": "c33855df-f55a-4b76-9a84-f80716cfecac",
       "width": 264,
       "x": 100,
       "y": 456,
@@ -106,7 +106,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Invisible_Wall",
-      "persistentUuid": "d84cf7e6-30ca-473c-af29-3db0555e3b7b",
+      "persistentUuid": "7a16563d-c323-42df-8cea-ccde075d491c",
       "width": 64,
       "x": -64,
       "y": -64,
@@ -123,7 +123,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Invisible_Wall",
-      "persistentUuid": "4161c1a3-8e56-4811-8cfb-b5ffd5e43999",
+      "persistentUuid": "3f9155ec-05df-4e10-a267-8d619962b468",
       "width": 1344,
       "x": 0,
       "y": -67,
@@ -140,7 +140,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Invisible_Wall",
-      "persistentUuid": "a96b8c3c-dbdc-417a-b737-cdf0d6c1f3db",
+      "persistentUuid": "5bf758e4-2664-401a-9e09-42ec960b0661",
       "width": 64,
       "x": 1280,
       "y": -32,
@@ -157,7 +157,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Invisible_Wall",
-      "persistentUuid": "bf173264-d11c-4a6b-8f52-21b341ed3614",
+      "persistentUuid": "84ada415-45d2-4231-9b4f-2f59e598b1a0",
       "width": 1376,
       "x": -64,
       "y": 665,
@@ -174,7 +174,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Player_Hitbox",
-      "persistentUuid": "3ece66de-70f3-42f5-bfd5-b2130a1eec37",
+      "persistentUuid": "cf5f4ede-d671-4233-ac42-029a0663a8c9",
       "width": 264,
       "x": 390,
       "y": 436,
@@ -190,7 +190,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Debug_UI",
-      "persistentUuid": "744883ea-c4ae-4236-b394-a5193352bd8e",
+      "persistentUuid": "e7377da8-49a5-4de5-96e7-b63a2a280235",
       "width": 0,
       "x": 20,
       "y": 140,
@@ -206,7 +206,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Player_HP_Bar",
-      "persistentUuid": "f7f661ca-e2c8-4684-b23f-6097ce8895ca",
+      "persistentUuid": "2d789097-ffed-4977-a5f9-6634fd0f8682",
       "width": 320,
       "x": 20,
       "y": 16,
@@ -222,7 +222,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Player_Stamina_Bar",
-      "persistentUuid": "6bd62a4c-dc6f-46e6-bce8-67ec44a737c7",
+      "persistentUuid": "4d77708a-5512-4761-8866-ff90b8935969",
       "width": 240,
       "x": 20,
       "y": 55,
@@ -238,7 +238,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Player_Posture_Bar",
-      "persistentUuid": "fa4e9e26-3321-44d6-9783-4cc767582011",
+      "persistentUuid": "346f979d-e6c7-417f-a3ba-97ec7af95053",
       "width": 240,
       "x": 20,
       "y": 94,
@@ -254,7 +254,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Enemy_HP_Bar",
-      "persistentUuid": "cd9211bf-75da-46b1-bc77-cffcdde44f91",
+      "persistentUuid": "b12222f0-e1bb-43af-9f76-99681e070b15",
       "width": 560,
       "x": 360,
       "y": 682,
@@ -270,7 +270,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Enemy_Posture_Bar",
-      "persistentUuid": "2356cab2-4724-45dd-bdbb-a2ae5afe10cc",
+      "persistentUuid": "3344fc41-2a2a-46c3-8d2e-c2737a60ec81",
       "width": 380,
       "x": 450,
       "y": 663,
@@ -286,7 +286,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Player_Rally_Bar",
-      "persistentUuid": "f70b557e-94be-42d1-a202-da073aa14921",
+      "persistentUuid": "7bdc6f9c-398b-4a50-8f20-25c79a107e3b",
       "width": 320,
       "x": 20,
       "y": 16,
@@ -302,7 +302,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Deathblow_Prompt",
-      "persistentUuid": "b43ec7cb-e82f-42f2-b60d-2973e3fba962",
+      "persistentUuid": "83ecf075-01aa-4567-873d-688f980f04e2",
       "width": 38,
       "x": 704,
       "y": 360,
@@ -319,7 +319,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Cursed_HP_Bar",
-      "persistentUuid": "fec2b3ac-40bb-41eb-9ba6-4ff5dda26825",
+      "persistentUuid": "7f07e578-a55c-4750-acf3-37afa5233653",
       "width": 8,
       "x": 557,
       "y": 232,
@@ -336,7 +336,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Curse_Icon",
-      "persistentUuid": "1760b283-73f4-4f4d-a8d2-da7cec99079b",
+      "persistentUuid": "b94a5795-ddb3-414d-8802-f37f221af5d1",
       "width": 31,
       "x": 268,
       "y": 57,
@@ -353,7 +353,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Enemy_HP_Slim_Back",
-      "persistentUuid": "ef0000f5-a357-47b1-b786-7d8eabc6ff2d",
+      "persistentUuid": "1f5d0fdf-0226-4aac-924a-7259bd6d99e5",
       "width": 110,
       "x": -200,
       "y": -200,
@@ -370,7 +370,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Enemy_HP_Slim_Fill",
-      "persistentUuid": "0236b9bf-aa8e-4d05-9447-f2df8e3cf18b",
+      "persistentUuid": "d0a49ade-e9d5-44a3-bf1d-e8ef33c333d6",
       "width": 108,
       "x": -200,
       "y": -200,
@@ -387,7 +387,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Enemy_HP_Text",
-      "persistentUuid": "218092cd-0d61-4d95-8d17-7ffb1a3596da",
+      "persistentUuid": "bb421629-eaaa-4112-b159-21d595c7a81a",
       "width": 0,
       "x": 640,
       "y": 612,
@@ -403,7 +403,7 @@
       "height": 720,
       "layer": "Background",
       "name": "Ruins_Sky",
-      "persistentUuid": "9f78521d-3ec2-429d-ab06-7a2c7854718b",
+      "persistentUuid": "bd77e105-6887-42af-82af-d64e330cb64c",
       "width": 1280,
       "x": 0,
       "y": 0,
@@ -419,7 +419,7 @@
       "height": 128,
       "layer": "Background",
       "name": "Ruins_Moon",
-      "persistentUuid": "f2b0ba91-b253-4456-9f12-f8fc4c23e375",
+      "persistentUuid": "bffa829f-0537-472a-8b1e-00c50365509a",
       "width": 128,
       "x": 960,
       "y": 70,
@@ -435,7 +435,7 @@
       "height": 40,
       "layer": "Background",
       "name": "Ruins_Cloud_A",
-      "persistentUuid": "0550cfba-67a6-414d-acdf-997ea2efd5c3",
+      "persistentUuid": "fde0bbff-ee47-4ff0-8a73-22e84d7f1226",
       "width": 56,
       "x": 140,
       "y": 110,
@@ -451,7 +451,7 @@
       "height": 40,
       "layer": "Background",
       "name": "Ruins_Cloud_A",
-      "persistentUuid": "f260fd95-ef0c-42e2-86c5-91940cb464dc",
+      "persistentUuid": "1470d734-91cf-4e69-b942-53151dd9bdb3",
       "width": 56,
       "x": 700,
       "y": 210,
@@ -467,7 +467,7 @@
       "height": 40,
       "layer": "Background",
       "name": "Ruins_Cloud_A",
-      "persistentUuid": "aa5548e6-67b8-47f3-a0f8-caddea3bf0dc",
+      "persistentUuid": "0ce6221f-3cec-4b89-8ea5-28c1693d33f1",
       "width": 56,
       "x": 1100,
       "y": 40,
@@ -483,7 +483,7 @@
       "height": 36,
       "layer": "Background",
       "name": "Ruins_Cloud_B",
-      "persistentUuid": "6539cdc0-3bb6-4739-9e97-b0790cb09b96",
+      "persistentUuid": "0565e1bc-7151-4708-a0e4-11199f3474c9",
       "width": 84,
       "x": 420,
       "y": 150,
@@ -499,7 +499,7 @@
       "height": 36,
       "layer": "Background",
       "name": "Ruins_Cloud_B",
-      "persistentUuid": "2e3f2653-2313-4291-aeae-b0134de19148",
+      "persistentUuid": "d7213426-0986-4ae2-a1c2-2bd60ef065ea",
       "width": 84,
       "x": 880,
       "y": 250,
@@ -515,7 +515,7 @@
       "height": 140,
       "layer": "Background",
       "name": "Ruins_Mountains",
-      "persistentUuid": "5534815a-ef97-4691-b01a-47a145fcae41",
+      "persistentUuid": "56038017-01bb-4102-b0eb-5242fb64e95a",
       "width": 508,
       "x": -60,
       "y": 440,
@@ -531,7 +531,7 @@
       "height": 140,
       "layer": "Background",
       "name": "Ruins_Mountains",
-      "persistentUuid": "8a0e2509-0e3b-4130-b8c3-ab292de2f1fc",
+      "persistentUuid": "3fb5a4d5-a723-44fc-9db7-8f9d7b9dd36e",
       "width": 508,
       "x": 400,
       "y": 452,
@@ -547,7 +547,7 @@
       "height": 140,
       "layer": "Background",
       "name": "Ruins_Mountains",
-      "persistentUuid": "2b326471-1e0f-4942-96ed-c98c6c123a57",
+      "persistentUuid": "53d50552-6e19-4ffe-96af-4f988b5afd42",
       "width": 508,
       "x": 860,
       "y": 436,
@@ -563,7 +563,7 @@
       "height": 64,
       "layer": "Background",
       "name": "Ruins_Hills",
-      "persistentUuid": "a0af4e6b-53c3-4069-924c-613c13609515",
+      "persistentUuid": "c2d9a037-23e7-4d3f-b6c3-b1acc6a25104",
       "width": 768,
       "x": -120,
       "y": 580,
@@ -579,7 +579,7 @@
       "height": 64,
       "layer": "Background",
       "name": "Ruins_Hills",
-      "persistentUuid": "b4a22909-3e45-49d3-8947-90ada5baf757",
+      "persistentUuid": "2420b05a-b261-495f-be0f-95eaa14fed4f",
       "width": 768,
       "x": 640,
       "y": 586,
@@ -595,7 +595,7 @@
       "height": 96,
       "layer": "Background",
       "name": "Ruins_Fog_Back",
-      "persistentUuid": "97bd008d-67f0-4d8c-878f-d44e2a12a19e",
+      "persistentUuid": "939e3d3e-d8ba-4dd0-89e6-683b0bd4eb7e",
       "width": 1536,
       "x": -200,
       "y": 540,
@@ -611,7 +611,7 @@
       "height": 96,
       "layer": "Background",
       "name": "Ruins_Fog_Back",
-      "persistentUuid": "040d265b-8a7d-4ceb-af72-c41205ad1137",
+      "persistentUuid": "abad955a-0e42-4031-82e5-a887d1e281e3",
       "width": 1536,
       "x": 500,
       "y": 560,
@@ -627,7 +627,7 @@
       "height": 288,
       "layer": "Background",
       "name": "Ruins_Pillar_Far",
-      "persistentUuid": "6f8219fc-ae05-485f-a4fd-01535a1aa32e",
+      "persistentUuid": "9bb6f8ec-abc7-441b-87af-91b87207ea96",
       "width": 144,
       "x": 330,
       "y": 369,
@@ -643,7 +643,7 @@
       "height": 288,
       "layer": "Background",
       "name": "Ruins_Pillar_Far",
-      "persistentUuid": "09443509-82c5-4003-a4e5-7c95e98a81c6",
+      "persistentUuid": "91bfbe0f-f96f-4cc3-b305-96f8847133a9",
       "width": 144,
       "x": 1010,
       "y": 381,
@@ -659,7 +659,7 @@
       "height": 144,
       "layer": "Background",
       "name": "Ruins_Arch_Far",
-      "persistentUuid": "dc1f8145-5c43-445c-a0c4-dafc6cb3a84b",
+      "persistentUuid": "d06758be-e518-41e9-a7ef-6b43ce8d97e0",
       "width": 240,
       "x": 560,
       "y": 489,
@@ -675,7 +675,7 @@
       "height": 384,
       "layer": "Background",
       "name": "Ruins_Pillar",
-      "persistentUuid": "304b6639-7800-4b12-b29e-815f841f6d49",
+      "persistentUuid": "b2f1d772-3aa1-4f14-8cd5-dee7e60c3eef",
       "width": 192,
       "x": -60,
       "y": 273,
@@ -691,7 +691,7 @@
       "height": 192,
       "layer": "Background",
       "name": "Ruins_Arch",
-      "persistentUuid": "ef0b54e9-5cba-4625-ab53-9b7ce0a929f7",
+      "persistentUuid": "239a389f-bb47-4f4b-868b-c25311bd6bbd",
       "width": 320,
       "x": 1000,
       "y": 465,
@@ -707,7 +707,7 @@
       "height": 52,
       "layer": "Background",
       "name": "Ruins_Chain",
-      "persistentUuid": "90807045-a15b-4403-a0fa-9f01135a69b4",
+      "persistentUuid": "53a753c0-0c2d-488e-9c94-75191e342146",
       "width": 228,
       "x": 150,
       "y": 0,
@@ -723,7 +723,7 @@
       "height": 240,
       "layer": "Background",
       "name": "Ruins_Vine_A",
-      "persistentUuid": "79fce3ef-fb86-42ed-802a-f128d706c1e6",
+      "persistentUuid": "dacf7593-48b0-4bf7-a547-72905c0e4de9",
       "width": 24,
       "x": 40,
       "y": 0,
@@ -739,7 +739,7 @@
       "height": 240,
       "layer": "Background",
       "name": "Ruins_Vine_A",
-      "persistentUuid": "cc81d225-01f0-47de-948e-6ab568c555cd",
+      "persistentUuid": "a5df4dd2-fa5e-4379-a752-28d3920516d7",
       "width": 24,
       "x": 1210,
       "y": 0,
@@ -755,7 +755,7 @@
       "height": 160,
       "layer": "Background",
       "name": "Ruins_Vine_B",
-      "persistentUuid": "029a2d95-21d3-468b-9efb-643782380b98",
+      "persistentUuid": "96558298-d4d6-48e1-8307-1026662cde60",
       "width": 20,
       "x": 96,
       "y": 0,
@@ -771,7 +771,7 @@
       "height": 160,
       "layer": "Background",
       "name": "Ruins_Vine_B",
-      "persistentUuid": "3591188e-9ae3-419f-a31a-6c354011288e",
+      "persistentUuid": "fb3cf6e3-f0a0-4a23-8ef0-7fe6a4146c4f",
       "width": 20,
       "x": 1150,
       "y": 0,
@@ -787,7 +787,7 @@
       "height": 144,
       "layer": "Background",
       "name": "Ruins_Rubble_Tall",
-      "persistentUuid": "2c5c1807-f8eb-4f9d-8e12-a52c088b8487",
+      "persistentUuid": "5bf2e1e4-0afe-442e-a871-c3c088c4248c",
       "width": 93,
       "x": 170,
       "y": 513,
@@ -803,7 +803,7 @@
       "height": 108,
       "layer": "Background",
       "name": "Ruins_Cross_A",
-      "persistentUuid": "5c43d48f-e71e-4db2-a390-4d544deed4fa",
+      "persistentUuid": "7b004e69-8d14-4aac-bfa2-f4d9497c3c10",
       "width": 57,
       "x": 290,
       "y": 549,
@@ -819,7 +819,7 @@
       "height": 108,
       "layer": "Background",
       "name": "Ruins_Cross_B",
-      "persistentUuid": "ce41396e-a07b-4f42-bda8-f86116b36118",
+      "persistentUuid": "bc56f00f-8d01-465b-a794-56bc163e5a10",
       "width": 57,
       "x": 770,
       "y": 549,
@@ -835,7 +835,7 @@
       "height": 48,
       "layer": "Background",
       "name": "Ruins_Cross_Small",
-      "persistentUuid": "6489c30e-217c-4a8a-9096-bf1d3bec8b87",
+      "persistentUuid": "b96dae71-067f-4932-9a71-51eb64a8013d",
       "width": 30,
       "x": 350,
       "y": 609,
@@ -851,7 +851,7 @@
       "height": 48,
       "layer": "Background",
       "name": "Ruins_Cross_Small",
-      "persistentUuid": "f733c4a4-59c9-4706-9103-a075d98c2e53",
+      "persistentUuid": "61d825f8-7b38-47c5-9c32-2d32b39bd9e1",
       "width": 30,
       "x": 830,
       "y": 609,
@@ -867,7 +867,7 @@
       "height": 48,
       "layer": "Background",
       "name": "Ruins_Cross_Small",
-      "persistentUuid": "6b5a787f-9ef5-438a-91dc-8d7eb7e8ddfa",
+      "persistentUuid": "b9d810a2-0305-46ec-8fc7-53e1ea2733e2",
       "width": 30,
       "x": 1190,
       "y": 609,
@@ -883,7 +883,7 @@
       "height": 81,
       "layer": "Background",
       "name": "Ruins_Swords",
-      "persistentUuid": "72bcf74a-ca63-4ea6-bc1d-2eb5fc8cf7a0",
+      "persistentUuid": "b07f9fc5-ec77-4406-85e7-6a270690ab9e",
       "width": 192,
       "x": 530,
       "y": 576,
@@ -899,7 +899,7 @@
       "height": 33,
       "layer": "Background",
       "name": "Ruins_Fence",
-      "persistentUuid": "7dda7895-baa8-4d20-88a2-1e5380451882",
+      "persistentUuid": "899a6d37-f766-4de1-89b0-0a6763978779",
       "width": 192,
       "x": 390,
       "y": 624,
@@ -915,7 +915,7 @@
       "height": 33,
       "layer": "Background",
       "name": "Ruins_Fence",
-      "persistentUuid": "9e7fa1a0-7208-4269-ba6a-90eb48535cbe",
+      "persistentUuid": "9c8b5916-d8e1-4df0-ba4f-ef63ec1525b7",
       "width": 192,
       "x": 880,
       "y": 624,
@@ -931,7 +931,7 @@
       "height": 96,
       "layer": "Background",
       "name": "Ruins_Rubble",
-      "persistentUuid": "4fa143dd-1597-4285-a4eb-88f8df6c4d98",
+      "persistentUuid": "89e50432-f9d7-426a-989a-5fbbf60bbc10",
       "width": 144,
       "x": 1130,
       "y": 561,
@@ -947,7 +947,7 @@
       "height": 64,
       "layer": "Background",
       "name": "Ruins_Bush",
-      "persistentUuid": "ec3778cb-cc47-4a58-a976-cfa613af85bc",
+      "persistentUuid": "94e75218-707a-4754-9736-71d4ce45331c",
       "width": 142,
       "x": 640,
       "y": 600,
@@ -963,7 +963,7 @@
       "height": 64,
       "layer": "Background",
       "name": "Ruins_Bush",
-      "persistentUuid": "742efb78-595c-4cbf-b405-b31b751c8cd8",
+      "persistentUuid": "f142b177-9128-4dc7-928a-71127b20395f",
       "width": 142,
       "x": -30,
       "y": 600,
@@ -979,7 +979,7 @@
       "height": 72,
       "layer": "Background",
       "name": "Ruins_Fog_Front",
-      "persistentUuid": "70139397-7219-4551-97e7-5b143f32aa21",
+      "persistentUuid": "8179e03e-58d0-4435-8ff4-8190d65c8675",
       "width": 1280,
       "x": 0,
       "y": 600,
@@ -995,7 +995,7 @@
       "height": 72,
       "layer": "Background",
       "name": "Ruins_Fog_Front",
-      "persistentUuid": "c66655ea-3087-4c09-80d2-39afb7a561e2",
+      "persistentUuid": "0f28510f-7c92-4a4c-8ead-d6792640871d",
       "width": 1280,
       "x": 700,
       "y": 610,
@@ -1012,7 +1012,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Fire_Knight",
-      "persistentUuid": "58641875-83d9-4930-982f-81af71430625",
+      "persistentUuid": "352bcbb6-9db3-4aba-b8f3-ee71a7347505",
       "width": 576,
       "x": 1000,
       "y": 533,
@@ -2130,487 +2130,487 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Fire_Knight",
-      "persistentUuid": "25f97960-652a-422a-a1b1-34faf88902ce",
+      "persistentUuid": "3aebad4d-e14a-4bcd-9eaf-de6f07b611b8",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
         {
           "name": "Health",
-          "persistentUuid": "25911841-e35e-4f6f-86ce-da37abb936a9",
+          "persistentUuid": "c6459fa0-25b0-4362-aeeb-77fb4eb5bf0a",
           "type": "number",
           "value": 200
         },
         {
           "name": "MaxHealth",
-          "persistentUuid": "45e42ab3-dc37-4666-854f-eda746ac0dd2",
+          "persistentUuid": "209a7e6e-337e-43b4-968e-3c11f525df54",
           "type": "number",
           "value": 200
         },
         {
           "name": "Lives",
-          "persistentUuid": "695f8c2b-da23-4a9a-944a-8a4842ff1976",
+          "persistentUuid": "33469250-6c7b-411a-8096-e8acdd9ba767",
           "type": "number",
           "value": 2
         },
         {
           "name": "Posture",
-          "persistentUuid": "dc409924-471c-4b85-ab30-8e23a4c618e8",
+          "persistentUuid": "14e55ae0-46c0-40b1-9bad-4cd8eb388f39",
           "type": "number",
           "value": 0
         },
         {
           "name": "MaxPosture",
-          "persistentUuid": "cd4341a6-830e-4350-a67f-291e933e18c9",
+          "persistentUuid": "c7a00fff-c0fb-4e12-8151-662abfcdb6d4",
           "type": "number",
           "value": 80
         },
         {
           "name": "PostureDamage",
-          "persistentUuid": "aed1b9e2-1896-428a-bde5-9afaa1fd84ee",
+          "persistentUuid": "d8b4dc9b-1815-4491-ab1f-a6b572b46d53",
           "type": "number",
           "value": 20
         },
         {
           "name": "StunDuration",
-          "persistentUuid": "bb88da84-73c2-4c04-b1f0-b7adc4a35250",
+          "persistentUuid": "fd011aa5-3ec0-45b4-97b7-c4f740a3af4e",
           "type": "number",
           "value": 2.5
         },
         {
           "name": "DeathblowOrbDrop",
-          "persistentUuid": "6d008a90-6afe-42a0-9551-b66e969a101a",
+          "persistentUuid": "0f0fc0b9-9426-40a6-b723-0272c039468f",
           "type": "number",
           "value": 190
         },
         {
           "name": "PostureRegenDelay",
-          "persistentUuid": "ac1372e8-a21b-49a8-84e0-0a6ca790fa72",
+          "persistentUuid": "6725556b-2693-4e66-b3e2-8eeeaaa71821",
           "type": "number",
           "value": 1
         },
         {
           "name": "PostureRegenFull",
-          "persistentUuid": "3544ae8c-6722-43e9-ad37-86151650a266",
+          "persistentUuid": "5ecf4134-0c26-49a2-9a8a-b8771926ac21",
           "type": "number",
           "value": 4
         },
         {
           "name": "PostureRegenEmpty",
-          "persistentUuid": "2adacaa9-c03c-4c06-a981-c6be02768e2f",
+          "persistentUuid": "698fa7b8-db3e-40c4-9aa1-26c029a5ee85",
           "type": "number",
           "value": 1.5
         },
         {
           "name": "IsPostureBroken",
-          "persistentUuid": "55890d3f-bd23-482c-b551-a83e668ba5ab",
+          "persistentUuid": "8142c874-036f-45ab-9193-3967da7f8590",
           "type": "boolean",
           "value": false
         },
         {
           "name": "Invulnerable",
-          "persistentUuid": "0b4fe44b-4dba-4a58-ac2f-9259eacdf093",
+          "persistentUuid": "a8a74db8-f345-4408-8d7b-fd76e052205f",
           "type": "boolean",
           "value": false
         },
         {
           "name": "WillDodgeHit",
-          "persistentUuid": "3bcfaac1-2605-4b54-96da-e14cf5686e6e",
+          "persistentUuid": "fd553c04-021e-48f1-9443-fae8bbfe82b6",
           "type": "boolean",
           "value": false
         },
         {
           "name": "HasDeathAnimation",
-          "persistentUuid": "b0b88491-3a27-414f-b3ce-41eea9bd7712",
+          "persistentUuid": "9b1eb5d3-0d1f-4cb2-98b3-dd9ec1a37a99",
           "type": "boolean",
           "value": true
         },
         {
           "name": "MeleeDamagesPosture",
-          "persistentUuid": "f5034d2d-c19a-4117-a747-fcefda0b1102",
+          "persistentUuid": "04b20a27-b34d-4995-aacd-5bb85b4955a9",
           "type": "boolean",
           "value": true
         },
         {
           "name": "DeflectAnySide",
-          "persistentUuid": "b6bb32d3-d8a2-4a95-ab87-9b3f12fa02aa",
+          "persistentUuid": "85131c16-68a9-42b9-a62c-d6aefe15ab51",
           "type": "number",
           "value": 0
         },
         {
           "name": "AimX",
-          "persistentUuid": "56e261e4-90ea-46e1-bd90-ebbba9998ccd",
+          "persistentUuid": "c1235de3-a9b5-4cb6-a96e-55cb13572ec2",
           "type": "number",
           "value": -1
         },
         {
           "name": "JustHitByPlayer",
-          "persistentUuid": "415b265c-4a1e-40b4-9741-7f9a1466d165",
+          "persistentUuid": "e0317694-26c4-4d25-a1c7-caba402ebfc4",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustPostureBroken",
-          "persistentUuid": "6c515c43-ad90-4cbd-80fc-ea4ff65682fc",
+          "persistentUuid": "cdae5de2-c13d-4880-a9ee-1594268f9d41",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustRecovered",
-          "persistentUuid": "ee7750eb-ed6f-48af-9b49-79614ff65b9e",
+          "persistentUuid": "508a1ee7-269b-4fb0-a3c1-9e1752c7b348",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustHitPlayer",
-          "persistentUuid": "da0ce51c-fea1-4932-864d-01c4e3372d9c",
+          "persistentUuid": "98bad0ed-c6a3-4ae9-b25c-5cf2f8b5e24e",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustDodgedHit",
-          "persistentUuid": "cd753bd5-9712-4b73-b671-cfb041957fce",
+          "persistentUuid": "9be49909-5ac0-4648-b7a1-c13662f23216",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustLostLife",
-          "persistentUuid": "db56b5a4-7472-494b-a010-5f9d00ac7cf2",
+          "persistentUuid": "3a0bc9d2-16fb-4ab3-a080-11fdc84cedb2",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustDied",
-          "persistentUuid": "1063f2bb-17df-4418-9bf5-9a00cdd5dd92",
+          "persistentUuid": "7c41efdb-0036-4aca-9492-9cd255da0c97",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustDeflected",
-          "persistentUuid": "cdc2ae99-e25f-4a17-bdef-b44ae7b20185",
+          "persistentUuid": "bb9f6d87-4ff7-4d90-9bcc-20aa20145dfb",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustStaggered",
-          "persistentUuid": "6722cb2a-dd99-412c-bfde-77f83991dc8d",
+          "persistentUuid": "32e74d52-cf90-4f0b-8efd-ab892505752a",
           "type": "boolean",
           "value": false
         },
         {
           "name": "LifeHold",
-          "persistentUuid": "126a249d-1f14-4506-a806-5e5be7a56ccb",
+          "persistentUuid": "ba9e7bac-5c05-423f-a629-9e9cda3c2aa4",
           "type": "number",
           "value": 0
         },
         {
           "name": "DeathHold",
-          "persistentUuid": "c3787828-5dc7-47b9-805d-a841d6aa14c5",
+          "persistentUuid": "c95e17a2-0062-4eea-af53-65c903444638",
           "type": "number",
           "value": 0
         },
         {
           "name": "AIState",
-          "persistentUuid": "0ac3b5be-985f-4066-be97-226b84143cb2",
+          "persistentUuid": "f6d94737-2981-4d92-a97d-07925bb8bf0d",
           "type": "string",
           "value": "Intro"
         },
         {
           "name": "Code",
-          "persistentUuid": "0f19db1c-cb98-4553-b9a6-66bfc45e9665",
+          "persistentUuid": "64b5f514-fa05-4a32-8efc-ac92fd1018c2",
           "type": "string",
           "value": ""
         },
         {
           "name": "Kind",
-          "persistentUuid": "a0aa008f-3ccd-4780-a287-6a23633a4547",
+          "persistentUuid": "e0f39052-aa6f-4f04-9ba1-cbb5775e3dac",
           "type": "string",
           "value": ""
         },
         {
           "name": "Step",
-          "persistentUuid": "7961872f-656b-4a90-a8fe-f49f2590cbfd",
+          "persistentUuid": "f939142d-2efc-4960-82cc-7d8380233af6",
           "type": "number",
           "value": 0
         },
         {
           "name": "StateT",
-          "persistentUuid": "4caa1d4d-6d94-4da6-8e13-aa5a827900b5",
+          "persistentUuid": "f5a187ef-e6d3-49aa-8afa-f1987e560063",
           "type": "number",
           "value": 0
         },
         {
           "name": "Facing",
-          "persistentUuid": "aaae92f4-1a29-4043-abf1-1fa502ea5835",
+          "persistentUuid": "b7d9e26e-9c06-44e8-9f8a-8672d7d46794",
           "type": "number",
           "value": -1
         },
         {
           "name": "MoveDir",
-          "persistentUuid": "c2735e55-02d2-4a28-8362-9aea55cfb017",
+          "persistentUuid": "94ba748f-47f6-42fd-95f9-805ca22782eb",
           "type": "number",
           "value": 0
         },
         {
           "name": "FromX",
-          "persistentUuid": "4f4b0455-64c0-4310-9d88-b9c4a4338818",
+          "persistentUuid": "c99a9716-f745-4d06-b416-68471afea412",
           "type": "number",
           "value": 0
         },
         {
           "name": "TargetX",
-          "persistentUuid": "e3aeb754-6142-4e18-9732-e998a9c797d5",
+          "persistentUuid": "121c1e0f-a462-430e-a4c8-c66efcb965b5",
           "type": "number",
           "value": 0
         },
         {
           "name": "Phase",
-          "persistentUuid": "911f7c26-1401-4f9f-b318-f7c95b344db3",
+          "persistentUuid": "12d6c471-464a-44e1-a448-5ec6defb5821",
           "type": "number",
           "value": 1
         },
         {
           "name": "RotIdx",
-          "persistentUuid": "403da19b-d6f6-4a6e-a0f2-7ade3fd324ee",
+          "persistentUuid": "076395e9-09f1-4b32-a239-5cec2051e0b6",
           "type": "number",
           "value": 0
         },
         {
           "name": "CrowdT",
-          "persistentUuid": "974b846b-9309-41f2-99e3-f608af010107",
+          "persistentUuid": "023ea81e-b98c-4109-b784-b47ecb34ce01",
           "type": "number",
           "value": 0
         },
         {
           "name": "RotP1",
-          "persistentUuid": "8f35a739-7236-44ec-9945-29dafd1ec7da",
+          "persistentUuid": "65aa9dbc-df83-4971-9de3-2ab2273410fa",
           "type": "string",
           "value": "SCSEF"
         },
         {
           "name": "RotP2",
-          "persistentUuid": "4c0d8556-27a5-410b-8e30-cad8b0e9dd55",
+          "persistentUuid": "d275e83e-ed1b-446b-9251-97b9e8c4a3b0",
           "type": "string",
           "value": "CESFEC"
         },
         {
           "name": "ActionDelayP1",
-          "persistentUuid": "9a5b3c29-914d-4dc8-98b7-e8d218b3bc65",
+          "persistentUuid": "f663cd12-0099-4fd1-be39-a3bea920cd47",
           "type": "number",
           "value": 0.8
         },
         {
           "name": "ActionDelayP2",
-          "persistentUuid": "cff15c91-2bf4-4cb9-8e7c-4cb57e01a2d5",
+          "persistentUuid": "140b0a83-c820-4572-80f6-7b004127540d",
           "type": "number",
           "value": 0.5
         },
         {
           "name": "RunSpeedP1",
-          "persistentUuid": "a154feed-db83-4264-a65d-8fbbecf3b0de",
+          "persistentUuid": "5f6cd6b6-a156-4a26-a2df-436af21a2c60",
           "type": "number",
           "value": 260
         },
         {
           "name": "RunSpeedP2",
-          "persistentUuid": "30da33a2-37d2-4836-a3e9-932ce683d667",
+          "persistentUuid": "b0a78a64-9380-4d77-8ec6-b9cad8e4debf",
           "type": "number",
           "value": 330
         },
         {
           "name": "AttackRange",
-          "persistentUuid": "a611304a-c014-4460-91c6-f6df2884c2cb",
+          "persistentUuid": "dd4fe9e9-a6d6-44d6-9895-dcb71cb27f8f",
           "type": "number",
           "value": 175
         },
         {
           "name": "StopRange",
-          "persistentUuid": "ba62085a-6f5a-4ab2-9e7c-54de9b3ff8cd",
+          "persistentUuid": "c52550f4-1d42-404f-a1e8-81abecad689f",
           "type": "number",
           "value": 140
         },
         {
           "name": "TooClose",
-          "persistentUuid": "c59c696a-1221-4f25-8edc-5d29c0f7c1c6",
+          "persistentUuid": "60172d18-5d69-40d0-ba90-590353bd8d7f",
           "type": "number",
           "value": 110
         },
         {
           "name": "CrowdTime",
-          "persistentUuid": "7bd689f6-6743-4274-abab-97f4b1be4703",
+          "persistentUuid": "4d205cfa-2e1f-459b-a6bf-e6af6d68dbfc",
           "type": "number",
           "value": 0.7
         },
         {
           "name": "EscapeCooldown",
-          "persistentUuid": "f737b6ae-3164-4812-b79a-3f8593374784",
+          "persistentUuid": "1ecd6379-3d94-4770-a5ac-44adaab79439",
           "type": "number",
           "value": 4
         },
         {
           "name": "RollSpeed",
-          "persistentUuid": "a4bec845-8b94-4065-8128-d791fde846ea",
+          "persistentUuid": "d5d24cb6-fd03-4236-90d3-8ec99c7733df",
           "type": "number",
           "value": 650
         },
         {
           "name": "DashMinRange",
-          "persistentUuid": "55dd250b-5ce0-43ff-be04-39fff33856fa",
+          "persistentUuid": "80586490-2ad1-452e-8cdd-eca6ec71f772",
           "type": "number",
           "value": 420
         },
         {
           "name": "DashCooldownP1",
-          "persistentUuid": "48412d71-7497-4b37-858c-b71ff098f445",
+          "persistentUuid": "a9690439-a400-49dd-b6a8-6b4beec1f29a",
           "type": "number",
           "value": 4
         },
         {
           "name": "DashCooldownP2",
-          "persistentUuid": "208b2114-402e-4a70-8ec0-f290b7f24630",
+          "persistentUuid": "c8f6b03e-eeb1-4378-92e6-d217b95f5307",
           "type": "number",
           "value": 2
         },
         {
           "name": "DashSpeed",
-          "persistentUuid": "683c007e-4a25-4cd0-b475-a4fa377cde2d",
+          "persistentUuid": "5d7c0261-2009-41e8-a538-3dac50906c40",
           "type": "number",
           "value": 1100
         },
         {
           "name": "DashStop",
-          "persistentUuid": "bca7838d-b16d-449e-bff5-94ebe25cdeaa",
+          "persistentUuid": "81e92927-74f7-4f7d-a5ff-ce3e6cbad499",
           "type": "number",
           "value": 80
         },
         {
           "name": "ArenaMinX",
-          "persistentUuid": "1689dbe3-9916-44b8-bc68-86c04c068067",
+          "persistentUuid": "6d08c777-0025-454d-9373-06171823063e",
           "type": "number",
           "value": 110
         },
         {
           "name": "ArenaMaxX",
-          "persistentUuid": "92dea07d-b575-4bdd-9e9e-010467dbb6bb",
+          "persistentUuid": "7f43260e-2470-40b1-902f-8ac2c050051b",
           "type": "number",
           "value": 1170
         },
         {
           "name": "GroundCY",
-          "persistentUuid": "66bc8469-e1b7-4111-90f8-ede3a9d347cb",
+          "persistentUuid": "cb99cd7b-ebf8-4510-b891-6b33ad59b334",
           "type": "number",
           "value": 533
         },
         {
           "name": "GuardEvery",
-          "persistentUuid": "b750e7c2-8cd3-418f-987f-be6ee67b0c31",
+          "persistentUuid": "d6fb4529-9f33-4c66-b2b8-77e7f32556a2",
           "type": "number",
           "value": 3
         },
         {
           "name": "GuardCount",
-          "persistentUuid": "014ab8c2-cad9-411f-8a64-45b1fa67bbc0",
+          "persistentUuid": "2b2e1197-40d3-4e5c-97c7-de5ca136a416",
           "type": "number",
           "value": 0
         },
         {
           "name": "GuardCooldown",
-          "persistentUuid": "7f197637-534a-4bda-aa4f-ef74c3d82c92",
+          "persistentUuid": "2f495f90-cd22-43f0-ba3f-71cf5c6cb9a8",
           "type": "number",
           "value": 2.5
         },
         {
           "name": "SlashDamage",
-          "persistentUuid": "a01dfae2-f22b-4af2-8db1-f7d6f44e7e27",
+          "persistentUuid": "706cab90-c009-4450-81f8-2a71be6a608f",
           "type": "number",
           "value": 18
         },
         {
           "name": "ComboDamage",
-          "persistentUuid": "955d10ef-66af-4508-96aa-b04be27ac1cf",
+          "persistentUuid": "61a15635-b608-4669-933b-d9cf37521326",
           "type": "number",
           "value": 13
         },
         {
           "name": "EruptDamage",
-          "persistentUuid": "aa8bc753-b496-432e-931a-a3890a137ade",
+          "persistentUuid": "f049bc4b-4f03-43e0-96c6-499b8403fc43",
           "type": "number",
           "value": 28
         },
         {
           "name": "FlameDamage",
-          "persistentUuid": "276c4287-44c7-4db4-9d29-a742f7a9fe69",
+          "persistentUuid": "f344361f-5fae-4a3a-b0ae-410141100197",
           "type": "number",
           "value": 30
         },
         {
           "name": "DashDamage",
-          "persistentUuid": "593333e6-a217-4f20-bcd3-f94999a46112",
+          "persistentUuid": "e966fc4b-c738-4888-893b-2765d3080d4c",
           "type": "number",
           "value": 20
         },
         {
           "name": "OverheatDamage",
-          "persistentUuid": "45f2bcc6-71df-4dba-9274-66b1c63bb85d",
+          "persistentUuid": "2daaccad-1f1d-417d-8c19-1bacefe6d2bb",
           "type": "number",
           "value": 40
         },
         {
           "name": "RekindleDamage",
-          "persistentUuid": "3a3c906c-0a9e-4a1f-b6d8-7701ada655ba",
+          "persistentUuid": "f1385cb8-f578-40e9-8830-c24ff95d86cf",
           "type": "number",
           "value": 15
         },
         {
           "name": "Heat",
-          "persistentUuid": "4dfdc927-b057-4102-9914-92fab39bdb54",
+          "persistentUuid": "20b3d0f4-ffd8-4380-992d-02dd1bf886c0",
           "type": "number",
           "value": 0
         },
         {
           "name": "HeatMulP1",
-          "persistentUuid": "2ed93ae5-3649-4279-b895-0512ada77424",
+          "persistentUuid": "e28684f9-3c23-41aa-8204-ee882f13e605",
           "type": "number",
           "value": 1
         },
         {
           "name": "HeatMulP2",
-          "persistentUuid": "7effacef-31ff-4202-beee-7304859847eb",
+          "persistentUuid": "ffb8ae60-c7ab-4291-b184-cac00b4e18ac",
           "type": "number",
           "value": 1.5
         },
         {
           "name": "HeatErupt",
-          "persistentUuid": "7b8a0612-1331-4d10-816a-7ff397f92cf3",
+          "persistentUuid": "e8dbfed5-f204-4aec-854b-10a85bdae3cf",
           "type": "number",
           "value": 35
         },
         {
           "name": "HeatFlame",
-          "persistentUuid": "822b264f-7cb9-4ef2-a83f-0e5bdb8dbfd2",
+          "persistentUuid": "1d844120-bd4a-4549-a434-788ae61b70bc",
           "type": "number",
           "value": 40
         },
         {
           "name": "HeatDash",
-          "persistentUuid": "99d398cc-0c9f-4e87-a577-c16c622de4be",
+          "persistentUuid": "4f66fd94-8add-4911-93b2-3c1b356379f0",
           "type": "number",
           "value": 10
         },
         {
           "name": "VentTime",
-          "persistentUuid": "fe4b74e6-2034-4545-af6a-c091b4909539",
+          "persistentUuid": "569e3775-55f2-4a60-8798-7936a499d747",
           "type": "number",
           "value": 2.2
         },
         {
           "name": "VentPostureBonus",
-          "persistentUuid": "337f64f4-b22f-451b-90e1-09ac81d52e1e",
+          "persistentUuid": "3491e99a-5f2c-447c-ad42-5db593096224",
           "type": "number",
           "value": 15
         },
         {
           "name": "RekindleTime",
-          "persistentUuid": "c0e8cd9c-326f-4d82-8355-f02b73244788",
+          "persistentUuid": "1f447e19-118b-429a-a2c7-ba7561e07dbf",
           "type": "number",
           "value": 1.8
         }
@@ -8157,49 +8157,49 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "FK_Hitbox",
-      "persistentUuid": "93588b86-e599-448a-91cc-3654a9242e0d",
+      "persistentUuid": "2877a936-f281-49de-85e9-333b40b35582",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
         {
           "name": "Damage",
-          "persistentUuid": "3b4646f3-efd4-4082-b99f-f531472bba30",
+          "persistentUuid": "663af55f-8c58-4561-95dd-3a5831cdf066",
           "type": "number",
           "value": 0
         },
         {
           "name": "HasHit",
-          "persistentUuid": "2af4f034-9741-4729-85da-b4ad28e60a55",
+          "persistentUuid": "4155c2c3-a71d-469f-8891-d8b68a38ae42",
           "type": "boolean",
           "value": false
         },
         {
           "name": "IsMelee",
-          "persistentUuid": "850de4b9-1755-4c89-b496-7cbe84386f14",
+          "persistentUuid": "54af906a-1ea4-4412-a4e7-2c061126ab73",
           "type": "boolean",
           "value": false
         },
         {
           "name": "Life",
-          "persistentUuid": "6d57326a-9948-4776-99db-d111fb57d326",
+          "persistentUuid": "6796a7d7-63a5-4c34-9d8f-4505ae2f58d4",
           "type": "number",
           "value": 0
         },
         {
           "name": "SharedDeflect",
-          "persistentUuid": "8f536b65-e420-4943-8590-883e65ca9b60",
+          "persistentUuid": "dbd3c1a3-fd0b-4c0c-ae4f-a6a1e4699be3",
           "type": "number",
           "value": 0
         },
         {
           "name": "Directional",
-          "persistentUuid": "8b48afd6-e8a3-41f3-8fcf-255593c0d344",
+          "persistentUuid": "c130f515-10b0-4395-8496-63d161f30a69",
           "type": "number",
           "value": 1
         },
         {
           "name": "PostureScale",
-          "persistentUuid": "ef64e062-9609-4c2e-a583-9dadce464c2d",
+          "persistentUuid": "7a66e487-1c00-47e9-ac9e-d920426ff3d7",
           "type": "number",
           "value": 1
         }

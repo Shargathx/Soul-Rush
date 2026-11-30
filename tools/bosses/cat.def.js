@@ -47,9 +47,11 @@ const VARS = {
   JustHitByPlayer: false, AIState: "Intro", Health: 120, MaxHealth: 120, Lives: 3, Posture: 0, MaxPosture: 70, PostureDamage: 20, StunDuration: 3,
   DeathblowOrbDrop: 0, IsPostureBroken: false, JustPostureBroken: false, JustRecovered: false, JustHitPlayer: false, JustDodgedHit: false,
   JustLostLife: false, JustDied: false, JustDeflected: false, JustStaggered: false, Invulnerable: false, WillDodgeHit: false, HasDeathAnimation: true,
-  MeleeDamagesPosture: true, DeflectAnySide: 0, AimX: -1, PostureRegenDelay: 1.2, PostureRegenFull: 5, PostureRegenEmpty: 2, DeathHold: 0, LifeHold: 0, StateT: 0,
+  MeleeDamagesPosture: true, DeflectAnySide: 0, AimX: -1, PostureRegenDelay: 1.2, PostureRegenFull: 5, PostureRegenEmpty: 2, DeathHold: 0, LifeHold: 0, StateT: 0, Spared: 0,
   // Tuning (cat.js): damage per hit, speeds in px/s, the dodge cooldown in seconds.
-  SwipeDamage: 10, PounceDamage: 14, DashDamage: 12, ScratchDamage: 8, MaulDamage: 22, BurrowDamage: 14,
+  SwipeDamage: 10, PounceDamage: 14, GrabDamage: 18, DashDamage: 12, ScratchDamage: 8, MaulDamage: 22, BurrowDamage: 14,
+  // Bleed (cat.js): what each landed claw adds to the player's meter, the meter's size and drain a second, and the flat HP a burst takes.
+  BleedSwipe: 30, BleedSpin: 35, BleedFlurry: 15, BleedMaul: 50, BleedMax: 100, BleedDecay: 4, BleedDamage: 20,
   WalkSpeed: 200, PeaceSpeed: 150, RunSpeed: 520, DashSpeed: 1150, MoundSpeed: 320, DodgeCooldown: 2.5
 };
 
@@ -166,10 +168,10 @@ module.exports = {
   id: "cat", object: "Cat", scene: "Cat_Fight", sheet: "Cat_Boss", template: "template_graveyard", folder: "Cat",
   name: "Ferocious Beast", scale: SCALE, cell: CELL, ground: 657, minX: 110, maxX: 1170,
   start: [1000, 657], zones: true,    // strike zones: the area of each attack pulses on the floor while it winds up (kit.js)
-  music: { file: "assets/Music/Faded Keys_Broken Piano_Horror Music_Royalty Free Music_Vivek Abhishek.mp3", volume: 30 },
+  music: { file: "assets/Music/Faded Keys_Broken Piano_Horror Music_Royalty Free Music_Vivek Abhishek.ogg", volume: 30 },
   vars: VARS, cut, sfx: SFX,
   ai: "cat.js", aiFn: "catAI",
-  debugKeys: { Numpad1: "swipeA", Numpad2: "swipeB", Numpad3: "swipeC", Numpad4: "pounce", Numpad5: "zoom", Numpad6: "burrow", Numpad7: "flurry", Numpad8: "maul", Numpad9: "hiss", NumpadAdd: "dodge", NumpadSubtract: "toggleIdle", Numpad0: "loseLife" },
+  debugKeys: { Numpad1: "swipeA", Numpad2: "swipeB", Numpad3: "swipeC", Numpad4: "pounce", Numpad5: "zoom", Numpad6: "burrow", Numpad7: "flurry", Numpad8: "maul", Numpad9: "hiss", NumpadAdd: "dodge", Add: "dodge", Numpad0: "toggleIdle" },
   summary: "The Cat: a quick tabby with three lives. Swipes, pounces, zoomies, a dig-and-erupt from under the floor, a claw flurry and a heavy maul; each life is a phase.",
   // Objects besides the boss: [object, group or null].
   extras() {
