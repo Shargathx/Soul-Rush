@@ -924,10 +924,10 @@
         }
       },
       {
-        "file": "assets/Music/Crimson_Petals_on_Stone.mp3",
+        "file": "assets/Music/Crimson_Petals_on_Stone.ogg",
         "kind": "audio",
         "metadata": "",
-        "name": "assets/Music/Crimson_Petals_on_Stone.mp3",
+        "name": "assets/Music/Crimson_Petals_on_Stone.ogg",
         "preloadAsMusic": false,
         "preloadAsSound": false,
         "preloadInCache": false,
@@ -8586,10 +8586,10 @@
         "userAdded": false
       },
       {
-        "file": "assets/Music/Thorns Beneath the Canopy.mp3",
+        "file": "assets/Music/Thorns Beneath the Canopy.ogg",
         "kind": "audio",
         "metadata": "",
-        "name": "assets/Music/Thorns Beneath the Canopy.mp3",
+        "name": "assets/Music/Thorns Beneath the Canopy.ogg",
         "preloadAsMusic": false,
         "preloadAsSound": false,
         "preloadInCache": false,
@@ -15514,22 +15514,6 @@
         "userAdded": true
       },
       {
-        "file": "assets/backgrounds/hub/ember_block.png",
-        "kind": "image",
-        "metadata": "",
-        "name": "assets/backgrounds/hub/ember_block.png",
-        "smoothed": false,
-        "userAdded": true
-      },
-      {
-        "file": "assets/backgrounds/hub/relic_fire_sword.png",
-        "kind": "image",
-        "metadata": "",
-        "name": "assets/backgrounds/hub/relic_fire_sword.png",
-        "smoothed": false,
-        "userAdded": true
-      },
-      {
         "file": "assets/backgrounds/hub/rug.png",
         "kind": "image",
         "metadata": "",
@@ -16136,22 +16120,6 @@
         "kind": "image",
         "metadata": "",
         "name": "assets/backgrounds/hub/gates/torii/crow/idle_left_23.png",
-        "smoothed": false,
-        "userAdded": true
-      },
-      {
-        "file": "assets/backgrounds/hub/construction_tape_x.png",
-        "kind": "image",
-        "metadata": "",
-        "name": "assets/backgrounds/hub/construction_tape_x.png",
-        "smoothed": false,
-        "userAdded": true
-      },
-      {
-        "file": "assets/backgrounds/hub/construction_sign.png",
-        "kind": "image",
-        "metadata": "",
-        "name": "assets/backgrounds/hub/construction_sign.png",
         "smoothed": false,
         "userAdded": true
       },
@@ -17332,10 +17300,10 @@
         "userAdded": false
       },
       {
-        "file": "assets/Music/Dust and Steel - usesuno.com.mp3",
+        "file": "assets/Music/Dust and Steel - usesuno.com.ogg",
         "kind": "audio",
         "metadata": "",
-        "name": "assets/Music/Dust and Steel - usesuno.com.mp3",
+        "name": "assets/Music/Dust and Steel - usesuno.com.ogg",
         "preloadAsMusic": false,
         "preloadAsSound": false,
         "preloadInCache": false,
@@ -25142,10 +25110,10 @@
         "userAdded": false
       },
       {
-        "file": "assets/Music/Faded Keys_Broken Piano_Horror Music_Royalty Free Music_Vivek Abhishek.mp3",
+        "file": "assets/Music/Faded Keys_Broken Piano_Horror Music_Royalty Free Music_Vivek Abhishek.ogg",
         "kind": "audio",
         "metadata": "",
-        "name": "assets/Music/Faded Keys_Broken Piano_Horror Music_Royalty Free Music_Vivek Abhishek.mp3",
+        "name": "assets/Music/Faded Keys_Broken Piano_Horror Music_Royalty Free Music_Vivek Abhishek.ogg",
         "preloadAsMusic": false,
         "preloadAsSound": false,
         "preloadInCache": false,
@@ -26818,26 +26786,6 @@
         "userAdded": false
       },
       {
-        "file": "assets/Music/cathedral_background_intro.wav",
-        "kind": "audio",
-        "metadata": "",
-        "name": "assets/Music/cathedral_background_intro.wav",
-        "preloadAsMusic": false,
-        "preloadAsSound": true,
-        "preloadInCache": false,
-        "userAdded": true
-      },
-      {
-        "file": "assets/Music/cathedral_background_loop.wav",
-        "kind": "audio",
-        "metadata": "",
-        "name": "assets/Music/cathedral_background_loop.wav",
-        "preloadAsMusic": false,
-        "preloadAsSound": true,
-        "preloadInCache": false,
-        "userAdded": true
-      },
-      {
         "file": "assets/Sfx/hub/gate_gong.wav",
         "kind": "audio",
         "metadata": "",
@@ -28144,6 +28092,3456 @@
         "userAdded": false
       },
       {
+        "file": "assets/Player/Dash/dash_trail_flash.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Dash/dash_trail_flash.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Dash/dash_trail_flash.png",
+        "smoothed": true,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Dash/dash_trail_wraith.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Dash/dash_trail_wraith.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Dash/dash_trail_wraith.png",
+        "smoothed": true,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/shadow_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/shadow_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/shadow_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/shadow_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/shadow_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/shadow_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/shadow_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/shadow_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/shadow_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/shadow_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/shadow_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/shadow_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/shadow_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/shadow_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/shadow_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/shadow_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/shadow_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/shadow_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/shadow_light_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/shadow_light_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/shadow_light_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/shadow_light_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/shadow_light_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/shadow_light_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/shadow_light_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/shadow_light_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/shadow_light_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/shadow_light_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/shadow_light_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/shadow_light_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Shadow/return_shot_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Shadow/return_shot_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Shadow/return_shot_1.png",
+        "smoothed": true,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Music/cathedral_full.ogg",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Music/cathedral_full.ogg",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Player/Pistol/Player_Pistol_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Pistol/Player_Pistol_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Pistol/Player_Pistol_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Pistol/Player_Pistol_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Pistol/Player_Pistol_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Pistol/Player_Pistol_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Pistol/Player_Pistol_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Pistol/Player_Pistol_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Pistol/Player_Pistol_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Pistol/Player_Pistol_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Pistol/Player_Pistol_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Pistol/Player_Pistol_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Pistol/Player_Pistol_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Pistol/Player_Pistol_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Pistol/Player_Pistol_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Player/Pistol/Player_Pistol_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Pistol/Player_Pistol_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Pistol/Player_Pistol_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_00.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_01.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_02.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_03.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_04.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_05.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_06.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_06.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_07.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_07.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_08.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_08.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_09.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_09.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/cat_gate/emptied_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/cat_gate/emptied_11.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/idle_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/idle_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/idle_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/idle_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/idle_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/idle_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/idle_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/idle_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/idle_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/idle_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/idle_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/idle_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/idle_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/idle_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/idle_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/idle_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/idle_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/idle_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/idle_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/idle_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/walk_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/walk_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/walk_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/walk_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/walk_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/walk_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/walk_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/walk_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/walk_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/walk_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/walk_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/walk_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/walk_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/walk_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/walk_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/walk_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/run_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/run_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/run_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/run_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/run_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/run_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/run_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/run_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/run_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/run_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/run_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/run_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/run_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/run_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/run_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/run_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/laying_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/laying_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/laying_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/laying_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/laying_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/laying_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/laying_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/laying_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/laying_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/laying_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/laying_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/laying_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/laying_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/laying_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/laying_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/laying_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_11.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_12.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_12.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/stretch_13.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/stretch_13.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/lick_sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/lick_sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/lick_sit_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/lick_sit_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/lick_sit_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/lick_sit_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/lick_sit_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/lick_sit_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/lick_sit_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/lick_sit_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/lick_lie_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/lick_lie_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/lick_lie_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/lick_lie_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/lick_lie_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/lick_lie_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/lick_lie_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/lick_lie_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/lick_lie_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/lick_lie_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/itch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/itch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/itch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/itch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/meow_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/meow_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/meow_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/meow_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/meow_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/meow_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/meow_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/meow_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/loaf_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/loaf_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat1/flat_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat1/flat_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/idle_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/idle_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/idle_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/idle_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/idle_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/idle_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/idle_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/idle_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/idle_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/idle_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/idle_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/idle_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/idle_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/idle_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/idle_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/idle_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/idle_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/idle_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/idle_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/idle_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/walk_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/walk_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/walk_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/walk_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/walk_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/walk_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/walk_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/walk_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/walk_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/walk_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/walk_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/walk_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/walk_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/walk_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/walk_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/walk_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/run_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/run_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/run_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/run_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/run_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/run_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/run_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/run_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/run_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/run_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/run_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/run_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/run_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/run_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/run_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/run_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/laying_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/laying_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/laying_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/laying_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/laying_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/laying_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/laying_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/laying_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/laying_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/laying_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/laying_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/laying_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/laying_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/laying_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/laying_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/laying_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_11.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_12.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_12.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/stretch_13.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/stretch_13.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/lick_sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/lick_sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/lick_sit_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/lick_sit_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/lick_sit_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/lick_sit_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/lick_sit_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/lick_sit_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/lick_sit_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/lick_sit_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/lick_lie_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/lick_lie_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/lick_lie_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/lick_lie_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/lick_lie_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/lick_lie_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/lick_lie_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/lick_lie_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/lick_lie_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/lick_lie_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/itch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/itch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/itch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/itch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/meow_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/meow_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/meow_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/meow_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/meow_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/meow_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/meow_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/meow_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/loaf_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/loaf_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat2/flat_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat2/flat_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/idle_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/idle_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/idle_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/idle_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/idle_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/idle_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/idle_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/idle_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/idle_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/idle_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/idle_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/idle_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/idle_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/idle_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/idle_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/idle_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/idle_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/idle_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/idle_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/idle_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/walk_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/walk_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/walk_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/walk_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/walk_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/walk_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/walk_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/walk_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/walk_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/walk_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/walk_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/walk_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/walk_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/walk_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/walk_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/walk_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/run_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/run_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/run_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/run_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/run_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/run_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/run_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/run_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/run_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/run_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/run_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/run_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/run_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/run_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/run_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/run_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/laying_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/laying_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/laying_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/laying_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/laying_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/laying_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/laying_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/laying_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/laying_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/laying_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/laying_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/laying_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/laying_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/laying_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/laying_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/laying_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_11.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_12.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_12.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/stretch_13.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/stretch_13.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/lick_sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/lick_sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/lick_sit_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/lick_sit_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/lick_sit_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/lick_sit_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/lick_sit_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/lick_sit_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/lick_sit_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/lick_sit_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/lick_lie_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/lick_lie_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/lick_lie_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/lick_lie_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/lick_lie_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/lick_lie_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/lick_lie_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/lick_lie_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/lick_lie_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/lick_lie_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/itch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/itch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/itch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/itch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/meow_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/meow_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/meow_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/meow_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/meow_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/meow_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/meow_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/meow_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/loaf_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/loaf_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat3/flat_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat3/flat_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/idle_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/idle_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/idle_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/idle_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/idle_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/idle_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/idle_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/idle_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/idle_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/idle_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/idle_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/idle_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/idle_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/idle_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/idle_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/idle_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/idle_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/idle_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/idle_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/idle_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/walk_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/walk_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/walk_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/walk_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/walk_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/walk_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/walk_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/walk_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/walk_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/walk_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/walk_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/walk_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/walk_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/walk_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/walk_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/walk_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/run_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/run_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/run_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/run_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/run_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/run_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/run_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/run_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/run_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/run_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/run_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/run_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/run_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/run_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/run_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/run_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/laying_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/laying_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/laying_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/laying_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/laying_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/laying_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/laying_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/laying_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/laying_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/laying_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/laying_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/laying_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/laying_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/laying_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/laying_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/laying_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_11.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_12.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_12.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/stretch_13.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/stretch_13.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/lick_sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/lick_sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/lick_sit_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/lick_sit_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/lick_sit_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/lick_sit_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/lick_sit_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/lick_sit_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/lick_sit_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/lick_sit_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/lick_lie_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/lick_lie_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/lick_lie_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/lick_lie_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/lick_lie_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/lick_lie_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/lick_lie_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/lick_lie_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/lick_lie_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/lick_lie_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/itch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/itch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/itch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/itch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/meow_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/meow_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/meow_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/meow_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/meow_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/meow_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/meow_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/meow_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/loaf_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/loaf_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat4/flat_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat4/flat_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/idle_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/idle_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/idle_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/idle_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/idle_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/idle_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/idle_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/idle_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/idle_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/idle_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/idle_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/idle_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/idle_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/idle_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/idle_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/idle_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/idle_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/idle_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/idle_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/idle_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/walk_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/walk_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/walk_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/walk_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/walk_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/walk_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/walk_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/walk_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/walk_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/walk_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/walk_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/walk_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/walk_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/walk_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/walk_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/walk_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/run_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/run_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/run_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/run_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/run_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/run_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/run_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/run_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/run_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/run_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/run_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/run_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/run_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/run_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/run_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/run_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/laying_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/laying_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/laying_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/laying_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/laying_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/laying_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/laying_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/laying_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/laying_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/laying_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/laying_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/laying_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/laying_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/laying_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/laying_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/laying_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_11.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_12.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_12.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/stretch_13.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/stretch_13.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/lick_sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/lick_sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/lick_sit_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/lick_sit_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/lick_sit_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/lick_sit_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/lick_sit_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/lick_sit_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/lick_sit_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/lick_sit_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/lick_lie_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/lick_lie_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/lick_lie_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/lick_lie_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/lick_lie_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/lick_lie_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/lick_lie_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/lick_lie_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/lick_lie_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/lick_lie_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/itch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/itch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/itch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/itch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/meow_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/meow_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/meow_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/meow_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/meow_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/meow_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/meow_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/meow_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/loaf_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/loaf_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat5/flat_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat5/flat_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/idle_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/idle_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/idle_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/idle_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/idle_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/idle_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/idle_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/idle_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/idle_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/idle_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/idle_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/idle_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/idle_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/idle_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/idle_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/idle_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/idle_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/idle_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/idle_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/idle_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/walk_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/walk_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/walk_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/walk_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/walk_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/walk_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/walk_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/walk_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/walk_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/walk_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/walk_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/walk_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/walk_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/walk_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/walk_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/walk_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/run_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/run_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/run_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/run_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/run_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/run_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/run_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/run_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/run_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/run_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/run_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/run_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/run_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/run_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/run_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/run_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/laying_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/laying_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/laying_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/laying_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/laying_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/laying_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/laying_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/laying_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/laying_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/laying_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/laying_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/laying_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/laying_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/laying_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/laying_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/laying_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_11.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_12.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_12.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/stretch_13.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/stretch_13.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/lick_sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/lick_sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/lick_sit_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/lick_sit_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/lick_sit_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/lick_sit_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/lick_sit_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/lick_sit_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/lick_sit_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/lick_sit_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/lick_lie_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/lick_lie_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/lick_lie_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/lick_lie_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/lick_lie_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/lick_lie_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/lick_lie_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/lick_lie_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/lick_lie_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/lick_lie_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/itch_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/itch_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/itch_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/itch_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/meow_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/meow_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/meow_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/meow_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/meow_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/meow_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/meow_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/meow_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/sit_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/sit_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/loaf_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/loaf_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/cat6/flat_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/cat6/flat_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/meow_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/meow_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/meow_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/meow_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/hub_cats/meow_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/hub_cats/meow_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
         "file": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_1.png",
         "kind": "image",
         "metadata": "{\"localFilePath\":\"assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_1.png\",\"extension\":\".png\"}",
@@ -29294,6 +32692,22 @@
         "name": "assets/Enemies/Fire_Knight/fx/hitbox/FK_Hitbox.png",
         "smoothed": false,
         "userAdded": false
+      },
+      {
+        "file": "assets/backgrounds/hub/relic_fire_sword.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/relic_fire_sword.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/ember_block.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/ember_block.png",
+        "smoothed": false,
+        "userAdded": true
       }
     ]
   },
@@ -31413,6 +34827,684 @@
         {
           "name": "DespForced",
           "persistentUuid": "ae3505df-202b-4550-9de4-4a1d9ee5e5f5",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "BrandBudget",
+          "persistentUuid": "be37ff3c-87c9-4f02-9ef9-b4c4aed4a902",
+          "type": "number",
+          "value": 60
+        },
+        {
+          "name": "HpFloorPercent",
+          "persistentUuid": "916236f5-76b0-4c52-a1fc-de9601c7a1f4",
+          "type": "number",
+          "value": 10
+        },
+        {
+          "name": "BrandFraction",
+          "persistentUuid": "d3d9c36c-41ae-472e-bdff-13a06f37c658",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "SacrificeHP",
+          "persistentUuid": "82b0dce0-e22a-4608-b3d5-218dbbb4bad5",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "BreachDeath",
+          "persistentUuid": "4651b968-5bfb-441e-bc58-f2b2aed7b795",
+          "type": "boolean",
+          "value": false
+        },
+        {
+          "name": "PerfectFraction",
+          "persistentUuid": "55cfb91a-6bc7-4bce-8043-d03e81cac028",
+          "type": "number",
+          "value": 0.33
+        },
+        {
+          "name": "PerfectCount",
+          "persistentUuid": "cc9e24e9-0c55-4d2e-9f86-3850cc49ffbd",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PerfectForced",
+          "persistentUuid": "26d58531-f1f2-42fa-9635-87409a1d530d",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PerfectFractionNow",
+          "persistentUuid": "5711fcd8-d8d0-45dc-bfc2-6bf10cbe86e8",
+          "type": "number",
+          "value": 0.33
+        },
+        {
+          "name": "ComposureBand",
+          "persistentUuid": "43789ec2-c2a7-4231-a9fc-ca5e048a5ba4",
+          "type": "number",
+          "value": 0.8
+        },
+        {
+          "name": "ComposureOn",
+          "persistentUuid": "49704489-ed36-469f-8b2e-8fc2c560bcfa",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PoiseBonus",
+          "persistentUuid": "b10ac3ff-1e74-4767-ace0-5fefb0718471",
+          "type": "number",
+          "value": 0.5
+        },
+        {
+          "name": "SteadyHandBonus",
+          "persistentUuid": "8b5c85ee-67ea-4922-92b7-aa74e607fc27",
+          "type": "number",
+          "value": 0.12
+        },
+        {
+          "name": "RespiteStamina",
+          "persistentUuid": "d4c38e48-3a0b-4973-bb60-cdf239fe5198",
+          "type": "number",
+          "value": 15
+        },
+        {
+          "name": "StaminaRegenNow",
+          "persistentUuid": "299efe52-40ff-41be-99f7-286d1dd1f5b8",
+          "type": "number",
+          "value": 20
+        },
+        {
+          "name": "BloodPactCost",
+          "persistentUuid": "cec0b135-12df-4dfc-a6d1-00cce79aadc3",
+          "type": "number",
+          "value": 0.15
+        },
+        {
+          "name": "BloodPactFloor",
+          "persistentUuid": "683b7d1b-9d2b-491c-a89d-4717dbb9773b",
+          "type": "number",
+          "value": 0.2
+        },
+        {
+          "name": "DodgeSpeed",
+          "persistentUuid": "ff8a9aea-8e49-4dff-9296-0344897d7305",
+          "type": "number",
+          "value": 400
+        },
+        {
+          "name": "DodgeIframe",
+          "persistentUuid": "c7491dd9-0c3f-459f-b2f4-59c4d9eb795a",
+          "type": "number",
+          "value": 0.32
+        },
+        {
+          "name": "DodgeStamina",
+          "persistentUuid": "8ca95adc-d2f2-46ad-940a-04d704be5fcc",
+          "type": "number",
+          "value": 30
+        },
+        {
+          "name": "DodgeSpeedBase",
+          "persistentUuid": "e79468da-0c39-4a37-9e95-4afdf79d8387",
+          "type": "number",
+          "value": 400
+        },
+        {
+          "name": "DodgeIframeBase",
+          "persistentUuid": "69c735d5-f528-4440-b6b3-fe1e28231d40",
+          "type": "number",
+          "value": 0.32
+        },
+        {
+          "name": "DodgeStaminaBase",
+          "persistentUuid": "da8ff249-f194-4ab1-a854-d19609a78696",
+          "type": "number",
+          "value": 30
+        },
+        {
+          "name": "DashSpeedFlash",
+          "persistentUuid": "dedac4f4-bd7a-4c3d-9e7a-525121c79f18",
+          "type": "number",
+          "value": 3300
+        },
+        {
+          "name": "DashIframeFlash",
+          "persistentUuid": "07baedc5-9d82-4ce9-95f5-d7649802dda2",
+          "type": "number",
+          "value": 0.36
+        },
+        {
+          "name": "DashChargesMax",
+          "persistentUuid": "1751e45b-151c-40ae-8b53-a967a5d50883",
+          "type": "number",
+          "value": 2
+        },
+        {
+          "name": "DashCharges",
+          "persistentUuid": "79ae4e88-4768-4bf4-9dc4-c665db6c5321",
+          "type": "number",
+          "value": 2
+        },
+        {
+          "name": "DashRecharge",
+          "persistentUuid": "3abe52eb-f06e-4a06-8d09-3611af8f122c",
+          "type": "number",
+          "value": 3
+        },
+        {
+          "name": "DashSpeedWraith",
+          "persistentUuid": "5cd90523-f2ba-4104-8ef3-0e1221eb967a",
+          "type": "number",
+          "value": 2900
+        },
+        {
+          "name": "DashIframeWraith",
+          "persistentUuid": "c499b9cf-f9b4-4b48-a3f9-28006ea52690",
+          "type": "number",
+          "value": 0.46
+        },
+        {
+          "name": "WraithCost",
+          "persistentUuid": "778f4979-9190-41fc-a992-428c8f992e35",
+          "type": "number",
+          "value": 0.06
+        },
+        {
+          "name": "LightStepDashBonus",
+          "persistentUuid": "233da43f-0a02-464c-a147-519bc35dd3b1",
+          "type": "number",
+          "value": 0.5
+        },
+        {
+          "name": "LightStepRollBonus",
+          "persistentUuid": "de5feb30-c034-4473-a16c-100be8de17a5",
+          "type": "number",
+          "value": 0.25
+        },
+        {
+          "name": "DodgeMoveTime",
+          "persistentUuid": "01835a68-b04f-49b3-8f54-2207c9a67c9d",
+          "type": "number",
+          "value": 99
+        },
+        {
+          "name": "DodgeMoveTimeBase",
+          "persistentUuid": "865fabe7-17cd-4af8-965d-c23ae25c7683",
+          "type": "number",
+          "value": 99
+        },
+        {
+          "name": "DashMoveTime",
+          "persistentUuid": "62f8152e-dc57-4652-abee-bdb66ef14a6a",
+          "type": "number",
+          "value": 0.09
+        },
+        {
+          "name": "DashEndTime",
+          "persistentUuid": "16408880-76ff-4ebd-894a-eb04457cc30a",
+          "type": "number",
+          "value": 0.12
+        },
+        {
+          "name": "DodgeIframeActive",
+          "persistentUuid": "216a97f4-e6d3-44e8-9124-c2ab4d6f9416",
+          "type": "number",
+          "value": 0.32
+        },
+        {
+          "name": "RiposteMult",
+          "persistentUuid": "ec8ad4a3-40c8-4839-8ca1-c82a04b23dc6",
+          "type": "number",
+          "value": 1.5
+        },
+        {
+          "name": "RiposteFire",
+          "persistentUuid": "d2b76c9c-e276-4204-bad4-6989b41dd131",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "RiposteStrike",
+          "persistentUuid": "50e1127e-b459-4a8c-aa4e-17904e7a4139",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "RiposteX",
+          "persistentUuid": "9b9e1cab-1754-4d52-b639-66cd96cb7a99",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PerfectMeleeCount",
+          "persistentUuid": "3838eec0-e628-40f4-adae-def6a74eeb49",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "EchoMult",
+          "persistentUuid": "56e1ab2c-fde4-47dc-a9ca-80ec0597da74",
+          "type": "number",
+          "value": 0.5
+        },
+        {
+          "name": "EchoReach",
+          "persistentUuid": "0653a97f-378b-4c9e-92c2-b4473fd4ab35",
+          "type": "number",
+          "value": 140
+        },
+        {
+          "name": "EchoStrike",
+          "persistentUuid": "9d3908f8-b845-4958-ac80-8ac8f719ed5f",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "EchoX",
+          "persistentUuid": "ead539d6-f6e6-408d-ad88-8dbaf1ac4156",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "RiposteSrcX",
+          "persistentUuid": "b8e537bd-e245-45f1-961e-92d2f4bbe7c2",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "ReturnMult",
+          "persistentUuid": "b2128b94-333e-450b-a9ab-65931d340f7a",
+          "type": "number",
+          "value": 1
+        },
+        {
+          "name": "ReturnStrike",
+          "persistentUuid": "a8acae88-48c9-4c96-8a43-5c26d8c09cb1",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "ReturnSrcX",
+          "persistentUuid": "34c077d7-3273-44a0-9d88-a5b9b957e0bb",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "BossX",
+          "persistentUuid": "b1536060-7c29-4aec-aa77-600334a74dc0",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "BossY",
+          "persistentUuid": "7f4c9526-48e2-4795-89e0-1f82bb8eced3",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "RollDeflectOn",
+          "persistentUuid": "f8f8ba78-2d5b-44d6-a06c-88e3b37c9da2",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "GraceBonus",
+          "persistentUuid": "3a8da74d-8643-43ad-bf65-c15b63b25107",
+          "type": "number",
+          "value": 0.3
+        },
+        {
+          "name": "PostureTakenNow",
+          "persistentUuid": "77646066-6404-4064-90ef-05e1109e19e7",
+          "type": "number",
+          "value": 1
+        },
+        {
+          "name": "MetalCoatReady",
+          "persistentUuid": "3b2d4309-4954-43cb-958d-6634552c6403",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "MetalCoatFire",
+          "persistentUuid": "eda9550e-e55b-4b08-a2f5-75b0c1345431",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "MetalCoatHeal",
+          "persistentUuid": "02c1e49a-3a8e-41f0-9247-fc9889c707e3",
+          "type": "number",
+          "value": 0.5
+        },
+        {
+          "name": "MetalCoatKnock",
+          "persistentUuid": "e919e5bb-48d1-474a-a55a-e55f9382946b",
+          "type": "number",
+          "value": 90
+        },
+        {
+          "name": "KnockLeft",
+          "persistentUuid": "1e829272-1939-44d2-a06b-08daa2209c75",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "KnockDir",
+          "persistentUuid": "1919e8fd-4c13-45a3-aa66-2b2db0eb8592",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "KnockTime",
+          "persistentUuid": "49c739fd-d0b8-417b-98c5-4b07d7cb904b",
+          "type": "number",
+          "value": 0.3
+        },
+        {
+          "name": "RequiemFire",
+          "persistentUuid": "a97bbdc7-86af-41bf-943e-e695a34e3ecd",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "RequiemHpFrac",
+          "persistentUuid": "b274b494-7969-40be-b391-2b82a5f9b0d8",
+          "type": "number",
+          "value": 0.3
+        },
+        {
+          "name": "RequiemRange",
+          "persistentUuid": "52601cba-1f71-4a6d-9a13-662471cf9567",
+          "type": "number",
+          "value": 260
+        },
+        {
+          "name": "BossHpFrac",
+          "persistentUuid": "dbb69e2c-7158-4623-8db5-b9d5cab295b0",
+          "type": "number",
+          "value": 1
+        },
+        {
+          "name": "BossVulnerable",
+          "persistentUuid": "d4151c6c-3ba2-4e2a-986d-d0b7178ceab2",
+          "type": "number",
+          "value": 1
+        },
+        {
+          "name": "RequiemSrcX",
+          "persistentUuid": "5adf08c6-2bb1-4acf-80f3-8b0aba73e499",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "RequiemHpFracNow",
+          "persistentUuid": "ccd25c3e-91ea-4bad-85b7-58171f2218e4",
+          "type": "number",
+          "value": 0.3
+        },
+        {
+          "name": "StabFire",
+          "persistentUuid": "90a5df14-bcf6-4419-a08d-839a34e747bc",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "StabPoison",
+          "persistentUuid": "2ba596c6-279e-48d3-be51-299af8384f86",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "StabPoisonTime",
+          "persistentUuid": "a97567fe-4013-41f0-8ec3-c11b97fcca4d",
+          "type": "number",
+          "value": 5
+        },
+        {
+          "name": "StabRange",
+          "persistentUuid": "bb8dcb50-4c5e-4243-903b-d619e2488f2e",
+          "type": "number",
+          "value": 420
+        },
+        {
+          "name": "StabDamageMult",
+          "persistentUuid": "6a74b8e4-3ba9-403e-bef3-c5582adb1f79",
+          "type": "number",
+          "value": 0.5
+        },
+        {
+          "name": "StabSrcX",
+          "persistentUuid": "9ba966bc-e8df-413c-9efd-845b0518532f",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "DebugPage",
+          "persistentUuid": "6a5138b2-1086-43cd-8fef-253e6c104cb1",
+          "type": "number",
+          "value": 1
+        },
+        {
+          "name": "DebugDraw",
+          "persistentUuid": "1acc52b9-69bb-4795-ae61-8cd1992894b2",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "SacrificedOwed",
+          "persistentUuid": "2318b121-2df3-4cd7-a8f3-8fed61674cf6",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "BloomTime",
+          "persistentUuid": "fa933dde-743d-4c02-b5f6-45f760be0b80",
+          "type": "number",
+          "value": 6
+        },
+        {
+          "name": "BloomRadius",
+          "persistentUuid": "423e4ad7-6015-4a63-a621-46b3a5e432f5",
+          "type": "number",
+          "value": 90
+        },
+        {
+          "name": "BloomHealHP",
+          "persistentUuid": "8a99adac-0e5e-4a3e-a37a-202f81a3ba13",
+          "type": "number",
+          "value": 25
+        },
+        {
+          "name": "BerserkLeft",
+          "persistentUuid": "450a60ac-1e12-4167-9d71-281c269f197b",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "BerserkTime",
+          "persistentUuid": "bb8f3cc7-a865-4640-97ee-1184b4452836",
+          "type": "number",
+          "value": 8
+        },
+        {
+          "name": "BerserkCost",
+          "persistentUuid": "d30cc2de-0a39-48a8-aa71-1c33458c7d29",
+          "type": "number",
+          "value": 0.15
+        },
+        {
+          "name": "BerserkFloor",
+          "persistentUuid": "55ef43ce-849c-4e7d-ad1c-8f3d9a5ab4d4",
+          "type": "number",
+          "value": 0.2
+        },
+        {
+          "name": "BerserkDamageMult",
+          "persistentUuid": "51a3e66a-443b-4831-812a-1aab8182df36",
+          "type": "number",
+          "value": 1.4
+        },
+        {
+          "name": "BerserkRallyBonus",
+          "persistentUuid": "fe3ded0c-f56b-4cc8-b49f-cdadf2ec5036",
+          "type": "number",
+          "value": 0.25
+        },
+        {
+          "name": "BerserkDodgeDiscount",
+          "persistentUuid": "57bc2101-b479-40d0-a6ff-df58b2de43e9",
+          "type": "number",
+          "value": 0.5
+        },
+        {
+          "name": "PetalFire",
+          "persistentUuid": "d7d3c807-4d2c-4c81-b812-365436a4cec8",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PetalGap",
+          "persistentUuid": "d902ca36-4792-45d4-9c0d-13d3b403176f",
+          "type": "number",
+          "value": 90
+        },
+        {
+          "name": "PlayerHits",
+          "persistentUuid": "2519fa5d-b785-4a82-9827-d8af6ff1374d",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PetalGuardLeft",
+          "persistentUuid": "20b3e1e1-d878-4dd2-910d-3cb471585644",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PetalGuardTime",
+          "persistentUuid": "a3d12488-3ff0-4321-903b-e96f0bd442ab",
+          "type": "number",
+          "value": 0.5
+        },
+        {
+          "name": "PetalSoak",
+          "persistentUuid": "2153b895-9ea3-427d-a8af-49702e4296e3",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PetalShield",
+          "persistentUuid": "494085b5-ecef-47f3-b21e-b9fbbb2ae0c9",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "RequiemFrozen",
+          "persistentUuid": "b1e53a1c-24e5-490f-9670-3b5fd1959a6e",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "RequiemBreak",
+          "persistentUuid": "f2d54b57-76e0-4ef3-89e0-fe97b8d290fe",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PistolFire",
+          "persistentUuid": "12fac61e-fdc3-419e-bd41-d8fb11afbe72",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PistolHit",
+          "persistentUuid": "60b448c9-f8cb-4cac-b14c-82eb1439ded8",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PistolRange",
+          "persistentUuid": "aae1eb83-e264-47d4-9cc4-9c1da638c94f",
+          "type": "number",
+          "value": 840
+        },
+        {
+          "name": "PistolPostureFrac",
+          "persistentUuid": "a0f5fb96-933a-46c0-89f4-077a27ddaeda",
+          "type": "number",
+          "value": 0.3
+        },
+        {
+          "name": "PistolTimed",
+          "persistentUuid": "9538abf9-8f5f-441f-befe-bc83003a1c03",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PistolParried",
+          "persistentUuid": "10fde624-fe9f-464e-a7d0-d753705fb163",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "PistolWindow",
+          "persistentUuid": "6f733c9b-0ba5-425d-ae22-3686111f617b",
+          "type": "number",
+          "value": 0.35
+        },
+        {
+          "name": "ZoomiesFire",
+          "persistentUuid": "f7c59f45-50c9-4ef2-ba84-bb311be3ed2c",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "ZoomiesDamageMult",
+          "persistentUuid": "c89bb497-4ccc-4c39-a6cb-bf8f633b981d",
+          "type": "number",
+          "value": 1.5
+        },
+        {
+          "name": "ZoomiesPostureFrac",
+          "persistentUuid": "4be5fb6e-e1c8-4cc0-b028-ed52c5020254",
+          "type": "number",
+          "value": 0.2
+        },
+        {
+          "name": "BleedLeft",
+          "persistentUuid": "ab94755d-0171-44b6-ab04-f85177bc115e",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "BleedTime",
+          "persistentUuid": "80922d10-3ab2-42b6-a3f7-2d44379ae5b5",
+          "type": "number",
+          "value": 6
+        },
+        {
+          "name": "BleedDPS",
+          "persistentUuid": "a896dc16-bcc0-4bff-a63d-a716158f5ae1",
+          "type": "number",
+          "value": 1
+        },
+        {
+          "name": "DecoyTime",
+          "persistentUuid": "5bcce6be-ca17-49b8-9e64-d6ea6bc7fb4a",
+          "type": "number",
+          "value": 2
+        },
+        {
+          "name": "SeenX",
+          "persistentUuid": "3059d27d-2941-4a7f-a0ba-98cc7a4e13cd",
           "type": "number",
           "value": 0
         }
@@ -37352,7 +41444,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 52,
+                      "y": 56
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37388,7 +41486,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 51,
+                      "y": 55
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37424,7 +41528,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 52,
+                      "y": 60
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37460,7 +41570,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 50,
+                      "y": 60
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37496,7 +41612,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 47,
+                      "y": 65
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37532,7 +41654,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 45,
+                      "y": 68
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37568,7 +41696,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 45,
+                      "y": 68
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37604,7 +41738,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 45,
+                      "y": 71
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37640,7 +41780,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death9.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 44,
+                      "y": 73
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -37676,7 +41822,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Player/Death/Player_Death10.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "Claws",
+                      "x": 44,
+                      "y": 73
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 0,
@@ -38758,6 +42910,235 @@
                       },
                       {
                         "x": 63.5,
+                        "y": 43
+                      },
+                      {
+                        "x": 64,
+                        "y": 80
+                      },
+                      {
+                        "x": 44.5,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Player_Pistol",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.06,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Player/Pistol/Player_Pistol_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 44.5,
+                        "y": 43
+                      },
+                      {
+                        "x": 64,
+                        "y": 43
+                      },
+                      {
+                        "x": 64,
+                        "y": 80
+                      },
+                      {
+                        "x": 44.5,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Player/Pistol/Player_Pistol_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 44.5,
+                        "y": 44
+                      },
+                      {
+                        "x": 64,
+                        "y": 44
+                      },
+                      {
+                        "x": 64,
+                        "y": 80
+                      },
+                      {
+                        "x": 44.5,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Player/Pistol/Player_Pistol_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 44.5,
+                        "y": 44
+                      },
+                      {
+                        "x": 64,
+                        "y": 44
+                      },
+                      {
+                        "x": 64,
+                        "y": 80
+                      },
+                      {
+                        "x": 44.5,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Player/Pistol/Player_Pistol_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 44.5,
+                        "y": 44
+                      },
+                      {
+                        "x": 64,
+                        "y": 44
+                      },
+                      {
+                        "x": 64,
+                        "y": 80
+                      },
+                      {
+                        "x": 44.5,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Player/Pistol/Player_Pistol_5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 44.5,
+                        "y": 44
+                      },
+                      {
+                        "x": 64,
+                        "y": 44
+                      },
+                      {
+                        "x": 64,
+                        "y": 80
+                      },
+                      {
+                        "x": 44.5,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Player/Pistol/Player_Pistol_6.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 44.5,
+                        "y": 43
+                      },
+                      {
+                        "x": 64,
                         "y": 43
                       },
                       {
@@ -40779,6 +45160,1396 @@
         "lineHeight": 0,
         "color": "200;230;255"
       }
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Player_Dash_Trail",
+      "persistentUuid": "608fa541-afba-48d0-b947-99f74d908acc",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Flash",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Dash/dash_trail_flash.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Wraith",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Dash/dash_trail_wraith.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Player_Shadow",
+      "persistentUuid": "b23d7192-bfde-46e5-91d3-0c6c62ab599e",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Strike",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.07,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/shadow_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/shadow_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/shadow_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/shadow_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/shadow_5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/shadow_6.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Strike1",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/shadow_light_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/shadow_light_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/shadow_light_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/shadow_light_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Player_Return_Shot",
+      "persistentUuid": "554c1211-e885-4cfc-960a-b6f71a1d4bb3",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Fly",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Shadow/return_shot_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Player_Bloom",
+      "persistentUuid": "3a1ae079-785f-4273-9558-0d10fdecd00a",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Grow",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_6.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_7.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_8.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_9.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_10.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_11.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Sprout_12.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Fly",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Leaf_Ranger/mercy/Ranger_Arrow_Fly_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 110
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Player_Petals",
+      "persistentUuid": "e3a5316c-9da7-44fa-8e3a-6ffc549b9f27",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Burst",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst6.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst7.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst8.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst9.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst10.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst11.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst12.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst13.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst14.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst15.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst16.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst17.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst18.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Petal/Player_Petal_Burst19.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Player_Cat",
+      "persistentUuid": "495fa7f5-8c38-4bc4-9e9c-a85cc937ca66",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Bow",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/bowPlay/Cat_bowPlay_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/bowPlay/Cat_bowPlay_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/bowPlay/Cat_bowPlay_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/bowPlay/Cat_bowPlay_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/bowPlay/Cat_bowPlay_5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/bowPlay/Cat_bowPlay_6.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/bowPlay/Cat_bowPlay_7.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/bowPlay/Cat_bowPlay_8.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Dash",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.06,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/dash/Cat_dash_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/dash/Cat_dash_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/dash/Cat_dash_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/dash/Cat_dash_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Cat/dash/Cat_dash_5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 16,
+                    "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Player_Decoy",
+      "persistentUuid": "400044d6-466b-45fc-81e0-34195fe06ebf",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Idle",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Player_Idle.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Player_Idle2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Player_Idle3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Player_Idle4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Player_Idle5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Player_Idle6.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Player_Idle7.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Player_Idle8.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Player_Idle9.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Player_Idle10.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "objectsFolderStructure": {
@@ -40866,6 +46637,27 @@
       },
       {
         "objectName": "Player_Death_Fade"
+      },
+      {
+        "objectName": "Player_Dash_Trail"
+      },
+      {
+        "objectName": "Player_Shadow"
+      },
+      {
+        "objectName": "Player_Return_Shot"
+      },
+      {
+        "objectName": "Player_Bloom"
+      },
+      {
+        "objectName": "Player_Petals"
+      },
+      {
+        "objectName": "Player_Cat"
+      },
+      {
+        "objectName": "Player_Decoy"
       }
     ]
   },
@@ -40876,6 +46668,60 @@
       "persistentUuid": "52b9cfef-54db-4d9e-b742-65acd88a75ae",
       "type": "structure",
       "children": []
+    },
+    {
+      "name": "BrandCount",
+      "persistentUuid": "33464eb7-9b09-4e16-86e1-ec8c26ee9a70",
+      "type": "number",
+      "value": 0
+    },
+    {
+      "name": "MercyCount",
+      "persistentUuid": "205ed16a-4e4f-4bfd-b982-965d083d723b",
+      "type": "number",
+      "value": 0
+    },
+    {
+      "name": "BossCount",
+      "persistentUuid": "42fb2d13-acb5-49f7-910b-b36f2510527d",
+      "type": "number",
+      "value": 0
+    },
+    {
+      "name": "BonusLives",
+      "persistentUuid": "2b0e9f06-102a-4ebd-b671-43307db1d760",
+      "type": "number",
+      "value": 0
+    },
+    {
+      "name": "PowersOwned",
+      "persistentUuid": "87a3c299-d028-4739-916b-0991e8fbbdda",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "name": "LoadoutSlot1",
+      "persistentUuid": "f9b2bb4d-2bc7-4663-a501-962ad313c489",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "name": "LoadoutSlot2",
+      "persistentUuid": "ccf2d621-c1ea-4d51-9647-b1492b68b50b",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "name": "LoadoutSlot3",
+      "persistentUuid": "bd527694-032d-4451-bdb8-00e880f017ee",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "name": "LoadoutDodge",
+      "persistentUuid": "ff6486ff-be9d-4354-960e-3e6285609bd7",
+      "type": "string",
+      "value": "roll"
     }
   ],
   "layouts": [

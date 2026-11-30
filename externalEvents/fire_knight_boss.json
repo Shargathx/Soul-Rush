@@ -8847,18 +8847,35 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Numpad6: the backstep. Remove before release."
+      "comment": "Debug, Numpad +: the backstep, his dodge. Remove before release."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
-            "value": "KeyFromTextJustPressed"
+            "value": "BuiltinCommonInstructions::Or"
           },
-          "parameters": [
-            "",
-            "\"Numpad6\""
+          "parameters": [],
+          "subInstructions": [
+            {
+              "type": {
+                "value": "KeyFromTextJustPressed"
+              },
+              "parameters": [
+                "",
+                "\"Add\""
+              ]
+            },
+            {
+              "type": {
+                "value": "KeyFromTextJustPressed"
+              },
+              "parameters": [
+                "",
+                "\"NumpadAdd\""
+              ]
+            }
           ]
         },
         {
@@ -9090,7 +9107,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Numpad7: fill his Heat, so he Overheats next. Remove before release."
+      "comment": "Debug, Numpad6: fill his Heat, so he Overheats next. Remove before release."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -9101,7 +9118,7 @@
           },
           "parameters": [
             "",
-            "\"Numpad7\""
+            "\"Numpad6\""
           ]
         }
       ],
@@ -9115,45 +9132,6 @@
             "Heat",
             "=",
             "100"
-          ]
-        }
-      ]
-    },
-    {
-      "type": "BuiltinCommonInstructions::Comment",
-      "color": {
-        "b": 109,
-        "g": 230,
-        "r": 255,
-        "textB": 0,
-        "textG": 0,
-        "textR": 0
-      },
-      "comment": "Debug, Numpad8: put him on 1 HP, so the next hit starts the 0 HP kneel. Remove before release."
-    },
-    {
-      "type": "BuiltinCommonInstructions::Standard",
-      "conditions": [
-        {
-          "type": {
-            "value": "KeyFromTextJustPressed"
-          },
-          "parameters": [
-            "",
-            "\"Numpad8\""
-          ]
-        }
-      ],
-      "actions": [
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Fire_Knight",
-            "Health",
-            "=",
-            "1"
           ]
         }
       ]

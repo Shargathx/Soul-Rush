@@ -694,6 +694,30 @@
             "=",
             "\"GrabHold\""
           ]
+        },
+        {
+          "type": {
+            "inverted": true,
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"Ultimate\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": true,
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"Intermission\""
+          ]
         }
       ],
       "actions": [
@@ -1984,137 +2008,6 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Delete: he loses a life right now (Lives down by one, full HP), which starts the intermission into the next phase: the single cuts into phase 2, the three sets into phase 3 (only on his last life, in the fight scene). Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
-    },
-    {
-      "type": "BuiltinCommonInstructions::Standard",
-      "conditions": [
-        {
-          "type": {
-            "value": "KeyFromTextJustPressed"
-          },
-          "parameters": [
-            "",
-            "\"Delete\""
-          ]
-        },
-        {
-          "type": {
-            "value": "BooleanObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "IsPostureBroken",
-            "False",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Dead\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Intermission\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Ultimate\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"GrabHold\""
-          ]
-        },
-        {
-          "type": {
-            "value": "NumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Lives",
-            ">",
-            "1"
-          ]
-        }
-      ],
-      "actions": [
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Lives",
-            "-",
-            "1"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Health",
-            "=",
-            "Samurai_NPC.Variable(MaxHealth)"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetBooleanObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "JustLostLife",
-            "True",
-            ""
-          ]
-        }
-      ]
-    },
-    {
-      "type": "BuiltinCommonInstructions::Comment",
-      "color": {
-        "b": 109,
-        "g": 230,
-        "r": 255,
-        "textB": 0,
-        "textG": 0,
-        "textR": 0
-      },
       "comment": "Boss: lost a life, so start the intermission. Physics stay off during the taller petal animations, so the boss does not jump upward. Any petals still out pop. His bars stay up through it. Into phase 3 the bar stays up but empty (BarMode 1): he is 'dead' for the card."
     },
     {
@@ -2897,18 +2790,37 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Num8 (top row): he dodges right now, as if he had dodged a hit (the first one behind the player, later ones random). In phase 3 the dodge leaves its image. Ignored during a stun, death, intermission, ultimate, grab or a flash step. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, Numpad +: he dodges (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
-            "value": "KeyFromTextJustPressed"
+            "value": "BuiltinCommonInstructions::Or"
           },
-          "parameters": [
-            "",
-            "\"Num8\""
+          "parameters": [],
+          "subInstructions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "KeyFromTextJustPressed"
+              },
+              "parameters": [
+                "",
+                "\"Add\""
+              ]
+            },
+            {
+              "type": {
+                "inverted": false,
+                "value": "KeyFromTextJustPressed"
+              },
+              "parameters": [
+                "",
+                "\"NumpadAdd\""
+              ]
+            }
           ]
         },
         {
@@ -3118,18 +3030,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Num9 (top row): the same, but the double dodge is forced (the second dash and the second image), in phase 3. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 2, Numpad 7: the double dodge (second dash and second image) (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Num9\""
+            "\"Numpad7\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "2"
           ]
         },
         {
@@ -12434,6 +12359,1020 @@
         "textG": 0,
         "textR": 0
       },
+      "comment": "Metal coat, the ultimate: the coat forms (Player.MetalCoatFire) while Thousand Cuts is running: the cuts still to come are blown away into blossom petals and sparks (the cut object and the deflect tell are deleted), so the ultimate's own finish event runs at once and gives everything back: the player is unlocked, he is vulnerable again, the bars return. There is no flinch and no slide here (he is invulnerable, see the flinch event in Combat_Shared), so the sequence is never broken."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "MetalCoatFire",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"Ultimate\""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "Delete"
+          },
+          "parameters": [
+            "Thousand_Cuts_Ultimate",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Delete"
+          },
+          "parameters": [
+            "Ult_Deflect_Tell",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Create"
+          },
+          "parameters": [
+            "",
+            "Samurai_Petal_Pop",
+            "Player.CenterX() + -170 + RandomInRange(-25, 25)",
+            "Player.CenterY() + RandomInRange(-90, 30)",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Create"
+          },
+          "parameters": [
+            "",
+            "Samurai_Petal_Pop",
+            "Player.CenterX() + -100 + RandomInRange(-25, 25)",
+            "Player.CenterY() + RandomInRange(-90, 30)",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Create"
+          },
+          "parameters": [
+            "",
+            "Samurai_Petal_Pop",
+            "Player.CenterX() + -35 + RandomInRange(-25, 25)",
+            "Player.CenterY() + RandomInRange(-90, 30)",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Create"
+          },
+          "parameters": [
+            "",
+            "Samurai_Petal_Pop",
+            "Player.CenterX() + 35 + RandomInRange(-25, 25)",
+            "Player.CenterY() + RandomInRange(-90, 30)",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Create"
+          },
+          "parameters": [
+            "",
+            "Samurai_Petal_Pop",
+            "Player.CenterX() + 100 + RandomInRange(-25, 25)",
+            "Player.CenterY() + RandomInRange(-90, 30)",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Create"
+          },
+          "parameters": [
+            "",
+            "Samurai_Petal_Pop",
+            "Player.CenterX() + 170 + RandomInRange(-25, 25)",
+            "Player.CenterY() + RandomInRange(-90, 30)",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "ScalableCapability::ScalableBehavior::SetX"
+          },
+          "parameters": [
+            "Samurai_Petal_Pop",
+            "Scale",
+            "=",
+            "Samurai_NPC.ScaleX()"
+          ]
+        },
+        {
+          "type": {
+            "value": "ScalableCapability::ScalableBehavior::SetY"
+          },
+          "parameters": [
+            "Samurai_Petal_Pop",
+            "Scale",
+            "=",
+            "Samurai_NPC.ScaleY()"
+          ]
+        },
+        {
+          "type": {
+            "value": "Create"
+          },
+          "parameters": [
+            "",
+            "Deflect_Spark",
+            "Player.CenterX() + RandomInRange(-90, 90)",
+            "Player.CenterY() + RandomInRange(-70, 20)",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Create"
+          },
+          "parameters": [
+            "",
+            "Deflect_Spark",
+            "Player.CenterX() + RandomInRange(-90, 90)",
+            "Player.CenterY() + RandomInRange(-70, 20)",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Create"
+          },
+          "parameters": [
+            "",
+            "Deflect_Spark",
+            "Player.CenterX() + RandomInRange(-90, 90)",
+            "Player.CenterY() + RandomInRange(-70, 20)",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "AnimatableCapability::AnimatableBehavior::SetIndex"
+          },
+          "parameters": [
+            "Deflect_Spark",
+            "Animation",
+            "=",
+            "RandomInRange(0, 2)"
+          ]
+        },
+        {
+          "type": {
+            "value": "ScalableCapability::ScalableBehavior::SetX"
+          },
+          "parameters": [
+            "Deflect_Spark",
+            "Scale",
+            "=",
+            "1.6"
+          ]
+        },
+        {
+          "type": {
+            "value": "ScalableCapability::ScalableBehavior::SetY"
+          },
+          "parameters": [
+            "Deflect_Spark",
+            "Scale",
+            "=",
+            "1.6"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "type": "BuiltinCommonInstructions::JsCode",
+          "inlineCode": [
+            "// The new sparks are drawn additively, as in Combat_Shared's deflect: a flash.",
+            "for (const s of runtimeScene.getObjects(\"Deflect_Spark\")) if (!s.__lit) { s.__lit = true; s.setBlendMode(1); }"
+          ],
+          "parameterObjects": "",
+          "useStrict": true,
+          "eventsSheetExpanded": false
+        }
+      ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Metal coat, the petals burst: when the player's metal coat forms (Player.MetalCoatFire), every Samurai petal still out (the petal casts and the mirror's waves) is set to State burst, so the petal event below pops each one into blossom petals and removes its blade. The tornado is not a petal and stays."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "MetalCoatFire",
+            "=",
+            "1"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetStringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_Petal",
+            "State",
+            "=",
+            "\"burst\""
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Metal coat, the grab breaks: the player's metal coat just formed (Player.MetalCoatFire, set this frame by Combat_Shared) while he was holding them in the stab: the blade glances off, so the grab is dropped. He flinches into Stagger (the same state a lunge causes, ending in AggroReady when it finishes), is no longer invulnerable, his attack bits are cleared and the grab cooldown starts so he cannot grab again at once. Combat_Shared has already released the player and set the boss sliding."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "MetalCoatFire",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"GrabHold\""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "Delete"
+          },
+          "parameters": [
+            "Samurai_Hitbox",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Delete"
+          },
+          "parameters": [
+            "Samurai_Dash_Line",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Delete"
+          },
+          "parameters": [
+            "Samurai_Grab_Warning",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AttackSubState",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "ComboCount",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "SkillStep",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "ComboPending",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "WillDodgeHit",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Invulnerable",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetStringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "DashType",
+            "=",
+            "\"\""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"GrabCooldownTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "GrabCooldownNow",
+            "=",
+            "RandomInRange(Samurai_NPC.Variable(GrabCooldownMin), Samurai_NPC.Variable(GrabCooldownMax))"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetStringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"Stagger\""
+          ]
+        },
+        {
+          "type": {
+            "value": "AnimatableCapability::AnimatableBehavior::SetName"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Animation",
+            "=",
+            "\"Samurai_Stagger\""
+          ]
+        },
+        {
+          "type": {
+            "value": "ChangeSprite"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "AnimatableCapability::AnimatableBehavior::PlayAnimation"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Animation"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "RecoilLeft",
+            "=",
+            "Samurai_NPC.Variable(RecoilTime)"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Roll deflect: the grab would connect, but the player's sword is up in the PERFECT window of a deflect (brand 5, Player.RollDeflectOn): the grab is blocked and whiffs (he is left over-reached for the punish window), the boss takes deflect posture, with the clash and a spark."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"GrabReach\""
+          ]
+        },
+        {
+          "type": {
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "SkillStep",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "IsPostureBroken",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Sprite"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            ">=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "BuiltinCommonInstructions::CompareNumbers"
+          },
+          "parameters": [
+            "abs(Player.CenterX() - Samurai_NPC.CenterX())",
+            "<=",
+            "Samurai_NPC.Variable(GrabRange)"
+          ]
+        },
+        {
+          "type": {
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "Iframe",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "RespawnIframe",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "IsDeflecting",
+            "True",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "FacingOk",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "RollDeflectOn",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "CompareObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"DeflectTimer\"",
+            "<=",
+            "Player.Variable(DeflectWindow) * Player.Variable(PerfectFractionNow)"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetStringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"GrabWhiff\""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "SkillStep",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "Delete"
+          },
+          "parameters": [
+            "Samurai_Grab_Warning",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"GrabTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DeflectBlocked",
+            "True",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Posture",
+            "+",
+            "Player.Variable(DeflectPostureDamage)"
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"PostureRegenTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "PerfectCount",
+            "+",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "PlaySound"
+          },
+          "parameters": [
+            "",
+            "assets/Sfx/deflect_clash_mid_echo.wav",
+            "",
+            "51",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Create"
+          },
+          "parameters": [
+            "",
+            "Deflect_Spark",
+            "Player.PointX(\"Blade\")",
+            "Player.PointY(\"Blade\")",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "AnimatableCapability::AnimatableBehavior::SetIndex"
+          },
+          "parameters": [
+            "Deflect_Spark",
+            "Animation",
+            "=",
+            "RandomInRange(0, 2)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "HitStopLeft",
+            "=",
+            "max(Player.Variable(HitStopLeft), Player.Variable(HitStopDeflect))"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ShakeLeft",
+            "=",
+            "Player.Variable(ShakeTime)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ShakeStrength",
+            "=",
+            "max(Player.Variable(ShakeStrength), Player.Variable(ShakeDeflect))"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "type": "BuiltinCommonInstructions::JsCode",
+          "inlineCode": [
+            "// The new spark is drawn additively, as in Combat_Shared's deflect.",
+            "for (const s of runtimeScene.getObjects(\"Deflect_Spark\")) if (!s.__lit) { s.__lit = true; s.setBlendMode(1); }"
+          ],
+          "parameterObjects": "",
+          "useStrict": true,
+          "eventsSheetExpanded": false
+        }
+      ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Petal counter, the grab: it would connect while the counter stands, so it closes on petals: the grab whiffs (and its cooldown starts) and the player vanishes (the script, from PetalSoak). (He cannot be deflecting in the stance, so the sword's block above does not meet it.)"
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"GrabReach\""
+          ]
+        },
+        {
+          "type": {
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "SkillStep",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "IsPostureBroken",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "Sprite"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            ">=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "BuiltinCommonInstructions::CompareNumbers"
+          },
+          "parameters": [
+            "abs(Player.CenterX() - Samurai_NPC.CenterX())",
+            "<=",
+            "Samurai_NPC.Variable(GrabRange)"
+          ]
+        },
+        {
+          "type": {
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "Iframe",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "RespawnIframe",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "PetalGuardLeft",
+            ">",
+            "0"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetStringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"GrabWhiff\""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "SkillStep",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "Delete"
+          },
+          "parameters": [
+            "Samurai_Grab_Warning",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"GrabTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"GrabCooldownTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "GrabCooldownNow",
+            "=",
+            "RandomInRange(Samurai_NPC.Variable(GrabCooldownMin), Samurai_NPC.Variable(GrabCooldownMax))"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "PetalSoak",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "PetalShield",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "PetalGuardLeft",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "IsGrabbed",
+            "True",
+            ""
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
       "comment": "Grab connects: the player is within GrabRange and not rolling or invulnerable. He seizes them, and they stand frozen in the idle pose until the blade goes in. For the back stab, the player is caught here and the flash-through follows."
     },
     {
@@ -13251,18 +14190,6 @@
         },
         {
           "type": {
-            "value": "Create"
-          },
-          "parameters": [
-            "",
-            "BloodSprite",
-            "Player.CenterX()",
-            "Player.CenterY()",
-            "\"Background\""
-          ]
-        },
-        {
-          "type": {
             "value": "SetNumberObjectVariable"
           },
           "parameters": [
@@ -13304,6 +14231,17 @@
             "",
             "85",
             ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "PlayerHits",
+            "+",
+            "1"
           ]
         }
       ],
@@ -13352,6 +14290,190 @@
               "parameters": [
                 "Player",
                 "Animation"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::Comment",
+          "color": {
+            "b": 109,
+            "g": 230,
+            "r": 255,
+            "textB": 0,
+            "textG": 0,
+            "textR": 0
+          },
+          "comment": "Grab blood: the stab's blood, as for every other hit (tools/fx/grab_blood.js): one of the 9 splashes at a random size, flying away from the Samurai, starting on the middle of the player's body (not the middle of his frame, which is above his head). Children of the stab event, so it happens once."
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [],
+          "actions": [
+            {
+              "type": {
+                "value": "SetNumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "BloodRoll",
+                "=",
+                "RandomInRange(0, 8)"
+              ]
+            },
+            {
+              "type": {
+                "value": "SetNumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "BloodSize",
+                "=",
+                "RandomInRange(100, 140) / 100"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "value": "BuiltinCommonInstructions::CompareNumbers"
+              },
+              "parameters": [
+                "Samurai_NPC.CenterX()",
+                "<",
+                "Player.CenterX()"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "Create"
+              },
+              "parameters": [
+                "",
+                "BloodSprite",
+                "Player.CenterX() - 10",
+                "Player.Y() + 62 * Player.ScaleY()",
+                "\"Background\""
+              ]
+            },
+            {
+              "type": {
+                "value": "AnimatableCapability::AnimatableBehavior::SetIndex"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Animation",
+                "=",
+                "Player.Variable(BloodRoll)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetY"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "FlippableCapability::FlippableBehavior::FlipX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Flippable",
+                "no"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "value": "BuiltinCommonInstructions::CompareNumbers"
+              },
+              "parameters": [
+                "Samurai_NPC.CenterX()",
+                ">=",
+                "Player.CenterX()"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "Create"
+              },
+              "parameters": [
+                "",
+                "BloodSprite",
+                "Player.CenterX() + 10",
+                "Player.Y() + 62 * Player.ScaleY()",
+                "\"Background\""
+              ]
+            },
+            {
+              "type": {
+                "value": "AnimatableCapability::AnimatableBehavior::SetIndex"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Animation",
+                "=",
+                "Player.Variable(BloodRoll)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetY"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "FlippableCapability::FlippableBehavior::FlipX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Flippable",
+                "yes"
               ]
             }
           ]
@@ -17848,18 +18970,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, End: the mirror petal waves right now, whatever he was doing. Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 2, Numpad 2: the mirror petal waves (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"End\""
+            "\"Numpad2\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "2"
           ]
         },
         {
@@ -21013,18 +22148,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Numpad1: the mirror tornado right now (no dash after it). Numpad2: the same with the dash strike after it, both through the player. Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 2, Numpad 3: the mirror tornado (no dash after it) (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Numpad1\""
+            "\"Numpad3\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "2"
           ]
         },
         {
@@ -21113,15 +22261,40 @@
       ]
     },
     {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Debug, page 2, Numpad 4: the mirror tornado with the dash strike after it, both through the player (DEBUG_KEYS.md; tools/debugkeys/build.js)"
+    },
+    {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Numpad2\""
+            "\"Numpad4\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "2"
           ]
         },
         {
@@ -21219,18 +22392,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Insert: jump to phase 2 (his second life, full HP, aggressive). Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 2, Numpad 8: the next phase (from the second life to phase 3) (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Insert\""
+            "\"Numpad8\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "2"
           ]
         },
         {
@@ -21291,165 +22477,17 @@
             "=",
             "\"GrabHold\""
           ]
-        }
-      ],
-      "actions": [
+        },
         {
           "type": {
-            "value": "SetNumberObjectVariable"
+            "inverted": false,
+            "value": "NumberObjectVariable"
           },
           "parameters": [
             "Samurai_NPC",
             "Lives",
             "=",
             "2"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Phase",
-            "=",
-            "2"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Health",
-            "=",
-            "Samurai_NPC.Variable(MaxHealth)"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "MeleePhase",
-            "=",
-            "0"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetStringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"AggroReady\""
-          ]
-        },
-        {
-          "type": {
-            "value": "Delete"
-          },
-          "parameters": [
-            "Samurai_Judgement_Cut",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "value": "ResetObjectTimer"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "\"SkillTimer\""
-          ]
-        }
-      ]
-    },
-    {
-      "type": "BuiltinCommonInstructions::Comment",
-      "color": {
-        "b": 109,
-        "g": 230,
-        "r": 255,
-        "textB": 0,
-        "textG": 0,
-        "textR": 0
-      },
-      "comment": "Debug, PageUp: jump to phase 3 (his last life, full HP, aggressive, the mirror skills and triple cuts on). Remove before release (DEBUG_KEYS)."
-    },
-    {
-      "type": "BuiltinCommonInstructions::Standard",
-      "conditions": [
-        {
-          "type": {
-            "value": "KeyFromTextJustPressed"
-          },
-          "parameters": [
-            "",
-            "\"PageUp\""
-          ]
-        },
-        {
-          "type": {
-            "value": "BooleanObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "IsPostureBroken",
-            "False",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Dead\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Intermission\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Ultimate\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"GrabHold\""
           ]
         }
       ],
@@ -21550,18 +22588,216 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, PageDown: a melee window right now (he walks in and swings, no skills) for one SkillDelay. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 2, Numpad 8: the next phase (from the first life to phase 2; this event comes AFTER the phase 3 one, so one press moves one phase) (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"PageDown\""
+            "\"Numpad8\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "2"
+          ]
+        },
+        {
+          "type": {
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "IsPostureBroken",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": true,
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"Dead\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": true,
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"Intermission\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": true,
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"Ultimate\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": true,
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"GrabHold\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Lives",
+            ">=",
+            "3"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Lives",
+            "=",
+            "2"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Phase",
+            "=",
+            "2"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Health",
+            "=",
+            "Samurai_NPC.Variable(MaxHealth)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "MeleePhase",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetStringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"AggroReady\""
+          ]
+        },
+        {
+          "type": {
+            "value": "Delete"
+          },
+          "parameters": [
+            "Samurai_Judgement_Cut",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"SkillTimer\""
+          ]
+        }
+      ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Debug, page 1, Numpad 8: a melee window (DEBUG_KEYS.md; tools/debugkeys/build.js)"
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "KeyFromTextJustPressed"
+          },
+          "parameters": [
+            "",
+            "\"Numpad8\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "1"
           ]
         },
         {
@@ -21679,18 +22915,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Home: the mirror Judgement Cut right now (the dash, the mirror, the paired cuts), whatever he was doing. Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 2, Numpad 1: the mirror Judgement Cut (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Home\""
+            "\"Numpad1\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "2"
           ]
         },
         {
@@ -28326,420 +29575,6 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Num1 (top row): the old back dash, right now: old speeds (DashFast 0, mirror dash 520 px/s for 0.3 s) and he cancels what he is doing and flash-steps away. Num2: the same with the faster ones (DashFast 1, 20% faster: animation speed 1.2, mirror dash 624 px/s for 0.25 s). Faster is the default. Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
-    },
-    {
-      "type": "BuiltinCommonInstructions::Standard",
-      "conditions": [
-        {
-          "type": {
-            "value": "KeyFromTextJustPressed"
-          },
-          "parameters": [
-            "",
-            "\"Num1\""
-          ]
-        },
-        {
-          "type": {
-            "value": "BooleanObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "IsPostureBroken",
-            "False",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Dead\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Intermission\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Ultimate\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"GrabHold\""
-          ]
-        }
-      ],
-      "actions": [
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "DashFast",
-            "=",
-            "0"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "MirrorDashSpeed",
-            "=",
-            "520"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "MirrorDashTime",
-            "=",
-            "0.3"
-          ]
-        },
-        {
-          "type": {
-            "value": "Delete"
-          },
-          "parameters": [
-            "Samurai_Hitbox",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AttackSubState",
-            "=",
-            "0"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "ComboCount",
-            "=",
-            "0"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetStringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "DashType",
-            "=",
-            "\"away\""
-          ]
-        },
-        {
-          "type": {
-            "value": "SetStringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"FlashOut\""
-          ]
-        },
-        {
-          "type": {
-            "value": "SetBooleanObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Invulnerable",
-            "True",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "value": "Show"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "value": "AnimatableCapability::AnimatableBehavior::SetName"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Animation",
-            "=",
-            "\"Samurai_Dash_Out_Back\""
-          ]
-        },
-        {
-          "type": {
-            "value": "AnimatableCapability::AnimatableBehavior::PlayAnimation"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Animation"
-          ]
-        }
-      ]
-    },
-    {
-      "type": "BuiltinCommonInstructions::Standard",
-      "conditions": [
-        {
-          "type": {
-            "value": "KeyFromTextJustPressed"
-          },
-          "parameters": [
-            "",
-            "\"Num2\""
-          ]
-        },
-        {
-          "type": {
-            "value": "BooleanObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "IsPostureBroken",
-            "False",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Dead\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Intermission\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"Ultimate\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "StringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"GrabHold\""
-          ]
-        }
-      ],
-      "actions": [
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "DashFast",
-            "=",
-            "1"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "MirrorDashSpeed",
-            "=",
-            "624"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "MirrorDashTime",
-            "=",
-            "0.25"
-          ]
-        },
-        {
-          "type": {
-            "value": "Delete"
-          },
-          "parameters": [
-            "Samurai_Hitbox",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AttackSubState",
-            "=",
-            "0"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "ComboCount",
-            "=",
-            "0"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetStringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "DashType",
-            "=",
-            "\"away\""
-          ]
-        },
-        {
-          "type": {
-            "value": "SetStringObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "AIState",
-            "=",
-            "\"FlashOut\""
-          ]
-        },
-        {
-          "type": {
-            "value": "SetBooleanObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Invulnerable",
-            "True",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "value": "Show"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "value": "AnimatableCapability::AnimatableBehavior::SetName"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Animation",
-            "=",
-            "\"Samurai_Dash_Out_Back\""
-          ]
-        },
-        {
-          "type": {
-            "value": "AnimatableCapability::AnimatableBehavior::PlayAnimation"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Animation"
-          ]
-        }
-      ]
-    },
-    {
-      "type": "BuiltinCommonInstructions::Comment",
-      "color": {
-        "b": 109,
-        "g": 230,
-        "r": 255,
-        "textB": 0,
-        "textG": 0,
-        "textR": 0
-      },
       "comment": "Back dash speed: his animation runs at normal speed except in a back dash (the flash step away, and the one before the tornado combo and the mirror tornado), where it runs 20% faster when DashFast is 1."
     },
     {
@@ -30868,18 +31703,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Num3 (top row): the front, behind, back attack (no images) right now: he cancels what he is doing, swings, then crosses. Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 1, Numpad 9: the front, behind, back attack (no images) (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Num3\""
+            "\"Numpad9\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "1"
           ]
         },
         {
@@ -31131,18 +31979,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Num4 (top row): the front, behind, back attack with the images attacking too right now: he cancels what he is doing, swings, then crosses. Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 2, Numpad 5: the front, behind, back attack with the images attacking too (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Num4\""
+            "\"Numpad5\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "2"
           ]
         },
         {
@@ -31394,18 +32255,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Num5 (top row): the single crossing: the image swings, then he does from the other side right now: he cancels what he is doing, swings, then crosses. Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 2, Numpad 6: the single crossing (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Num5\""
+            "\"Numpad6\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "2"
           ]
         },
         {
@@ -31657,18 +32531,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Num6 (top row): the dash strike right now: the eye glint, then he dashes through the player. In phase 3 he leaves the image (it repeats the dash 1 s later). Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 1, Numpad 6: the dash strike (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Num6\""
+            "\"Numpad6\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "1"
           ]
         },
         {
@@ -31920,15 +32807,40 @@
       ]
     },
     {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Debug, page 1, Numpad 6: the dash strike (DEBUG_KEYS.md; tools/debugkeys/build.js)"
+    },
+    {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Num6\""
+            "\"Numpad6\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "1"
           ]
         },
         {
@@ -32186,18 +33098,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug, Num7 (top row): the wall slash right now: he flash-steps to just in front of the player and slashes the crescent, whatever the walls are. In phase 3 he leaves the image (it repeats the slash 1 s later). Ignored during a stun, death, intermission, ultimate or grab. Remove before release (DEBUG_KEYS)."
+      "comment": "Debug, page 1, Numpad 7: the wall slash (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"Num7\""
+            "\"Numpad7\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "1"
           ]
         },
         {
@@ -34261,35 +35186,6 @@
       ]
     },
     {
-      "folded": true,
-      "type": "BuiltinCommonInstructions::Standard",
-      "conditions": [
-        {
-          "type": {
-            "value": "KeyFromTextPressed"
-          },
-          "parameters": [
-            "",
-            "\"F3\""
-          ]
-        }
-      ],
-      "actions": [
-        {
-          "type": {
-            "value": "DebuggerTools::EnableDebugDraw"
-          },
-          "parameters": [
-            "",
-            "yes",
-            "yes",
-            "",
-            ""
-          ]
-        }
-      ]
-    },
-    {
       "type": "BuiltinCommonInstructions::Comment",
       "color": {
         "b": 109,
@@ -34311,38 +35207,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug: F2 (without Shift) casts a Judgement Cut on the player right away, the same cut as his Quickdraw (size, damage and sound), to test its timing. The Samurai keeps doing whatever he was doing. Remove before release."
+      "comment": "Debug, page 1, Numpad 1: a Judgement Cut on the player (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"F2\""
+            "\"Numpad1\""
           ]
         },
         {
           "type": {
-            "inverted": true,
-            "value": "KeyFromTextPressed"
+            "inverted": false,
+            "value": "NumberObjectVariable"
           },
           "parameters": [
-            "",
-            "\"LShift\""
-          ]
-        },
-        {
-          "type": {
-            "inverted": true,
-            "value": "KeyFromTextPressed"
-          },
-          "parameters": [
-            "",
-            "\"RShift\""
+            "Player",
+            "DebugPage",
+            "=",
+            "1"
           ]
         }
       ],
@@ -34427,44 +35316,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug: Shift+F2 cancels whatever the Samurai is doing and starts a triple Quickdraw: QuickdrawCount is set so this draw is a triple. Ignored during a stun, death, intermission, ultimate or grab. Remove before release. DebugTriple makes it a triple in any phase."
+      "comment": "Debug, page 1, Numpad 2: he cancels what he is doing and starts a triple Quickdraw (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"F2\""
+            "\"Numpad2\""
           ]
         },
         {
           "type": {
-            "value": "BuiltinCommonInstructions::Or"
+            "inverted": false,
+            "value": "NumberObjectVariable"
           },
-          "parameters": [],
-          "subInstructions": [
-            {
-              "type": {
-                "value": "KeyFromTextPressed"
-              },
-              "parameters": [
-                "",
-                "\"LShift\""
-              ]
-            },
-            {
-              "type": {
-                "value": "KeyFromTextPressed"
-              },
-              "parameters": [
-                "",
-                "\"RShift\""
-              ]
-            }
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "1"
           ]
         },
         {
@@ -34697,35 +35573,19 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug: 0 toggles the Samurai inactive for simple checks. He stops what he is doing and stands idle, but can still be hit, staggered and posture-broken. Turning him on is ignored during a stun, death, intermission, ultimate or grab. Remove before release."
+      "comment": "Debug, Numpad 0: idle on or off. While idle he stands and can still be hit; a move key does that one move, then he goes back to idle (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
-            "value": "BuiltinCommonInstructions::Or"
+            "inverted": false,
+            "value": "KeyFromTextJustPressed"
           },
-          "parameters": [],
-          "subInstructions": [
-            {
-              "type": {
-                "value": "KeyFromTextJustPressed"
-              },
-              "parameters": [
-                "",
-                "\"Num0\""
-              ]
-            },
-            {
-              "type": {
-                "value": "KeyFromTextJustPressed"
-              },
-              "parameters": [
-                "",
-                "\"Numpad0\""
-              ]
-            }
+          "parameters": [
+            "",
+            "\"Numpad0\""
           ]
         }
       ],
@@ -35081,15 +35941,40 @@
       ]
     },
     {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Debug, page 1, Numpad 3: the petals (DEBUG_KEYS.md; tools/debugkeys/build.js)"
+    },
+    {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"F6\""
+            "\"Numpad3\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "1"
           ]
         },
         {
@@ -35526,15 +36411,40 @@
       ]
     },
     {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Debug, page 1, Numpad 4: the tornado (DEBUG_KEYS.md; tools/debugkeys/build.js)"
+    },
+    {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"F7\""
+            "\"Numpad4\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "1"
           ]
         },
         {
@@ -35791,18 +36701,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug: F8 cancels whatever the Samurai is doing and starts the grab. Ignored during a stun, death, intermission, ultimate or grab. Remove before release."
+      "comment": "Debug, page 1, Numpad 5: the grab (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"F8\""
+            "\"Numpad5\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "1"
           ]
         },
         {
@@ -36054,18 +36977,31 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug: F9 puts the Samurai on his last life just under 75% HP, which starts the ultimate. Press it again later to repeat it. Ignored during a stun, death, intermission, ultimate or grab. Remove this before release."
+      "comment": "Debug, page 2, Numpad 9: his last life in phase 3 just under 75% HP, which starts Thousand Cuts (DEBUG_KEYS.md; tools/debugkeys/build.js)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
             "",
-            "\"F9\""
+            "\"Numpad9\""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "DebugPage",
+            "=",
+            "2"
           ]
         },
         {
@@ -36138,6 +37074,17 @@
             "Lives",
             "=",
             "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Phase",
+            "=",
+            "3"
           ]
         },
         {

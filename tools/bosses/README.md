@@ -35,7 +35,7 @@ One script event per boss, every frame. It reads what `Combat_Shared` flagged (`
 - **Hitboxes** (`kit.hitbox`) follow the boss and expire; they are `EnemyHitbox` objects with `Damage`, `HasHit`, `IsMelee` (and `Directional`, `SharedDeflect`, `PostureScale`) like every other boss's.
 - **Projectiles** (`kit.shoot`) fly, and vanish when they hit, are deflected or leave the arena.
 - **Holds** (the Leaf Ranger's rule): HP running out without a posture break first kneels the boss for `StunDuration` with the deathblow orb up (`DeathHold` on the last life, `LifeHold` with a life to spare). Only the deathblow, or the time running out, takes the life.
-- **Debug keys** (all through the `DEBUG_KEYS` switch in `Combat_Shared`): Numpad1 and up start a move, `NumpadAdd` the dodge, Numpad0 takes a life. They are listed in the README.
+- **Debug keys** (all through the `DEBUG_KEYS` switch in `Combat_Shared`): the shared numpad layout of all four bosses: Numpad 1 and up start a move, Numpad + the dodge, Numpad 0 debug idle (a director must honour `k.debugIdle`, as both do). Numpad - (take a life) and F3 (hitboxes) are in `Combat_Shared` (`tools/debugkeys`). See `DEBUG_KEYS.md`.
 
 ### The Cat
 
@@ -46,12 +46,17 @@ Three lives are its phases. It fights close and fast; every strike has a held wi
 | Move | What it does | Answer |
 | --- | --- | --- |
 | Swipes A / B / C | Two high claws, two low ones, or two and a spinning double sweep that reaches both sides | Deflect each (adds posture) |
-| Pounce | Creeps in, crouches, leaps onto where you stood (twice in life 3) | Deflect on landing, or roll under |
+| Pounce (life 1) | A yellow glint, a crouch, a low flat leap onto where you stood; the landing hits (14) | Deflect on landing, or roll |
+| Grab (life 2+) | The same leap after a hiss and a red glare (twice in the last life if the first misses); caught, you are pinned, clawed twice (18 in all) and bleed at once (20) | Roll or dash clear; no deflect (only Roll deflect's perfect block, or Petal counter) |
 | Zoomies | A play bow, then a sprint through you to the far wall and a skid (two passes in life 3) | Roll through it |
 | Burrow (life 2+) | Digs in and vanishes; a mound creeps under you, freezes and shakes, the cat erupts straight up | Leave the mound when it shakes |
 | Claw flurry (life 2+) | Rears up and scratches three times on both sides; one deflect stops all three | Deflect once |
 | Maul (life 1) | Rises high on its hind legs, slowly, then slams down in front of it | Deflect or roll |
 | Hiss feint (life 2+) | Fur up, a random pause, then the next move | Don't deflect early |
+
+**Decoy** (the player's power; both bosses of this kit): the boss's aim is `k.px()` / `k.dist()` / `k.facePlayer()`, which point at the afterimage while it is fooled. In a new move, use those to AIM, and `k.realX()` / `k.realDist()` for anything that touches the player.
+
+**Bleed.** Claws that hurt you fill a meter (top left, under your bars): a swipe or kick 30, the spinning sweep 35, each flurry claw 15, the maul 50. Deflected claws and body hits (the pounce, the dash, the eruption) add nothing. It drains 4 a second and nothing changes that. At 100 you bleed: 20 flat HP that rally cannot win back (it can kill; Metal coat still saves), and the meter starts over. A grab bleeds at once. A lost life empties it. The numbers are the `Bleed*` variables on the Cat object.
 
 When it loses a life it is knocked flat, and returns from the ghost-cat halo (`spawn`) on the far side with a hiss. Stunned, it sits, lies down and dozes. It dodges every 2nd to 4th swing you make near it (re-rolled), by a back-flip.
 
@@ -73,7 +78,7 @@ She dodges every 2nd to 4th swing near her by rolling back. A lost life: she is 
 
 The fight opens with a hiss, and the cat then walks over to the player, slowly (`PeaceSpeed`), and nothing it does can hurt. If the player never attacks (no swing, lunge or hit on it), it sits in front of him and a prompt (F) comes up above it; F makes the player step up and kneel (`Player_Pet`, made from the idle frame by `tools/fx/player_pet.js`, since there is no kneel sprite), hearts rise, the screen fades and the hub loads with the fight counted as won. The first swing, lunge or hit on the cat, at any moment before that, turns it hostile for good (it hisses again, the fight starts as normal, and F does nothing). If the player walks away, the cat follows and sits again.
 
-What it leaves behind: `BossesBeaten.Cat_Fight` (the gate shows completed) and `BossesBeaten.Cat_Friend`, which the hub saves with the progress (`progress.beaten.Cat_Friend`, wiped by Start over). **The "power" itself is not implemented**: read `Cat_Friend` wherever it should count. In the hub the cat then sits at one of the spots in `CAT` in `tools/hub/hub.js` (the bench, the cat tree's perch, a pew, the plinth, the lectern, the rug), a different one each time the hub loads, and the keeper has a line about it. The cat tree's completed art has no painted tabby on the perch, so the real cat can sit there.
+What it leaves behind: `BossesBeaten.Cat_Fight` (the gate shows completed) and `BossesBeaten.Cat_Friend`, which the hub saves with the progress (`progress.beaten.Cat_Friend`, wiped by Start over). It also gives the **Zoomies** power (`tools/powers/`; the global cat that dashes is `tools/fx/player_cat.js`). Sparing the Cat in the fight (hold E at the last kneel) plays the same kneel and pet (`spared()` in `cat.js`), saves `Cat_Fight_Spared` instead (+1 life, no Zoomies), and the cat sits in the hub too. In the hub the cat then sits at one of the spots in `CAT` in `tools/hub/hub.js` (the bench, the cat tree's perch, a pew, the plinth, the lectern, the rug), a different one each time the hub loads, and the keeper has a line about it. The cat tree's completed art has no painted tabby on the perch, so the real cat can sit there.
 
 ## Tuning
 
@@ -94,3 +99,5 @@ Copy `cat.def.js` and `cat.js`, add the name to `NAMES` in `build.js`, give it a
 - **Cat hind kick** (the B swipes): the cat can only kick behind itself. With the player in front it crouches, leaps over him and lands facing away, then kicks (one or two). Its kick hitboxes are behind it.
 - **Cat opening:** 1.5 s of standing still, a hiss, then it runs over (to bait an attack) and skids; the hidden ending is unchanged.
 - **Bladekeeper guard (armor):** out of the rotation. After a connected hit she may guard: 10% after the 1st, 25% after the 2nd, 55% after the 3rd, 85% after the 4th or later (`GUARD_CHANCE` in `bladekeeper.js`; the count restarts after a guard or 5 s without a hit).
+
+A change to a boss's code alone (`kit.js`, `cat.js`, `bladekeeper.js`): `node tools/bosses/script.js cat` rebuilds only its script event and needs no source art (`build.js` does, from `assets (raw)`). A changed number in a `.def.js` also has to reach the boss object in the scene.

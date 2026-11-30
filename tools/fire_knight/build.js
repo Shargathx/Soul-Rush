@@ -477,7 +477,9 @@ const events = [
   ]),
 ];
 
-// Debug keys (numpad), behind Combat_Shared's DEBUG_KEYS switch. Each one starts a move right away.
+// Debug keys (numpad), behind Combat_Shared's DEBUG_KEYS switch, on the bosses' shared layout (tools/debugkeys/build.js):
+// Numpad 1-9 his moves, Numpad + his dodge (the backstep). Numpad - (take a life) is Combat_Shared's, for every boss.
+// Each one starts a move right away.
 const idleStates = () => OR(st('Intro'), st('Neutral'), st('Stagger'));
 for (const [k, c] of [['Numpad1', 'S'], ['Numpad2', 'C'], ['Numpad3', 'E'], ['Numpad4', 'F'], ['Numpad5', 'D']]) {
   events.push(
@@ -486,16 +488,14 @@ for (const [k, c] of [['Numpad1', 'S'], ['Numpad2', 'C'], ['Numpad3', 'E'], ['Nu
   );
 }
 events.push(
-  cm('Debug, Numpad6: the backstep. Remove before release.'),
-  ev([key('Numpad6'), idleStates()], [...clearAttacks(), setN('MoveDir', '=', `-${V('Facing')}`), ...go('Backstep', 'FK_roll')], [
+  cm('Debug, Numpad +: the backstep, his dodge. Remove before release.'),
+  ev([OR(key('Add'), key('NumpadAdd')), idleStates()], [...clearAttacks(), setN('MoveDir', '=', `-${V('Facing')}`), ...go('Backstep', 'FK_roll')], [
     cm('Face the way he rolls.'),
     ev([num('MoveDir', '>', 0)], [flipX(false)]),
     ev([num('MoveDir', '<', 0)], [flipX(true)]),
   ]),
-  cm('Debug, Numpad7: fill his Heat, so he Overheats next. Remove before release.'),
-  ev([key('Numpad7')], [setN('Heat', '=', 100)]),
-  cm('Debug, Numpad8: put him on 1 HP, so the next hit starts the 0 HP kneel. Remove before release.'),
-  ev([key('Numpad8')], [setN('Health', '=', 1)]),
+  cm('Debug, Numpad6: fill his Heat, so he Overheats next. Remove before release.'),
+  ev([key('Numpad6')], [setN('Heat', '=', 100)]),
   cm('Debug text: his state, phase, Heat and HP.'),
   ev([], [I('TextContainerCapability::TextContainerBehavior::SetValue', 'Debug_UI', 'Text', '=',
     `"FK: " + ${O}.VariableString(AIState) + "  Phase " + ToString(${V('Phase')}) + "  Heat " + ToString(round(${V('Heat')})) + "  HP " + ToString(round(${V('Health')})) + "  Lives " + ToString(${V('Lives')})`)]),
