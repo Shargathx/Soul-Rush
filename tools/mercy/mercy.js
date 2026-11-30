@@ -8,7 +8,7 @@
 // which is saved with the rest of the progress); the number of those flags is the hidden mercy counter.
 //   - Samurai: he kneels, stands, bows, and vanishes into petals (his Hidden_Ending frames).
 //   - Gunslinger: a text exchange in binary: "friend?", "...", "friend!".
-//   - Bladekeeper: a duel salute; the generated boss kit plays her side (tools/bosses/bladekeeper.js, spared()).
+//   - Bladekeeper: the two walk up and bump fists; the generated boss kit plays her side (tools/bosses/bladekeeper.js, spared()).
 //   - Cat: the knight kneels and pets it, the same scene as its pet ending (tools/bosses/cat.js, spared()).
 //   - Fire Knight: he rises from his kneel, salutes with his sword raised, the player nods, and a card shows their forearms clasped.
 // It runs after all the events each frame (a post-events callback), so what it sets on the boss wins over the boss's own sheet.
