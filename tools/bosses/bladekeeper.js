@@ -115,7 +115,7 @@ function bladekeeperAI(k) {
     k.telegraph(hang + 0.34);                                // the dive's end
     while (t < hang) { yield; t += k.dt; k.show("airAtk", t < hang * 0.5 ? 0 : 1); k.y = k.CFG.ground - H + Math.sin(t * 14) * 4; k.facePlayer(); }
     const sx = k.x, sy = k.y, tx = clamp(k.px() + k.facing * -10), dur = 0.34;
-    swish(); const box = k.hitbox(Object.assign({ dmg: dmg("DiveDamage"), life: dur + 0.15 }, BODY));
+    swish(); const box = k.hitbox(Object.assign({ dmg: dmg("DiveDamage"), life: dur + 0.15, passDecoy: true }, BODY));   // she dives at a Decoy, but is not confused by it (the user's call)
     t = 0;
     while (t < dur) { yield; t += k.dt; const u = Math.min(1, t / dur); k.x = sx + (tx - sx) * u; k.y = sy + (k.CFG.ground - sy) * u * u; k.show("airAtk", 2 + Math.min(3, Math.floor(u * 4))); }
     k.x = tx; k.y = k.CFG.ground; k.air = false;
@@ -225,7 +225,7 @@ function bladekeeperAI(k) {
         if (t.t >= k.num("TrapArm") && (Math.abs(k.realX() - t.x1) < 95 || t.t >= k.num("TrapLife"))) {
           t.mode = "boom"; t.t = 0; o.hide(false); o.setAnimationName("Detonate"); o.setAnimationFrame(0);
           k.sfx("assets/Sfx/stab_flesh_01.wav", 55);
-          k.hitbox({ dmg: dmg("TrapDamage"), dx: 0, w: 250, dy: -125, h: 125, life: 0.25, follow: false, x: t.x1 - 125, directional: 0 });
+          k.hitbox({ passDecoy: true, dmg: dmg("TrapDamage"), dx: 0, w: 250, dy: -125, h: 125, life: 0.25, follow: false, x: t.x1 - 125, directional: 0 });
         }
       } else if (t.mode === "boom") {
         t.t += k.dt; o.setAnimationFrame(Math.min(4, Math.floor(t.t / 0.06)));

@@ -20,6 +20,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // Worked out from each boss's own state, step, animation frame and timers; the Cat and the Bladekeeper say it themselves (their kit sets __strikeIn).
   // What no parry can answer is left out: grabs, the protected sequences (they are invulnerable anyway), the Ranger's perch.
   const bossOf = n => (runtimeScene.getObjects(n) || [])[0];
+  const illusion = () => { const r = bossOf("Leaf_Ranger"); return !!r && !!r.getVariables && r.getVariables().get("AIState").getAsString() === "Illusion"; };   // her own decoys (tools/ranger)
   const strikeIn = function () {
     const read = o => { const v = o.getVariables(); return { n: k => v.get(k).getAsNumber(), s: k => v.get(k).getAsString(), b: k => v.get(k).getAsBoolean(),
       f: () => o.getAnimationFrame(), t: name => (o.getTimerElapsedTimeInSeconds ? o.getTimerElapsedTimeInSeconds(name) || 0 : 0) }; };
@@ -152,6 +153,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       name: "Petal step", cooldown: 18,
       use: function () {
         if (st.petal) return "Too soon";
+        if (illusion()) return "The petals cannot tell which one is her";
         if (pn("BerserkLeft") > 0) return "Too wild: no Petal step in Berserk";
         if (midAction()) return "Too busy to step";
         st.petal = { age: 0, started: false, moved: false, mark: null };
@@ -168,6 +170,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     petal_counter: {
       name: "Petal counter", cooldown: 12,
       use: function () {
+        if (illusion()) return "The petals cannot tell which one is her";
         if (st.petal && !st.petal.done) return "Too soon";
         if (pn("PetalGuardLeft") > 0) return "Too soon";
         if (pn("BerserkLeft") > 0) return "Too wild: no Petal counter in Berserk";
@@ -217,8 +220,8 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     },
     // Decoy (the Leaf Ranger's second kill power): it is not used with R. While it is in a slot, a dodge (the roll, the Flash step or the Wraith dash) leaves
     // a leaf-green afterimage where the dodge BEGAN, for DecoyTime s, and the boss aims at it instead of the player. Only with the cooldown ready (12 s; a
-    // dodge during it leaves nothing, so dashes cannot spam decoys). No HP cost. Hit, it puffs into leaves; the boss is not stunned, but an attack spent on it
-    // leaves it open for a moment (tools/bosses/kit.js, which reads runtimeScene.__decoy and marks it hit). ONLY the Cat, the Bladekeeper and the Leaf Ranger are fooled so far (the Ranger through tools/powers/rangerlure.js);
+    // dodge during it leaves nothing, so dashes cannot spam decoys). No HP cost. A MELEE strike on it puffs it into leaves and confuses the boss at once (it flinches under a
+    // "?"); projectiles pass through it (tools/bosses/kit.js and rangerlure.js, which read runtimeScene.__decoy and mark it hit). ONLY the Cat, the Bladekeeper and the Leaf Ranger are fooled so far (the Ranger through tools/powers/rangerlure.js);
     // with any other boss nothing is spawned and no cooldown spent. The block below spawns and draws it.
     decoy: {
       name: "Decoy", cooldown: 12,
@@ -390,6 +393,12 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       g.beginFill(0x10240c, alpha); g.drawCircle(x, top + 5.5 * size, 2.2 * size); g.drawRect(x - size, top + 5.5 * size, 2 * size, 4 * size); g.endFill();
     }
   }
+  // The "?" over a confused boss (Petal step, Petal counter, Decoy).
+  function confusedMark() {
+    const t = new PIXI.Text("?", { fontFamily: "Georgia, serif", fontSize: 40, fill: 0xffe3ee, stroke: 0x3a0a1c, strokeThickness: 5 });
+    if (t.anchor) t.anchor.set(0.5); t.zIndex = 1000004; runtimeScene.getLayer("").getRenderer().getRendererObject().addChild(t);
+    return t;
+  }
   // Decoy (see its entry above). Where he stood is remembered every frame he is not rolling: on a dodge's first frame he has already moved.
   {
     const rolling = pb("IsRolling");
@@ -398,8 +407,9 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       const state = boss && boss.getVariables ? boss.getVariables().get("AIState").getAsString() : "";
       // Not before the fight, nor while the boss is down, gone or in its farewell: it would be wasted.
       if (boss && ["Intro", "Befriend", "Curious", "Petting", "Dead", "Spared", "Idle", "Stunned", "LifeLost",
-        "Inactive", "InactiveNow", "PerchStun", "PerchFall", "Rally", "Overgrowth", "OverOpen"].indexOf(state) < 0) {   // (the second line: the Leaf Ranger's)
+        "Inactive", "InactiveNow", "PerchStun", "PerchFall", "Rally", "Overgrowth", "OverOpen", "Illusion"].indexOf(state) < 0) {   // (the second line: the Leaf Ranger's)
         if (st.decoy && st.decoy.o) st.decoy.o.deleteFromScene(runtimeScene);
+        if (st.decoy && st.decoy.mark && st.decoy.mark.text && st.decoy.mark.text.destroy) st.decoy.mark.text.destroy();
         const at = st.stoodAt, o = runtimeScene.createObject("Player_Decoy");
         if (o) { o.setAnimationName("Idle"); o.setScale(player.getScaleX()); o.flipX(at.flip); o.setPosition(at.x, at.y); o.setZOrder(player.getZOrder() - 1); if (o.setColor) o.setColor("140;255;170"); o.setOpacity(170); }
         runtimeScene.__decoy = { x: at.cx, left: pn("DecoyTime"), hit: false };
@@ -413,6 +423,21 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     if (q) {
       q.age += dt; q.d.left -= dt;
       if (pb("IsDead")) q.d.left = 0;
+      if (q.d.hit && !q.confused) {                                    // A melee strike (only that marks it hit): the boss is confused.
+        q.confused = true;
+        const ranger = bossOf("Leaf_Ranger");
+        if (pn("BossVulnerable") === 1 && !pb("IsGrabbed")) {
+          if (ranger) pv.get("PetalFire").setNumber(1);                  // His flinch: the event of Petal step. (The Cat and the Bladekeeper flinch in their kit.)
+          q.mark = { age: 0, text: null };
+          if (typeof PIXI !== "undefined" && PIXI.Text) { try { q.mark.text = confusedMark(); } catch (e) { q.mark.text = null; } }
+        }
+      }
+      if (q.mark) {
+        q.mark.age += dt;
+        const t = q.mark.text;
+        if (t) { t.x = pn("BossX") + 6 * Math.sin(q.mark.age * 11); t.y = pn("BossY") - 105; t.alpha = Math.max(0, Math.min(1, (0.9 - q.mark.age) / 0.3)); }
+        if (q.mark.age >= 0.9) { if (t && t.destroy) t.destroy(); q.mark = null; }
+      }
       if (q.o) {                                                       // It shimmers, and thins as its time runs out.
         q.o.setOpacity((150 + 40 * Math.sin(q.age * 14)) * Math.min(1, 0.35 + q.d.left / 0.5));
         if (q.d.hit || q.d.left <= 0) {                                 // Struck, or out of time: it puffs into leaves.
@@ -430,7 +455,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
         l.vy += 220 * dt; l.vx *= Math.pow(0.15, dt); l.x += (l.vx + Math.sin(l.age * 9 + l.spin) * 30) * dt; l.y += l.vy * dt;
         if (q.gfx) { const a = l.spin + l.age * 7, cx = Math.cos(a) * l.size, cy = Math.sin(a) * l.size * 0.6; q.gfx.beginFill(i % 3 ? 0x6fd16a : 0xb9ee8a, 1 - l.age / l.life); q.gfx.drawPolygon([l.x - cx, l.y - cy, l.x - cy * 0.5, l.y + cx * 0.3, l.x + cx, l.y + cy, l.x + cy * 0.5, l.y - cx * 0.3]); q.gfx.endFill(); }
       }
-      if (!q.o && !q.leaves.length) { if (q.gfx && q.gfx.destroy) q.gfx.destroy(); st.decoy = null; }
+      if (!q.o && !q.leaves.length && !q.mark) { if (q.gfx && q.gfx.destroy) q.gfx.destroy(); st.decoy = null; }
     }
   }
   // Zoomies' sequence (see its entry above). The cat's frames are stepped by hand. THE ENTRANCE: embers spiral in to a spot behind him over a darkening ring
@@ -879,8 +904,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       // Its confusion: a question mark over it for a moment (only on a boss that can be staggered now; the Gunslinger has no flinch).
       if (pn("BossVulnerable") === 1 && runtimeScene.getName() !== "Gunslinger" && typeof PIXI !== "undefined" && PIXI.Text) {
         try {
-          q.mark = new PIXI.Text("?", { fontFamily: "Georgia, serif", fontSize: 40, fill: 0xffe3ee, stroke: 0x3a0a1c, strokeThickness: 5 });
-          if (q.mark.anchor) q.mark.anchor.set(0.5); q.mark.zIndex = 1000004; runtimeScene.getLayer("").getRenderer().getRendererObject().addChild(q.mark);
+          q.mark = confusedMark();
         } catch (e) { q.mark = null; }
       }
     }

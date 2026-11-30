@@ -119,7 +119,8 @@ if (players.length) {
   const st = runtimeScene.__brandPassives;
   const dt = Math.min(0.05, runtimeScene.getElapsedTime() / 1000);
   const dead = pv.get("IsDead").getAsBoolean();
-  const brand = EXEMPT.includes(runtimeScene.getName()) ? 0 : g.get("BrandCount").getAsNumber();
+  const hidden = (runtimeScene.getObjects("Leaf_Ranger") || []).some(o => o.getVariables().get("AIState").getAsString() === "Illusion");   // a returned bolt would point her out
+  const brand = EXEMPT.includes(runtimeScene.getName()) || hidden ? 0 : g.get("BrandCount").getAsNumber();
   const blocked = pv.get("DeflectBlocked").getAsBoolean(), hp = pv.get("Health").getAsNumber();
   if (!st.seenProj) st.seenProj = new Map(), st.shots = [], st.wasBlocked = blocked, st.lastHp = hp;
   const px = player.getCenterXInScene(), py = player.getCenterYInScene();

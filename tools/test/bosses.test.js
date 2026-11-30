@@ -535,6 +535,22 @@ tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown rea
   const b = make({ scene: "Bladekeeper_Fight", boss: "Bladekeeper" }); b.frame(); b.dodge(); if (b.made() !== 1) bad.push("the Bladekeeper can be fooled too");
   const lr = make({ scene: "Leaf_Ranger_Fight", boss: "Leaf_Ranger" }); lr.frame(); lr.dodge(); if (lr.made() !== 1) bad.push("the Leaf Ranger can be fooled too");
   for (const state of ["Overgrowth", "PerchStun", "Rally"]) { const x = make({ scene: "Leaf_Ranger_Fight", boss: "Leaf_Ranger", state }); x.frame(); x.dodge(); if (x.made() !== 0) bad.push("the Ranger in " + state + ": no afterimage"); }
+  // A melee strike (decoy.hit) confuses a boss that can be hurt: the "?" shows over it, and the Ranger gets Petal step's flinch (the kit bosses flinch themselves).
+  for (const [boss, scene, ranger, vulnerable] of [["Cat", "Cat_Fight", 0, 1], ["Bladekeeper", "Bladekeeper_Fight", 0, 1], ["Leaf_Ranger", "Leaf_Ranger_Fight", 1, 1], ["Leaf_Ranger", "Leaf_Ranger_Fight", 0, 0]]) {
+    const marks = [];
+    global.PIXI = { Text: function (t) { const o = { text: t, anchor: { set() {} }, destroyed: false, destroy() { this.destroyed = true; } }; marks.push(o); return o; } };
+    const x = make({ boss, scene }); x.sc.getLayer = () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) });
+    x.pv.get("BossVulnerable").setNumber(vulnerable); x.frame(); x.dodge();
+    const asked = () => x.pv.get("PetalFire").getAsNumber();
+    if (marks.some(m => m.text === "?") || asked()) bad.push(boss + ": nothing is confused before a strike");
+    x.sc.__decoy.hit = true; x.frame();
+    const q = marks.filter(m => m.text === "?");
+    if (q.length !== vulnerable) bad.push(boss + (vulnerable ? ": one ? over it, got " : " (cannot be hurt): no ?, got ") + q.length);
+    if (asked() !== ranger) bad.push(boss + ": PetalFire should be " + ranger + ", is " + asked());
+    for (let i = 0; i < 60; i++) x.frame();
+    if (q.some(m => !m.destroyed)) bad.push(boss + ": the ? goes after 0.9 s");
+  }
+  global.PIXI = saved;
   // R does nothing and spends nothing.
   r = make(); r.frame(); r.frame("r"); r.dodge(); if (r.made() !== 1) bad.push("pressing R with Decoy selected must not spend its cooldown");
   global.PIXI = saved;
@@ -546,35 +562,31 @@ tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown rea
 function lureRun(boss, move, lives, decoyX, playerX, stands) {
   const { Scene, bossScript } = require("./sim"), sheet = boss + "_Boss", sc = new Scene(load().scenes.find(x => x.name === boss + "_Fight"), boss + "_Fight");
   const o = sc.spawn(boss, 900, 657), player = sc.spawn("Player", playerX, 457); o.vars.get("Lives").setNumber(lives);
-  const fn = new Function("runtimeScene", "gdjs", bossScript(sheet)); fn(sc, {}); const kit = sc.__bossKit; kit.force(move);
+  const fn = new Function("runtimeScene", "gdjs", bossScript(sheet)); fn(sc, {}); const kit = sc.__bossKit; kit.force(move); o.vars.get("Invulnerable").setBoolean(false);   // (after the intro: an active fight, he can be hurt)
   const d = { x: decoyX, left: stands || 2, hit: false }; sc.__decoy = d;
   const seen = new Set(), hits = [];
   const frame = () => { sc.time += 1 / 60; d.left -= 1 / 60; fn(sc, {}); for (const h of sc.list("EnemyHitbox")) if (!seen.has(h)) { seen.add(h); hits.push({ l: h.x, r: h.x + h.w }); } };
   return { sc, boss: o, player, kit, d, frame, hits };
 }
 
-tests.push(["Decoy fools the Cat: it faces and attacks the afterimage, not the player; its swipes, pounce and grab land there (the grab catches nobody); a struck decoy is believed only until the move ends, then the Cat stands open about 0.9 s and goes back to the player", () => {
+tests.push(["Decoy fools the Cat: it faces and attacks the afterimage, not the player; its swipes, pounce and grab land there (the grab catches nobody); the melee strike on it confuses the Cat at once (the move is cut off with the flinch, its hitboxes gone, and it aims at the player again, with no quiet opening after)", () => {
   const bad = [];
   for (const [move, lives] of [["swipeA", 3], ["pounce", 3], ["pounce", 2], ["burrow", 2], ["maul", 1]]) {
     const tag = move + " (" + lives + "): ", r = lureRun("Cat", move, lives, 400, 1150, 6);
-    let near = 1e9, struckAt = -1, ended = -1, grabbed = false, stood = 0;
-    for (let i = 0; i < 60 * 14 && ended < 0; i++) {
+    let near = 1e9, struck = false, grabbed = false, after = 0;
+    for (let i = 0; i < 60 * 14 && after < 2; i++) {
       r.frame(); near = Math.min(near, Math.abs(r.boss.x - 400));
-      if (r.d.hit && struckAt < 0) struckAt = i;
       if (r.player.vars.get("IsGrabbed").getAsBoolean()) grabbed = true;
-      if (struckAt >= 0 && !r.kit.lure) ended = i;
+      if (r.d.hit) { struck = true; after++; }
     }
     if (near > 260) bad.push(tag + "it should go for the decoy at 400, came no nearer than " + Math.round(near));
-    if (struckAt < 0) { bad.push(tag + "no attack ever struck the decoy"); continue; }
+    if (!struck) { bad.push(tag + "no attack ever struck the decoy"); continue; }
     if (grabbed) bad.push(tag + "the player, 750 px away, must not be grabbed");
     if (r.hits.some(h => h.l <= 1150 && h.r >= 1150)) bad.push(tag + "a hit landed on the player's spot");
-    if (ended < 0) bad.push(tag + "the lure never ended");
-    else if (r.kit.px() !== 1150) bad.push(tag + "afterwards it aims at the player again");
+    if (r.kit.state !== "Stagger" || r.boss.anim !== "hurt") bad.push(tag + "struck, it should flinch at once, is " + r.kit.state + " " + r.boss.anim);
+    if (r.sc.list("EnemyHitbox").length) bad.push(tag + "the move's hitboxes should be gone");
+    if (r.kit.lure || r.kit.px() !== 1150) bad.push(tag + "confused, it aims at the player again");
   }
-  // The opening: after the move that was wasted, it only stands (idle) before choosing anything.
-  const r = lureRun("Cat", "maul", 1, 700, 1150, 6); let idleFrames = 0, over = false;
-  for (let i = 0; i < 60 * 14; i++) { const owed = !!r.kit.owed; r.frame(); if (over) { if (r.boss.anim !== "idle") break; idleFrames++; } else if (owed && !r.kit.owed) over = true; }
-  if (idleFrames < 45) bad.push("after a wasted attack it should stand open about 0.9 s, stood " + (idleFrames / 60).toFixed(2) + " s");
   // Time out without a strike: back to the player, no lingering.
   const t = lureRun("Cat", "hiss", 3, 400, 1150); for (let i = 0; i < 60 * 2 + 5; i++) t.frame();
   if (t.kit.lure || t.kit.px() !== 1150) bad.push("an unstruck decoy stops mattering when its 2 s are up");
@@ -584,20 +596,29 @@ tests.push(["Decoy fools the Cat: it faces and attacks the afterimage, not the p
   return bad;
 }]);
 
-tests.push(["Decoy fools the Bladekeeper: her combo, throw, dive and garden go for the afterimage and strike it, not the player", () => {
+tests.push(["Decoy fools the Bladekeeper: her combo, roll cut and garden go for the afterimage and strike it, which confuses her at once; her thrown knife and her dive (aimed at it) pass through it and do nothing", () => {
   const bad = [];
-  for (const [move, lives] of [["combo", 2], ["throw", 2], ["air", 1], ["roll", 2]]) {
-    const r = lureRun("Bladekeeper", move, lives, 400, 1150, 6); let faced = true, first = null;
-    let before = [];
+  for (const [move, lives] of [["combo", 2], ["roll", 2], ["garden", 1]]) {
+    const r = lureRun("Bladekeeper", move, lives, 400, 1150, 6); let first = null, before = [];
     for (let i = 0; i < 60 * 14 && !r.d.hit; i++) { r.frame(); if (first === null && r.kit.lure) first = r.kit.px(); before = r.hits.slice(); }
     if (first !== 400) bad.push(move + ": she should aim at 400, aimed at " + first);
-    if (!r.d.hit) bad.push(move + ": nothing of hers ever struck the decoy");
-    if (before.some(h => h.l <= 1150 && h.r >= 1150) && move !== "roll" && move !== "air") bad.push(move + ": a hit landed on the player's spot");
+    if (!r.d.hit) { bad.push(move + ": nothing of hers ever struck the decoy"); continue; }
+    if (before.some(h => h.l <= 1150 && h.r >= 1150) && move !== "roll") bad.push(move + ": a hit landed on the player's spot");
+    r.frame(); if (r.kit.state !== "Stagger" || r.boss.anim !== "hit" || r.kit.lure) bad.push(move + ": struck, she should flinch at once, is " + r.kit.state + " " + r.boss.anim);
   }
+  const t = lureRun("Bladekeeper", "throw", 2, 400, 1150, 6); let passed = false, flinched = false;
+  for (let i = 0; i < 70; i++) { t.frame(); if (t.kit.shots.some(s => s.o.getX() < 380)) passed = true; if (t.kit.state === "Stagger") flinched = true; }
+  if (t.d.hit || flinched) bad.push("a thrown knife must do nothing to the decoy");
+  if (!passed) bad.push("no knife flew past the decoy (the check proves nothing)");
+  // The dive: aimed at the decoy and landing on it, played through to the end; it stands, and she is not cut off.
+  const a = lureRun("Bladekeeper", "air", 1, 400, 1150, 6); let over = false, cut = false, landed = false;
+  for (let i = 0; i < 60 * 6 && !over; i++) { a.frame(); if (a.kit.state === "Stagger") cut = true; if (a.sc.list("EnemyHitbox").some(h => h.x <= 400 && h.x + h.w >= 400)) landed = true; if (a.kit.state === "Neutral") over = true; }
+  if (!landed) bad.push("the dive should come down on the decoy");
+  if (a.d.hit || cut || !over) bad.push("the dive must not strike the decoy or be cut off");
   return bad;
 }]);
 
-tests.push(["Decoy fools the Leaf Ranger: Player.SeenX points at the afterimage while he is fooled (not in his intermissions); an arrow, a hitbox or the rising bramble that reaches it strikes it (a spent one does not); he believes in the spot until he is back in Neutral (1.5 s at most), then stands open 0.9 s as Fooled and carries on; anything else taking over ends that; his aiming events read SeenX and only what touches the player reads him", () => {
+tests.push(["Decoy fools the Leaf Ranger: Player.SeenX points at the afterimage while he is fooled (not in his intermissions); only his melee stab strikes it (arrows, rain, beams and the bramble pass through), and then he looks at the player again at once; his aiming events read SeenX and only what touches the player reads him", () => {
   const bad = [], { Scene } = require("./sim"), sc0 = load().scenes.find(x => x.name === "Leaf_Ranger_Fight"), sheet = load().sheets.find(x => x.name === "Leaf_Ranger_Boss");
   const at = sheet.events.findIndex(e => e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("tools/powers/rangerlure.js"));
   if (at < 0) return ["the Ranger sheet needs the lure script (node tools/powers/build.js)"];
@@ -617,21 +638,14 @@ tests.push(["Decoy fools the Leaf Ranger: Player.SeenX points at the afterimage 
   r.player.x = 1100; r.frame(); if (r.seen() !== 300) bad.push("it stays on the decoy while the player moves");
   r.frame(60 * 2); if (r.seen() !== 1100 || r.state() !== "Neutral") bad.push("unstruck and out of time: back to the player, no opening, got " + r.seen() + " " + r.state());
   for (const state of ["Intro", "Overgrowth", "PerchStun"]) { const x = make(state); x.decoy(300); x.frame(); if (x.seen() !== 1000) bad.push("in " + state + " he is not fooled"); }
-  // Struck: by an arrow at the afterimage; not by one far off or already spent.
+  // Struck: only by his melee stab. Arrows, rain, beams and the bramble pass through.
   const feet = 481 + 80;
-  for (const [label, name, x, spent, want] of [["an arrow through it", "Ranger_Arrow", 285, false, true], ["a hitbox on it", "Ranger_Hitbox", 290, false, true], ["the rising bramble", "Ranger_Bramble", 280, false, true], ["an arrow far away", "Ranger_Arrow", 700, false, false], ["a spent arrow", "Ranger_Arrow", 285, true, false]]) {
-    const q = make("Shot"), dd = q.decoy(300); q.frame();
-    const o = q.thing(name, x, feet - 60); if (spent) o.vars.get("HasHit").setBoolean(true); if (name === "Ranger_Bramble") { o.getAnimationFrame = () => 4; }
+  for (const [label, name, melee, x, spent, want] of [["his stab", "Ranger_Hitbox", true, 290, false, true], ["a stab far away", "Ranger_Hitbox", true, 700, false, false], ["a spent stab", "Ranger_Hitbox", true, 290, true, false], ["the rain or a beam", "Ranger_Hitbox", false, 290, false, false], ["an arrow through it", "Ranger_Arrow", false, 285, false, false], ["the rising bramble", "Ranger_Bramble", false, 280, false, false]]) {
+    const q = make("Stab"), dd = q.decoy(300); q.frame();
+    const o = q.thing(name, x, feet - 60); if (spent) o.vars.get("HasHit").setBoolean(true); if (name === "Ranger_Hitbox") o.vars.get("IsMelee").setBoolean(melee); if (name === "Ranger_Bramble") { o.getAnimationFrame = () => 4; }
     q.frame(); if (dd.hit !== want) bad.push(label + (want ? " should strike the decoy" : " must not strike it"));
+    if (q.seen() !== (want ? 1000 : 300)) bad.push(label + ": SeenX should be " + (want ? "the player again at once" : "still the decoy") + ", got " + q.seen());
   }
-  // The opening.
-  r = make("Shot"); let dd = r.decoy(300); r.frame(); dd.hit = true; r.frame(20);
-  if (r.seen() !== 300 || r.state() !== "Shot") bad.push("struck mid-attack: he still believes in the spot and finishes it");
-  r.set("Neutral"); r.frame(); if (r.state() !== "Fooled" || r.seen() !== 1000 || r.ranger.anim !== "Ranger_idle") bad.push("back in Neutral after a wasted attack he stands open (Fooled, idle), got " + r.state() + " " + r.ranger.anim);
-  r.frame(45); if (r.state() !== "Fooled") bad.push("the opening lasts about 0.9 s, over after " + "0.75");
-  r.frame(15); if (r.state() !== "Neutral") bad.push("after the opening he carries on, is " + r.state());
-  r = make("Beam"); dd = r.decoy(300); r.frame(); dd.hit = true; r.frame(100); if (r.seen() !== 1000) bad.push("1.5 s after the strike he looks at the player again even mid-attack");
-  r = make("Shot"); dd = r.decoy(300); r.frame(); dd.hit = true; r.set("Neutral"); r.frame(5); r.set("Stagger"); r.frame(90); if (r.state() !== "Stagger") bad.push("something taking over must not be overridden by the end of the opening, is " + r.state());
   // The events: who reads the real player.
   const real = ["It hit: an entangle arrow", "It hit: a poison arrow", "Thorn wall trap", "Debug, page 2, Numpad 6"]; let aimed = 0;
   (function check(list) { let note = ""; for (const e of list) { if (e.type === "BuiltinCommonInstructions::Comment") { note = String(e.comment); continue; }
@@ -1296,6 +1310,95 @@ for (const B of BOSSES) tests.push([B.label + ": when the player is dead (the ob
     if (sc.list("EnemyHitbox").length) bad.push(move + ": " + sc.list("EnemyHitbox").length + " hitboxes still alive after the player died");
     if ((sc.created[B.boss + "_Hitbox"] || 0) > hitboxesBefore + 1) bad.push(move + ": it kept attacking a dead player (" + ((sc.created[B.boss + "_Hitbox"] || 0) - hitboxesBefore) + " new hitboxes)");
   }
+  return bad;
+}]);
+
+// The Leaf Ranger's illusion: its script alone, on a stand-in scene.
+function illusionRun(opt) {
+  opt = opt || {};
+  const { Scene } = require("./sim"), json = load().scenes.find(x => x.name === "Leaf_Ranger_Fight"), sheet = load().sheets.find(x => x.name === "Leaf_Ranger_Boss");
+  const ev = sheet.events.find(e => e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("tools/ranger/illusion.js"));
+  const fn = new Function("runtimeScene", "gdjs", codeOf(ev)), sc = new Scene(json, "Leaf_Ranger_Fight");
+  const player = sc.spawn("Player", 5000, 481), ranger = sc.spawn("Leaf_Ranger", 600, 533), swing = sc.spawn("Player_Hitbox", 5000, 500), pv = player.vars, rv = ranger.vars;
+  pv.get("Health").setNumber(100); rv.get("Lives").setNumber(1); rv.get("Phase").setNumber(opt.phase || 1); rv.get("AIState").setString(opt.state || "Rally"); rv.get("Invulnerable").setBoolean(true);
+  if (opt.health !== undefined) rv.get("Health").setNumber(opt.health);
+  const frame = n => { for (let i = 0; i < (n || 1); i++) { sc.time += 1 / 60; fn(sc, {}); } };
+  const copies = () => sc.list("Ranger_Copy"), up = () => copies().filter(o => !o.hidden);
+  // Waits until everyone stands in new places.
+  const placed = () => { for (let i = 0; i < 260; i++) { frame(); if (!ranger.hidden && up().length === copies().length) return true; } return false; };
+  // One swing on a body (each its own swing), then it is put away.
+  const hit = o => { pv.get("IsAttacking").setBoolean(true); pv.get("HasHitThisSwing").setBoolean(false); swing.x = o.x + 10; swing.y = o.y + 10; swing.w = 20; swing.h = 20; frame(); pv.get("IsAttacking").setBoolean(false); swing.x = 5000; };
+  const R = n => rv.get(n).getAsNumber();
+  return { sc, player, ranger, pv, rv, frame, copies, up, placed, hit, R, state: () => rv.get("AIState").getAsString(), hp: () => pv.get("Health").getAsNumber() };
+}
+
+tests.push(["Leaf Ranger's illusion, first: after her first life (Rally) she and 2 copies appear on the ground, she cannot be hurt, only her arrow is real and the copies' break; a copy hit costs 15 HP and it is back after they change places; hitting her ends it with posture damage only (never a break) and then phase 2 starts from Rally; it happens once", () => {
+  const bad = [], saved = global.PIXI;
+  const r = illusionRun();
+  r.frame();
+  if (r.state() !== "Illusion") return ["in Rally after the first life the illusion should start, state " + r.state()];
+  if (r.copies().length !== 2) bad.push("2 copies the first time, got " + r.copies().length);
+  if (!r.placed()) return bad.concat(["they never appeared"]);
+  if (r.up().concat([r.ranger]).some(o => o.y !== r.R("GroundCY"))) bad.push("all three stand on the floor");
+  const xs = r.up().concat([r.ranger]).map(o => o.x).sort((a, b) => a - b); if (xs[1] - xs[0] < 200 || xs[2] - xs[1] < 200) bad.push("they stand apart: " + xs.map(Math.round));
+  if (!r.rv.get("Invulnerable").getAsBoolean()) bad.push("she cannot be hurt in it");
+  // The volley: one real shot asked of the sheet, a harmless arrow for each copy, gone before long.
+  let asked = 0, fake = 0, real = 0; for (let i = 0; i < 170; i++) { r.frame(); if (r.R("SpawnArrow") === 1) { asked++; r.rv.get("SpawnArrow").setNumber(0); } fake = Math.max(fake, r.sc.list("Ranger_Copy_Arrow").length); real += r.sc.list("EnemyHitbox").length; }
+  if (asked !== 1) bad.push("her one real arrow per volley, asked " + asked);
+  if (fake !== 2 || real) bad.push("each copy shoots a harmless arrow (2), got " + fake + ", things that hurt: " + real);
+  if (r.sc.list("Ranger_Copy_Arrow").length) bad.push("the copies' arrows should have broken into leaves");
+  // A wrong guess.
+  r.placed(); const c = r.up()[0]; r.hit(c);
+  if (r.hp() !== 85) bad.push("a copy hit costs 15 HP, player at " + r.hp());
+  if (!c.hidden || r.R("Posture") !== 0 || r.R("Health") !== 200 || r.state() !== "Illusion") bad.push("the copy bursts and nothing else changes");
+  r.frame(); if (r.hp() !== 85) bad.push("it costs HP once");
+  let back = false; for (let i = 0; i < 400 && !back; i++) { r.frame(); back = !c.hidden && !r.ranger.hidden; } if (!back) bad.push("the copy is back after they change places");
+  r.pv.get("RespawnIframe").setBoolean(true); r.hit(r.up()[0]); if (r.hp() !== 85) bad.push("no damage during respawn protection"); r.pv.get("RespawnIframe").setBoolean(false);
+  // The right one.
+  r.placed(); r.hit(r.ranger);
+  if (r.R("Posture") !== 35 || r.R("Health") !== 200) bad.push("found: 35 posture and no HP, got posture " + r.R("Posture") + " HP " + r.R("Health"));
+  if (r.copies().length) bad.push("the copies are gone");
+  for (let i = 0; i < 8; i++) { r.hit(r.ranger); r.frame(3); }
+  if (r.R("Posture") !== r.R("MaxPosture") - 1 || r.R("Health") !== 200) bad.push("in the opening hits build posture but never break it or hurt her, posture " + r.R("Posture"));
+  r.frame(60 * 3);
+  if (r.state() !== "Rally" || r.ranger.hidden) bad.push("after the opening the sheet takes over from Rally, state " + r.state());
+  r.rv.get("Phase").setNumber(2); r.rv.get("AIState").setString("Neutral"); r.frame(30);
+  if (r.state() !== "Neutral") bad.push("at full HP in phase 2 nothing more happens");
+  r.rv.get("Phase").setNumber(1); r.rv.get("AIState").setString("Rally"); r.frame(); if (r.state() !== "Rally") bad.push("the first one happens once");
+  global.PIXI = saved;
+  return bad;
+}]);
+
+tests.push(["Leaf Ranger's illusion, second: in phase 2 at half HP from Neutral (once): her and 3 copies on the floor and one copy on each branch, never her up there; found, she goes back to Neutral and can be hurt; her death or the player's clears it; the debug key starts the one for her phase", () => {
+  const bad = [];
+  let r = illusionRun({ phase: 2, state: "Neutral", health: 101 }); r.frame(5); if (r.state() !== "Neutral") bad.push("above half HP it waits");
+  r.rv.get("Health").setNumber(100); r.rv.get("AIState").setString("PerchLeap"); r.frame(5); if (r.state() !== "PerchLeap") bad.push("it never cuts the perch off");
+  r.rv.get("AIState").setString("Neutral"); r.frame();
+  if (r.state() !== "Illusion" || r.copies().length !== 5) return bad.concat(["at half HP: the illusion with 5 copies, state " + r.state() + ", " + r.copies().length]);
+  for (let cycle = 0; cycle < 6; cycle++) {
+    if (!r.placed()) return bad.concat(["they never appeared"]);
+    const high = r.copies().filter(o => o.y < r.R("GroundCY") - 100);
+    if (high.length !== 2 || high.map(o => o.x).sort((a, b) => a - b).join() !== [r.R("PerchLeftX"), r.R("PerchRightX")].join()) { bad.push("one copy on each branch"); break; }
+    if (r.ranger.y !== r.R("GroundCY")) { bad.push("she is never on a branch"); break; }
+    let diag = 0; for (let i = 0; i < 200 && !r.ranger.hidden; i++) { r.frame(); diag = Math.max(diag, r.sc.list("Ranger_Copy_Diag").length); }
+    if (diag !== 2) { bad.push("the branch copies keep shooting, got " + diag); break; }
+  }
+  r.placed(); r.rv.get("Posture").setNumber(20); r.hit(r.ranger); r.frame(60 * 3);
+  if (r.state() !== "Neutral" || r.rv.get("Invulnerable").getAsBoolean() || r.R("Posture") !== 55 || r.R("Health") !== 100) bad.push("afterwards: Neutral, hurtable, 20+35 posture, HP kept: " + r.state() + " " + r.R("Posture") + " " + r.R("Health"));
+  r.frame(30); if (r.state() !== "Neutral") bad.push("the second one happens once");
+  for (const [label, end] of [["her death", x => x.rv.get("AIState").setString("Dead")], ["the player's death", x => x.pv.get("IsDead").setBoolean(true)]]) {
+    const q = illusionRun(); q.placed(); end(q); q.frame(2);
+    if (q.copies().length || q.sc.list("Ranger_Copy_Arrow").length || q.ranger.hidden) bad.push(label + " should clear it and leave her visible");
+    if (label === "her death" && q.state() !== "Dead") bad.push("her death is not overridden");
+  }
+  for (const [phase, n] of [[1, 2], [2, 5]]) { const q = illusionRun({ phase, state: "Inactive" }); q.rv.get("IllusionNow").setNumber(1); q.frame(); if (q.copies().length !== n || q.R("IllusionNow") !== 0) bad.push("the debug key in phase " + phase + " should make " + n + " copies, made " + q.copies().length); }
+  // It is the last thing on her sheet, and the other powers know about it.
+  const sheet = load().sheets.find(x => x.name === "Leaf_Ranger_Boss"), last = sheet.events[sheet.events.length - 1];
+  if (!codeOf(last).includes("tools/ranger/illusion.js")) bad.push("the script must stay last on her sheet (node tools/ranger/build.js after the other generators)");
+  let all = ""; walk(load().sheets.find(x => x.name === "Combat_Shared").events, e => { if (e.type === "BuiltinCommonInstructions::JsCode") all += codeOf(e); });
+  if ((all.match(/if \(illusion\(\)\) return/g) || []).length !== 2) bad.push("Petal step and Petal counter must refuse during it");
+  if (!all.includes('"Overgrowth", "OverOpen", "Illusion"')) bad.push("no Decoy during it");
+  if (!all.includes("a returned bolt would point her out")) bad.push("no returned bolt during it");
   return bad;
 }]);
 
