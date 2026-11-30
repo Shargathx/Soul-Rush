@@ -234,10 +234,15 @@ function bladekeeperAI(k) {
     }
   }
 
-  // Mercy (the player held E at her last kneel): she rises and hops back, the two walk up to each other and bump fists. The fist bump is a
-  // full-screen picture (Bladekeeper_FistBump, drawn by tools/fx/fist_bump.js) on the UI layer; her line comes up over it, and LINE_HOLD
-  // seconds later the screen fades to black and the hub loads. Nothing can hurt either of them meanwhile.
-  const LINE = "you son of a wonderful mother, im in", APART = 280, MEET = 80, WALK = 130, PICTURE_HOLD = 0.5, LINE_HOLD = 1.5, FADE = 1.2;
+  // Mercy (the player held E at her last kneel): she rises and hops back, the two walk up to each other, WIND UP (a held coil, from their own
+  // animations) and lunge into a fist bump. As the fists meet, a comic panel of it (Bladekeeper_FistBump, drawn by tools/fx/fist_bump.js) snaps
+  // over the top of the screen, on the UI layer, the two frozen in the strike below it; her line comes up, and LINE_HOLD seconds later the screen
+  // fades to black and the hub loads. Nothing can hurt either of them meanwhile.
+  const LINE = "You son of a wonderful mother, I'm in.", APART = 280, READY = 130, MEET = 80, WALK = 130, WIND_UP = 0.5, LUNGE = 0.12, PICTURE_HOLD = 0.5, LINE_HOLD = 1.5, FADE = 1.2;
+  const PANEL = { x: 640, y: 192, from: 1.22, pop: 0.12 };                       // the panel's middle on screen, and its pop: from this size down to 1
+  // The wind-up and the strike, as [animation, frame]. His attack frames are held still: Player_Attack_One stops on its third frame, because on its
+  // last one Player_Movement would take the swing as over and put him back to idle.
+  const HER_COIL = ["cast", 0], HER_STRIKE = ["atk1", 3], HIS_COIL = ["Player_Attack_Two", 1], HIS_STRIKE = ["Player_Attack_One", 2];
   function* spared() {
     k.invuln(true); k.clearAll();
     const P = k.player(), prun = n => { if (P.getAnimationName() !== n) P.setAnimationName(n); P.playAnimation(); };
@@ -253,35 +258,45 @@ function bladekeeperAI(k) {
       for (let t = 0; t < 3 && moveHim(hisX, 330); t += k.dt) { k.show("idle", 0); yield; }
       k.face(-dir); P.flipX(dir < 0); prun("Player_Idle");
       yield* k.idleFor(0.3);
-      // A few steps towards each other, meeting halfway.
+      // A few steps towards each other, stopping just short (READY px apart), halfway.
       const mid = (k.x + P.getCenterXInScene()) / 2, a = k.CFG.anims.run;
       let f = 0, ft = 0;
       for (let t = 0; t < 4; t += k.dt) {
-        const hers = mid + dir * MEET / 2 - k.x, walking = moveHim(mid - dir * MEET / 2, WALK);
+        const hers = mid + dir * READY / 2 - k.x, walking = moveHim(mid - dir * READY / 2, WALK);
         if (Math.abs(hers) <= 1 && !walking) break;
         k.x = k.x + Math.sign(hers) * Math.min(Math.abs(hers), WALK * k.dt);
         ft += k.dt; if (ft >= k.frameTime("run", f)) { ft = 0; f = (f + 1) % a.n; }
         k.show("run", f); yield;
       }
-      P.flipX(dir < 0); prun("Player_Idle");
+      P.flipX(dir < 0);
+      const pose = ([n, f]) => { if (P.getAnimationName() !== n) P.setAnimationName(n); P.pauseAnimation(); P.setAnimationFrame(f); };   // held every frame
+      // The wind-up: both coil, and hold it.
+      for (let t = 0; t < WIND_UP; t += k.dt) { pose(HIS_COIL); k.show(HER_COIL[0], HER_COIL[1]); yield; }
+      // The lunge into each other.
+      const hers0 = k.x, his0 = P.getCenterXInScene();
+      for (let t = 0; t < LUNGE;) {
+        t += k.dt; const u = Math.min(1, t / LUNGE), e = u * u;
+        k.x = hers0 + (mid + dir * MEET / 2 - hers0) * e; P.setX(P.getX() + (his0 + (mid - dir * MEET / 2 - his0) * e - P.getCenterXInScene()));
+        pose(HIS_STRIKE); k.show(HER_STRIKE[0], HER_STRIKE[1]); if (u < 1) yield;
+      }
     }
-    yield* k.idleFor(0.35);
-    // The fist bump.
-    const picture = k.spawnFx("Bladekeeper_FistBump", 0, 0);
-    if (picture) { picture.o.setLayer("UI"); picture.o.setZOrder(1500000); }
+    // The fists meet: cut to the panel. The two stay frozen in the strike under it.
+    const frozen = function* (s, each) { for (let t = 0; t < s; t += k.dt) { if (P) { if (P.getAnimationName() !== HIS_STRIKE[0]) P.setAnimationName(HIS_STRIKE[0]); P.pauseAnimation(); P.setAnimationFrame(HIS_STRIKE[1]); } k.show(HER_STRIKE[0], HER_STRIKE[1]); if (each) each(t); yield; } };
+    const picture = k.spawnFx("Bladekeeper_FistBump", PANEL.x, PANEL.y);
+    if (picture) { picture.o.setLayer("UI"); picture.o.setZOrder(1500000); picture.o.setScale(PANEL.from); }
     k.sfx("assets/Sfx/sword_clash_01.wav", 38);
     let top = null;
     try { if (typeof PIXI !== "undefined") top = k.scene.getLayer("UI").getRenderer().getRendererObject(); } catch (e) { /* no renderer */ }
-    yield* k.wait(PICTURE_HOLD);
+    yield* frozen(PICTURE_HOLD, t => { if (picture) picture.o.setScale(t >= PANEL.pop ? 1 : PANEL.from + (1 - PANEL.from) * (t / PANEL.pop)); });
     if (top) {
       const box = new PIXI.Graphics(); box.beginFill(0x05070c, 0.82); box.drawRoundedRect(250, 598, 780, 70, 8); box.endFill(); box.zIndex = 1600000; top.addChild(box);
       const said = new PIXI.Text(LINE, { fontFamily: "Georgia, serif", fontSize: 28, fill: 0xf2ead8 });
       if (said.anchor) said.anchor.set(0.5); said.x = 640; said.y = 633; said.zIndex = 1600001; top.addChild(said);
     }
-    yield* k.wait(LINE_HOLD);
+    yield* frozen(LINE_HOLD);
     let black = null;
     if (top) { black = new PIXI.Graphics(); black.beginFill(0x000000, 1); black.drawRect(-100, -100, 1500, 900); black.endFill(); black.zIndex = 2000000; black.alpha = 0; top.addChild(black); }
-    for (let t = 0; t < FADE; t += k.dt) { if (black) black.alpha = Math.min(1, t / FADE); yield; }
+    yield* frozen(FADE, t => { if (black) black.alpha = Math.min(1, t / FADE); });
     if (black) black.alpha = 1;
     k.scene.__blackedOut = true;                           // the screen is black: the victory event goes straight to the hub, with no second wait and fade
     k.finished = true; k.o.deleteFromScene(k.scene);      // not k.finish(): the picture stays up under the black until the hub loads

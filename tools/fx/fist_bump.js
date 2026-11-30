@@ -1,5 +1,6 @@
-// The picture of the Bladekeeper's mercy: the knight (left) and the Bladekeeper (right) bump fists. Drawn in code at 192x108 and written at
-// the game's 1280x720 (nearest pixel) as assets/Enemies/Bladekeeper/fx/fist_bump.png, which tools/bosses/bladekeeper.def.js puts in the fight.
+// The picture of the Bladekeeper's mercy: the knight (left) and the Bladekeeper (right) bump fists, as a COMIC PANEL (a slanted frame with speed
+// lines, a white border and a drop shadow, 780x360 with transparency round it). Drawn in code: the art at 192x108, shown 4x inside the frame. Written
+// to assets/Enemies/Bladekeeper/fx/fist_bump.png, which tools/bosses/bladekeeper.def.js puts in the fight.
 // Usage: node tools/fx/fist_bump.js [out.png]   (then node tools/bosses/build.js bladekeeper)
 const path=require("path"),fs=require("fs");
 const png=require("../bosses/png.js");
@@ -75,8 +76,27 @@ crease(1,[[68,51],[70,66]],R.gold[0]);crease(1,[[67,51],[69,66]],R.gold[3]);   /
 
 // the impact, above and below where the knuckles meet
 for(const[a,b,c,d]of[[96,29,96,17],[88,29,83,21],[104,29,109,21],[96,68,96,79],[88,67,83,75],[104,67,109,75]])stroke([[a,b],[c,d]],hex("#f6e6b0"));
+// ---- the comic panel: a slanted frame cut out of the picture, with speed lines, a white border, a black edge and a drop shadow
+const PW=780,PH=360,S=4,AX=96,AY=49,o=Buffer.alloc(PW*PH*4);
+const Q=[[20,30],[752,10],[764,318],[10,338]];
+const segDist=(px,py,[ax,ay],[bx,by])=>{const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
+const sd=(x,y)=>{let inside=false,d=1e9;for(let i=0,j=3;i<4;j=i++){const[a,b]=Q[i],[c,e]=Q[j];if((b>y)!==(e>y)&&x<(c-a)*(y-b)/(e-b)+a)inside=!inside;d=Math.min(d,segDist(x,y,Q[i],Q[j]))}return inside?-d:d};
+const put=(x,y,c)=>o.set(c,(y*PW+x)*4);
+// speed lines: thin wedges pointing at where the knuckles meet, only near the frame's edges
+let seed=7;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const rays=Array.from({length:46},(_,i)=>({a:(i+rand()*0.7)/46*Math.PI*2-Math.PI,w:0.006+rand()*0.014,r:0.62+rand()*0.3}));
+for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){
+ const d=sd(x+.5,y+.5);
+ if(d>9){ if(sd(x+.5-10,y+.5-12)<=9) put(x,y,[0,0,0,120]); continue; }       // drop shadow
+ if(d>5){put(x,y,[14,10,12,255]);continue;}                                  // black edge
+ if(d>-5){put(x,y,[244,240,228,255]);continue;}                              // white border
+ if(d>-8){put(x,y,[14,10,12,255]);continue;}                                 // inner line
+ const ax=Math.max(0,Math.min(W-1,Math.floor(AX+(x-PW/2)/S))),ay=Math.max(0,Math.min(H-1,Math.floor(AY+(y-PH/2+6)/S)));
+ const k=(ay*W+ax)*4;let c=[img.data[k],img.data[k+1],img.data[k+2],255];
+ const gx=(x-PW/2)/(PW/2),gy=(y-PH/2)/(PH/2),rr=Math.hypot(gx,gy),an=Math.atan2(gy,gx);
+ for(const q of rays){let da=Math.abs(an-q.a);if(da>Math.PI)da=2*Math.PI-da;if(rr>q.r&&da<q.w*(rr-q.r)/(1.1-q.r)){c=[246,230,176,255];break;}}
+ put(x,y,c);
+}
 const out=process.argv[2]||path.join(__dirname,"../../assets/Enemies/Bladekeeper/fx/fist_bump.png");
-const OW=1280,OH=720,big=Buffer.alloc(OW*OH*4);
-for(let y=0;y<OH;y++)for(let x=0;x<OW;x++){const k=(Math.floor(y*H/OH)*W+Math.floor(x*W/OW))*4;img.data.copy(big,(y*OW+x)*4,k,k+4)}
 fs.mkdirSync(path.dirname(out),{recursive:true});
-png.encode({w:OW,h:OH,data:big},out);
+png.encode({w:PW,h:PH,data:o},out);

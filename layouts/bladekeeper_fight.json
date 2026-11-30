@@ -9775,7 +9775,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Bladekeeper_FistBump",
-      "persistentUuid": "4e9f68f2-fe86-42c5-b265-72cc189cc6a9",
+      "persistentUuid": "259b8a86-a3ba-422c-9a49-4b2e7a30d2ef",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [],
@@ -9797,8 +9797,8 @@
                   "points": [],
                   "originPoint": {
                     "name": "origine",
-                    "x": 0,
-                    "y": 0
+                    "x": 390,
+                    "y": 180
                   },
                   "centerPoint": {
                     "automatic": true,
