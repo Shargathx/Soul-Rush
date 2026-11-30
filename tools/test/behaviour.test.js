@@ -3706,12 +3706,13 @@ module.exports = [
       const r = mercyRun("Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss", (bv, p, boss) => { bv.get("Lives").setNumber(1); bv.get("IsPostureBroken").setBoolean(true); p.x = hisX; boss.x = herX; });
       try {
         const dir = Math.sign(herX - hisX);
-        let shown = -1, said = -1, gone = -1, picture = null, apart = 0, gapAtPicture = 0, inside = true, coil = 0, coilGap = 0, struck = "";
+        let shown = -1, said = -1, gone = -1, picture = null, apart = 0, gapAtPicture = 0, inside = true, coil = 0, coilGap = 0, struck = "", early = "", endGap = 0;
         let uncovered = "";
         const poses = () => r.player.getAnimationName() + " " + r.player.getAnimationFrame() + " + " + r.boss.getAnimationName() + " " + r.boss.getAnimationFrame();
         for (let i = 0; i < 60 * 20 && gone < 0; i++) {
           r.frame(i < 70);
-          if (shown < 0 && poses() === "Player_Attack_Two 1 + cast 0") { coil++; coilGap = (r.boss.x - r.player.x) * dir; }
+          if (!r.sc.list("Bladekeeper_FistBump")[0] && poses() === "Player_Attack_Two 1 + cast 0") { coil++; coilGap = Math.max(coilGap, (r.boss.x - r.player.x) * dir); }
+          if (!r.sc.list("Bladekeeper_FistBump")[0] && /Player_Attack_One|atk1/.test(poses())) early = poses();
           if (shown >= 0 && gone < 0 && !r.boss.deleted && poses() !== "Player_Attack_One 2 + atk1 3") struck = poses();
           if (shown < 0) { apart = Math.max(apart, (r.boss.x - r.player.x) * dir); if (r.boss.x < 119 || r.boss.x > 1161 || r.player.x < 30 || r.player.x > 1250) inside = false; }
           const found = r.sc.list("Bladekeeper_FistBump")[0];
@@ -3727,14 +3728,17 @@ module.exports = [
               if (Math.min(...xs) < picture.x - 360 || Math.max(...xs) > picture.x + 360 || top < picture.y - 140 || bottom > picture.y + 140) uncovered = "they stick out of the panel: x " + Math.round(Math.min(...xs)) + " to " + Math.round(Math.max(...xs)) + ", y " + Math.round(top) + " to " + Math.round(bottom) + ", panel middle " + Math.round(picture.x) + ", " + Math.round(picture.y);
             }
           }
+          if (shown >= 0 && !r.boss.deleted) endGap = (r.boss.x - r.player.x) * dir;
           if (r.boss.deleted) gone = i;
         }
         if (shown < 0 || said < 0 || gone < 0) { bad.push(why + ": picture, line and end expected, got frames " + [shown, said, gone].join(", ")); continue; }
         if (apart < 270) bad.push(why + ": they should be about 280 px apart before the walk (got " + Math.round(apart) + ")");
-        if (Math.abs(gapAtPicture - 80) > 3) bad.push(why + ": they should meet 80 px apart, each on their own side (got " + Math.round(gapAtPicture) + ")");
+        if (!(gapAtPicture >= 95 && gapAtPicture <= 112.5)) bad.push(why + ": the panel should cut in as they are about to meet, still apart (95 to 112 px, got " + Math.round(gapAtPicture) + ")");
+        if (Math.abs(endGap - 80) > 3) bad.push(why + ": under the panel they should finish 80 px apart, each on their own side (got " + Math.round(endGap) + ")");
+        if (early) bad.push(why + ": a strike pose showed before the panel covered it: " + early);
         if (!inside) bad.push(why + ": one of them left the arena");
-        if (coil < 24 || coil > 40) bad.push(why + ": about half a second of the wind-up pose (his Player_Attack_Two 1, her cast 0) expected before the panel, got " + coil + " frames");
-        if (!(coilGap > gapAtPicture + 30)) bad.push(why + ": they should wind up short of each other and lunge in (wind-up gap " + Math.round(coilGap) + ", at the bump " + Math.round(gapAtPicture) + ")");
+        if (coil < 30 || coil > 48) bad.push(why + ": about half a second of the wind-up pose (his Player_Attack_Two 1, her cast 0) expected before the panel, got " + coil + " frames");
+        if (!(coilGap > gapAtPicture + 15)) bad.push(why + ": they should wind up short of each other and lunge in (wind-up gap " + Math.round(coilGap) + ", at the bump " + Math.round(gapAtPicture) + ")");
         if (uncovered) bad.push(why + ": " + uncovered);
         if (struck) bad.push(why + ": under the panel both should hold the strike pose, saw " + struck);
         if (picture.scale !== 1) bad.push(why + ": after the pop the panel should be at its own size");
