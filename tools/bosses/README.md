@@ -55,7 +55,7 @@ Three lives are its phases. It fights close and fast; every strike has a held wi
 | Maul (life 1) | Rises high on its hind legs, slowly, then slams down in front of it | Deflect or roll |
 | Hiss feint (life 2+) | Fur up, a random pause, then the next move | Don't deflect early |
 
-**Decoy** (the player's power; both bosses of this kit): the boss's aim is `k.px()` / `k.dist()` / `k.facePlayer()`, which point at the afterimage while it is fooled. In a new move, use those to AIM, and `k.realX()` / `k.realDist()` for anything that touches the player.
+**Decoy** (the player's power; both bosses of this kit): the boss's aim is `k.px()` / `k.dist()` / `k.facePlayer()`, which point at the afterimage while it is fooled. In a new move, use those to AIM, and `k.realX()` / `k.realDist()` for anything that touches the player. A hitbox (or `k.fool()`, for a strike with none) that reaches the afterimage confuses the boss at once (its `stagger` cuts the move off); `k.shoot` projectiles never do, and a hitbox that should not either (a planted trap, the Bladekeeper's dive) says `passDecoy: true`.
 
 **Bleed.** Claws that hurt you fill a meter (top left, under your bars): a swipe or kick 30, the spinning sweep 35, each flurry claw 15, the maul 50. Deflected claws and body hits (the pounce, the dash, the eruption) add nothing. It drains 4 a second and nothing changes that. At 100 you bleed: 20 flat HP that rally cannot win back (it can kill; Metal coat still saves), and the meter starts over. A grab bleeds at once. A lost life empties it. The numbers are the `Bleed*` variables on the Cat object.
 
