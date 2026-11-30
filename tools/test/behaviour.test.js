@@ -3701,17 +3701,20 @@ module.exports = [
     return bad;
   }],
   ["Mercy (Bladekeeper): she hops back, the two walk up to each other, the fist bump picture comes up with her line, 1.5 s later the screen fades to black and goes straight to the hub; also with a wall behind her", () => {
-    const bad = [], { mercyRun } = require("./bosses.test.js"), LINE = "you son of a wonderful mother, im in";
+    const bad = [], { mercyRun } = require("./bosses.test.js"), LINE = "You son of a wonderful mother, I'm in.";
     for (const [why, hisX, herX] of [["in the open", 600, 690], ["with a wall behind her", 1080, 1150], ["with the other wall behind her", 200, 130]]) {
       const r = mercyRun("Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss", (bv, p, boss) => { bv.get("Lives").setNumber(1); bv.get("IsPostureBroken").setBoolean(true); p.x = hisX; boss.x = herX; });
       try {
         const dir = Math.sign(herX - hisX);
-        let shown = -1, said = -1, gone = -1, picture = null, apart = 0, gapAtPicture = 0, inside = true;
+        let shown = -1, said = -1, gone = -1, picture = null, apart = 0, gapAtPicture = 0, inside = true, coil = 0, coilGap = 0, struck = "";
+        const poses = () => r.player.getAnimationName() + " " + r.player.getAnimationFrame() + " + " + r.boss.getAnimationName() + " " + r.boss.getAnimationFrame();
         for (let i = 0; i < 60 * 20 && gone < 0; i++) {
           r.frame(i < 70);
+          if (shown < 0 && poses() === "Player_Attack_Two 1 + cast 0") { coil++; coilGap = (r.boss.x - r.player.x) * dir; }
+          if (shown >= 0 && gone < 0 && !r.boss.deleted && poses() !== "Player_Attack_One 2 + atk1 3") struck = poses();
           if (shown < 0) { apart = Math.max(apart, (r.boss.x - r.player.x) * dir); if (r.boss.x < 119 || r.boss.x > 1161 || r.player.x < 30 || r.player.x > 1250) inside = false; }
           const found = r.sc.list("Bladekeeper_FistBump")[0];
-          if (found && shown < 0) { shown = i; picture = found; gapAtPicture = (r.boss.x - r.player.x) * dir; }
+          if (found && shown < 0) { shown = i; picture = found; gapAtPicture = (r.boss.x - r.player.x) * dir; if (Math.abs(found.x - 640) > 1 || found.y > 250) bad.push(why + ": the panel belongs across the top of the screen, got " + found.x + ", " + found.y); if (!(found.scale > 1)) bad.push(why + ": the panel should pop in from bigger than its size"); }
           if (said < 0 && r.texts.some(t => t.text === LINE)) said = i;
           if (r.boss.deleted) gone = i;
         }
@@ -3719,6 +3722,10 @@ module.exports = [
         if (apart < 270) bad.push(why + ": they should be about 280 px apart before the walk (got " + Math.round(apart) + ")");
         if (Math.abs(gapAtPicture - 80) > 3) bad.push(why + ": they should meet 80 px apart, each on their own side (got " + Math.round(gapAtPicture) + ")");
         if (!inside) bad.push(why + ": one of them left the arena");
+        if (coil < 24 || coil > 40) bad.push(why + ": about half a second of the wind-up pose (his Player_Attack_Two 1, her cast 0) expected before the panel, got " + coil + " frames");
+        if (!(coilGap > gapAtPicture + 30)) bad.push(why + ": they should wind up short of each other and lunge in (wind-up gap " + Math.round(coilGap) + ", at the bump " + Math.round(gapAtPicture) + ")");
+        if (struck) bad.push(why + ": under the panel both should hold the strike pose, saw " + struck);
+        if (picture.scale !== 1) bad.push(why + ": after the pop the panel should be at its own size");
         if (!(said > shown)) bad.push(why + ": her line should come after the picture");
         const wait = (gone - said) / 60;
         if (wait < 2.6 || wait > 2.85) bad.push(why + ": 1.5 s with the line and a 1.2 s fade expected before the end, got " + wait.toFixed(2) + " s");
