@@ -52,7 +52,7 @@ The same keys in all four boss fights (Num Lock on). Shift with a numpad digit i
 | F3 | Hitboxes (see above) |
 | F5 | Restart the scene |
 
-`*` and `/` on the numpad are free.
+`/` on the numpad is free. `*` is the Leaf Ranger's **illusion** (her own decoys): it starts the one for the phase she is in, from Neutral, idle or between the phases (`tools/ranger/`).
 
 ### Moves, page 1
 
