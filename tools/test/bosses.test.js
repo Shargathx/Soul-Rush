@@ -1036,7 +1036,7 @@ for (const [label, scene, boss, kit] of [["Bladekeeper", "Bladekeeper_Fight", "B
       if (!r.player.vars.get("ControlsLocked").getAsBoolean()) bad.push("the player should be locked during the farewell");
       for (let i = 0; i < 60 * 2; i++) r.frame(false);                          // the camera closes in on the two of them
       const lay = r.sc.getLayer(""); if (lay.zoom < 1.4) bad.push("the camera should zoom in for the farewell (zoom " + lay.zoom.toFixed(2) + ")");
-      const mid = (r.boss.x + r.player.x) / 2; if (Math.abs(lay.cx - mid) > 150) bad.push("the camera should centre between the player and the boss");
+      const hx = 640 * (1 - 1 / 1.55), mid = Math.min(Math.max((r.boss.x + r.player.x) / 2, 640 - hx), 640 + hx); if (Math.abs(lay.cx - mid) > 150) bad.push("the camera should centre between the player and the boss");
       const feet = r.player.y + r.player.h / 2, hy = 360 * (1 - 1 / 1.55), want = Math.min(Math.max(feet - 80, 360 - hy), 360 + hy); if (Math.abs(lay.cy - want) > 40) bad.push("the camera should look at body height above the player's feet, kept inside the screen (" + Math.round(want) + ", it is at " + Math.round(lay.cy) + ")");
       let gone = -1; for (let i = 0; i < 60 * 40 && gone < 0; i++) { r.frame(false); if (r.boss.deleted) gone = i; }
       const z1 = lay.zoom; for (const n of ["", "Background"]) { const ly = r.sc.getLayer(n); ly.cx = 640; ly.cy = 408; }   // the arena lift script resets the camera every frame
@@ -1403,3 +1403,4 @@ tests.push(["Leaf Ranger's illusion, second: in phase 2 at half HP from Neutral 
 }]);
 
 module.exports = tests;
+module.exports.mercyRun = mercyRun;          // behaviour.test.js runs a boss's farewell with it (not a test: run.js only walks the array)

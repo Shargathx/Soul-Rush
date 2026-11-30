@@ -3700,4 +3700,113 @@ module.exports = [
     if (t.x !== 600 || Math.abs(t.w - 100) > 0.001) bad.push("the trail should run from the body's x at the start (600) to its x now (700), got x " + t.x + ", width " + t.w);
     return bad;
   }],
+  ["Mercy (Bladekeeper): she hops back, the two walk up to each other, the fist bump picture comes up with her line, 1.5 s later the screen fades to black and goes straight to the hub; also with a wall behind her", () => {
+    const bad = [], { mercyRun } = require("./bosses.test.js"), LINE = "You son of a wonderful mother, I'm in.";
+    for (const [why, hisX, herX] of [["in the open", 600, 690], ["with a wall behind her", 1080, 1150], ["with the other wall behind her", 200, 130]]) {
+      const r = mercyRun("Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss", (bv, p, boss) => { bv.get("Lives").setNumber(1); bv.get("IsPostureBroken").setBoolean(true); p.x = hisX; boss.x = herX; });
+      try {
+        const dir = Math.sign(herX - hisX);
+        let shown = -1, said = -1, gone = -1, picture = null, apart = 0, gapAtPicture = 0, inside = true, coil = 0, coilGap = 0, struck = "", early = "", endGap = 0;
+        let uncovered = "";
+        const poses = () => r.player.getAnimationName() + " " + r.player.getAnimationFrame() + " + " + r.boss.getAnimationName() + " " + r.boss.getAnimationFrame();
+        for (let i = 0; i < 60 * 20 && gone < 0; i++) {
+          r.frame(i < 70);
+          if (!r.sc.list("Bladekeeper_FistBump")[0] && poses() === "Player_Attack_Two 1 + cast 0") { coil++; coilGap = Math.max(coilGap, (r.boss.x - r.player.x) * dir); }
+          if (!r.sc.list("Bladekeeper_FistBump")[0] && /Player_Attack_One|atk1/.test(poses())) early = poses();
+          if (shown >= 0 && gone < 0 && !r.boss.deleted && poses() !== "Player_Attack_One 2 + atk1 3") struck = poses();
+          if (shown < 0) { apart = Math.max(apart, (r.boss.x - r.player.x) * dir); if (r.boss.x < 119 || r.boss.x > 1161 || r.player.x < 30 || r.player.x > 1250) inside = false; }
+          const found = r.sc.list("Bladekeeper_FistBump")[0];
+          if (found && shown < 0) { shown = i; picture = found; gapAtPicture = (r.boss.x - r.player.x) * dir; if (!(found.scale > 1)) bad.push(why + ": the panel should pop in from bigger than its size"); }
+          if (said < 0 && r.texts.some(t => t.text === LINE)) said = i;
+          if (shown >= 0 && i > shown + 10 && gone < 0 && !r.boss.deleted && !uncovered) {
+            // On screen, through the mercy camera: the strike poses reach from 1 px behind his centre to 138 px ahead, 77 px up from the floor
+            // (hers lies inside that). The panel's picture covers 360 px either side of its middle and 140 above and below.
+            const cam = r.sc.__mercyView, floor = 657, sx = x => 640 + (x - cam.x) * cam.zoom, sy = y => 360 + (y - cam.y) * cam.zoom;
+            if (!cam) uncovered = "the mercy camera does not say where it looks (scene.__mercyView)";
+            else {
+              const xs = [sx(r.player.x - dir * 20), sx(r.player.x + dir * 138), sx(r.boss.x + dir * 29), sx(r.boss.x - dir * 53)], top = sy(floor - 77), bottom = sy(floor);
+              if (Math.min(...xs) < picture.x - 360 || Math.max(...xs) > picture.x + 360 || top < picture.y - 140 || bottom > picture.y + 140) uncovered = "they stick out of the panel: x " + Math.round(Math.min(...xs)) + " to " + Math.round(Math.max(...xs)) + ", y " + Math.round(top) + " to " + Math.round(bottom) + ", panel middle " + Math.round(picture.x) + ", " + Math.round(picture.y);
+            }
+          }
+          if (shown >= 0 && !r.boss.deleted) endGap = (r.boss.x - r.player.x) * dir;
+          if (r.boss.deleted) gone = i;
+        }
+        if (shown < 0 || said < 0 || gone < 0) { bad.push(why + ": picture, line and end expected, got frames " + [shown, said, gone].join(", ")); continue; }
+        if (apart < 270) bad.push(why + ": they should be about 280 px apart before the walk (got " + Math.round(apart) + ")");
+        if (!(gapAtPicture >= 95 && gapAtPicture <= 112.5)) bad.push(why + ": the panel should cut in as they are about to meet, still apart (95 to 112 px, got " + Math.round(gapAtPicture) + ")");
+        if (Math.abs(endGap - 80) > 3) bad.push(why + ": under the panel they should finish 80 px apart, each on their own side (got " + Math.round(endGap) + ")");
+        if (early) bad.push(why + ": a strike pose showed before the panel covered it: " + early);
+        if (!inside) bad.push(why + ": one of them left the arena");
+        if (coil < 30 || coil > 48) bad.push(why + ": about half a second of the wind-up pose (his Player_Attack_Two 1, her cast 0) expected before the panel, got " + coil + " frames");
+        if (!(coilGap > gapAtPicture + 15)) bad.push(why + ": they should wind up short of each other and lunge in (wind-up gap " + Math.round(coilGap) + ", at the bump " + Math.round(gapAtPicture) + ")");
+        if (uncovered) bad.push(why + ": " + uncovered);
+        if (struck) bad.push(why + ": under the panel both should hold the strike pose, saw " + struck);
+        if (picture.scale !== 1) bad.push(why + ": after the pop the panel should be at its own size");
+        if (!(said > shown)) bad.push(why + ": her line should come after the picture");
+        const wait = (gone - said) / 60;
+        if (wait < 2.6 || wait > 2.85) bad.push(why + ": 1.5 s with the line and a 1.2 s fade expected before the end, got " + wait.toFixed(2) + " s");
+        if (!r.sc.__blackedOut) bad.push(why + ": the screen is black at the end, so the hub must load without a second fade");
+        if (picture.deleted || !r.sc.list("Bladekeeper_FistBump").length) bad.push(why + ": the picture must stay up under the black");
+      } finally { r.restore(); }
+    }
+    return bad;
+  }],
+  ["Fire Knight debug idle (Numpad 0): while on he starts no move of his own, a move key does that one move and he goes back to idle (also the phase 2 backstep, which otherwise dashes straight back in, and the Overheat); off again he fights", () => {
+    const bad = [], fsx = require("fs"), file = f => JSON.parse(fsx.readFileSync(require("path").join(__dirname, "../..", f), "utf8"));
+    const sheet = file("externalEvents/fire_knight_boss.json"), scene = file("layouts/fire_knight_fight.json");
+    // The sheet's own state events, run by a small stand-in: variables, keys and number comparisons are real, every cooldown has run out,
+    // and animations count as finished (and their frames as reached) when the test says so.
+    const run = (vars, pressed, dist, over) => {
+      const val = x => { const t = String(x).split("abs(Player.CenterX() - Fire_Knight.CenterX())").join(String(dist)).replace(/Fire_Knight\.Variable\((\w+)\)/g, (m, n) => String(vars[n] || 0)); try { return Function("return (" + t + ")")(); } catch (e) { return NaN; } };
+      const cmp = (a, op, b) => op === "=" ? a === b : op === ">=" ? a >= b : op === "<=" ? a <= b : op === ">" ? a > b : op === "<" ? a < b : a !== b;
+      const holds = c => {
+        const t = c.type.value, p = c.parameters; let r = false;
+        if (t === "BuiltinCommonInstructions::Or") r = c.subInstructions.some(holds);
+        else if (t === "KeyFromTextJustPressed") r = pressed === p[1].replace(/"/g, "");
+        else if (t === "StringObjectVariable" && p[0] === "Fire_Knight") r = cmp(vars[p[1]], p[2], p[3].replace(/"/g, ""));
+        else if (t === "NumberObjectVariable" && p[0] === "Fire_Knight") r = cmp(vars[p[1]] || 0, p[2], val(p[3]));
+        else if (t === "BooleanObjectVariable" && p[0] === "Fire_Knight") r = !!vars[p[1]] === (p[2] === "True");
+        else if (t === "BuiltinCommonInstructions::CompareNumbers") r = cmp(val(p[0]), p[1], val(p[2]));
+        else if (t === "CompareObjectTimer") r = true;
+        else if (t.endsWith("HasAnimationEnded") || t === "Sprite") r = !!over;
+        return c.type.inverted ? !r : r;
+      };
+      const walk = list => { for (const e of list) {
+        if (e.type !== "BuiltinCommonInstructions::Standard" || !(e.conditions || []).every(holds)) continue;
+        for (const a of e.actions || []) {
+          const p = a.parameters;
+          if (p[0] !== "Fire_Knight") continue;
+          const pick = /^SubStr\(Fire_Knight\.VariableString\((\w+)\), Fire_Knight\.Variable\((\w+)\), 1\)$/.exec(p[3]);   // the next move of his rotation
+          if (a.type.value === "SetStringObjectVariable") vars[p[1]] = p[3].startsWith('"') ? p[3].replace(/"/g, "") : pick ? String(vars[pick[1]]).charAt(vars[pick[2]] || 0) : "";
+          else if (a.type.value === "SetNumberObjectVariable") { const v = val(p[3]); if (!Number.isNaN(v)) vars[p[1]] = p[2] === "+" ? (vars[p[1]] || 0) + v : p[2] === "-" ? (vars[p[1]] || 0) - v : v; }
+          else if (a.type.value === "SetBooleanObjectVariable") vars[p[1]] = p[2] === "True";
+        }
+        if (e.events) walk(e.events);
+      } };
+      walk(sheet.events);
+    };
+    const fresh = () => { const v = {}; for (const x of scene.objects.find(o => o.name === "Fire_Knight").variables) v[x.name] = x.value; return Object.assign(v, { AIState: "Neutral", Lives: 2, Phase: 1 }); };
+    if (fresh().DebugIdle !== 0) bad.push("the Fire Knight needs a DebugIdle variable that starts at 0");
+    const frames = (v, n, dist, over) => { const seen = new Set(); for (let i = 0; i < n; i++) { run(v, null, dist, over); seen.add(v.AIState); } return [...seen]; };
+    // Control: without debug idle he does start a move up close.
+    let v = fresh(); const control = []; for (let i = 0; i < 4; i++) { run(v, null, 150, false); control.push(v.AIState); }
+    if (control.every(x => x === "Neutral")) bad.push("without debug idle he should attack up close (the stand-in found no move)");
+    // On: nothing of his own, near, crowded, far, or with full Heat.
+    v = fresh(); run(v, "Numpad0", 150, false); frames(v, 4, 150, true);   // a move he began that same frame finishes first
+    for (const [dist, heat] of [[150, 0], [60, 0], [700, 0], [150, 100]]) { v.Heat = heat; const seen = frames(v, 20, dist, false); if (seen.join() !== "DebugIdle") bad.push("debug idle at " + dist + " px, Heat " + heat + ": he left it (" + seen.join(", ") + ")"); }
+    v.Heat = 0;
+    // One key, one move, back to idle.
+    for (const [key, state, phase] of [["Numpad1", "Slash", 1], ["Numpad2", "Combo", 1], ["Numpad3", "Combo", 2], ["Numpad4", "Flame", 1], ["Numpad5", "Dash", 2], ["NumpadAdd", "Backstep", 1], ["NumpadAdd", "Backstep", 2], ["Numpad6", "Overheat", 1]]) {
+      v.Phase = phase; v.AIState = "DebugIdle"; v.Heat = 0; run(v, key, 150, false);
+      if (v.AIState !== state) { bad.push(key + " in debug idle should start " + state + " (phase " + phase + "), got " + v.AIState); continue; }
+      const seen = frames(v, 12, 150, true);
+      if (state === "Overheat") { v.StateT = 99; seen.push(...frames(v, 3, 150, true)); }
+      const extra = seen.filter(x => x !== state && x !== "DebugIdle" && x !== "Neutral" && !(state === "Overheat" && x === "Vent"));
+      if (v.AIState !== "DebugIdle" || extra.length) bad.push("after " + state + " (phase " + phase + ") he should be back in debug idle with no other move, got " + v.AIState + (extra.length ? " after " + extra.join(", ") : ""));
+    }
+    // Off: he fights again.
+    v.AIState = "DebugIdle"; run(v, "Numpad0", 150, false); const after = frames(v, 4, 150, false);
+    if (v.DebugIdle !== 0 || v.AIState === "DebugIdle") bad.push("a second Numpad 0 should switch debug idle off (states: " + after.join(", ") + ")");
+    return bad;
+  }],
 ];

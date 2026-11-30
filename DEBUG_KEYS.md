@@ -40,7 +40,7 @@ The `Debug_UI` text object (top left in most scenes; the Samurai's event fills i
 
 ## The bosses: one numpad layout
 
-The same keys in all four boss fights (Num Lock on). Shift with a numpad digit is not used: Windows turns it into an arrow or Home key.
+The same keys in all the boss fights (Num Lock on). Shift with a numpad digit is not used: Windows turns it into an arrow or Home key.
 
 | Key | What it does |
 | --- | --- |
@@ -70,7 +70,7 @@ The same keys in all four boss fights (Num Lock on). Shift with a numpad digit i
 
 The Cat and the Bladekeeper have one page only.
 
-**Fire Knight** (one page, `Fire_Knight_Boss`): Numpad 1 Slash, 2 Combo (three hits), 3 Eruption (the combo, then the explosion in front of him), 4 Flame Wave, 5 Dash Strike, 6 fill his Heat to 100 (he Overheats next); Numpad + the backstep (his dodge); Numpad - takes a life as for every boss (his 0 HP kneel, then the Rekindle into phase 2). Each works from Intro, Neutral or a flinch and cancels what he is doing. He has no idle key yet (Numpad 0 does nothing in his fight).
+**Fire Knight** (one page, `Fire_Knight_Boss`): Numpad 1 Slash, 2 Combo (three hits), 3 Eruption (the combo, then the explosion in front of him), 4 Flame Wave, 5 Dash Strike, 6 fill his Heat to 100 (he Overheats next); Numpad + the backstep (his dodge); Numpad - takes a life as for every boss (his 0 HP kneel, then the Rekindle into phase 2). Each works from Intro, Neutral or a flinch and cancels what he is doing. Numpad 0 is debug idle, as for the other bosses: he starts nothing of his own, and a move key does that one move (6 Overheats at once; the backstep does not chain into the phase 2 dash), then he idles again.
 
 ### Moves, page 2 (Numpad Enter first)
 
