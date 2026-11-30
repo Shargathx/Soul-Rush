@@ -3707,6 +3707,7 @@ module.exports = [
       try {
         const dir = Math.sign(herX - hisX);
         let shown = -1, said = -1, gone = -1, picture = null, apart = 0, gapAtPicture = 0, inside = true, coil = 0, coilGap = 0, struck = "";
+        let uncovered = "";
         const poses = () => r.player.getAnimationName() + " " + r.player.getAnimationFrame() + " + " + r.boss.getAnimationName() + " " + r.boss.getAnimationFrame();
         for (let i = 0; i < 60 * 20 && gone < 0; i++) {
           r.frame(i < 70);
@@ -3714,8 +3715,18 @@ module.exports = [
           if (shown >= 0 && gone < 0 && !r.boss.deleted && poses() !== "Player_Attack_One 2 + atk1 3") struck = poses();
           if (shown < 0) { apart = Math.max(apart, (r.boss.x - r.player.x) * dir); if (r.boss.x < 119 || r.boss.x > 1161 || r.player.x < 30 || r.player.x > 1250) inside = false; }
           const found = r.sc.list("Bladekeeper_FistBump")[0];
-          if (found && shown < 0) { shown = i; picture = found; gapAtPicture = (r.boss.x - r.player.x) * dir; if (Math.abs(found.x - 640) > 1 || found.y > 250) bad.push(why + ": the panel belongs across the top of the screen, got " + found.x + ", " + found.y); if (!(found.scale > 1)) bad.push(why + ": the panel should pop in from bigger than its size"); }
+          if (found && shown < 0) { shown = i; picture = found; gapAtPicture = (r.boss.x - r.player.x) * dir; if (!(found.scale > 1)) bad.push(why + ": the panel should pop in from bigger than its size"); }
           if (said < 0 && r.texts.some(t => t.text === LINE)) said = i;
+          if (shown >= 0 && i > shown + 10 && gone < 0 && !r.boss.deleted && !uncovered) {
+            // On screen, through the mercy camera: the strike poses reach from 1 px behind his centre to 138 px ahead, 77 px up from the floor
+            // (hers lies inside that). The panel's picture covers 360 px either side of its middle and 140 above and below.
+            const cam = r.sc.__mercyView, floor = 657, sx = x => 640 + (x - cam.x) * cam.zoom, sy = y => 360 + (y - cam.y) * cam.zoom;
+            if (!cam) uncovered = "the mercy camera does not say where it looks (scene.__mercyView)";
+            else {
+              const xs = [sx(r.player.x - dir * 20), sx(r.player.x + dir * 138), sx(r.boss.x + dir * 29), sx(r.boss.x - dir * 53)], top = sy(floor - 77), bottom = sy(floor);
+              if (Math.min(...xs) < picture.x - 360 || Math.max(...xs) > picture.x + 360 || top < picture.y - 140 || bottom > picture.y + 140) uncovered = "they stick out of the panel: x " + Math.round(Math.min(...xs)) + " to " + Math.round(Math.max(...xs)) + ", y " + Math.round(top) + " to " + Math.round(bottom) + ", panel middle " + Math.round(picture.x) + ", " + Math.round(picture.y);
+            }
+          }
           if (r.boss.deleted) gone = i;
         }
         if (shown < 0 || said < 0 || gone < 0) { bad.push(why + ": picture, line and end expected, got frames " + [shown, said, gone].join(", ")); continue; }
@@ -3724,6 +3735,7 @@ module.exports = [
         if (!inside) bad.push(why + ": one of them left the arena");
         if (coil < 24 || coil > 40) bad.push(why + ": about half a second of the wind-up pose (his Player_Attack_Two 1, her cast 0) expected before the panel, got " + coil + " frames");
         if (!(coilGap > gapAtPicture + 30)) bad.push(why + ": they should wind up short of each other and lunge in (wind-up gap " + Math.round(coilGap) + ", at the bump " + Math.round(gapAtPicture) + ")");
+        if (uncovered) bad.push(why + ": " + uncovered);
         if (struck) bad.push(why + ": under the panel both should hold the strike pose, saw " + struck);
         if (picture.scale !== 1) bad.push(why + ": after the pop the panel should be at its own size");
         if (!(said > shown)) bad.push(why + ": her line should come after the picture");
