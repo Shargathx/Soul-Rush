@@ -8,7 +8,7 @@
 // which is saved with the rest of the progress); the number of those flags is the hidden mercy counter.
 //   - Samurai: he kneels, stands, bows, and vanishes into petals (his Hidden_Ending frames).
 //   - Gunslinger: a text exchange in binary: "friend?", "...", "friend!".
-//   - Bladekeeper: a duel salute; the generated boss kit plays her side (tools/bosses/bladekeeper.js, spared()).
+//   - Bladekeeper: the two walk up and bump fists; the generated boss kit plays her side (tools/bosses/bladekeeper.js, spared()).
 //   - Cat: the knight kneels and pets it, the same scene as its pet ending (tools/bosses/cat.js, spared()).
 //   - Fire Knight: he rises from his kneel, salutes with his sword raised, the player nods, and a card shows their forearms clasped.
 // It runs after all the events each frame (a post-events callback), so what it sets on the boss wins over the boss's own sheet.
@@ -46,6 +46,7 @@ if (!gdjs.__soulRushMercy) {
     const hx = c.vw / 2 * (1 - 1 / ZOOM), hy = c.vh / 2 * (1 - 1 / ZOOM);          // how far the centre may move from the start without showing past the screen
     const tx = clamp(aimX, c.x0 - hx, c.x0 + hx), ty = clamp(aimBottom - CAM_LIFT, c.y0 - hy, c.y0 + hy);
     const z = c.z0 + (ZOOM - c.z0) * e, cx = c.x0 + (tx - c.x0) * e, cy = c.y0 + (ty - c.y0) * e;
+    scene.__mercyView = { x: cx, y: cy, zoom: z };                                 // for a farewell that puts something over the two of them
     // The ground and the sky are on the Background layer: every layer but the UI gets the same camera, or the characters would float off the floor.
     const names = []; try { scene.getAllLayerNames(names); } catch (err) { /* older runtime */ }
     if (!names.length) names.push("", "Background");

@@ -85,6 +85,8 @@ const FK_VARS = [
   // State machine
   ['AIState', 'Intro'], ['Code', ''], ['Kind', ''], ['Step', 0], ['StateT', 0], ['Facing', -1], ['MoveDir', 0],
   ['FromX', 0], ['TargetX', 0], ['Phase', 1], ['RotIdx', 0], ['CrowdT', 0],
+  // Debug idle (Numpad 0): 1 while it is on
+  ['DebugIdle', 0],
   // Rotation and pacing. Codes: S slash, C combo, E eruption (combo + explosion), F flame wave.
   ['RotP1', 'SCSEF'], ['RotP2', 'CESFEC'], ['ActionDelayP1', 0.8], ['ActionDelayP2', 0.5],
   // Movement and ranges
@@ -313,6 +315,13 @@ const events = [
   cm('Intro: after a moment, start fighting.'),
   ev([st('Intro'), num('StateT', '>=', 1.2)], [...go('Neutral', 'FK_idle'), resetT('ActionTimer')]),
 
+  // Debug idle (Numpad 0, see the debug keys at the end). It stands BEFORE the Neutral events: every move ends in Neutral, and this takes him out of it
+  // before any of them can start the next one. None of the attack, guard, crowd or Overheat events act in DebugIdle.
+  cm('Debug idle (Numpad 0) is on: instead of standing in Neutral, where he picks his next move, he stands in DebugIdle. He can still be hit, flinched and posture-broken. Remove before release.'),
+  ev([st('Neutral'), num('DebugIdle', '=', 1)], [...go('DebugIdle', 'FK_idle')]),
+  cm('Debug idle: face the player.'),
+  ev([st('DebugIdle')], [], facePlayer()),
+
   cm('Neutral: face the player.'),
   ev([st('Neutral')], [], facePlayer()),
 
@@ -455,7 +464,8 @@ const events = [
     cm('Roll over. Phase 1: back to Neutral. Phase 2: dash straight back in, an in-and-out attack.'),
     ev([ended()], [], [
       ev([num('Phase', '=', 1)], [...go('Neutral', 'FK_idle'), resetT('ActionTimer')]),
-      ev([num('Phase', '=', 2)], [...START.D()]),
+      ev([num('Phase', '=', 2), num('DebugIdle', '=', 0)], [...START.D()]),
+      ev([num('Phase', '=', 2), num('DebugIdle', '=', 1)], [...go('Neutral', 'FK_idle'), resetT('ActionTimer')]),
       ...facePlayer(),
     ]),
   ]),
@@ -482,7 +492,7 @@ const events = [
 // Debug keys (numpad), behind Combat_Shared's DEBUG_KEYS switch, on the bosses' shared layout (tools/debugkeys/build.js):
 // Numpad 1-9 his moves, Numpad + his dodge (the backstep). Numpad - (take a life) is Combat_Shared's, for every boss.
 // Each one starts a move right away.
-const idleStates = () => OR(st('Intro'), st('Neutral'), st('Stagger'));
+const idleStates = () => OR(st('Intro'), st('Neutral'), st('Stagger'), st('DebugIdle'));
 for (const [k, c] of [['Numpad1', 'S'], ['Numpad2', 'C'], ['Numpad3', 'E'], ['Numpad4', 'F'], ['Numpad5', 'D']]) {
   events.push(
     cm(`Debug, ${k}: the ${NAMES[c]}. Remove before release.`),
@@ -498,6 +508,12 @@ events.push(
   ]),
   cm('Debug, Numpad6: fill his Heat, so he Overheats next. Remove before release.'),
   ev([key('Numpad6')], [setN('Heat', '=', 100)]),
+  cm('Debug, Numpad6 in debug idle: he Overheats at once (his own Overheat event only acts in Neutral). Remove before release.'),
+  ev([key('Numpad6'), st('DebugIdle')], [...go('Overheat', 'FK_sp_atk'), sound('assets/Sfx/swing_2_lower.mp3', 90)]),
+  cm('Debug, Numpad0: debug idle on or off. A move in progress finishes first. Remove before release.'),
+  ev([key('Numpad0')], [setN('DebugIdle', '=', `1 - ${V('DebugIdle')}`)]),
+  cm('Debug idle switched off while he stands in it: back to Neutral. Remove before release.'),
+  ev([st('DebugIdle'), num('DebugIdle', '=', 0)], [...go('Neutral', 'FK_idle'), resetT('ActionTimer'), resetT('DashTimer')]),
   cm('Debug text: his state, phase, Heat and HP.'),
   ev([], [I('TextContainerCapability::TextContainerBehavior::SetValue', 'Debug_UI', 'Text', '=',
     `"FK: " + ${O}.VariableString(AIState) + "  Phase " + ToString(${V('Phase')}) + "  Heat " + ToString(round(${V('Heat')})) + "  HP " + ToString(round(${V('Health')})) + "  Lives " + ToString(${V('Lives')})`)]),
