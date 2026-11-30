@@ -67,7 +67,7 @@
       "keepRatio": true,
       "layer": "Background",
       "name": "Ground_Stuff",
-      "persistentUuid": "2ddd563d-352a-4edd-a7cc-234388355a6b",
+      "persistentUuid": "e6e2beda-74aa-4b23-a03f-5a9d22016f7e",
       "width": 1344,
       "x": -64,
       "y": 657,
@@ -89,7 +89,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Player",
-      "persistentUuid": "c33855df-f55a-4b76-9a84-f80716cfecac",
+      "persistentUuid": "b770433a-3652-4c89-9fc3-93ec6481f41d",
       "width": 264,
       "x": 100,
       "y": 456,
@@ -106,7 +106,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Invisible_Wall",
-      "persistentUuid": "7a16563d-c323-42df-8cea-ccde075d491c",
+      "persistentUuid": "f21f123a-ab4d-4dcd-bff1-0861a90f3c40",
       "width": 64,
       "x": -64,
       "y": -64,
@@ -123,7 +123,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Invisible_Wall",
-      "persistentUuid": "3f9155ec-05df-4e10-a267-8d619962b468",
+      "persistentUuid": "79436d3c-6a21-403d-824f-3ba72bc5e7d8",
       "width": 1344,
       "x": 0,
       "y": -67,
@@ -140,7 +140,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Invisible_Wall",
-      "persistentUuid": "5bf758e4-2664-401a-9e09-42ec960b0661",
+      "persistentUuid": "ddd2d47b-d58d-4355-bd46-d38d29e02624",
       "width": 64,
       "x": 1280,
       "y": -32,
@@ -157,7 +157,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Invisible_Wall",
-      "persistentUuid": "84ada415-45d2-4231-9b4f-2f59e598b1a0",
+      "persistentUuid": "a40ad604-7b0c-4e3e-a3cd-600997280e26",
       "width": 1376,
       "x": -64,
       "y": 665,
@@ -174,7 +174,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Player_Hitbox",
-      "persistentUuid": "cf5f4ede-d671-4233-ac42-029a0663a8c9",
+      "persistentUuid": "146c15c6-c0a6-4600-ad0e-900c5fcdd88f",
       "width": 264,
       "x": 390,
       "y": 436,
@@ -190,7 +190,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Debug_UI",
-      "persistentUuid": "e7377da8-49a5-4de5-96e7-b63a2a280235",
+      "persistentUuid": "0abb3d37-6d3a-41bc-97d0-4d26f7cf6337",
       "width": 0,
       "x": 20,
       "y": 140,
@@ -206,7 +206,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Player_HP_Bar",
-      "persistentUuid": "2d789097-ffed-4977-a5f9-6634fd0f8682",
+      "persistentUuid": "919cdf2c-fe55-4e79-9230-f2eaf738e5eb",
       "width": 320,
       "x": 20,
       "y": 16,
@@ -222,7 +222,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Player_Stamina_Bar",
-      "persistentUuid": "4d77708a-5512-4761-8866-ff90b8935969",
+      "persistentUuid": "3ee74a13-8bcc-4ca8-b732-c4840409d81c",
       "width": 240,
       "x": 20,
       "y": 55,
@@ -238,7 +238,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Player_Posture_Bar",
-      "persistentUuid": "346f979d-e6c7-417f-a3ba-97ec7af95053",
+      "persistentUuid": "9f351496-f1a7-476a-bf0f-c297d264b471",
       "width": 240,
       "x": 20,
       "y": 94,
@@ -254,7 +254,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Enemy_HP_Bar",
-      "persistentUuid": "b12222f0-e1bb-43af-9f76-99681e070b15",
+      "persistentUuid": "190da20d-ff42-4903-93e9-31bb95555f0f",
       "width": 560,
       "x": 360,
       "y": 682,
@@ -270,7 +270,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Enemy_Posture_Bar",
-      "persistentUuid": "3344fc41-2a2a-46c3-8d2e-c2737a60ec81",
+      "persistentUuid": "26b538e9-7094-490d-8b4c-7ae3122fd3c0",
       "width": 380,
       "x": 450,
       "y": 663,
@@ -286,7 +286,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Player_Rally_Bar",
-      "persistentUuid": "7bdc6f9c-398b-4a50-8f20-25c79a107e3b",
+      "persistentUuid": "ae0e71bb-8ddc-4748-818c-b29ed8449778",
       "width": 320,
       "x": 20,
       "y": 16,
@@ -302,7 +302,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Deathblow_Prompt",
-      "persistentUuid": "83ecf075-01aa-4567-873d-688f980f04e2",
+      "persistentUuid": "5db6d22c-0ba9-4ad4-bc02-02e5f8895cb6",
       "width": 38,
       "x": 704,
       "y": 360,
@@ -319,7 +319,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Cursed_HP_Bar",
-      "persistentUuid": "7f07e578-a55c-4750-acf3-37afa5233653",
+      "persistentUuid": "df0b020f-0529-4c2a-8c75-df541b0b556d",
       "width": 8,
       "x": 557,
       "y": 232,
@@ -336,7 +336,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Curse_Icon",
-      "persistentUuid": "b94a5795-ddb3-414d-8802-f37f221af5d1",
+      "persistentUuid": "9f9dd5d3-5bc8-45b0-948c-fdce01eab42a",
       "width": 31,
       "x": 268,
       "y": 57,
@@ -353,7 +353,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Enemy_HP_Slim_Back",
-      "persistentUuid": "1f5d0fdf-0226-4aac-924a-7259bd6d99e5",
+      "persistentUuid": "9c0d75b4-bf35-460f-9ae7-f86c66da0a6c",
       "width": 110,
       "x": -200,
       "y": -200,
@@ -370,7 +370,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Enemy_HP_Slim_Fill",
-      "persistentUuid": "d0a49ade-e9d5-44a3-bf1d-e8ef33c333d6",
+      "persistentUuid": "3051c16c-47cc-4e09-ab75-8f76d27033d1",
       "width": 108,
       "x": -200,
       "y": -200,
@@ -387,7 +387,7 @@
       "keepRatio": true,
       "layer": "UI",
       "name": "Enemy_HP_Text",
-      "persistentUuid": "bb421629-eaaa-4112-b159-21d595c7a81a",
+      "persistentUuid": "63c6cf92-2cbc-4e12-9f45-91844013fad7",
       "width": 0,
       "x": 640,
       "y": 612,
@@ -403,7 +403,7 @@
       "height": 720,
       "layer": "Background",
       "name": "Ruins_Sky",
-      "persistentUuid": "bd77e105-6887-42af-82af-d64e330cb64c",
+      "persistentUuid": "0e174101-3b06-46d1-b85e-bd29f101702e",
       "width": 1280,
       "x": 0,
       "y": 0,
@@ -419,7 +419,7 @@
       "height": 128,
       "layer": "Background",
       "name": "Ruins_Moon",
-      "persistentUuid": "bffa829f-0537-472a-8b1e-00c50365509a",
+      "persistentUuid": "1a2b1161-b92c-4f3f-bcff-894f98ac98a6",
       "width": 128,
       "x": 960,
       "y": 70,
@@ -435,7 +435,7 @@
       "height": 40,
       "layer": "Background",
       "name": "Ruins_Cloud_A",
-      "persistentUuid": "fde0bbff-ee47-4ff0-8a73-22e84d7f1226",
+      "persistentUuid": "2415b117-e457-4c5f-b70c-5de64be8a8f1",
       "width": 56,
       "x": 140,
       "y": 110,
@@ -451,7 +451,7 @@
       "height": 40,
       "layer": "Background",
       "name": "Ruins_Cloud_A",
-      "persistentUuid": "1470d734-91cf-4e69-b942-53151dd9bdb3",
+      "persistentUuid": "66185179-eefb-490b-8583-8969e77aaa4a",
       "width": 56,
       "x": 700,
       "y": 210,
@@ -467,7 +467,7 @@
       "height": 40,
       "layer": "Background",
       "name": "Ruins_Cloud_A",
-      "persistentUuid": "0ce6221f-3cec-4b89-8ea5-28c1693d33f1",
+      "persistentUuid": "de01e92f-a374-46e7-aae0-604e57fe41eb",
       "width": 56,
       "x": 1100,
       "y": 40,
@@ -483,7 +483,7 @@
       "height": 36,
       "layer": "Background",
       "name": "Ruins_Cloud_B",
-      "persistentUuid": "0565e1bc-7151-4708-a0e4-11199f3474c9",
+      "persistentUuid": "b7abb879-a36d-4400-bf99-918c0f1e382f",
       "width": 84,
       "x": 420,
       "y": 150,
@@ -499,7 +499,7 @@
       "height": 36,
       "layer": "Background",
       "name": "Ruins_Cloud_B",
-      "persistentUuid": "d7213426-0986-4ae2-a1c2-2bd60ef065ea",
+      "persistentUuid": "82902aca-e313-4bfd-8df7-f244813ab702",
       "width": 84,
       "x": 880,
       "y": 250,
@@ -515,7 +515,7 @@
       "height": 140,
       "layer": "Background",
       "name": "Ruins_Mountains",
-      "persistentUuid": "56038017-01bb-4102-b0eb-5242fb64e95a",
+      "persistentUuid": "b45846ce-4ba9-41b6-af4a-62206439c142",
       "width": 508,
       "x": -60,
       "y": 440,
@@ -531,7 +531,7 @@
       "height": 140,
       "layer": "Background",
       "name": "Ruins_Mountains",
-      "persistentUuid": "3fb5a4d5-a723-44fc-9db7-8f9d7b9dd36e",
+      "persistentUuid": "3bc7c469-2e9c-49c5-b1b8-816a64c1e175",
       "width": 508,
       "x": 400,
       "y": 452,
@@ -547,7 +547,7 @@
       "height": 140,
       "layer": "Background",
       "name": "Ruins_Mountains",
-      "persistentUuid": "53d50552-6e19-4ffe-96af-4f988b5afd42",
+      "persistentUuid": "b760da74-c623-486e-81ec-c766ecb636e9",
       "width": 508,
       "x": 860,
       "y": 436,
@@ -563,7 +563,7 @@
       "height": 64,
       "layer": "Background",
       "name": "Ruins_Hills",
-      "persistentUuid": "c2d9a037-23e7-4d3f-b6c3-b1acc6a25104",
+      "persistentUuid": "2db4bd53-b779-435a-83d6-cdf80703d64a",
       "width": 768,
       "x": -120,
       "y": 580,
@@ -579,7 +579,7 @@
       "height": 64,
       "layer": "Background",
       "name": "Ruins_Hills",
-      "persistentUuid": "2420b05a-b261-495f-be0f-95eaa14fed4f",
+      "persistentUuid": "92d7cb8d-455a-4b7d-b00d-52a58ad3c10f",
       "width": 768,
       "x": 640,
       "y": 586,
@@ -595,7 +595,7 @@
       "height": 96,
       "layer": "Background",
       "name": "Ruins_Fog_Back",
-      "persistentUuid": "939e3d3e-d8ba-4dd0-89e6-683b0bd4eb7e",
+      "persistentUuid": "53d92b65-c16e-430b-8c92-785694b57ebb",
       "width": 1536,
       "x": -200,
       "y": 540,
@@ -611,7 +611,7 @@
       "height": 96,
       "layer": "Background",
       "name": "Ruins_Fog_Back",
-      "persistentUuid": "abad955a-0e42-4031-82e5-a887d1e281e3",
+      "persistentUuid": "f9c2dcf4-3cbc-45fa-81ae-2c9a9a77f396",
       "width": 1536,
       "x": 500,
       "y": 560,
@@ -627,7 +627,7 @@
       "height": 288,
       "layer": "Background",
       "name": "Ruins_Pillar_Far",
-      "persistentUuid": "9bb6f8ec-abc7-441b-87af-91b87207ea96",
+      "persistentUuid": "d3daaaef-8642-425e-a465-fdac43987c54",
       "width": 144,
       "x": 330,
       "y": 369,
@@ -643,7 +643,7 @@
       "height": 288,
       "layer": "Background",
       "name": "Ruins_Pillar_Far",
-      "persistentUuid": "91bfbe0f-f96f-4cc3-b305-96f8847133a9",
+      "persistentUuid": "622a9cac-1cad-437d-90ef-4df990e7713d",
       "width": 144,
       "x": 1010,
       "y": 381,
@@ -659,7 +659,7 @@
       "height": 144,
       "layer": "Background",
       "name": "Ruins_Arch_Far",
-      "persistentUuid": "d06758be-e518-41e9-a7ef-6b43ce8d97e0",
+      "persistentUuid": "3a2439d5-4dfa-4e63-bfc7-43d81c10170c",
       "width": 240,
       "x": 560,
       "y": 489,
@@ -675,7 +675,7 @@
       "height": 384,
       "layer": "Background",
       "name": "Ruins_Pillar",
-      "persistentUuid": "b2f1d772-3aa1-4f14-8cd5-dee7e60c3eef",
+      "persistentUuid": "c6eb3c0e-2865-4524-b8f7-3fc3e065860f",
       "width": 192,
       "x": -60,
       "y": 273,
@@ -691,7 +691,7 @@
       "height": 192,
       "layer": "Background",
       "name": "Ruins_Arch",
-      "persistentUuid": "239a389f-bb47-4f4b-868b-c25311bd6bbd",
+      "persistentUuid": "6e9958ca-a4a7-49ad-9f92-8c57dbd3aff9",
       "width": 320,
       "x": 1000,
       "y": 465,
@@ -707,7 +707,7 @@
       "height": 52,
       "layer": "Background",
       "name": "Ruins_Chain",
-      "persistentUuid": "53a753c0-0c2d-488e-9c94-75191e342146",
+      "persistentUuid": "7afd9a53-8b4f-4b38-9f7d-51843e2f1c1a",
       "width": 228,
       "x": 150,
       "y": 0,
@@ -723,7 +723,7 @@
       "height": 240,
       "layer": "Background",
       "name": "Ruins_Vine_A",
-      "persistentUuid": "dacf7593-48b0-4bf7-a547-72905c0e4de9",
+      "persistentUuid": "5aa9b331-f7dc-4fd4-944a-fa2e09bf197e",
       "width": 24,
       "x": 40,
       "y": 0,
@@ -739,7 +739,7 @@
       "height": 240,
       "layer": "Background",
       "name": "Ruins_Vine_A",
-      "persistentUuid": "a5df4dd2-fa5e-4379-a752-28d3920516d7",
+      "persistentUuid": "2adfd73a-9829-4b35-9143-bdf07c3e9ba0",
       "width": 24,
       "x": 1210,
       "y": 0,
@@ -755,7 +755,7 @@
       "height": 160,
       "layer": "Background",
       "name": "Ruins_Vine_B",
-      "persistentUuid": "96558298-d4d6-48e1-8307-1026662cde60",
+      "persistentUuid": "002c843c-b067-469a-9b75-a8da44ba71ce",
       "width": 20,
       "x": 96,
       "y": 0,
@@ -771,7 +771,7 @@
       "height": 160,
       "layer": "Background",
       "name": "Ruins_Vine_B",
-      "persistentUuid": "fb3cf6e3-f0a0-4a23-8ef0-7fe6a4146c4f",
+      "persistentUuid": "ec9da281-ff4b-4751-908c-54747a23ebaa",
       "width": 20,
       "x": 1150,
       "y": 0,
@@ -787,7 +787,7 @@
       "height": 144,
       "layer": "Background",
       "name": "Ruins_Rubble_Tall",
-      "persistentUuid": "5bf2e1e4-0afe-442e-a871-c3c088c4248c",
+      "persistentUuid": "d1466201-9399-432a-a27d-85eac6f9b29e",
       "width": 93,
       "x": 170,
       "y": 513,
@@ -803,7 +803,7 @@
       "height": 108,
       "layer": "Background",
       "name": "Ruins_Cross_A",
-      "persistentUuid": "7b004e69-8d14-4aac-bfa2-f4d9497c3c10",
+      "persistentUuid": "947e0aec-5f5c-4cbb-8016-736a61a17e58",
       "width": 57,
       "x": 290,
       "y": 549,
@@ -819,7 +819,7 @@
       "height": 108,
       "layer": "Background",
       "name": "Ruins_Cross_B",
-      "persistentUuid": "bc56f00f-8d01-465b-a794-56bc163e5a10",
+      "persistentUuid": "0aae2bb6-2e28-4033-8675-41076d4847b5",
       "width": 57,
       "x": 770,
       "y": 549,
@@ -835,7 +835,7 @@
       "height": 48,
       "layer": "Background",
       "name": "Ruins_Cross_Small",
-      "persistentUuid": "b96dae71-067f-4932-9a71-51eb64a8013d",
+      "persistentUuid": "3e711152-8eba-4f0c-b58d-c82db7bda258",
       "width": 30,
       "x": 350,
       "y": 609,
@@ -851,7 +851,7 @@
       "height": 48,
       "layer": "Background",
       "name": "Ruins_Cross_Small",
-      "persistentUuid": "61d825f8-7b38-47c5-9c32-2d32b39bd9e1",
+      "persistentUuid": "7ad2ff91-edb0-4c2b-b8eb-76d6148d8414",
       "width": 30,
       "x": 830,
       "y": 609,
@@ -867,7 +867,7 @@
       "height": 48,
       "layer": "Background",
       "name": "Ruins_Cross_Small",
-      "persistentUuid": "b9d810a2-0305-46ec-8fc7-53e1ea2733e2",
+      "persistentUuid": "26acb28c-70ae-4b19-a8f5-b0453ce75965",
       "width": 30,
       "x": 1190,
       "y": 609,
@@ -883,7 +883,7 @@
       "height": 81,
       "layer": "Background",
       "name": "Ruins_Swords",
-      "persistentUuid": "b07f9fc5-ec77-4406-85e7-6a270690ab9e",
+      "persistentUuid": "cac5eddd-e2f7-4b5a-8633-362033e56fbe",
       "width": 192,
       "x": 530,
       "y": 576,
@@ -899,7 +899,7 @@
       "height": 33,
       "layer": "Background",
       "name": "Ruins_Fence",
-      "persistentUuid": "899a6d37-f766-4de1-89b0-0a6763978779",
+      "persistentUuid": "0ed050ef-6943-46a1-8eec-2e709f87ea0d",
       "width": 192,
       "x": 390,
       "y": 624,
@@ -915,7 +915,7 @@
       "height": 33,
       "layer": "Background",
       "name": "Ruins_Fence",
-      "persistentUuid": "9c8b5916-d8e1-4df0-ba4f-ef63ec1525b7",
+      "persistentUuid": "be415ae9-6d02-4a47-a5d0-a331137b1a44",
       "width": 192,
       "x": 880,
       "y": 624,
@@ -931,7 +931,7 @@
       "height": 96,
       "layer": "Background",
       "name": "Ruins_Rubble",
-      "persistentUuid": "89e50432-f9d7-426a-989a-5fbbf60bbc10",
+      "persistentUuid": "941adb48-7516-4cfe-8a11-40804b690687",
       "width": 144,
       "x": 1130,
       "y": 561,
@@ -947,7 +947,7 @@
       "height": 64,
       "layer": "Background",
       "name": "Ruins_Bush",
-      "persistentUuid": "94e75218-707a-4754-9736-71d4ce45331c",
+      "persistentUuid": "09be10bd-0d29-4943-82f2-bf714eea532b",
       "width": 142,
       "x": 640,
       "y": 600,
@@ -963,7 +963,7 @@
       "height": 64,
       "layer": "Background",
       "name": "Ruins_Bush",
-      "persistentUuid": "f142b177-9128-4dc7-928a-71127b20395f",
+      "persistentUuid": "78832b03-557c-48c8-b80e-34a1666180c2",
       "width": 142,
       "x": -30,
       "y": 600,
@@ -979,7 +979,7 @@
       "height": 72,
       "layer": "Background",
       "name": "Ruins_Fog_Front",
-      "persistentUuid": "8179e03e-58d0-4435-8ff4-8190d65c8675",
+      "persistentUuid": "d4b42220-b7e7-482a-ae73-c512b8e760f7",
       "width": 1280,
       "x": 0,
       "y": 600,
@@ -995,7 +995,7 @@
       "height": 72,
       "layer": "Background",
       "name": "Ruins_Fog_Front",
-      "persistentUuid": "0f28510f-7c92-4a4c-8ead-d6792640871d",
+      "persistentUuid": "b5dcdfc7-5047-49bd-a757-ee09c284d2c0",
       "width": 1280,
       "x": 700,
       "y": 610,
@@ -1012,7 +1012,7 @@
       "keepRatio": true,
       "layer": "",
       "name": "Fire_Knight",
-      "persistentUuid": "352bcbb6-9db3-4aba-b8f3-ee71a7347505",
+      "persistentUuid": "e01929d2-e992-4db4-94a8-d703a3eec3ac",
       "width": 576,
       "x": 1000,
       "y": 533,
@@ -2130,487 +2130,487 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Fire_Knight",
-      "persistentUuid": "3aebad4d-e14a-4bcd-9eaf-de6f07b611b8",
+      "persistentUuid": "b01c499e-0ef6-4ada-a53a-e1b75b93d0fb",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
         {
           "name": "Health",
-          "persistentUuid": "c6459fa0-25b0-4362-aeeb-77fb4eb5bf0a",
+          "persistentUuid": "4ee877c1-f030-4a30-a5c0-1cfe537197ba",
           "type": "number",
           "value": 200
         },
         {
           "name": "MaxHealth",
-          "persistentUuid": "209a7e6e-337e-43b4-968e-3c11f525df54",
+          "persistentUuid": "90b11d8e-6325-45ae-84be-11ce97c05ac0",
           "type": "number",
           "value": 200
         },
         {
           "name": "Lives",
-          "persistentUuid": "33469250-6c7b-411a-8096-e8acdd9ba767",
+          "persistentUuid": "186fcd3c-b7a7-4994-9933-e677168bf7b9",
           "type": "number",
           "value": 2
         },
         {
           "name": "Posture",
-          "persistentUuid": "14e55ae0-46c0-40b1-9bad-4cd8eb388f39",
+          "persistentUuid": "2d1c24f4-ab90-4857-9cc8-5ac7317afb50",
           "type": "number",
           "value": 0
         },
         {
           "name": "MaxPosture",
-          "persistentUuid": "c7a00fff-c0fb-4e12-8151-662abfcdb6d4",
+          "persistentUuid": "a0cc7015-6375-4106-80ae-9a92c64c35da",
           "type": "number",
           "value": 80
         },
         {
           "name": "PostureDamage",
-          "persistentUuid": "d8b4dc9b-1815-4491-ab1f-a6b572b46d53",
+          "persistentUuid": "bed8a9fc-6474-4bdd-83ae-41c03ecd4e32",
           "type": "number",
           "value": 20
         },
         {
           "name": "StunDuration",
-          "persistentUuid": "fd011aa5-3ec0-45b4-97b7-c4f740a3af4e",
+          "persistentUuid": "4ea2086b-97e1-45ea-8294-5d03734d162c",
           "type": "number",
           "value": 2.5
         },
         {
           "name": "DeathblowOrbDrop",
-          "persistentUuid": "0f0fc0b9-9426-40a6-b723-0272c039468f",
+          "persistentUuid": "69697ab9-0c08-42ed-a0a8-e1a11adcafc3",
           "type": "number",
           "value": 190
         },
         {
           "name": "PostureRegenDelay",
-          "persistentUuid": "6725556b-2693-4e66-b3e2-8eeeaaa71821",
+          "persistentUuid": "8cacbd80-bce3-4ae7-a3be-0c58dd8941d4",
           "type": "number",
           "value": 1
         },
         {
           "name": "PostureRegenFull",
-          "persistentUuid": "5ecf4134-0c26-49a2-9a8a-b8771926ac21",
+          "persistentUuid": "e2bbcd73-35cc-4f06-8494-21ca690cbdcf",
           "type": "number",
           "value": 4
         },
         {
           "name": "PostureRegenEmpty",
-          "persistentUuid": "698fa7b8-db3e-40c4-9aa1-26c029a5ee85",
+          "persistentUuid": "5d7d6daf-584d-44e9-a342-790605812d29",
           "type": "number",
           "value": 1.5
         },
         {
           "name": "IsPostureBroken",
-          "persistentUuid": "8142c874-036f-45ab-9193-3967da7f8590",
+          "persistentUuid": "d0699f98-dd49-4ca1-add5-291019ca507a",
           "type": "boolean",
           "value": false
         },
         {
           "name": "Invulnerable",
-          "persistentUuid": "a8a74db8-f345-4408-8d7b-fd76e052205f",
+          "persistentUuid": "ba238b58-a0e2-4ccc-8416-5c21c16e254c",
           "type": "boolean",
           "value": false
         },
         {
           "name": "WillDodgeHit",
-          "persistentUuid": "fd553c04-021e-48f1-9443-fae8bbfe82b6",
+          "persistentUuid": "6a8c447e-19b3-4917-bbe6-23f9e6c424b3",
           "type": "boolean",
           "value": false
         },
         {
           "name": "HasDeathAnimation",
-          "persistentUuid": "9b1eb5d3-0d1f-4cb2-98b3-dd9ec1a37a99",
+          "persistentUuid": "ef74789d-5a53-4efc-b04c-8707faa02a68",
           "type": "boolean",
           "value": true
         },
         {
           "name": "MeleeDamagesPosture",
-          "persistentUuid": "04b20a27-b34d-4995-aacd-5bb85b4955a9",
+          "persistentUuid": "64970e51-7d7e-421a-89df-ce803a3e5fd9",
           "type": "boolean",
           "value": true
         },
         {
           "name": "DeflectAnySide",
-          "persistentUuid": "85131c16-68a9-42b9-a62c-d6aefe15ab51",
+          "persistentUuid": "d4f3b12c-0d1b-4cab-bec6-c9e13d0603d1",
           "type": "number",
           "value": 0
         },
         {
           "name": "AimX",
-          "persistentUuid": "c1235de3-a9b5-4cb6-a96e-55cb13572ec2",
+          "persistentUuid": "e6f6ef89-37c7-4f66-aa2b-137fb71aa3fa",
           "type": "number",
           "value": -1
         },
         {
           "name": "JustHitByPlayer",
-          "persistentUuid": "e0317694-26c4-4d25-a1c7-caba402ebfc4",
+          "persistentUuid": "4b13f01e-7606-4e55-bf92-2a9f406a6a71",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustPostureBroken",
-          "persistentUuid": "cdae5de2-c13d-4880-a9ee-1594268f9d41",
+          "persistentUuid": "15c2ee19-f8f5-4ff7-9e3c-ec5cf171807f",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustRecovered",
-          "persistentUuid": "508a1ee7-269b-4fb0-a3c1-9e1752c7b348",
+          "persistentUuid": "06f969f3-172f-420a-8eab-3d9d99fb3aca",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustHitPlayer",
-          "persistentUuid": "98bad0ed-c6a3-4ae9-b25c-5cf2f8b5e24e",
+          "persistentUuid": "708a6d1d-22e2-4eda-934f-12e6c4ce68d9",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustDodgedHit",
-          "persistentUuid": "9be49909-5ac0-4648-b7a1-c13662f23216",
+          "persistentUuid": "5aca663d-7eb0-47fb-8e36-1f8efbff3793",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustLostLife",
-          "persistentUuid": "3a0bc9d2-16fb-4ab3-a080-11fdc84cedb2",
+          "persistentUuid": "b569d8c4-ad82-4267-bcb2-f28705d8d1d9",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustDied",
-          "persistentUuid": "7c41efdb-0036-4aca-9492-9cd255da0c97",
+          "persistentUuid": "341db38d-cb7a-4b28-b083-e74a3e0af851",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustDeflected",
-          "persistentUuid": "bb9f6d87-4ff7-4d90-9bcc-20aa20145dfb",
+          "persistentUuid": "45edde67-d54e-43f7-b07c-c8d925b12840",
           "type": "boolean",
           "value": false
         },
         {
           "name": "JustStaggered",
-          "persistentUuid": "32e74d52-cf90-4f0b-8efd-ab892505752a",
+          "persistentUuid": "efa386f0-48ca-457d-a0ae-983fce414f26",
           "type": "boolean",
           "value": false
         },
         {
           "name": "LifeHold",
-          "persistentUuid": "ba9e7bac-5c05-423f-a629-9e9cda3c2aa4",
+          "persistentUuid": "6b615aab-c5f5-4e83-b094-083cb8580f84",
           "type": "number",
           "value": 0
         },
         {
           "name": "DeathHold",
-          "persistentUuid": "c95e17a2-0062-4eea-af53-65c903444638",
+          "persistentUuid": "d7ec5ff8-dd04-4456-bf18-a408cd4fb451",
           "type": "number",
           "value": 0
         },
         {
           "name": "AIState",
-          "persistentUuid": "f6d94737-2981-4d92-a97d-07925bb8bf0d",
+          "persistentUuid": "3f08f855-b6d5-4e96-a058-b45ec646dd2c",
           "type": "string",
           "value": "Intro"
         },
         {
           "name": "Code",
-          "persistentUuid": "64b5f514-fa05-4a32-8efc-ac92fd1018c2",
+          "persistentUuid": "5ff0b055-2a73-4d15-92ce-be77786dabb3",
           "type": "string",
           "value": ""
         },
         {
           "name": "Kind",
-          "persistentUuid": "e0f39052-aa6f-4f04-9ba1-cbb5775e3dac",
+          "persistentUuid": "e12d18fe-f0de-4b15-a20d-89940b845adb",
           "type": "string",
           "value": ""
         },
         {
           "name": "Step",
-          "persistentUuid": "f939142d-2efc-4960-82cc-7d8380233af6",
+          "persistentUuid": "c7e68c1d-c26d-4bc7-b7bb-49407ec1ae0a",
           "type": "number",
           "value": 0
         },
         {
           "name": "StateT",
-          "persistentUuid": "f5a187ef-e6d3-49aa-8afa-f1987e560063",
+          "persistentUuid": "0115d7e0-75b5-4ad0-84e2-93b4b468aa00",
           "type": "number",
           "value": 0
         },
         {
           "name": "Facing",
-          "persistentUuid": "b7d9e26e-9c06-44e8-9f8a-8672d7d46794",
+          "persistentUuid": "b776dddc-30a7-4664-af03-313ecfd0f079",
           "type": "number",
           "value": -1
         },
         {
           "name": "MoveDir",
-          "persistentUuid": "94ba748f-47f6-42fd-95f9-805ca22782eb",
+          "persistentUuid": "60d7425c-e581-4b55-8a70-bef00a1221ac",
           "type": "number",
           "value": 0
         },
         {
           "name": "FromX",
-          "persistentUuid": "c99a9716-f745-4d06-b416-68471afea412",
+          "persistentUuid": "b56bf347-57ad-4aaa-a34d-053034a20640",
           "type": "number",
           "value": 0
         },
         {
           "name": "TargetX",
-          "persistentUuid": "121c1e0f-a462-430e-a4c8-c66efcb965b5",
+          "persistentUuid": "ae787758-3512-4d30-8efb-d19ad097e1a7",
           "type": "number",
           "value": 0
         },
         {
           "name": "Phase",
-          "persistentUuid": "12d6c471-464a-44e1-a448-5ec6defb5821",
+          "persistentUuid": "63d62257-4ac7-40de-b703-87278c9f1243",
           "type": "number",
           "value": 1
         },
         {
           "name": "RotIdx",
-          "persistentUuid": "076395e9-09f1-4b32-a239-5cec2051e0b6",
+          "persistentUuid": "0dbb9822-f637-4678-b43e-8aaa30e6c798",
           "type": "number",
           "value": 0
         },
         {
           "name": "CrowdT",
-          "persistentUuid": "023ea81e-b98c-4109-b784-b47ecb34ce01",
+          "persistentUuid": "cb8e087d-8fee-484f-a14c-2ff296de9545",
           "type": "number",
           "value": 0
         },
         {
           "name": "RotP1",
-          "persistentUuid": "65aa9dbc-df83-4971-9de3-2ab2273410fa",
+          "persistentUuid": "bcbc6761-e99e-44b9-a4fe-63fc484214ac",
           "type": "string",
           "value": "SCSEF"
         },
         {
           "name": "RotP2",
-          "persistentUuid": "d275e83e-ed1b-446b-9251-97b9e8c4a3b0",
+          "persistentUuid": "a0bff650-96af-46ae-aada-02bb34d852e7",
           "type": "string",
           "value": "CESFEC"
         },
         {
           "name": "ActionDelayP1",
-          "persistentUuid": "f663cd12-0099-4fd1-be39-a3bea920cd47",
+          "persistentUuid": "308d0da7-5096-4a66-a82c-54aa711d352e",
           "type": "number",
           "value": 0.8
         },
         {
           "name": "ActionDelayP2",
-          "persistentUuid": "140b0a83-c820-4572-80f6-7b004127540d",
+          "persistentUuid": "5fd2ac44-53b2-4ff4-a1d4-482f672e8e45",
           "type": "number",
           "value": 0.5
         },
         {
           "name": "RunSpeedP1",
-          "persistentUuid": "5f6cd6b6-a156-4a26-a2df-436af21a2c60",
+          "persistentUuid": "3a647a26-d933-4926-bdb7-ab9bd655daa9",
           "type": "number",
           "value": 260
         },
         {
           "name": "RunSpeedP2",
-          "persistentUuid": "b0a78a64-9380-4d77-8ec6-b9cad8e4debf",
+          "persistentUuid": "2a50b234-c716-4c55-b52e-097da9cb8efa",
           "type": "number",
           "value": 330
         },
         {
           "name": "AttackRange",
-          "persistentUuid": "dd4fe9e9-a6d6-44d6-9895-dcb71cb27f8f",
+          "persistentUuid": "bc16c528-8a24-48ac-a681-4fe88d2e5c7f",
           "type": "number",
           "value": 175
         },
         {
           "name": "StopRange",
-          "persistentUuid": "c52550f4-1d42-404f-a1e8-81abecad689f",
+          "persistentUuid": "3d057ff7-ca7b-4097-93ff-b0e852c5d185",
           "type": "number",
           "value": 140
         },
         {
           "name": "TooClose",
-          "persistentUuid": "60172d18-5d69-40d0-ba90-590353bd8d7f",
+          "persistentUuid": "c9ee99bf-38de-4094-9189-652fa309d9d5",
           "type": "number",
           "value": 110
         },
         {
           "name": "CrowdTime",
-          "persistentUuid": "4d205cfa-2e1f-459b-a6bf-e6af6d68dbfc",
+          "persistentUuid": "0a9fb396-c1e1-4764-87ad-3a42d51fd74a",
           "type": "number",
           "value": 0.7
         },
         {
           "name": "EscapeCooldown",
-          "persistentUuid": "1ecd6379-3d94-4770-a5ac-44adaab79439",
+          "persistentUuid": "ee91c87d-1747-46c7-9957-312d10aac63f",
           "type": "number",
           "value": 4
         },
         {
           "name": "RollSpeed",
-          "persistentUuid": "d5d24cb6-fd03-4236-90d3-8ec99c7733df",
+          "persistentUuid": "942947ca-bc36-4862-85fd-8cbcbde1175e",
           "type": "number",
           "value": 650
         },
         {
           "name": "DashMinRange",
-          "persistentUuid": "80586490-2ad1-452e-8cdd-eca6ec71f772",
+          "persistentUuid": "c5e46840-d8d8-4eb2-86c4-54e643c23e39",
           "type": "number",
           "value": 420
         },
         {
           "name": "DashCooldownP1",
-          "persistentUuid": "a9690439-a400-49dd-b6a8-6b4beec1f29a",
+          "persistentUuid": "3f2669ff-a7b0-461f-8678-6bfd778d17a2",
           "type": "number",
           "value": 4
         },
         {
           "name": "DashCooldownP2",
-          "persistentUuid": "c8f6b03e-eeb1-4378-92e6-d217b95f5307",
+          "persistentUuid": "6fd9b6d3-183e-4450-87c8-a3852ac8b635",
           "type": "number",
           "value": 2
         },
         {
           "name": "DashSpeed",
-          "persistentUuid": "5d7c0261-2009-41e8-a538-3dac50906c40",
+          "persistentUuid": "d1509e04-89d4-4010-8248-c15591916610",
           "type": "number",
           "value": 1100
         },
         {
           "name": "DashStop",
-          "persistentUuid": "81e92927-74f7-4f7d-a5ff-ce3e6cbad499",
+          "persistentUuid": "8d5a45fd-9ef1-4ade-8306-bc773db61627",
           "type": "number",
           "value": 80
         },
         {
           "name": "ArenaMinX",
-          "persistentUuid": "6d08c777-0025-454d-9373-06171823063e",
+          "persistentUuid": "3d915c1a-23e9-4320-9653-f7c31454ae7d",
           "type": "number",
           "value": 110
         },
         {
           "name": "ArenaMaxX",
-          "persistentUuid": "7f43260e-2470-40b1-902f-8ac2c050051b",
+          "persistentUuid": "43bd9bc6-f71c-469c-88b7-c03126fc489e",
           "type": "number",
           "value": 1170
         },
         {
           "name": "GroundCY",
-          "persistentUuid": "cb99cd7b-ebf8-4510-b891-6b33ad59b334",
+          "persistentUuid": "75711220-9823-4d8c-bbf3-afa8001aaace",
           "type": "number",
           "value": 533
         },
         {
           "name": "GuardEvery",
-          "persistentUuid": "d6fb4529-9f33-4c66-b2b8-77e7f32556a2",
+          "persistentUuid": "5bd8dbe1-4b8b-4f97-88e7-6a21cad1f6ed",
           "type": "number",
           "value": 3
         },
         {
           "name": "GuardCount",
-          "persistentUuid": "2b2e1197-40d3-4e5c-97c7-de5ca136a416",
+          "persistentUuid": "cb2c8048-0d82-4690-86b6-f8128f8374ae",
           "type": "number",
           "value": 0
         },
         {
           "name": "GuardCooldown",
-          "persistentUuid": "2f495f90-cd22-43f0-ba3f-71cf5c6cb9a8",
+          "persistentUuid": "f5bf2f94-5943-4ba1-a6fe-c72282b20d66",
           "type": "number",
           "value": 2.5
         },
         {
           "name": "SlashDamage",
-          "persistentUuid": "706cab90-c009-4450-81f8-2a71be6a608f",
+          "persistentUuid": "bae26ac6-ef1b-44e3-bba8-51dcf3401ec8",
           "type": "number",
           "value": 18
         },
         {
           "name": "ComboDamage",
-          "persistentUuid": "61a15635-b608-4669-933b-d9cf37521326",
+          "persistentUuid": "fbdb51f2-120b-4cc4-ac0f-3eddc4aaad6f",
           "type": "number",
           "value": 13
         },
         {
           "name": "EruptDamage",
-          "persistentUuid": "f049bc4b-4f03-43e0-96c6-499b8403fc43",
+          "persistentUuid": "c3bca977-d881-48da-949b-afaad69f38e1",
           "type": "number",
           "value": 28
         },
         {
           "name": "FlameDamage",
-          "persistentUuid": "f344361f-5fae-4a3a-b0ae-410141100197",
+          "persistentUuid": "3c80ee90-7808-4d79-a10e-6d7f5ded5266",
           "type": "number",
           "value": 30
         },
         {
           "name": "DashDamage",
-          "persistentUuid": "e966fc4b-c738-4888-893b-2765d3080d4c",
+          "persistentUuid": "2e0e323f-f79e-4c40-a73a-34963178e957",
           "type": "number",
           "value": 20
         },
         {
           "name": "OverheatDamage",
-          "persistentUuid": "2daaccad-1f1d-417d-8c19-1bacefe6d2bb",
+          "persistentUuid": "d7c036a6-d18d-4b7f-8209-5404968a0da1",
           "type": "number",
           "value": 40
         },
         {
           "name": "RekindleDamage",
-          "persistentUuid": "f1385cb8-f578-40e9-8830-c24ff95d86cf",
+          "persistentUuid": "392a881a-3fa7-4255-a64e-3cdc124d247f",
           "type": "number",
           "value": 15
         },
         {
           "name": "Heat",
-          "persistentUuid": "20b3d0f4-ffd8-4380-992d-02dd1bf886c0",
+          "persistentUuid": "5a9c38ad-7e1d-4070-8d53-d51e210a58e1",
           "type": "number",
           "value": 0
         },
         {
           "name": "HeatMulP1",
-          "persistentUuid": "e28684f9-3c23-41aa-8204-ee882f13e605",
+          "persistentUuid": "b73bab28-962e-45bb-85ab-3e32493706f7",
           "type": "number",
           "value": 1
         },
         {
           "name": "HeatMulP2",
-          "persistentUuid": "ffb8ae60-c7ab-4291-b184-cac00b4e18ac",
+          "persistentUuid": "b90a7eea-170c-4f14-9c5b-23d06d63e13d",
           "type": "number",
           "value": 1.5
         },
         {
           "name": "HeatErupt",
-          "persistentUuid": "e8dbfed5-f204-4aec-854b-10a85bdae3cf",
+          "persistentUuid": "bd6db629-fc6d-4f9b-b965-454fcb164991",
           "type": "number",
           "value": 35
         },
         {
           "name": "HeatFlame",
-          "persistentUuid": "1d844120-bd4a-4549-a434-788ae61b70bc",
+          "persistentUuid": "01c8663e-cee6-400f-82e5-c148b04eaf4f",
           "type": "number",
           "value": 40
         },
         {
           "name": "HeatDash",
-          "persistentUuid": "4f66fd94-8add-4911-93b2-3c1b356379f0",
+          "persistentUuid": "0c2c7b54-61e7-4274-9365-c45d1d39a0b9",
           "type": "number",
           "value": 10
         },
         {
           "name": "VentTime",
-          "persistentUuid": "569e3775-55f2-4a60-8798-7936a499d747",
+          "persistentUuid": "9d87552f-7a44-4bbb-a132-fabb41f00da7",
           "type": "number",
           "value": 2.2
         },
         {
           "name": "VentPostureBonus",
-          "persistentUuid": "3491e99a-5f2c-447c-ad42-5db593096224",
+          "persistentUuid": "37926255-2bda-4118-aa96-c7d5a5017f37",
           "type": "number",
           "value": 15
         },
         {
           "name": "RekindleTime",
-          "persistentUuid": "1f447e19-118b-429a-a2c7-ba7561e07dbf",
+          "persistentUuid": "439ab7ed-50df-412e-acd1-64fedeaa76e8",
           "type": "number",
           "value": 1.8
         }
@@ -2653,7 +2653,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -2689,7 +2695,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -2725,7 +2737,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -2761,7 +2779,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -2797,7 +2821,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -2833,7 +2863,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -2869,7 +2905,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -2905,7 +2947,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -2954,7 +3002,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/run/Fire_Knight_run_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -2990,7 +3044,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/run/Fire_Knight_run_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3026,7 +3086,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/run/Fire_Knight_run_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3062,7 +3128,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/run/Fire_Knight_run_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3098,7 +3170,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/run/Fire_Knight_run_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3134,7 +3212,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/run/Fire_Knight_run_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3170,7 +3254,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/run/Fire_Knight_run_7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3206,7 +3296,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/run/Fire_Knight_run_8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3255,7 +3351,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/jump_up/Fire_Knight_jump_up_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3291,7 +3393,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/jump_up/Fire_Knight_jump_up_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3327,7 +3435,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/jump_up/Fire_Knight_jump_up_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3376,7 +3490,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/jump_down/Fire_Knight_jump_down_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3412,7 +3532,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/jump_down/Fire_Knight_jump_down_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3448,7 +3574,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/jump_down/Fire_Knight_jump_down_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3497,7 +3629,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/roll/Fire_Knight_roll_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3533,7 +3671,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/roll/Fire_Knight_roll_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3569,7 +3713,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/roll/Fire_Knight_roll_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3605,7 +3755,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/roll/Fire_Knight_roll_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3641,7 +3797,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/roll/Fire_Knight_roll_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3677,7 +3839,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/roll/Fire_Knight_roll_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3713,7 +3881,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/roll/Fire_Knight_roll_7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3749,7 +3923,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/roll/Fire_Knight_roll_8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3798,7 +3978,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3834,7 +4020,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3870,7 +4062,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3906,7 +4104,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3942,7 +4146,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -3978,7 +4188,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4014,7 +4230,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4050,7 +4272,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4086,7 +4314,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_9.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4122,7 +4356,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_10.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4158,7 +4398,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/1_atk/Fire_Knight_1_atk_11.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4207,7 +4453,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4243,7 +4495,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4279,7 +4537,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4315,7 +4579,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4351,7 +4621,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4387,7 +4663,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4423,7 +4705,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4459,7 +4747,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4495,7 +4789,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_9.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4531,7 +4831,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_10.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4567,7 +4873,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_11.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4603,7 +4915,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_12.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4639,7 +4957,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_13.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4675,7 +4999,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_14.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4711,7 +5041,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_15.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4747,7 +5083,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_16.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4783,7 +5125,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_17.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4819,7 +5167,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_18.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4855,7 +5209,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/2_atk/Fire_Knight_2_atk_19.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4904,7 +5264,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4940,7 +5306,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -4976,7 +5348,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5012,7 +5390,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5048,7 +5432,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5084,7 +5474,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5120,7 +5516,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5156,7 +5558,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5192,7 +5600,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_9.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5228,7 +5642,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_10.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5264,7 +5684,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_11.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5300,7 +5726,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_12.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5336,7 +5768,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_13.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5372,7 +5810,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_14.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5408,7 +5852,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_15.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5444,7 +5894,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_16.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5480,7 +5936,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_17.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5516,7 +5978,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_18.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5552,7 +6020,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_19.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5588,7 +6062,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_20.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5624,7 +6104,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_21.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5660,7 +6146,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_22.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5696,7 +6188,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_23.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5732,7 +6230,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_24.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5768,7 +6272,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_25.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5804,7 +6314,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_26.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5840,7 +6356,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_27.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5876,7 +6398,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/3_atk/Fire_Knight_3_atk_28.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5925,7 +6453,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5961,7 +6495,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -5997,7 +6537,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6033,7 +6579,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6069,7 +6621,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6105,7 +6663,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6141,7 +6705,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6177,7 +6747,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6213,7 +6789,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_9.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6249,7 +6831,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_10.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6285,7 +6873,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_11.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6321,7 +6915,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_12.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6357,7 +6957,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_13.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6393,7 +6999,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_14.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6429,7 +7041,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_15.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6465,7 +7083,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_16.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6501,7 +7125,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_17.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6537,7 +7167,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_18.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6586,7 +7222,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/defend/Fire_Knight_defend_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6622,7 +7264,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/defend/Fire_Knight_defend_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6658,7 +7306,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/defend/Fire_Knight_defend_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6694,7 +7348,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/defend/Fire_Knight_defend_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6730,7 +7390,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/defend/Fire_Knight_defend_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6766,7 +7432,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/defend/Fire_Knight_defend_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6802,7 +7474,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/defend/Fire_Knight_defend_7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6838,7 +7516,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/defend/Fire_Knight_defend_8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6874,7 +7558,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/defend/Fire_Knight_defend_9.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6910,7 +7600,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/defend/Fire_Knight_defend_10.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6959,7 +7655,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/take_hit/Fire_Knight_take_hit_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -6995,7 +7697,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/take_hit/Fire_Knight_take_hit_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7031,7 +7739,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/take_hit/Fire_Knight_take_hit_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7067,7 +7781,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/take_hit/Fire_Knight_take_hit_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7103,7 +7823,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/take_hit/Fire_Knight_take_hit_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7139,7 +7865,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/take_hit/Fire_Knight_take_hit_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7188,7 +7920,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7224,7 +7962,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7260,7 +8004,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7296,7 +8046,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7332,7 +8088,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7381,7 +8143,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7417,7 +8185,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7453,7 +8227,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7489,7 +8269,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7525,7 +8311,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7561,7 +8353,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7597,7 +8395,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7633,7 +8437,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7669,7 +8479,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_9.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7705,7 +8521,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_10.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7741,7 +8563,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_11.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7777,7 +8605,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_12.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7813,7 +8647,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/death/Fire_Knight_death_13.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7862,7 +8702,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/air_atk/Fire_Knight_air_atk_1.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7898,7 +8744,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/air_atk/Fire_Knight_air_atk_2.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7934,7 +8786,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/air_atk/Fire_Knight_air_atk_3.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -7970,7 +8828,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/air_atk/Fire_Knight_air_atk_4.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -8006,7 +8870,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/air_atk/Fire_Knight_air_atk_5.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -8042,7 +8912,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/air_atk/Fire_Knight_air_atk_6.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -8078,7 +8954,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/air_atk/Fire_Knight_air_atk_7.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -8114,7 +8996,13 @@
                 {
                   "hasCustomCollisionMask": true,
                   "image": "assets/Enemies/Fire_Knight/air_atk/Fire_Knight_air_atk_8.png",
-                  "points": [],
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 143,
+                      "y": 101
+                    }
+                  ],
                   "originPoint": {
                     "name": "origine",
                     "x": 144,
@@ -8157,49 +9045,49 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "FK_Hitbox",
-      "persistentUuid": "2877a936-f281-49de-85e9-333b40b35582",
+      "persistentUuid": "6fb47229-76fc-46a4-beda-f34f00575abf",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
         {
           "name": "Damage",
-          "persistentUuid": "663af55f-8c58-4561-95dd-3a5831cdf066",
+          "persistentUuid": "c0c49eff-8b00-462f-a0dd-61e81e02b1a4",
           "type": "number",
           "value": 0
         },
         {
           "name": "HasHit",
-          "persistentUuid": "4155c2c3-a71d-469f-8891-d8b68a38ae42",
+          "persistentUuid": "42bf8ab3-744f-42f1-b3d1-ce95e3e0e683",
           "type": "boolean",
           "value": false
         },
         {
           "name": "IsMelee",
-          "persistentUuid": "54af906a-1ea4-4412-a4e7-2c061126ab73",
+          "persistentUuid": "ed28e6e1-f46c-4132-b3c5-4616d6d6acfb",
           "type": "boolean",
           "value": false
         },
         {
           "name": "Life",
-          "persistentUuid": "6796a7d7-63a5-4c34-9d8f-4505ae2f58d4",
+          "persistentUuid": "00f8f5a0-47b5-40bb-b432-8e9ac95bb2a8",
           "type": "number",
           "value": 0
         },
         {
           "name": "SharedDeflect",
-          "persistentUuid": "dbd3c1a3-fd0b-4c0c-ae4f-a6a1e4699be3",
+          "persistentUuid": "106519c6-3ff5-4613-a506-df0f89cab882",
           "type": "number",
           "value": 0
         },
         {
           "name": "Directional",
-          "persistentUuid": "c130f515-10b0-4395-8496-63d161f30a69",
+          "persistentUuid": "f0ecca2d-1029-4300-a086-68a81a7293fd",
           "type": "number",
           "value": 1
         },
         {
           "name": "PostureScale",
-          "persistentUuid": "7a66e487-1c00-47e9-ac9e-d920426ff3d7",
+          "persistentUuid": "94ec8173-fa88-4209-bdd8-78abc5053f3f",
           "type": "number",
           "value": 1
         }
