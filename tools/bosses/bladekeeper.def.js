@@ -143,6 +143,8 @@ module.exports = {
       L.animation("Land", [1, 2, 3].map(k => tf(["trap_land", "trap_land_" + k])), 0.08, false),
       L.animation("Detonate", [1, 2, 3, 4, 5].map(k => tf(["trap_detonate", "trap_detonate_" + k])), 0.06, false)
     ]);
-    return [[hitbox, "EnemyHitbox"], [blade, "EnemyHitbox"], [trap, null]];
+    // The mercy's full-screen fist bump (tools/fx/fist_bump.js), shown on the UI layer.
+    const bump = L.spriteObject("Bladekeeper_FistBump", {}, [L.animation("Picture", [{ image: DIR + "fx/fist_bump.png", origin: [0, 0], mask: null }], 1, false)]);
+    return [[hitbox, "EnemyHitbox"], [blade, "EnemyHitbox"], [trap, null], [bump, null]];
   }
 };

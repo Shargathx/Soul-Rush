@@ -55,7 +55,7 @@ Hold E at a boss's last kneel (7 s window) to spare it instead of the deathblow.
 
 - Samurai: he stands, bows, the player nods, and he bursts into petals.
 - Gunslinger: a text exchange in binary ("friend?", "...", "friend!").
-- Bladekeeper: a duel salute, one clink of the blades, she lowers her guard.
+- Bladekeeper: she hops back, the two walk up to each other, a full-screen fist bump with her line ("you son of a wonderful mother, im in"), then 1.5 s later a fade to the hub.
 - Leaf Ranger: a volley of three arrows that bloom, then he dissolves into leaves.
 
 Sparing sets a per-boss flag. The number of flags is a hidden mercy counter. The Cat has a hidden ending of its own:

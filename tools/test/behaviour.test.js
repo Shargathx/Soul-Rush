@@ -3700,4 +3700,32 @@ module.exports = [
     if (t.x !== 600 || Math.abs(t.w - 100) > 0.001) bad.push("the trail should run from the body's x at the start (600) to its x now (700), got x " + t.x + ", width " + t.w);
     return bad;
   }],
+  ["Mercy (Bladekeeper): she hops back, the two walk up to each other, the fist bump picture comes up with her line, 1.5 s later the screen fades to black and goes straight to the hub; also with a wall behind her", () => {
+    const bad = [], { mercyRun } = require("./bosses.test.js"), LINE = "you son of a wonderful mother, im in";
+    for (const [why, hisX, herX] of [["in the open", 600, 690], ["with a wall behind her", 1080, 1150], ["with the other wall behind her", 200, 130]]) {
+      const r = mercyRun("Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss", (bv, p, boss) => { bv.get("Lives").setNumber(1); bv.get("IsPostureBroken").setBoolean(true); p.x = hisX; boss.x = herX; });
+      try {
+        const dir = Math.sign(herX - hisX);
+        let shown = -1, said = -1, gone = -1, picture = null, apart = 0, gapAtPicture = 0, inside = true;
+        for (let i = 0; i < 60 * 20 && gone < 0; i++) {
+          r.frame(i < 70);
+          if (shown < 0) { apart = Math.max(apart, (r.boss.x - r.player.x) * dir); if (r.boss.x < 119 || r.boss.x > 1161 || r.player.x < 30 || r.player.x > 1250) inside = false; }
+          const found = r.sc.list("Bladekeeper_FistBump")[0];
+          if (found && shown < 0) { shown = i; picture = found; gapAtPicture = (r.boss.x - r.player.x) * dir; }
+          if (said < 0 && r.texts.some(t => t.text === LINE)) said = i;
+          if (r.boss.deleted) gone = i;
+        }
+        if (shown < 0 || said < 0 || gone < 0) { bad.push(why + ": picture, line and end expected, got frames " + [shown, said, gone].join(", ")); continue; }
+        if (apart < 270) bad.push(why + ": they should be about 280 px apart before the walk (got " + Math.round(apart) + ")");
+        if (Math.abs(gapAtPicture - 80) > 3) bad.push(why + ": they should meet 80 px apart, each on their own side (got " + Math.round(gapAtPicture) + ")");
+        if (!inside) bad.push(why + ": one of them left the arena");
+        if (!(said > shown)) bad.push(why + ": her line should come after the picture");
+        const wait = (gone - said) / 60;
+        if (wait < 2.6 || wait > 2.85) bad.push(why + ": 1.5 s with the line and a 1.2 s fade expected before the end, got " + wait.toFixed(2) + " s");
+        if (!r.sc.__blackedOut) bad.push(why + ": the screen is black at the end, so the hub must load without a second fade");
+        if (picture.deleted || !r.sc.list("Bladekeeper_FistBump").length) bad.push(why + ": the picture must stay up under the black");
+      } finally { r.restore(); }
+    }
+    return bad;
+  }],
 ];
