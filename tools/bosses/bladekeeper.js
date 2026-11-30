@@ -236,10 +236,13 @@ function bladekeeperAI(k) {
 
   // Mercy (the player held E at her last kneel): she rises and hops back, the two walk up to each other, WIND UP (a held coil, from their own
   // animations) and lunge into a fist bump. As the fists meet, a comic panel of it (Bladekeeper_FistBump, drawn by tools/fx/fist_bump.js) snaps
-  // over the top of the screen, on the UI layer, the two frozen in the strike below it; her line comes up, and LINE_HOLD seconds later the screen
-  // fades to black and the hub loads. Nothing can hurt either of them meanwhile.
+  // over THE TWO OF THEM, on the UI layer, and covers them (the strike poses are not a real fist bump: the panel is what shows it). It follows
+  // them through the mercy camera. Her line comes up above it, and LINE_HOLD seconds later the screen fades to black and the hub loads. Nothing
+  // can hurt either of them meanwhile.
   const LINE = "You son of a wonderful mother, I'm in.", APART = 280, READY = 130, MEET = 80, WALK = 130, WIND_UP = 0.5, LUNGE = 0.12, PICTURE_HOLD = 0.5, LINE_HOLD = 1.5, FADE = 1.2;
-  const PANEL = { x: 640, y: 192, from: 1.22, pop: 0.12 };                       // the panel's middle on screen, and its pop: from this size down to 1
+  // The panel: its pop (from this size down to 1); what it is centred on (lead: world px from his centre toward her, the middle of the two strike
+  // poses; rise: above the floor); the screen limits of its middle, which keep it on screen; and how far above its middle her line sits.
+  const PANEL = { from: 1.22, pop: 0.12, lead: 55, rise: 40, minX: 390, maxX: 890, minY: 250, maxY: 535, line: 215 };
   // The wind-up and the strike, as [animation, frame]. His attack frames are held still: Player_Attack_One stops on its third frame, because on its
   // last one Player_Movement would take the swing as over and put him back to idle.
   const HER_COIL = ["cast", 0], HER_STRIKE = ["atk1", 3], HIS_COIL = ["Player_Attack_Two", 1], HIS_STRIKE = ["Player_Attack_One", 2];
@@ -281,17 +284,27 @@ function bladekeeperAI(k) {
       }
     }
     // The fists meet: cut to the panel. The two stay frozen in the strike under it.
-    const frozen = function* (s, each) { for (let t = 0; t < s; t += k.dt) { if (P) { if (P.getAnimationName() !== HIS_STRIKE[0]) P.setAnimationName(HIS_STRIKE[0]); P.pauseAnimation(); P.setAnimationFrame(HIS_STRIKE[1]); } k.show(HER_STRIKE[0], HER_STRIKE[1]); if (each) each(t); yield; } };
-    const picture = k.spawnFx("Bladekeeper_FistBump", PANEL.x, PANEL.y);
+    // Where the panel goes: the two of them as the screen shows them, through the mercy camera (Combat_Shared leaves it in scene.__mercyView).
+    const spot = () => {
+      const cam = k.scene.__mercyView || { x: 640, y: 360, zoom: 1 };
+      const his = P ? P.getCenterXInScene() : k.x, toHer = k.x >= his ? 1 : -1;
+      const within = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      return { x: within(640 + (his + toHer * PANEL.lead - cam.x) * cam.zoom, PANEL.minX, PANEL.maxX), y: within(360 + (k.CFG.ground - PANEL.rise - cam.y) * cam.zoom, PANEL.minY, PANEL.maxY) };
+    };
+    let box = null, said = null;
+    const follow = () => { const at = spot(); if (picture) picture.o.setPosition(at.x, at.y); for (const o of [box, said]) if (o) { o.x = at.x; o.y = at.y - PANEL.line; } };
+    const first = spot(), picture = k.spawnFx("Bladekeeper_FistBump", first.x, first.y);
     if (picture) { picture.o.setLayer("UI"); picture.o.setZOrder(1500000); picture.o.setScale(PANEL.from); }
+    const frozen = function* (s, each) { for (let t = 0; t < s; t += k.dt) { if (P) { if (P.getAnimationName() !== HIS_STRIKE[0]) P.setAnimationName(HIS_STRIKE[0]); P.pauseAnimation(); P.setAnimationFrame(HIS_STRIKE[1]); } k.show(HER_STRIKE[0], HER_STRIKE[1]); follow(); if (each) each(t); yield; } };
     k.sfx("assets/Sfx/sword_clash_01.wav", 38);
     let top = null;
     try { if (typeof PIXI !== "undefined") top = k.scene.getLayer("UI").getRenderer().getRendererObject(); } catch (e) { /* no renderer */ }
     yield* frozen(PICTURE_HOLD, t => { if (picture) picture.o.setScale(t >= PANEL.pop ? 1 : PANEL.from + (1 - PANEL.from) * (t / PANEL.pop)); });
     if (top) {
-      const box = new PIXI.Graphics(); box.beginFill(0x05070c, 0.82); box.drawRoundedRect(250, 598, 780, 70, 8); box.endFill(); box.zIndex = 1600000; top.addChild(box);
-      const said = new PIXI.Text(LINE, { fontFamily: "Georgia, serif", fontSize: 28, fill: 0xf2ead8 });
-      if (said.anchor) said.anchor.set(0.5); said.x = 640; said.y = 633; said.zIndex = 1600001; top.addChild(said);
+      box = new PIXI.Graphics(); box.beginFill(0x05070c, 0.82); box.drawRoundedRect(-340, -33, 680, 66, 8); box.endFill(); box.zIndex = 1600000; top.addChild(box);
+      said = new PIXI.Text(LINE, { fontFamily: "Georgia, serif", fontSize: 28, fill: 0xf2ead8 });
+      if (said.anchor) said.anchor.set(0.5); said.zIndex = 1600001; top.addChild(said);
+      follow();
     }
     yield* frozen(LINE_HOLD);
     let black = null;

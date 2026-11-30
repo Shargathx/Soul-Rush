@@ -46,6 +46,7 @@ if (!gdjs.__soulRushMercy) {
     const hx = c.vw / 2 * (1 - 1 / ZOOM), hy = c.vh / 2 * (1 - 1 / ZOOM);          // how far the centre may move from the start without showing past the screen
     const tx = clamp(aimX, c.x0 - hx, c.x0 + hx), ty = clamp(aimBottom - CAM_LIFT, c.y0 - hy, c.y0 + hy);
     const z = c.z0 + (ZOOM - c.z0) * e, cx = c.x0 + (tx - c.x0) * e, cy = c.y0 + (ty - c.y0) * e;
+    scene.__mercyView = { x: cx, y: cy, zoom: z };                                 // for a farewell that puts something over the two of them
     // The ground and the sky are on the Background layer: every layer but the UI gets the same camera, or the characters would float off the floor.
     const names = []; try { scene.getAllLayerNames(names); } catch (err) { /* older runtime */ }
     if (!names.length) names.push("", "Background");
