@@ -82,10 +82,10 @@ function windowCracks(variant) {
   }
   return c;
 }
-// The shattered windows (three, one per look). Most of the glass is still whole; the breaking comes in from ONE direction (from below, from the right, from the lower left), the way
+// The shattered windows (three, one per look). Most of the glass is still whole; the breaking comes in from ONE direction (from below, from the lower right, from the lower left), the way
 // a real window gives out: whole glass, then cracks gathering, then a ragged front of sharp teeth reaching into the part that is gone (a few much longer than the rest), and past
 // the front nothing but night in a pale lead frame. dir is the way the break advances, T how far from the window's middle (80, 190) the front sits along it.
-const FRONTS = [{ dir: [0.1, 1], T: 18 }, { dir: [1, 0.12], T: 4 }, { dir: [-0.8, 0.6], T: 12 }];
+const FRONTS = [{ dir: [0.1, 1], T: 18 }, { dir: [0.75, 0.65], T: 14 }, { dir: [-0.8, 0.6], T: 12 }];
 function windowShattered(variant) {
   const ox = WIN.cx - WIN.hw - 4, oy = Math.floor(WIN.top) - 4, c = canvas(2 * WIN.hw + 8, WIN.sill - oy + 2), ok = (x, y) => inWindow(x + ox, y + oy);
   const F = FRONTS[variant % FRONTS.length], len = Math.hypot(F.dir[0], F.dir[1]), nx = F.dir[0] / len, ny = F.dir[1] / len;
