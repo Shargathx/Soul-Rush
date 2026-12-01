@@ -58,12 +58,12 @@ function crack(c, x, y, a, len, seed, ok, depth) {
   }
 }
 // The cracked windows (four different ones, so no two neighbours look alike): 0 an impact near the middle with cracks fanning out and a ring crack round it; 1 a lower impact
-// with longer cracks; 2 no impact, one long crack running down from the arch with branches, and a chipped corner; 3 two small impacts and a crack along a lead bar.
+// with longer cracks; 2 no impact, one long crack running down from the arch with branches,; 3 two small impacts and a crack along a lead bar.
 // Drawn over the far strip's window at 1x with its top-left at (WIN.cx - WIN.hw - 4, floor(WIN.top) - 4); absolute y values below are in the strip's own pixels.
 const CRACKED = [
   { hits: [{ x: 29, y: 160, n: 7, len: 26, ring: 9 }] },
   { hits: [{ x: 19, y: 214, n: 5, len: 38, ring: 6 }, { x: 40, y: 128, n: 3, len: 14, ring: 0 }] },
-  { hits: [], runs: [{ x: 30, y: 96, a: 1.5, len: 150 }, { x: 14, y: 150, a: 0.6, len: 40 }], chips: [[44, 270, 9], [8, 120, 6]] },
+  { hits: [], runs: [{ x: 30, y: 96, a: 1.5, len: 150 }, { x: 14, y: 150, a: 0.6, len: 40 }] },
   { hits: [{ x: 36, y: 132, n: 4, len: 18, ring: 0 }, { x: 15, y: 232, n: 4, len: 22, ring: 5 }], runs: [{ x: 6, y: 164, a: 0.03, len: 44 }] }
 ];
 function windowCracks(variant) {
@@ -81,7 +81,7 @@ function windowCracks(variant) {
   }
   return c;
 }
-// The shattered windows (three, one per look): whole panes of the glass are gone, the night shows through, and ragged shards are left in the lead. The panes are the cells
+// The shattered windows (three, one per look): whole panes of the glass are gone, the night shows through right up to the lead, and a couple of sharp pieces of glass still stick out from the frame. The panes are the cells
 // the lead bars make (a mullion down the middle, a bar every 22 px from the springing) and the oculus; a share of them are broken, picked differently for each window, and the
 // rest keep a few cracks. The shards are jagged: each edge of a broken pane keeps a saw-tooth of glass.
 function windowShattered(variant) {
@@ -92,12 +92,30 @@ function windowShattered(variant) {
   for (const [x0, x1] of cols) for (let i = 0; i + 1 < bars.length; i++) cells.push({ x0, x1, y0: bars[i] + 1, y1: bars[i + 1] - 1 });
   for (const [x0, x1] of cols) cells.push({ x0: x0 + 2, x1: x1 - 2, y0: Math.floor(WIN.top) + 12, y1: WIN.spring - 2 });                    // the two small lancets above the springing
   const broken = cells.filter((cell, i) => noise(i, 50 + variant * 9) > 0.42);
+  const SHARD = hex("#61779a"), SHARD_LIT = hex("#c4d4ea");
+  // A sharp shard: a thin triangle growing from (bx, by) on a pane's edge, its base along the edge (bdx, bdy) and its tip pointing into the pane (tx, ty). Mid-blue glass with a bright edge.
+  const shard = (c, bx, by, bdx, bdy, tx, ty, base) => {
+    const ax = bx, ay = by, cx = bx + bdx * base, cy = by + bdy * base, px = bx + bdx * base * 0.4 + tx, py = by + bdy * base * 0.4 + ty;
+    const area = (x1, y1, x2, y2, x3, y3) => (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
+    for (let y = Math.floor(Math.min(ay, cy, py)) - 1; y <= Math.ceil(Math.max(ay, cy, py)) + 1; y++) for (let x = Math.floor(Math.min(ax, cx, px)) - 1; x <= Math.ceil(Math.max(ax, cx, px)) + 1; x++) {
+      const d1 = area(x, y, ax, ay, cx, cy), d2 = area(x, y, cx, cy, px, py), d3 = area(x, y, px, py, ax, ay);
+      if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)) && ok(x - ox, y - oy)) {
+        const lit = Math.min(Math.abs(d1) / Math.hypot(cx - ax, cy - ay), Math.abs(d2) / Math.hypot(px - cx, py - cy), Math.abs(d3) / Math.hypot(ax - px, ay - py)) < 1.1;
+        c.set(x - ox, y - oy, lit ? SHARD_LIT : SHARD);
+      }
+    }
+  };
   broken.forEach((cell, n) => {
-    const edge = (t, id) => { const k = Math.floor(t / 4), u = (t % 4) / 4, s = noise(k, 70 + id + n) * (1 - u) + noise(k + 1, 70 + id + n) * u; return Math.round(s * 6); };
-    for (let y = cell.y0; y <= cell.y1; y++) for (let x = cell.x0; x <= cell.x1; x++) {
-      if (!ok(x - ox, y - oy)) continue;
-      if (x - cell.x0 < edge(y - cell.y0, 0) || cell.x1 - x < edge(y - cell.y0, 1) || y - cell.y0 < edge(x - cell.x0, 2) || cell.y1 - y < edge(x - cell.x0, 3)) continue;   // a shard of glass left at the edge
-      c.set(x - ox, y - oy, NIGHT);
+    // The whole pane is gone: night shows through right up to the lead.
+    for (let y = cell.y0; y <= cell.y1; y++) for (let x = cell.x0; x <= cell.x1; x++) if (ok(x - ox, y - oy)) c.set(x - ox, y - oy, NIGHT);
+    // A couple of sharp pieces still stuck in the frame, pointing in from different edges.
+    const w = cell.x1 - cell.x0, h = cell.y1 - cell.y0, edges = [0, 1, 2, 3].filter(e => noise(e, 40 + n + variant * 5) > 0.35).slice(0, 2);
+    for (const e of edges.length ? edges : [noise(n, variant) > 0.5 ? 0 : 2]) {
+      const t = 0.15 + 0.7 * noise(e, 33 + n * 3 + variant), len = 9 + Math.floor(noise(e, 44 + n) * 9), base = 4 + Math.floor(noise(e, 55 + n) * 4), lean = (noise(e, 66 + n) - 0.5) * 4;
+      if (e === 0) shard(c, cell.x0 + t * w, cell.y0, 1, 0, lean, len, base);                      // from the top edge, pointing down
+      else if (e === 1) shard(c, cell.x0 + t * w, cell.y1, 1, 0, lean, -len, base);                // from the bottom edge, pointing up
+      else if (e === 2) shard(c, cell.x0, cell.y0 + t * h, 0, 1, len, lean, base);                 // from the left edge, pointing right
+      else shard(c, cell.x1, cell.y0 + t * h, 0, 1, -len, lean, base);                             // from the right edge, pointing left
     }
   });
   // The oculus, broken in some windows.
