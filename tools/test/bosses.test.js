@@ -529,14 +529,15 @@ tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown rea
   for (let i = 0; i < 60 * 8; i++) r.frame(); r.dodge(); if (r.made() !== 1) bad.push("still cooling down at about 11 s");
   for (let i = 0; i < 60 * 2; i++) r.frame(); r.dodge(); if (r.made() !== 2) bad.push("ready again after 12 s");
   r.sc.__decoy.hit = true; r.frame(); if (r.up() !== 0) bad.push("a struck decoy puffs away at once");
-  for (const [label, opt] of [["without Decoy equipped", { slot: "bloom" }], ["before the fight (Intro)", { state: "Intro" }], ["while the Cat is down", { state: "Stunned" }], ["against the Samurai (not taught yet)", { scene: "Samurai_Fight", boss: "Samurai_NPC", state: "AggroReady" }], ["in the hub", { scene: "HUB_Area" }]]) {
+  for (const [label, opt] of [["without Decoy equipped", { slot: "bloom" }], ["before the fight (Intro)", { state: "Intro" }], ["while the Cat is down", { state: "Stunned" }], ["against the Samurai in his intermission", { scene: "Samurai_Fight", boss: "Samurai_NPC", state: "Intermission" }], ["against the Fire Knight in his intro", { scene: "Fire_Knight_Fight", boss: "Fire_Knight", state: "Intro" }], ["in the hub", { scene: "HUB_Area" }]]) {
     const x = make(opt); x.frame(); x.dodge(); if (x.made() !== 0) bad.push(label + ": no afterimage");
   }
   const b = make({ scene: "Bladekeeper_Fight", boss: "Bladekeeper" }); b.frame(); b.dodge(); if (b.made() !== 1) bad.push("the Bladekeeper can be fooled too");
   const lr = make({ scene: "Leaf_Ranger_Fight", boss: "Leaf_Ranger" }); lr.frame(); lr.dodge(); if (lr.made() !== 1) bad.push("the Leaf Ranger can be fooled too");
+  for (const [scene, boss, state] of [["Samurai_Fight", "Samurai_NPC", "AggroReady"], ["Fire_Knight_Fight", "Fire_Knight", "Neutral"]]) { const x = make({ scene, boss, state }); x.frame(); x.dodge(); if (x.made() !== 1) bad.push("the " + boss + " can be fooled too"); }
   for (const state of ["Overgrowth", "PerchStun", "Rally"]) { const x = make({ scene: "Leaf_Ranger_Fight", boss: "Leaf_Ranger", state }); x.frame(); x.dodge(); if (x.made() !== 0) bad.push("the Ranger in " + state + ": no afterimage"); }
   // A melee strike (decoy.hit) confuses a boss that can be hurt: the "?" shows over it, and the Ranger gets Petal step's flinch (the kit bosses flinch themselves).
-  for (const [boss, scene, ranger, vulnerable] of [["Cat", "Cat_Fight", 0, 1], ["Bladekeeper", "Bladekeeper_Fight", 0, 1], ["Leaf_Ranger", "Leaf_Ranger_Fight", 1, 1], ["Leaf_Ranger", "Leaf_Ranger_Fight", 0, 0]]) {
+  for (const [boss, scene, ranger, vulnerable] of [["Cat", "Cat_Fight", 0, 1], ["Bladekeeper", "Bladekeeper_Fight", 0, 1], ["Leaf_Ranger", "Leaf_Ranger_Fight", 1, 1], ["Leaf_Ranger", "Leaf_Ranger_Fight", 0, 0], ["Samurai_NPC", "Samurai_Fight", 1, 1], ["Fire_Knight", "Fire_Knight_Fight", 1, 1]]) {
     const marks = [];
     global.PIXI = { Text: function (t) { const o = { text: t, anchor: { set() {} }, destroyed: false, destroy() { this.destroyed = true; } }; marks.push(o); return o; } };
     const x = make({ boss, scene }); x.sc.getLayer = () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) });
@@ -657,6 +658,56 @@ tests.push(["Decoy fools the Leaf Ranger: Player.SeenX points at the afterimage 
   if (aimed < 60) bad.push("expected the Ranger's aiming to read SeenX, only " + aimed + " events do");
   return [...new Set(bad)].slice(0, 8);
 }]);
+
+tests.push(["Decoy fools the Fire Knight, the Samurai and the Gunslinger: Player.SeenX (and SeenY) points at the afterimage while the boss is fooled, not in his protected states; his melee hitbox striking it confuses him at once (the Gunslinger has no melee: the decoy only stands); every aiming event reads SeenX and only what touches the player reads the player",
+  () => {
+    const bad = [], { Scene } = require("./sim"), project = load();
+    const CASES = [
+      { name: "Fire Knight", sheet: "Fire_Knight_Boss", scene: "Fire_Knight_Fight", boss: "Fire_Knight", state: "AIState", ok: "Neutral", no: ["Intro", "Stagger", "Rekindle"], hit: "FK_Hitbox", real: [], min: 20 },
+      { name: "Samurai", sheet: "Samurai_Boss", scene: "Samurai_Fight", boss: "Samurai_NPC", state: "AIState", ok: "AggroReady", no: ["Intermission", "Ultimate", "GrabTell", "GrabHold"], hit: "Samurai_Hitbox", min: 60,
+        real: ["Metal coat", "Debug", "Grab", "Back stab", "Every second grab", "Roll deflect", "Petal counter", "Turn the player", "Ultimate", "Intermission", "Boss: at 75%"] },
+      { name: "Gunslinger", scene: "Gunslinger", boss: "Gunslinger_NPC", state: "", ok: "", no: [], hit: "", real: [], min: 8 }
+    ];
+    for (const c of CASES) {
+      const sc0 = project.scenes.find(x => x.name === c.scene), holder = c.sheet ? project.sheets.find(x => x.name === c.sheet) : sc0, events = holder.events;
+      const at = events.findIndex(e => e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("tools/powers/bosslure.js"));
+      if (at < 0) { bad.push(c.name + ": needs the lure script (node tools/powers/build.js)"); continue; }
+      if (/SeenX|Player.CenterX/.test(JSON.stringify(events.slice(0, at).filter(e => e.type !== "BuiltinCommonInstructions::Comment" && e.type !== "BuiltinCommonInstructions::Link")))) bad.push(c.name + ": the lure script must run before any event that reads where the player is");
+      const fn = new Function("runtimeScene", "gdjs", codeOf(events[at]));
+      const make = state => {
+        const sc = new Scene(sc0, c.scene), player = sc.spawn("Player", 1000, 481), boss = sc.spawn(c.boss, 600, 600);
+        if (c.state) boss.vars.get(c.state).setString(state || c.ok);
+        return { sc, player, boss, seen: () => player.vars.get("SeenX").getAsNumber(),
+          frame: n => { for (let i = 0; i < (n || 1); i++) { sc.time += 1 / 60; if (sc.__decoy) sc.__decoy.left -= 1 / 60; fn(sc, {}); } },
+          decoy: x => (sc.__decoy = { x: x, cy: 470, left: 2, hit: false }) };
+      };
+      let r = make(); r.frame(); if (r.seen() !== 1000) bad.push(c.name + ": without a decoy SeenX is the player (1000), got " + r.seen());
+      r.decoy(300); r.frame(); if (r.seen() !== 300) bad.push(c.name + ": fooled: SeenX should be the decoy's 300, got " + r.seen());
+      if (r.player.vars.get("SeenY").getAsNumber() !== 470) bad.push(c.name + ": SeenY should be the decoy's height (470)");
+      r.player.x = 1100; r.frame(); if (r.seen() !== 300) bad.push(c.name + ": it stays on the decoy while the player moves");
+      r.frame(60 * 2); if (r.seen() !== 1100) bad.push(c.name + ": out of time: back to the player, got " + r.seen());
+      for (const state of c.no) { const x = make(state); x.decoy(300); x.frame(); if (x.seen() !== 1000) bad.push(c.name + " in " + state + " is not fooled"); }
+      if (c.hit) {
+        const feet = 481 + 80;
+        for (const [label, x, melee, spent, want] of [["his melee hitbox", 290, true, false, true], ["a melee hitbox far away", 700, true, false, false], ["a spent hitbox", 290, true, true, false], ["a hitbox that is not melee", 290, false, false, false]]) {
+          const q = make(), d = q.decoy(300); q.frame();
+          const o = q.sc.spawn(c.hit, x, feet - 60); o.w = 40; o.h = 40; o.setWidth(40); if (spent) o.vars.get("HasHit").setBoolean(true); o.vars.get("IsMelee").setBoolean(melee);
+          q.frame(); if (d.hit !== want) bad.push(c.name + ": " + label + (want ? " should strike the decoy" : " must not strike it"));
+          if (q.seen() !== (want ? 1000 : 300)) bad.push(c.name + ": after " + label + " SeenX should be " + (want ? "the player again at once" : "still the decoy") + ", got " + q.seen());
+        }
+      }
+      // The events: who reads the real player.
+      let aimed = 0;
+      (function check(list, realParent) { let note = ""; for (const e of list) { if (e.type === "BuiltinCommonInstructions::Comment") { note = String(e.comment); continue; }
+        const real = realParent || c.real.some(x => note.startsWith(x)), own = JSON.stringify([e.conditions, e.actions]);
+        if (!(e.type === "BuiltinCommonInstructions::JsCode") && own.includes("Player.Variable(SeenX)")) aimed++;
+        if (e.type !== "BuiltinCommonInstructions::JsCode" && own.includes("Player.CenterX()") && !real) bad.push(c.name + ": an aiming event still reads the real player: " + note.slice(0, 80));
+        if (own.includes("SeenX") && real) bad.push(c.name + ": a contact event reads SeenX: " + note.slice(0, 80));
+        if (e.events) check(e.events, real); } })(events, false);
+      if (aimed < c.min) bad.push("expected the " + c.name + "'s aiming to read SeenX in at least " + c.min + " events, only " + aimed + " do");
+    }
+    return [...new Set(bad)].slice(0, 10);
+  }]);
 
 tests.push(["Cat pounce grab: no hitbox (a deflect does nothing); a standing player is pinned on his back, locked, and clawed twice for GrabDamage (18) that can be rallied back, then bleeds at once for 20 that cannot, with blood; the cat is untouchable meanwhile, then hops off and he is free and idle again", () => {
   const bad = [];

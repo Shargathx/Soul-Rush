@@ -35581,6 +35581,12 @@
           "persistentUuid": "4d1d7100-a4b3-4f62-b62d-934647fa75ef",
           "type": "number",
           "value": 0.2
+        },
+        {
+          "name": "SeenY",
+          "persistentUuid": "ba526f69-48ce-4478-9510-7248b9445655",
+          "type": "number",
+          "value": 0
         }
       ],
       "effects": [],

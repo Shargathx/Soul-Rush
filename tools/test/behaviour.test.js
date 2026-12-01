@@ -792,7 +792,7 @@ module.exports = [
     const facing = cs.events.slice(ci).filter(e => e.type === "BuiltinCommonInstructions::Standard").slice(0, 5), anySide = sh.events.slice(si).filter(e => e.type === "BuiltinCommonInstructions::Standard").slice(0, 3);
     const run = s => {
       const V = { any: 0, ok: 1 };
-      const expr = x => new Function("abs", "return (" + x.split("Player.CenterX()").join(String(s.px)).split("Enemy.CenterX()").join(String(s.bx)).split("Enemy.Variable(AimX)").join(String(s.aim === undefined ? -1 : s.aim)) + ");")(Math.abs);
+      const expr = x => new Function("abs", "return (" + x.split("Player.CenterX()").join(String(s.px)).split("Player.Variable(SeenX)").join(String(s.px)).split("Enemy.CenterX()").join(String(s.bx)).split("Enemy.Variable(AimX)").join(String(s.aim === undefined ? -1 : s.aim)) + ");")(Math.abs);
       const pass = e => e.conditions.every(c => {
         const v = c.type.value, p = c.parameters; let r;
         if (v === "StringObjectVariable") r = s.ai === JSON.parse(p[3]);
@@ -912,7 +912,7 @@ module.exports = [
       const S = { CrossImgSpeed: v("CrossImgSpeed"), CrossImgAccel: v("CrossImgAccel"), CrossImgRange: v("CrossImgRange"), CrossImgMaxTime: v("CrossImgMaxTime"), CrossImgMaxDist: v("CrossImgMaxDist"), CrossImgMinGap: v("CrossImgMinGap") };
       const I = { SpeedNow: 0, Dist: 0, Time: 0, Delta: 0, Side: side }, mir = { x: startX }, dt = 1 / 60;
       const ev = ex => Function("min", "max", "abs", "sign", "TimeDelta", "S", "I", "P", "M", "N", "return " + ex
-        .replace(/Samurai_NPC\.Variable\((\w+)\)/g, "S.$1").replace(/Samurai_Echo\.Variable\((\w+)\)/g, "I.$1").replace(/Player\.CenterX\(\)/g, "P").replace(/Samurai_Echo\.(CenterX|X)\(\)/g, "M.x").replace(/Samurai_NPC\.CenterX\(\)/g, "N"))(Math.min, Math.max, Math.abs, Math.sign, () => dt, S, I, px, mir, samX);
+        .replace(/Samurai_NPC\.Variable\((\w+)\)/g, "S.$1").replace(/Samurai_Echo\.Variable\((\w+)\)/g, "I.$1").replace(/Player\.(CenterX\(\)|Variable\(SeenX\))/g, "P").replace(/Samurai_Echo\.(CenterX|X)\(\)/g, "M.x").replace(/Samurai_NPC\.CenterX\(\)/g, "N"))(Math.min, Math.max, Math.abs, Math.sign, () => dt, S, I, px, mir, samX);
       let f = 0;
       while (f < 600) { f++; if (Math.abs(px - mir.x) <= S.CrossImgRange || I.Time >= S.CrossImgMaxTime || I.Dist >= S.CrossImgMaxDist) break; for (const a of move.actions) { if (a.type.value === "SetX") mir.x = ev(a.parameters[2]); else I[a.parameters[1]] = ev(a.parameters[3]); } }
       return mir.x;
@@ -1108,7 +1108,7 @@ module.exports = [
     const j = JSON.stringify(draw.actions);
     if ((j.match(/"value":"Create"/g) || []).length !== 2 || (j.match(/"SharedDeflect","=","1"/g) || []).length !== 2) bad.push("the mirror draw must create exactly two cuts, both SharedDeflect 1");
     if ((j.match(/"value":"PlaySound"/g) || []).length !== 1) bad.push("the paired cuts should play one sound");
-    if (!j.includes("Player.CenterX() - ") || !j.includes("Player.CenterX() + ")) bad.push("the cuts must land left and right of the player");
+    if (!j.includes("Player.Variable(SeenX) - ") || !j.includes("Player.Variable(SeenX) + ")) bad.push("the cuts must land left and right of the player");
     const all = JSON.stringify(sh.events);
     if (!all.includes("Mirror image cleanup")) bad.push("missing the mirror cleanup");
     const cs = JSON.stringify(sheets.find(s => s.name === "Combat_Shared").events);
@@ -3757,7 +3757,7 @@ module.exports = [
     // The sheet's own state events, run by a small stand-in: variables, keys and number comparisons are real, every cooldown has run out,
     // and animations count as finished (and their frames as reached) when the test says so.
     const run = (vars, pressed, dist, over) => {
-      const val = x => { const t = String(x).split("abs(Player.CenterX() - Fire_Knight.CenterX())").join(String(dist)).replace(/Fire_Knight\.Variable\((\w+)\)/g, (m, n) => String(vars[n] || 0)); try { return Function("return (" + t + ")")(); } catch (e) { return NaN; } };
+      const val = x => { const t = String(x).split("abs(Player.Variable(SeenX) - Fire_Knight.CenterX())").join(String(dist)).replace(/Fire_Knight\.Variable\((\w+)\)/g, (m, n) => String(vars[n] || 0)); try { return Function("return (" + t + ")")(); } catch (e) { return NaN; } };
       const cmp = (a, op, b) => op === "=" ? a === b : op === ">=" ? a >= b : op === "<=" ? a <= b : op === ">" ? a > b : op === "<" ? a < b : a !== b;
       const holds = c => {
         const t = c.type.value, p = c.parameters; let r = false;
