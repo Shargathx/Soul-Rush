@@ -92,41 +92,34 @@ function windowShattered(variant) {
   const bars = [WIN.spring]; for (let y = WIN.spring + 22; y < WIN.sill; y += 22) bars.push(y); bars.push(WIN.sill);
   for (const [x0, x1] of cols) for (let i = 0; i + 1 < bars.length; i++) cells.push({ x0, x1, y0: bars[i] + 1, y1: bars[i + 1] - 1 });
   for (const [x0, x1] of cols) cells.push({ x0: x0 + 2, x1: x1 - 2, y0: Math.floor(WIN.top) + 12, y1: WIN.spring - 2 });                    // the two small lancets above the springing
-  const broken = cells;   // every pane is gone
-  const kept = new Set(); for (let i = 0; kept.size < 3 + (variant % 2); i++) kept.add(Math.floor(noise(i, 50 + variant * 9) * cells.length));   // the cells whose frame still holds a shard or two
-  const SHARD = hex("#61779a"), SHARD_LIT = hex("#c4d4ea");
-  // A sharp shard: a thin triangle growing from (bx, by) on a pane's edge, its base along the edge (bdx, bdy) and its tip pointing into the pane (tx, ty). Mid-blue glass with a bright edge.
-  const shard = (c, bx, by, bdx, bdy, tx, ty, base) => {
-    const ax = bx, ay = by, cx = bx + bdx * base, cy = by + bdy * base, px = bx + bdx * base * 0.4 + tx, py = by + bdy * base * 0.4 + ty;
-    const area = (x1, y1, x2, y2, x3, y3) => (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
-    for (let y = Math.floor(Math.min(ay, cy, py)) - 1; y <= Math.ceil(Math.max(ay, cy, py)) + 1; y++) for (let x = Math.floor(Math.min(ax, cx, px)) - 1; x <= Math.ceil(Math.max(ax, cx, px)) + 1; x++) {
-      const d1 = area(x, y, ax, ay, cx, cy), d2 = area(x, y, cx, cy, px, py), d3 = area(x, y, px, py, ax, ay);
-      if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)) && ok(x - ox, y - oy)) {
-        const lit = Math.min(Math.abs(d1) / Math.hypot(cx - ax, cy - ay), Math.abs(d2) / Math.hypot(px - cx, py - cy), Math.abs(d3) / Math.hypot(ax - px, ay - py)) < 1.1;
-        c.set(x - ox, y - oy, lit ? SHARD_LIT : SHARD);
-      }
-    }
-  };
   // Nothing is left of the glass, the oculus and the small lancets included: night shows through everywhere the far strip's window has glass, and its lead (the bars, the mullion,
-  // the tracery and the oculus ring, read off the drawn strip) stays as a pale frame, so the shards have something to stick out of.
+  // the tracery and the oculus ring, read off the drawn strip) stays as a pale frame.
   const strip = decode(path.join(OUT, "cathedral_far.png"));
   for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
     if (!ok(x, y)) continue;
     const i = ((y + oy) * 2 * strip.w + (x + ox) * 2) * 4, lead = strip.data[i] + strip.data[i + 1] + strip.data[i + 2] < 70;
     c.set(x, y, lead ? FRAME : NIGHT);
   }
-  broken.forEach((cell, n) => {
-    // A couple of sharp pieces still stuck in the frame, pointing in from different edges.
-    if (!kept.has(n)) return;
-    const w = cell.x1 - cell.x0, h = cell.y1 - cell.y0, edges = [0, 1, 2, 3].filter(e => noise(e, 40 + n + variant * 5) > 0.45).slice(0, 2);
-    for (const e of edges.length ? edges : [noise(n, variant) > 0.5 ? 0 : 2]) {
-      const t = 0.15 + 0.7 * noise(e, 33 + n * 3 + variant), len = 9 + Math.floor(noise(e, 44 + n) * 9), base = 4 + Math.floor(noise(e, 55 + n) * 4), lean = (noise(e, 66 + n) - 0.5) * 4;
-      if (e === 0) shard(c, cell.x0 + t * w, cell.y0, 1, 0, lean, len, base);                      // from the top edge, pointing down
-      else if (e === 1) shard(c, cell.x0 + t * w, cell.y1, 1, 0, lean, -len, base);                // from the bottom edge, pointing up
-      else if (e === 2) shard(c, cell.x0, cell.y0 + t * h, 0, 1, len, lean, base);                 // from the left edge, pointing right
-      else shard(c, cell.x1, cell.y0 + t * h, 0, 1, -len, lean, base);                             // from the right edge, pointing left
+  // Two or three connected panes are left (a different group in each window), but broken: their outer edges are saw-toothed with sharp points of glass, and cracks run across them.
+  // cells are indexed column * rows + row; the groups are chosen to touch (a pane beside or above another).
+  const rows = bars.length - 1, GROUPS = [[3, 4, rows + 4], [rows + 1, rows + 2, rows + 3], [5, 6, rows + 5]], group = GROUPS[variant % GROUPS.length], inGroup = (col, row) => group.includes(col * rows + row);
+  group.forEach((idx, n) => {
+    const col = Math.floor(idx / rows), row = idx % rows, cell = cells[idx];
+    // The glass comes back: clear the night from this pane.
+    for (let y = cell.y0; y <= cell.y1; y++) for (let x = cell.x0; x <= cell.x1; x++) if (ok(x - ox, y - oy)) c.clear(x - ox, y - oy);
+    // Saw-toothed edge on every side that does not meet another kept pane: points of glass reaching into the empty frame.
+    const tooth = (t, id) => { const k = Math.floor(t / 4), u = (t % 4) / 4, h = kk => Math.pow(noise(kk, 70 + id + n * 5 + variant), 1.6), v = h(k) * (1 - u) + h(k + 1) * u; return Math.round(v * 12); };   // a saw: points every 4 px, uneven
+    const sides = [[0, !inGroup(col, row - 1)], [1, !inGroup(col, row + 1)], [2, col === 0 || !inGroup(0, row)], [3, col === 1 || !inGroup(1, row)]];   // top, bottom, left, right (the outer side of a column is the jamb)
+    for (let y = cell.y0; y <= cell.y1; y++) for (let x = cell.x0; x <= cell.x1; x++) {
+      if (!ok(x - ox, y - oy)) continue;
+      const gone = (sides[0][1] && y - cell.y0 < tooth(x - cell.x0, 0)) || (sides[1][1] && cell.y1 - y < tooth(x - cell.x0, 1)) || (sides[2][1] && x - cell.x0 < tooth(y - cell.y0, 2)) || (sides[3][1] && cell.x1 - x < tooth(y - cell.y0, 3));
+      if (gone) c.set(x - ox, y - oy, NIGHT);
     }
   });
+  // Cracks across the glass that is left (only where there is glass).
+  for (const idx of group) { const cell = cells[idx];
+    for (let i = 0; i < 3; i++) crack(c, cell.x0 - ox + 4 + Math.floor(noise(idx, i + variant) * (cell.x1 - cell.x0 - 8)), cell.y0 - oy + 4 + Math.floor(noise(i, idx + variant) * (cell.y1 - cell.y0 - 8)), noise(i, idx) * 6.28, 8 + Math.floor(noise(idx, i) * 12), idx * 3 + i + variant,
+      (x, y) => ok(x, y) && c.get(x, Math.round(y))[3] === 0, 0); }
   return c;
 }
 // A long crack in the wall and a damp stain under it, drawn over the masonry between a window and its pillar (the bay is 160 px wide, the pillars at x = 0): 22 x 150 at 1x.
