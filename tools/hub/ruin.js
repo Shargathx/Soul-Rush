@@ -86,15 +86,26 @@ function windowCracks(variant) {
 // a real window gives out: whole glass, then cracks gathering, then a ragged front of sharp teeth reaching into the part that is gone (a few much longer than the rest), and past
 // the front nothing but night in a pale lead frame. dir is the way the break advances, T how far from the window's middle (80, 190) the front sits along it.
 // Five looks: from below, the lower right, the lower left, from the top, from the upper left (never straight across from a side).
-const FRONTS = [{ dir: [0.1, 1], T: 18 }, { dir: [0.75, 0.65], T: 14 }, { dir: [-0.8, 0.6], T: 12 }, { dir: [-0.12, -1], T: 38 }, { dir: [-0.7, -0.72], T: 30 }];
+// Each look has its own character so no two windows break alike: period (px between teeth), amp (how tall they get), exp (higher: mostly short teeth with a few tall ones), spike (the
+// chance a tooth is very long), bend (how the front curves: + sags toward the break, - bulges), bites (round chunks missing from the whole glass behind the front: [along, across, radius])
+// and cracks (how many cracks gather before the front).
+const FRONTS = [
+  { dir: [0.1, 1], T: 20, period: 7, amp: 24, exp: 1.2, spike: 0.9, bend: 0.03, bites: [], cracks: 12 },                                   // from below: a few big wedges
+  { dir: [0.75, 0.65], T: 14, period: 4, amp: 12, exp: 1.9, spike: 0.8, bend: -0.04, bites: [[-28, -8, 7]], cracks: 18 },                    // lower right: a fine saw, one bite
+  { dir: [-0.8, 0.6], T: 12, period: 10, amp: 32, exp: 1.3, spike: 0.95, bend: 0.0, bites: [], cracks: 8 },                                   // lower left: a handful of long blades
+  { dir: [-0.12, -1], T: 38, period: 5, amp: 17, exp: 1.6, spike: 0.84, bend: -0.05, bites: [[30, -14, 9], [-36, -4, 6]], cracks: 20 },     // from the top: bitten, cracked all over
+  { dir: [-0.7, -0.72], T: 30, period: 6, amp: 21, exp: 1.4, spike: 0.78, bend: 0.06, bites: [[10, -22, 8]], cracks: 14 }                    // from the upper left: curved front, one far chunk
+];
 function windowShattered(variant) {
   const ox = WIN.cx - WIN.hw - 4, oy = Math.floor(WIN.top) - 4, c = canvas(2 * WIN.hw + 8, WIN.sill - oy + 2), ok = (x, y) => inWindow(x + ox, y + oy);
   const F = FRONTS[variant % FRONTS.length], len = Math.hypot(F.dir[0], F.dir[1]), nx = F.dir[0] / len, ny = F.dir[1] / len;
   const U = (x, y) => nx * (x + ox - WIN.cx) + ny * (y + oy - 190), Tt = (x, y) => -ny * (x + ox - WIN.cx) + nx * (y + oy - 190);   // along the break, and across it
-  // The front's ragged edge: teeth every 5 px, uneven (squared, so most are short and a few are tall), a few of them very long; joined straight, so they are sharp.
-  const knot = k => { const v = noise(k, 70 + variant * 13); return 16 * Math.pow(v, 1.7) * (v > 0.82 ? 1.9 : 1); };
-  const reach = t => { const k = Math.floor(t / 5), u = t / 5 - k; return knot(k) * (1 - u) + knot(k + 1) * u; };
-  const broken = (x, y) => U(x, y) > F.T + reach(Tt(x, y));
+  // The front's ragged edge: teeth every F.period px, uneven (raised to F.exp, so most are short and a few are tall), some of them very long; joined straight, so they are sharp. The whole front
+  // bends by F.bend, and the bites take round chunks (with ragged rims) out of the glass behind it.
+  const knot = k => { const v = noise(k, 70 + variant * 13); return F.amp * Math.pow(v, F.exp) * (v > F.spike ? 1.9 : 1); };
+  const reach = t => { const k = Math.floor(t / F.period), u = t / F.period - k; return knot(k) * (1 - u) + knot(k + 1) * u; };
+  const bitten = (x, y) => F.bites.some(([bt, bu, br]) => { const dt = Tt(x, y) - bt, du = U(x, y) - (F.T + bu); return Math.hypot(dt, du) < br * (0.65 + 0.7 * noise(Math.floor(Math.atan2(du, dt) * 1.6), 95 + variant)); });
+  const broken = (x, y) => U(x, y) > F.T + F.bend * Math.pow(Tt(x, y), 2) / 30 + reach(Tt(x, y)) || bitten(x, y);
   const strip = decode(path.join(OUT, "cathedral_far.png"));
   for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
     if (!ok(x, y) || !broken(x, y)) continue;
@@ -102,8 +113,8 @@ function windowShattered(variant) {
     c.set(x, y, lead ? FRAME : NIGHT);
   }
   // Cracks gather toward the front: more of them the nearer it is, running towards it, in the glass that is still whole.
-  for (let i = 0; i < 16; i++) {
-    const t = (noise(i, 81 + variant) - 0.5) * 150, near = 3 + Math.pow(noise(i, 82 + variant), 1.4) * 40, u = F.T + reach(t) - near;
+  for (let i = 0; i < F.cracks; i++) {
+    const t = (noise(i, 81 + variant) - 0.5) * 150, near = 3 + Math.pow(noise(i, 82 + variant), 1.4) * 40, u = F.T + F.bend * t * t / 30 + reach(t) - near;
     const x = WIN.cx - ox + nx * u - ny * t, y = 190 - oy + ny * u + nx * t, a = Math.atan2(ny, nx) + (noise(i, 83 + variant) - 0.5) * 1.1;
     if (ok(x, y) && !broken(x, y)) crack(c, x, y, a, 8 + Math.floor(noise(i, 84 + variant) * 16), i * 7 + variant, (px, py) => ok(px, py) && !broken(px, py) && c.get(px, Math.round(py))[3] === 0, 0);
   }
