@@ -56,7 +56,7 @@ class Obj {
 class Scene {
   constructor(sceneJson, name) {
     this.json = sceneJson; this.sceneName = name; this.objs = []; this.time = 0; this.sounds = []; this.created = {}; this.maxLive = {};
-    const node = () => { const n = { v: 0, kids: {}, getChild(k) { return this.kids[k] || (this.kids[k] = node()); }, get(k) { return this.getChild(k); }, setBoolean(b) { this.v = !!b; }, setString(s) { this.v = String(s); }, setNumber(x) { this.v = x; }, getAsBoolean() { return !!this.v; }, getAsString() { return String(this.v); } }; return n; };
+    const node = () => { const n = { v: 0, kids: {}, getChild(k) { return this.kids[k] || (this.kids[k] = node()); }, get(k) { return this.getChild(k); }, setBoolean(b) { this.v = !!b; }, setString(s) { this.v = String(s); }, setNumber(x) { this.v = x; }, getAsBoolean() { return !!this.v; }, getAsString() { return String(this.v); }, getAsNumber() { return Number(this.v) || 0; } }; return n; };
     this.globals = node();
     this.groups = {}; for (const g of sceneJson.objectsGroups || []) this.groups[g.name] = g.objects.map(o => o.name);
   }

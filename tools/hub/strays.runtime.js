@@ -131,11 +131,13 @@ if (!earned) {
   runtimeScene.__strays = st = null;
   return;
 }
+// The hall decays with the player's brands (hub.js, DECAY): fewer cats stay, none at the last level.
+const keep = CFG.decayKeep[Math.min(CFG.decayKeep.length - 1, Math.floor(runtimeScene.getGame().getVariables().get("BrandCount").getAsNumber() / CFG.perBrands))];
 if (!st) {
   st = runtimeScene.__strays = { cats: [] };
   const coats = shuffle(CFG.coats);
-  for (const spot of shuffle(CFG.gate.spots).slice(0, CFG.gate.count)) st.cats.push(make("gate", coats.pop(), spot.x, spot.y, spot.z, spot));
-  const n = CFG.roam.count[0] + Math.floor(Math.random() * (CFG.roam.count[1] - CFG.roam.count[0] + 1)), starts = [];
+  for (const spot of shuffle(CFG.gate.spots).slice(0, Math.round(CFG.gate.count * keep))) st.cats.push(make("gate", coats.pop(), spot.x, spot.y, spot.z, spot));
+  const n = Math.round((CFG.roam.count[0] + Math.floor(Math.random() * (CFG.roam.count[1] - CFG.roam.count[0] + 1))) * keep), starts = [];
   for (let i = 0; i < n; i++) {
     let x = 0;
     for (let go = 0; go < 20; go++) { x = Math.round(rnd(CFG.roam.range[0], CFG.roam.range[1])); if (starts.every(s => Math.abs(s - x) >= CFG.roam.apart)) break; }
