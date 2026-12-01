@@ -167,7 +167,7 @@ module.exports = {
   fx: FX, points: POINTS,
   id: "cat", object: "Cat", scene: "Cat_Fight", sheet: "Cat_Boss", template: "template_graveyard", folder: "Cat",
   name: "Ferocious Beast", scale: SCALE, cell: CELL, ground: 657, minX: 110, maxX: 1170,
-  start: [1000, 657], zones: true,    // strike zones: the area of each attack pulses on the floor while it winds up (kit.js)
+  start: [1000, 657], zones: false,    // strike zones (OFF 2026-12-01 by the user; set true to bring the pulsing patches back): the area of each attack pulses on the floor while it winds up (kit.js)
   music: { file: "assets/Music/Faded Keys_Broken Piano_Horror Music_Royalty Free Music_Vivek Abhishek.ogg", volume: 30 },
   vars: VARS, cut, sfx: SFX,
   ai: "cat.js", aiFn: "catAI",
