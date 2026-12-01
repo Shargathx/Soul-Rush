@@ -709,7 +709,7 @@ tests.push(["Decoy fools the Fire Knight, the Samurai and the Gunslinger: Player
     return [...new Set(bad)].slice(0, 10);
   }]);
 
-tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2) up to 3; each level tints the backdrop and furniture darker, shrinks the hearth, its glow and its embers, tears the banners (from the 2nd brand), adds cobwebs and rubble (from the 4th), puts more ordinary lights out (the same ones stay out), dims the moonbeams, thins the stray cats (none at the last level) and adds keeper lines", () => {
+tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2) up to 3; each level tints the backdrop and furniture darker, shrinks the hearth, its glow and its embers, tears the banners (from the 2nd brand), adds cobwebs, rubble and cracked windows (from the 4th; the windows shatter at the 6th), puts more ordinary lights out (the same ones stay out), dims the moonbeams, thins the stray cats (none at the last level) and adds keeper lines", () => {
   const bad = [], { Scene } = require("./sim"), HUB = require("../hub/hub.js"), D = HUB.decay, hub = load().scenes.find(x => x.name === "HUB_Area");
   const codeWith = text => { let c = null; walk(hub.events, e => { const t = codeOf(e); if (e.type === "BuiltinCommonInstructions::JsCode" && t.includes(text)) c = t; }); return c; };
   const lightsCode = codeWith("Hub lights. Generated"), straysCode = codeWith("tools/hub/strays.runtime.js"), talkCode = codeWith("progressLine");
@@ -741,7 +741,7 @@ tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2)
       if (hs !== D.fire[level]) bad.push(b + " brands: the hearth flame should be x" + D.fire[level] + ", is x" + hs);
       if (far !== D.far[level][0]) bad.push(b + " brands: the backdrop tint should be " + D.far[level].join(";") + ", is " + r.far.calls.setColor[0]);
       if (!!r.whole.calls.hide[0] !== (level >= D.raggedFrom) || !!r.ragged.calls.hide[0] !== (level < D.raggedFrom)) bad.push(b + " brands: the banners should be " + (level >= D.raggedFrom ? "torn" : "whole"));
-      Object.keys(D.showFrom).forEach((n, i) => { if (!!r.props[i].calls.hide[0] !== (level < D.showFrom[n])) bad.push(b + " brands: " + n + " should be " + (level < D.showFrom[n] ? "hidden" : "there") + " (it appears at level " + D.showFrom[n] + ")"); });
+      Object.keys(D.showFrom).forEach((n, i) => { if (!!r.props[i].calls.hide[0] !== (level < D.showFrom[n] || level > (D.showUntil[n] === undefined ? 99 : D.showUntil[n]))) bad.push(b + " brands: " + n + " should be " + (level < D.showFrom[n] || level > (D.showUntil[n] === undefined ? 99 : D.showUntil[n]) ? "hidden" : "there") + " (it appears at level " + D.showFrom[n] + ")"); });
       if (r.pew.calls.setColor[0] !== D.near[level].join(";")) bad.push(b + " brands: the furniture tint should be " + D.near[level].join(";"));
       if (Math.abs(ray - 255 * D.rays[level] * 0.11) > 255 * D.rays[level] * 0.09) bad.push(b + " brands: the moonbeams are not scaled by " + D.rays[level]);
       if (out.size < Math.floor(7 * D.out[level] - 1) || out.size > Math.ceil(7 * D.out[level] + 1)) bad.push(b + " brands: " + out.size + " of 7 torches out, expected about " + Math.round(7 * D.out[level]));

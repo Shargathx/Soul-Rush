@@ -171,6 +171,11 @@
   const items = [
     // Cathedral backdrop: endless Tiled Sprites. width is the editor size; the game keeps them covering the view.
     { name: "Hub_Cathedral_Far", img: H + "cathedral_far.png", layer: "Far", tiled: true, at: [[-320, 0]], width: 2880 },
+    // Damage to the far wall (tools/hub/ruin.js), drawn over its windows: a cracked window from level 2 (4 brands), a shattered one from level 3 (6), and a long crack with a damp stain
+    // on the wall between some windows and their pillars. The windows are at x = -320 + 160 + 320 k (RAY_WINDOWS); the overlays are 112 px wide and hang from y = 148.
+    { name: "Hub_Window_Cracked", img: H + "window_cracked.png", layer: "Far", scale: 1, at: RAY_WINDOWS.map(x => [x - 160 + 104 - 0, 148 - 0]) },
+    { name: "Hub_Window_Shattered", img: H + "window_shattered.png", layer: "Far", scale: 1, at: RAY_WINDOWS.map(x => [x - 160 + 104, 148]) },
+    { name: "Hub_Wall_Crack", img: H + "wall_crack.png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 2 === 0).map(x => [x - 160 + 244, 0]) },
     { name: "Hub_Fog_Back", img: H + "fog.png", layer: "Far", sx: 6, sy: 2, alpha: 0.08, at: xs(560, [0, 800, 1600]), anim: { type: "drift", speed: 8, wrap: 2700 } },
     // Moonlight falling through the windows, softly breathing (the lights event pulses them).
     { name: "Hub_God_Ray", img: H + "god_ray.png", layer: "Far", scale: 1, at: RAY_WINDOWS.map(x => [x - 40, 150]) },
@@ -287,11 +292,11 @@
   // strays is the share of the stray cats that remain (the befriended Cat is not one of them). tintObjects: what gets the tint.
   const DECAY = {
     perBrands: 2, max: 3, raggedFrom: 1,   // raggedFrom: the level from which the banners are torn
-    showFrom: { Hub_Cobweb: 2, Hub_Cobweb_Left: 2, Hub_Rubble_A: 2, Hub_Rubble_B: 2 },   // the level from which each ruin prop is there (level 2 = 4 brands, the hall's third look)
+    showFrom: { Hub_Cobweb: 2, Hub_Cobweb_Left: 2, Hub_Rubble_A: 2, Hub_Rubble_B: 2, Hub_Window_Cracked: 2, Hub_Window_Shattered: 3, Hub_Wall_Crack: 2 }, showUntil: { Hub_Window_Cracked: 2 },   // the level from which each ruin prop is there (level 2 = 4 brands, the hall's third look)
     far: [[255, 255, 255], [196, 200, 218], [148, 152, 182], [104, 108, 140]],
     near: [[255, 255, 255], [214, 216, 230], [172, 176, 202], [132, 136, 166]],
     fire: [1, 0.8, 0.55, 0.32], glow: [1, 0.85, 0.62, 0.4], out: [0, 0.25, 0.5, 0.75], rays: [1, 0.8, 0.55, 0.3], strays: [1, 0.66, 0.33, 0],
-    farObjects: ["Hub_Cathedral_Far"],
+    farObjects: ["Hub_Cathedral_Far", "Hub_Window_Cracked", "Hub_Window_Shattered", "Hub_Wall_Crack"],
     nearObjects: ["Hub_Cathedral_Mid", "Hub_Banner", "Hub_Banner_Ragged", "Ruins_Tiles", "Hub_Torch", "Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
   };
 
