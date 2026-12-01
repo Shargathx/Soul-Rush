@@ -925,6 +925,7 @@ const lightsJs = [
   "  st.tintLevel = level;",
   "  for (const name of DECAY.farObjects) for (const o of runtimeScene.getObjects(name)) o.setColor(DECAY.far[level].join(\";\"));",
   "  for (const name in DECAY.show) for (const o of runtimeScene.getObjects(name)) o.hide(level < DECAY.show[name][0] || level > DECAY.show[name][1]); // Banners, ruin props and damage appear as the hall decays (some give way to a worse look).",
+  "  for (let v = 0; v < 3; v++) for (const o of runtimeScene.getObjects(\"Hub_Window_Dirt_\" + v)) o.setOpacity(255 * DECAY.dirt[level]); // The glass gets dirtier.",
   "  for (const name of DECAY.nearObjects) for (const o of runtimeScene.getObjects(name)) o.setColor(DECAY.near[level].join(\";\"));",
   "  if (DECAY.fire[level] <= 0) for (const o of runtimeScene.getObjects(\"Hub_Hearth\")) o.setColor(DECAY.hearthOut.join(\";\")); // The logs go cold and dark.",
   "}",

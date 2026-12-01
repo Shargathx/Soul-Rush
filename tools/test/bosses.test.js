@@ -721,7 +721,7 @@ tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2)
   for (let lv = 0; lv <= D.max; lv++) { const looks = Object.keys(D.show).filter(n => /^Hub_Banner/.test(n) && lv >= D.show[n][0] && lv <= D.show[n][1]); if (looks.length !== 1) bad.push("exactly one banner look per level (level " + lv + " has " + looks.length + ")"); }
   for (const n of Object.keys(D.show)) if (!hub.objects.some(o => o.name === n)) bad.push(D.show[n] + ": the hub has no object " + n);
   if (D.fire[D.max] !== 0) bad.push("the hearth is out at the last level");
-  for (const k of [0, 1, 2]) if (HUB.items.filter(i => /^Hub_Window_Shattered_/.test(i.name)).length !== 3 || HUB.items.filter(i => /^Hub_Window_Cracked_/.test(i.name)).length !== 4) bad.push("four cracked and three shattered window looks");
+  for (const k of [0, 1, 2]) if (HUB.items.filter(i => /^Hub_Window_Shattered_/.test(i.name)).length !== 5 || HUB.items.filter(i => /^Hub_Window_Cracked_/.test(i.name)).length !== 4) bad.push("four cracked, five shattered and three dirt window looks");
   if (D.keeperLines === undefined && !(HUB.keeper.decay.length === D.max + 1 && HUB.keeper.decay[0].length === 0 && HUB.keeper.decay.slice(1).every(l => l.length >= 2))) bad.push("the keeper needs lines for levels 1 to 3");
   const spoiler = /shade|brand|six|6/i; for (const l of [].concat(...HUB.keeper.decay)) if (spoiler.test(l)) bad.push("a keeper decay line must stay cryptic (no Shade, no counting): " + l);
   // The lights script, at every brand count.
@@ -746,6 +746,7 @@ tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2)
       if (!!r.hearth.calls.hide[0] !== (D.fire[level] <= 0)) bad.push(b + " brands: the hearth should " + (D.fire[level] <= 0 ? "be out (flame hidden)" : "burn"));
       if (far !== D.far[level][0]) bad.push(b + " brands: the backdrop tint should be " + D.far[level].join(";") + ", is " + r.far.calls.setColor[0]);
       Object.keys(D.show).forEach((n, i) => { const there = level >= D.show[n][0] && level <= D.show[n][1]; if (!!r.props[i].calls.hide[0] === there) bad.push(b + " brands: " + n + " should be " + (there ? "there" : "hidden") + " (it is there from level " + D.show[n][0] + " to " + D.show[n][1] + ")"); });
+      Object.keys(D.show).forEach((n, i) => { if (/^Hub_Window_Dirt_/.test(n) && level >= D.show[n][0] && r.props[i].calls.setOpacity[0] !== 255 * D.dirt[level]) bad.push(b + " brands: the window dirt should be at opacity " + 255 * D.dirt[level]); });
       if (r.pew.calls.setColor[0] !== D.near[level].join(";")) bad.push(b + " brands: the furniture tint should be " + D.near[level].join(";"));
       if (Math.abs(ray - 255 * D.rays[level] * 0.11) > 255 * D.rays[level] * 0.09) bad.push(b + " brands: the moonbeams are not scaled by " + D.rays[level]);
       if (out.size < Math.floor(7 * D.out[level] - 1) || out.size > Math.ceil(7 * D.out[level] + 1)) bad.push(b + " brands: " + out.size + " of 7 torches out, expected about " + Math.round(7 * D.out[level]));
