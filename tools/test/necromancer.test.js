@@ -161,4 +161,25 @@ tests.push(["Necromancer skeletons: the Rekindle, his death and the mercy make t
   return bad;
 }]);
 
+tests.push(["Necromancer debug keys on the shared layout: Numpad 0 debug idle (it stops his drift, nova, blink and rotation, and the skeletons' own rising), Numpad + his blink; Numpad - and F3 are Combat_Shared's, so he has no Numpad 9 or F3 of his own", () => {
+  const bad = [], sh = load().sheets.find(s => s.name === "Necromancer_Boss"), all = [];
+  walk(sh.events, e => all.push(e));
+  const J = x => JSON.stringify(x), keyed = k => all.filter(e => (e.conditions || []).some(c => J(c).includes('"\\"' + k + '\\""')));
+  const idleOff = e => (e.conditions || []).some(c => c.type.value === "NumberObjectVariable" && c.parameters[1] === "DebugIdle" && c.parameters[3] === "0");
+  const zero = keyed("Numpad0");
+  if (zero.length !== 1 || !J(zero[0].actions).includes("1 - Necromancer.Variable(DebugIdle)")) bad.push("Numpad 0 should toggle DebugIdle");
+  for (const [what, test] of [["the rotation", e => /ActionTimer/.test(J(e.conditions)) && /"Code"/.test(J(e.conditions))], ["the nova when crowded", e => /CrowdTime/.test(J(e.conditions))], ["the blink when hit", e => /BlinkTimer/.test(J(e.conditions)) && !/KeyFromText/.test(J(e.conditions))], ["the drift", e => /KeepFar|KeepNear/.test(J(e.conditions))]]) {
+    const es = all.filter(e => e.type === "BuiltinCommonInstructions::Standard" && test(e));
+    if (!es.length) bad.push(what + ": not found"); else if (!es.every(idleOff)) bad.push(what + " should wait while debug idle is on");
+  }
+  const plus = all.filter(e => (e.conditions || []).some(c => c.type.value === "BuiltinCommonInstructions::Or" && J(c).includes("NumpadAdd")));
+  const six = keyed("Numpad6")[0];
+  if (plus.length !== 1 || !six || J(plus[0].actions) !== J(six.actions)) bad.push("Numpad + should do what Numpad 6 does (the blink)");
+  if (keyed("Numpad9").length || keyed("F3").length) bad.push("his own Numpad 9 and F3 should be gone (Combat_Shared's Numpad - and F3 do it for every fight)");
+  { const r = fight({ phase: 1 }); r.bv.get("DebugIdle").setNumber(1); r.step(60 * 10);
+    if (r.skeletons().length) bad.push("no skeleton should rise on its own in debug idle");
+    r.keys.add("Numpad8"); r.step(2); if (r.standing().length !== 1) bad.push("Numpad 8 should still raise one in debug idle"); }
+  return bad;
+}]);
+
 module.exports = tests;

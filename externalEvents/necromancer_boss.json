@@ -3806,6 +3806,18 @@
                 ">",
                 "Necromancer.Variable(KeepFar)"
               ]
+            },
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Necromancer",
+                "DebugIdle",
+                "=",
+                "0"
+              ]
             }
           ],
           "actions": [
@@ -3874,6 +3886,18 @@
                 "Necromancer.CenterX() - Necromancer.Variable(Facing) * 60",
                 "<",
                 "Necromancer.Variable(ArenaMaxX)"
+              ]
+            },
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Necromancer",
+                "DebugIdle",
+                "=",
+                "0"
               ]
             }
           ],
@@ -4156,6 +4180,18 @@
                 ">=",
                 "Necromancer.Variable(NovaCooldown)"
               ]
+            },
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Necromancer",
+                "DebugIdle",
+                "=",
+                "0"
+              ]
             }
           ],
           "actions": [
@@ -4238,6 +4274,18 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Necromancer",
+                "DebugIdle",
+                "=",
+                "0"
+              ]
             }
           ],
           "actions": [
@@ -4300,6 +4348,18 @@
                 "\"ActionTimer\"",
                 ">=",
                 "(Necromancer.Variable(ActionDelayP1) + (Necromancer.Variable(Phase) - 1) * (Necromancer.Variable(ActionDelayP2) - Necromancer.Variable(ActionDelayP1)))"
+              ]
+            },
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Necromancer",
+                "DebugIdle",
+                "=",
+                "0"
               ]
             }
           ],
@@ -4397,7 +4457,7 @@
             "textG": 0,
             "textR": 0
           },
-          "comment": "Debug keys (Combat_Shared's DEBUG_KEYS switch turns them off): Numpad1 bolt, Numpad2 fan, Numpad3 rain, Numpad4 eruption, Numpad5 nova, Numpad6 blink, Numpad7 skull swarm (any phase), Numpad8 a skeleton (in the Skeletons script below), Numpad9 drops him to 0 HP (the hold, then a deathblow or the timeout). F3 draws the hitboxes."
+          "comment": "Debug keys (Combat_Shared's DEBUG_KEYS switch turns them off), on the bosses' shared numpad layout: Numpad1 bolt, Numpad2 fan, Numpad3 rain, Numpad4 eruption, Numpad5 nova, Numpad6 blink, Numpad7 skull swarm (any phase), Numpad8 a skeleton (in the Skeletons script), Numpad + the blink (his dodge), Numpad 0 debug idle. Numpad - (take a life), F3 (hitboxes) and F5 (restart) are Combat_Shared's, for every fight."
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
@@ -4666,51 +4726,70 @@
           ]
         },
         {
+          "type": "BuiltinCommonInstructions::Comment",
+          "color": {
+            "b": 109,
+            "g": 230,
+            "r": 255,
+            "textB": 0,
+            "textG": 0,
+            "textR": 0
+          },
+          "comment": "Debug, Numpad +: his dodge, the blink to the far side (like Numpad 6). Remove before release. (tools/fx/necro_debugkeys.js)"
+        },
+        {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "value": "KeyFromTextJustPressed"
-              },
-              "parameters": [
-                "",
-                "\"Numpad9\""
-              ]
-            },
-            {
-              "type": {
-                "value": "BooleanObjectVariable"
-              },
-              "parameters": [
-                "Necromancer",
-                "Invulnerable",
-                "False",
-                ""
-              ]
-            },
-            {
-              "type": {
-                "inverted": true,
                 "value": "StringObjectVariable"
               },
               "parameters": [
                 "Necromancer",
                 "AIState",
                 "=",
-                "\"Dead\""
+                "\"Neutral\""
+              ]
+            },
+            {
+              "type": {
+                "value": "BuiltinCommonInstructions::Or"
+              },
+              "parameters": [],
+              "subInstructions": [
+                {
+                  "type": {
+                    "inverted": false,
+                    "value": "KeyFromTextJustPressed"
+                  },
+                  "parameters": [
+                    "",
+                    "\"Add\""
+                  ]
+                },
+                {
+                  "type": {
+                    "inverted": false,
+                    "value": "KeyFromTextJustPressed"
+                  },
+                  "parameters": [
+                    "",
+                    "\"NumpadAdd\""
+                  ]
+                }
               ]
             }
           ],
           "actions": [
             {
               "type": {
-                "value": "SetNumberObjectVariable"
+                "value": "SetStringObjectVariable"
               },
               "parameters": [
                 "Necromancer",
-                "Health",
+                "Code",
                 "=",
-                "0"
+                "\"K\""
               ]
             }
           ]
@@ -4725,18 +4804,19 @@
             "textG": 0,
             "textR": 0
           },
-          "comment": "Debug: F3 toggles drawing every bounding box (blue) and hitbox (red), including his invisible attack boxes."
+          "comment": "Debug, Numpad 0: debug idle on or off. While idle he stands (no drifting, no spell of his own, no nova or blink in answer, no new skeletons); he can still be hit, staggered and posture-broken, and a move key casts that one spell. Remove before release. (tools/fx/necro_debugkeys.js)"
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
+                "inverted": false,
                 "value": "KeyFromTextJustPressed"
               },
               "parameters": [
                 "",
-                "\"F3\""
+                "\"Numpad0\""
               ]
             }
           ],
@@ -4747,74 +4827,13 @@
               },
               "parameters": [
                 "Necromancer",
-                "DebugDraw",
+                "DebugIdle",
                 "=",
-                "1 - Necromancer.Variable(DebugDraw)"
+                "1 - Necromancer.Variable(DebugIdle)"
               ]
             }
           ],
-          "events": [
-            {
-              "type": "BuiltinCommonInstructions::Standard",
-              "conditions": [
-                {
-                  "type": {
-                    "value": "NumberObjectVariable"
-                  },
-                  "parameters": [
-                    "Necromancer",
-                    "DebugDraw",
-                    "=",
-                    "1"
-                  ]
-                }
-              ],
-              "actions": [
-                {
-                  "type": {
-                    "value": "DebuggerTools::EnableDebugDraw"
-                  },
-                  "parameters": [
-                    "",
-                    "yes",
-                    "yes",
-                    "no",
-                    "no"
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "BuiltinCommonInstructions::Standard",
-              "conditions": [
-                {
-                  "type": {
-                    "value": "NumberObjectVariable"
-                  },
-                  "parameters": [
-                    "Necromancer",
-                    "DebugDraw",
-                    "=",
-                    "0"
-                  ]
-                }
-              ],
-              "actions": [
-                {
-                  "type": {
-                    "value": "DebuggerTools::EnableDebugDraw"
-                  },
-                  "parameters": [
-                    "",
-                    "no",
-                    "no",
-                    "no",
-                    "no"
-                  ]
-                }
-              ]
-            }
-          ]
+          "events": []
         }
       ],
       "parameters": []
@@ -10705,7 +10724,7 @@
             "// No new ones while he is in his intro, stunned or staggered, or the player is down; those standing hold still meanwhile. The Rekindle,",
             "// his death and the mercy ending make every skeleton crumble. Phase 2 skeletons have red eyes (the *_P2 animations).",
             "// Art: tools/fx/necro_skeleton.js. Sounds: necro_skel_rise, necro_skel_swing, necro_skel_break (tools/fx/necro_sounds.js).",
-            "// Debug: Numpad8 raises one now (through the DEBUG_KEYS gate, like his other keys).",
+            "// Debug: Numpad8 raises one now (through the DEBUG_KEYS gate, like his other keys); in debug idle (Numpad 0) none rise on their own.",
             "const necro = runtimeScene.getObjects(\"Necromancer\")[0];",
             "const st = runtimeScene.__skel || (runtimeScene.__skel = { timer: -1, key: false, seed: 7 });",
             "const dt = runtimeScene.getElapsedTime() / 1000;",
@@ -10764,7 +10783,8 @@
             "else {",
             "  const cap = T(p2 ? \"SkelMaxP2\" : \"SkelMaxP1\"), delay = T(p2 ? \"SkelDelayP2\" : \"SkelDelayP1\");",
             "  if (st.timer < 0) st.timer = T(\"SkelFirstDelay\");",
-            "  if (calm || live.length >= cap) st.timer = Math.max(st.timer, live.length >= cap ? delay : st.timer);",
+            "  const idle = T(\"DebugIdle\") >= 1;                    // debug idle (Numpad 0): no new ones of his own; Numpad8 still raises one",
+            "  if (calm || idle || live.length >= cap) st.timer = Math.max(st.timer, live.length >= cap ? delay : st.timer);",
             "  else { st.timer -= dt; if (st.timer <= 0) { raise(); st.timer = delay; } }",
             "}",
             "// Debug key: one more, now.",

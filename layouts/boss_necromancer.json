@@ -2850,6 +2850,12 @@
           "persistentUuid": "20259ec1-0583-4f22-ac86-7e67a2910614",
           "type": "number",
           "value": 8
+        },
+        {
+          "name": "DebugIdle",
+          "persistentUuid": "13e511ad-3dc8-4c1f-a7ab-7db4f965bd4b",
+          "type": "number",
+          "value": 0
         }
       ],
       "effects": [

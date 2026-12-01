@@ -6,7 +6,7 @@
 // No new ones while he is in his intro, stunned or staggered, or the player is down; those standing hold still meanwhile. The Rekindle,
 // his death and the mercy ending make every skeleton crumble. Phase 2 skeletons have red eyes (the *_P2 animations).
 // Art: tools/fx/necro_skeleton.js. Sounds: necro_skel_rise, necro_skel_swing, necro_skel_break (tools/fx/necro_sounds.js).
-// Debug: Numpad8 raises one now (through the DEBUG_KEYS gate, like his other keys).
+// Debug: Numpad8 raises one now (through the DEBUG_KEYS gate, like his other keys); in debug idle (Numpad 0) none rise on their own.
 // This file is the source of the "Skeletons" script in Necromancer_Boss; tools/fx/necro_skeleton_install.js copies it in.
 const necro = runtimeScene.getObjects("Necromancer")[0];
 const st = runtimeScene.__skel || (runtimeScene.__skel = { timer: -1, key: false, seed: 7 });
@@ -66,7 +66,8 @@ if (gone) { for (const o of live) crumble(o); st.timer = -1; }
 else {
   const cap = T(p2 ? "SkelMaxP2" : "SkelMaxP1"), delay = T(p2 ? "SkelDelayP2" : "SkelDelayP1");
   if (st.timer < 0) st.timer = T("SkelFirstDelay");
-  if (calm || live.length >= cap) st.timer = Math.max(st.timer, live.length >= cap ? delay : st.timer);
+  const idle = T("DebugIdle") >= 1;                    // debug idle (Numpad 0): no new ones of his own; Numpad8 still raises one
+  if (calm || idle || live.length >= cap) st.timer = Math.max(st.timer, live.length >= cap ? delay : st.timer);
   else { st.timer -= dt; if (st.timer <= 0) { raise(); st.timer = delay; } }
 }
 // Debug key: one more, now.
