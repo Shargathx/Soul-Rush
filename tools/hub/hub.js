@@ -23,20 +23,22 @@
   //   Without art, a gate is a soft glow in its colour, always open.
   // order: the art gates open one at a time, in this order. All start inert. The lowest unbeaten one can be awakened
   //   (F, with a short camera move); beating its boss opens the next. state "locked" keeps a gate sealed whatever the
-  //   order (the Fire Knight, until its scene exists). A sealed gate (locked, or no scene) doesn't hold up the order:
+  //   order. A sealed gate (locked, or no scene) doesn't hold up the order:
   //   the next gate after it can still open. Progress is saved in the browser's local storage.
   // size: the art's drawn size, when it isn't the pack's 256x256; without ground, it stands on the floor.
   const gates = [
     { label: "The Samurai", scene: "Samurai_Fight", art: "torii", ground: 121, order: 1, cx: 1850 },
     { label: "The Leaf Ranger", scene: "Leaf_Ranger_Fight", art: "eclipse", ground: 119, order: 2, cx: 2950 },
-    { label: "The Fire Knight", scene: "", art: "infernal", ground: 123, order: 3, cx: 3475, state: "locked", note: "under construction" }, // WIP: no scene yet.
+    { label: "The Fire Knight", scene: "Fire_Knight_Fight", art: "infernal", ground: 123, order: 3, cx: 3475 },
     { label: "The Gunslinger", scene: "Gunslinger", art: "desert", order: 4, cx: 3987.5, size: [223, 181] },
     // The Necromancer's crypt door (tools/hub/necro_gate.js draws its art, in assets/backgrounds/hub/necro_gate), between the lectern and the Samurai's torii.
     { label: "The Necromancer", scene: "Boss_Necromancer", art: "crypt", ground: 123, order: 7, cx: 1552, testOpen: true },
     // The two newest gates stand in the left wing, past the training dummy (tools/hub/gates_new.js draws their art, in assets/backgrounds/hub/blade_gate and cat_gate).
     // testOpen: TESTING, remove for release: the gate is awake from the start, whatever the order and the saved progress (F enters).
     { label: "The Bladekeeper", scene: "Bladekeeper_Fight", art: "blades", ground: 123, order: 5, cx: 960, testOpen: true },
-    { label: "Ferocious Beast", scene: "Cat_Fight", art: "cattree", ground: 121, order: 6, cx: 330, testOpen: true }
+    // neutral: a progress flag that makes the win count as neither a brand nor a mercy (the pet ending: docs/design-brand-mercy.md).
+    // mercyLives: sparing this boss gives the player that many extra lives in every fight (the Cat's nine lives).
+    { label: "Ferocious Beast", scene: "Cat_Fight", art: "cattree", ground: 121, order: 6, cx: 330, testOpen: true, neutral: "Cat_Friend", mercyLives: 1 }
   ];
   // note: what the prompt says at a locked gate instead of "sealed".
   const ART_SIZE = 256;
@@ -45,10 +47,8 @@
   const artAt = name => artGates(name).map(g => [g.cx - artSize(g)[0] / 2, g.ground === undefined ? FLOOR - artSize(g)[1] : FLOOR - (g.ground + 1) * 2]);
   const ART_Z = 1100; // In front of the floor tiles (1000), behind the light glows (1500).
   const gateVars = list => list.map(g => ({ Scene: g.scene, Label: g.label, State: g.state || "active", Order: String(g.order || ""), Note: g.note || "", Open: g.testOpen ? "1" : "" }));
-  // The construction gag at the unfinished boss's gate (props.js): tape in an X across the Fire Knight's doorway and an
-  // UNDER CONSTRUCTION sign beside it. (The Gunslinger's KEEP OUT cones and sign went when its gate opened, 2026-11-12.)
-  const gateX = label => gates.find(g => g.label === label).cx;
-  const GAG_Z = 1150; // In front of the gate art (1100), behind the light glows.
+  // The construction gag (props.js: tape in an X and an UNDER CONSTRUCTION sign) is no longer shown: the Gunslinger's KEEP OUT
+  // cones went when its gate opened (2026-11-12), and the Fire Knight's tape and sign when his did (2026-11-30).
   // Glow gates: the soft oval (260x196 at 2x) hovering where a doorway would be.
   const glowGates = gates.filter(g => !g.art);
   const glowAt = glowGates.map(g => [g.cx - 130, 397]);
@@ -119,7 +119,7 @@
   // x -320), with a window centred 160 px into each tile; the beam starts 40 px into its image.
   const RAY_WINDOWS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => -320 + 160 + 320 * k);
   // Furniture and trophies (props.js draws them).
-  const BENCH = HEARTH - 112, KEEPER = HEARTH + 100, LECTERN = 1400, DUMMY = 760; // The dummy stands where the Training Grounds gate was.
+  const BENCH = HEARTH - 112, KEEPER = HEARTH + 100, LECTERN = 1400, DUMMY = 760, ALTAR = HEARTH + 260; // The dummy stands where the Training Grounds gate was.
   const PEWS = [1190, 3212];
   // The pair of candles that flanked the Gunslinger's old glow gate, kept where they stood.
   const CANDLES = [3800, 4150];
@@ -129,6 +129,8 @@
   const KATANA_STAND = 2040, BOW_PLINTH = 2730;
   // The Necromancer's black altar, east of his gate, with his staff leaning on it once he is beaten.
   const NECRO_ALTAR = 1693;
+  // The Fire Knight's ember block, east of his gate, with his sword driven into it once he is beaten.
+  const EMBER_BLOCK = 3700;
 
   // Where the befriended Cat can be, each time the hub loads: x, y is where its feet go; anim is its pose (sit, rest, dream, idle); flip faces it left.
   const catGate = gates.find(g => g.label === "Ferocious Beast");
@@ -140,6 +142,43 @@
     { name: "the lectern", x: LECTERN, y: FLOOR - 54, anim: "sit", z: 125 },
     { name: "the rug", x: HEARTH + 20, y: FLOOR - 4, anim: "idle", flip: true, z: 1051 }
   ] };
+
+  // The hall's other cats, scenery only (tools/hub/strays.runtime.js), there only once the Cat has been spared or befriended, like CAT's. Six coats (assets/hub_cats/cat1 to cat6, 50 px frames, drawn facing right, feet at
+  // [25, 32]); each time the hub loads a few are picked, with no coat twice: gate.count of them on gate.spots by the cat tree, and roam.count (least, most)
+  // wandering the floor between the two staircases, right of the tree. Spots: x, y is where the feet go; poses: what it may do there ("stand", "sit",
+  // "lie"); narrow: no stretching or sleeping flat. The spots keep clear of the befriended Cat's perch on the tree (CAT).
+  const GATE_X = catGate.cx - 128, GATE_Y = FLOOR - (catGate.ground + 1) * 2; // The cat tree art's top-left (it is drawn at 2x).
+  const STRAY_ANIMS = { idle: [10, 0.14], walk: [8, 0.11], run: [8, 0.07], laying: [8, 0.13], stretch: [13, 0.13], lick_sit: [5, 0.16], lick_lie: [5, 0.16], itch: [2, 0.14],
+    meow: [4, 0.14], sit: [1, 0.2], loaf: [1, 0.2], flat: [1, 0.2] }; // [frames, seconds a frame]
+  const STRAYS = {
+    coats: [1, 2, 3, 4, 5, 6], scale: 3,
+    anims: Object.fromEntries(Object.entries(STRAY_ANIMS).map(([n, [frames, time]]) => [n, { frames, time }])),
+    gate: { count: 2, spots: [
+      { name: "the tree's top shelf", x: GATE_X + 132, y: GATE_Y + 41, z: 1102, poses: ["sit", "lie"], narrow: true },
+      { name: "the roof of the hide", x: GATE_X + 192, y: GATE_Y + 9, z: 1102, poses: ["sit", "lie"], narrow: true },
+      { name: "the foot of the tree", x: GATE_X + 228, y: GATE_Y + 229, z: 1107, poses: ["sit", "lie"], narrow: true },
+      { name: "the floor right of the tree", x: GATE_X + 312, y: FLOOR, z: 1160, poses: ["stand", "sit", "lie"] },
+      { name: "the low stair", x: 160, y: 608, z: 1160, poses: ["sit", "lie"], narrow: true },
+      { name: "the middle stair", x: 96, y: 544, z: 1160, poses: ["sit", "lie"], narrow: true }
+    ] },
+    // The wanderers. spots: furniture they rest on (x, y: the feet; z: just behind the piece, as for CAT's). They start on one with the chance onSpot, and
+    // from the floor head for a free one within `near` px with the chance `visit` each time they choose what to do; they stay `stay` s (least, most), then
+    // hop down. A spot the befriended Cat (or the other wanderer) is on is not free. `hop`: the jump's seconds and how high it arcs.
+    roam: { count: [1, 2], range: [660, 4200], y: FLOOR, z: 1160, apart: 700, onSpot: 0.4, visit: 0.2, near: 900, stay: [25, 70], hop: { time: 0.45, height: 34 },
+      spots: [
+        { name: "the first pew, left end", x: PEWS[0] - 40, y: FLOOR - 44, z: 122 },
+        { name: "the first pew, right end", x: PEWS[0] + 44, y: FLOOR - 44, z: 122 },
+        { name: "the far pew, left end", x: PEWS[1] - 40, y: FLOOR - 44, z: 122 },
+        { name: "the far pew, right end", x: PEWS[1] + 44, y: FLOOR - 44, z: 122 },
+        { name: "the bench", x: BENCH + 4, y: FLOOR - 24, z: 123 },
+        { name: "the lectern", x: LECTERN, y: FLOOR - 54, z: 125, narrow: true },
+        { name: "the plinth", x: BOW_PLINTH, y: FLOOR - 60, z: 130, narrow: true },
+        { name: "the rug", x: HEARTH + 20, y: FLOOR - 4, z: 1051 }
+      ].map(s => Object.assign(s, { poses: ["sit", "lie"] })) },
+    speed: { walk: 55, run: 210 },
+    change: { stand: 0.22, sit: 0.4, lie: 0.3 }, // How likely the next thing is a change of pose.
+    meow: { files: [1, 2, 3, 4].map(k => "assets/Sfx/cat/meow_" + k + ".wav"), volume: 24, hear: 520 }
+  };
 
   const items = [
     // Cathedral backdrop: endless Tiled Sprites. width is the editor size; the game keeps them covering the view.
@@ -182,15 +221,17 @@
     // The Necromancer's crypt door: sickly green soul-light while awake, none once it is barred.
     { name: "Hub_Gate_Crypt", gate: true, z: ART_Z, animations: cryptAnims, size: [ART_SIZE, ART_SIZE], at: artAt("crypt"), vars: gateVars(artGates("crypt")),
       light: [{ x: 128, y: 160, r: 230, color: [110, 235, 140], strength: 0.45, states: { active: 1, ready: 0.25 } }] },
-    { name: "Hub_Gate_Cat", gate: true, z: ART_Z, animations: ownAnims("cat_gate"), size: [ART_SIZE, ART_SIZE], at: artAt("cattree"), vars: gateVars(artGates("cattree")),
+    { name: "Hub_Gate_Cat", gate: true, z: ART_Z, animations: [...ownAnims("cat_gate"),
+      { name: "emptied", frames: Array.from({ length: 12 }, (_, k) => H + "cat_gate/emptied_" + String(k).padStart(2, "0") + ".png"), time: 0.1, loop: true }], size: [ART_SIZE, ART_SIZE], at: artAt("cattree"), vars: gateVars(artGates("cattree")),
       light: [{ x: 128, y: 170, r: 230, color: [255, 190, 90], strength: 0.45, states: { active: 1, ready: 0.25, completed: 0.3 } }] },
     // The Cat, once it has become the player's friend (the hidden ending of its fight): made at runtime at one of CAT.spots, a different one
     // (chosen at random) each time the hub loads. Its frames are the fight's own (assets/Enemies/Cat).
     { name: "Hub_Cat", animations: ["sit", "rest", "dream", "idle"].map(n => ({ name: n, frames: Array.from({ length: 8 }, (_, k) => "assets/Enemies/Cat/" + n + "/Cat_" + n + "_" + (k + 1) + ".png"),
       time: n === "dream" ? 0.16 : 0.14, loop: true, origin: [16, 32] })), at: [] },
-    { name: "Hub_Construction_Tape_X", img: H + "construction_tape_x.png", scale: 1, z: GAG_Z, at: [[gateX("The Fire Knight") - 56, 500]] },
-    { name: "Hub_Construction_Sign", img: H + "construction_sign.png", scale: 1, z: GAG_Z + 1,
-      at: [[gateX("The Fire Knight") + 30, FLOOR - 72]] },
+    // The hall's other cats (STRAYS), one object per coat, made at runtime.
+    ...STRAYS.coats.map(coat => ({ name: "Hub_Stray_" + coat, at: [], animations: Object.entries(STRAY_ANIMS).map(([n, [frames, time]]) => ({ name: n, time, loop: true,
+      origin: [25, 32], frames: Array.from({ length: frames }, (_, k) => "assets/hub_cats/cat" + coat + "/" + n + "_" + (k + 1) + ".png") })) })),
+    { name: "Hub_Meow", at: [], animations: [{ name: "puff", frames: [1, 2, 3].map(k => "assets/hub_cats/meow_" + k + ".png"), time: 0.15, loop: false, origin: [8, 8] }] },
     // Made at runtime for each torii (no instances): its front layer (spirits, petals) and the crow, which goes between.
     { name: "Hub_Gate_Torii_Front", animations: [{ name: "active", frames: seq("torii", "front", 48), time: 0.1, loop: true }], at: [] },
     { name: "Hub_Crow", animations: CROW.animations, at: [] },
@@ -212,6 +253,8 @@
     { name: "Hub_Keeper", frames: [H + "keeper_1.png", H + "keeper_2.png"], frameTime: 1.1, scale: 1, at: [[KEEPER - 26, FLOOR - 70]], vars: [{ Action: "speak" }],
       light: [{ x: 47, y: 14, r: 70, color: [255, 190, 110], strength: 0.45 }] },
     { name: "Hub_Lectern", img: H + "lectern.png", scale: 1, at: [[LECTERN - 22, FLOOR - 66]], vars: [{ Action: "read" }] },
+    // The altar: F opens the loadout screen (tools/loadout). The art is the relic plinth, a placeholder until it has its own.
+    { name: "Hub_Altar", img: H + "plinth.png", scale: 1, at: [[ALTAR - 26, FLOOR - 62]], vars: [{ Action: "loadout" }] },
     { name: "Hub_Dummy", img: H + "dummy.png", scale: 1, at: [[DUMMY - 30, FLOOR - 92]], vars: [{ Action: "train" }] },
     { name: "Hub_Candles", img: H + "candles.png", scale: 1, at: CANDLES.map(x => [x - 24, FLOOR - 30]),
       light: [{ x: 24, y: 6, r: 110, color: [255, 190, 110], strength: 0.45 }] },
@@ -223,6 +266,10 @@
     { name: "Hub_Relic_Staff", img: H + "relic_staff.png", scale: 1, at: [[NECRO_ALTAR - 28 - 22, FLOOR - 120]], vars: [{ Scene: "Boss_Necromancer" }] },
     { name: "Hub_Necro_Altar", img: H + "necro_altar.png", scale: 1, at: [[NECRO_ALTAR - 28, FLOOR - 44]],
       light: [{ x: 43, y: 2, r: 120, color: [255, 200, 130], strength: 0.45 }] },
+    // The sword is listed before its block, so the block is drawn over it and the point sinks into the stone.
+    { name: "Hub_Relic_Fire_Sword", img: H + "relic_fire_sword.png", scale: 1, at: [[EMBER_BLOCK - 14, FLOOR - 108]], vars: [{ Scene: "Fire_Knight_Fight" }] },
+    { name: "Hub_Ember_Block", img: H + "ember_block.png", scale: 1, at: [[EMBER_BLOCK - 26, FLOOR - 32]],
+      light: [{ x: 26, y: 4, r: 110, color: [255, 120, 50], strength: 0.35 }] },
     // The rug lies on the floor, so it is drawn over the floor tiles' top edge.
     { name: "Hub_Rug", img: H + "rug.png", scale: 1, z: 1050, at: [[HEARTH - 140, FLOOR - 5]] },
     { name: "Hub_Fog_Front", img: H + "fog.png", sx: 5, sy: 1.5, alpha: 0.12, at: xs(604, [0, 1000, 2000, 3000, 4000]), anim: { type: "drift", speed: -14, wrap: 5200 } }
@@ -243,17 +290,16 @@
   ];
 
   const HUB = {
-    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT,
+    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT, strays: STRAYS,
+    // handmade: animations made in the editor (Piskel and the like) that a rebuild must keep: { objectName: [animation names] }. build.js copies them from the existing
+    // scene before it regenerates the hub objects and puts them back, with the object's id. The desert door's completed loop (20 frames) is one.
+    handmade: { Hub_Gate_Desert: ["completed"] },
     // Player instance position: the middle of the hub (walls at 0 and 4512), feet on the floor (657 - the sprite's
     // 176 px height), so the player doesn't drop onto the floor in the first frames.
     spawn: [2256 - 132, 657 - 176],
-    // The user's own Suno track (assets/Music/cathedral_music_background.mp3), cut by tools/hub/music_suno.js into a
-    // 10.6 s intro and a 208 s seamless loop. It is about 8 dB louder than the old track, hence the lower volume (12, then raised 12.5% to 13.5 by ear).
-    // The old track (Cathedral of Shadows by mumusi_c21, CC BY 4.0; tools/hub/music.js) is kept as a fallback:
-    //   { title: "Cathedral of Shadows", credit: "Music by mumusi_c21, https://mumusi-c21.itch.io, CC BY 4.0",
-    //     intro: "assets/Music/cathedral_of_shadows_intro.wav", loop: "assets/Music/cathedral_of_shadows_loop.wav", volume: 30 }
-    music: { title: "Cathedral background", credit: "made in Suno",
-      intro: "assets/Music/cathedral_background_intro.wav", loop: "assets/Music/cathedral_background_loop.wav", volume: 13.5, channel: 1 },
+    // The user's own Suno track, cathedral_full (3 min 50 s, .ogg), looped as one file. Earlier versions: an intro + loop cut by
+    // tools/hub/music_suno.js from cathedral_music_background.mp3, and Cathedral of Shadows by mumusi_c21 (CC BY 4.0, tools/hub/music.js).
+    music: { title: "Cathedral background", credit: "made in Suno", file: "assets/Music/cathedral_full.ogg", volume: 13.5, channel: 1 },
     ambient: { fireflies: { count: 34, color: 0xffd8a0, area: [20, 200, 4490, 640] } }, // Drifting dust motes in the candlelight.
     // Sounds (sounds.js synthesizes them). Volumes are 0-100. The hearth gets louder as the player nears it.
     sounds: {

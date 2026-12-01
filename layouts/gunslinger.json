@@ -13525,7 +13525,7 @@
           },
           "parameters": [
             "",
-            "assets/Music/Dust and Steel - usesuno.com.mp3",
+            "assets/Music/Dust and Steel - usesuno.com.ogg",
             "yes",
             "30",
             ""
@@ -19891,8 +19891,104 @@
                       "parameterObjects": "",
                       "useStrict": true,
                       "eventsSheetExpanded": false
+                    },
+                    {
+                      "type": "BuiltinCommonInstructions::Comment",
+                      "color": {
+                        "b": 109,
+                        "g": 230,
+                        "r": 255,
+                        "textB": 0,
+                        "textG": 0,
+                        "textR": 0
+                      },
+                      "comment": "Perfect deflect: the deflect landed within PerfectFractionNow (PerfectFraction, wider with Steady hand) of the base DeflectWindow (the first part of it, never Desperation's extra window), so Player.PerfectCount goes up by one. Powers read it by keeping their own seen number (PerfectCount above it), so it does not matter which event sheet runs first. PerfectForced (debug key P) makes every deflect count."
+                    },
+                    {
+                      "type": "BuiltinCommonInstructions::Standard",
+                      "conditions": [
+                        {
+                          "type": {
+                            "value": "CompareObjectTimer"
+                          },
+                          "parameters": [
+                            "Player",
+                            "\"DeflectTimer\"",
+                            "<=",
+                            "Player.Variable(DeflectWindow) * Player.Variable(PerfectFractionNow)"
+                          ]
+                        }
+                      ],
+                      "actions": [
+                        {
+                          "type": {
+                            "value": "SetNumberObjectVariable"
+                          },
+                          "parameters": [
+                            "Player",
+                            "PerfectCount",
+                            "+",
+                            "1"
+                          ]
+                        }
+                      ],
+                      "events": []
+                    },
+                    {
+                      "type": "BuiltinCommonInstructions::Standard",
+                      "conditions": [
+                        {
+                          "type": {
+                            "inverted": false,
+                            "value": "NumberObjectVariable"
+                          },
+                          "parameters": [
+                            "Player",
+                            "PerfectForced",
+                            "=",
+                            "1"
+                          ]
+                        },
+                        {
+                          "type": {
+                            "value": "CompareObjectTimer"
+                          },
+                          "parameters": [
+                            "Player",
+                            "\"DeflectTimer\"",
+                            ">",
+                            "Player.Variable(DeflectWindow) * Player.Variable(PerfectFractionNow)"
+                          ]
+                        }
+                      ],
+                      "actions": [
+                        {
+                          "type": {
+                            "value": "SetNumberObjectVariable"
+                          },
+                          "parameters": [
+                            "Player",
+                            "PerfectCount",
+                            "+",
+                            "1"
+                          ]
+                        }
+                      ],
+                      "events": []
                     }
                   ]
+                },
+                {
+                  "type": "BuiltinCommonInstructions::Comment",
+                  "color": {
+                    "b": 109,
+                    "g": 230,
+                    "r": 255,
+                    "textB": 0,
+                    "textG": 0,
+                    "textR": 0
+                  },
+                  "comment": "Petal counter, a bullet: caught, it does nothing."
                 },
                 {
                   "type": "BuiltinCommonInstructions::Standard",
@@ -19928,6 +20024,138 @@
                         "RespawnIframe",
                         "False",
                         ""
+                      ]
+                    },
+                    {
+                      "type": {
+                        "inverted": false,
+                        "value": "NumberObjectVariable"
+                      },
+                      "parameters": [
+                        "Player",
+                        "PetalShield",
+                        "=",
+                        "0"
+                      ]
+                    },
+                    {
+                      "type": {
+                        "inverted": false,
+                        "value": "NumberObjectVariable"
+                      },
+                      "parameters": [
+                        "Player",
+                        "PetalGuardLeft",
+                        ">",
+                        "0"
+                      ]
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": {
+                        "value": "SetNumberObjectVariable"
+                      },
+                      "parameters": [
+                        "Player",
+                        "PetalSoak",
+                        "=",
+                        "1"
+                      ]
+                    },
+                    {
+                      "type": {
+                        "value": "SetNumberObjectVariable"
+                      },
+                      "parameters": [
+                        "Player",
+                        "PetalShield",
+                        "=",
+                        "1"
+                      ]
+                    },
+                    {
+                      "type": {
+                        "value": "SetNumberObjectVariable"
+                      },
+                      "parameters": [
+                        "Player",
+                        "PetalGuardLeft",
+                        "=",
+                        "0"
+                      ]
+                    },
+                    {
+                      "type": {
+                        "value": "SetBooleanObjectVariable"
+                      },
+                      "parameters": [
+                        "Player",
+                        "IsGrabbed",
+                        "True",
+                        ""
+                      ]
+                    },
+                    {
+                      "type": {
+                        "value": "SetBooleanObjectVariable"
+                      },
+                      "parameters": [
+                        "Player",
+                        "IsHurt",
+                        "False",
+                        ""
+                      ]
+                    }
+                  ],
+                  "events": []
+                },
+                {
+                  "type": "BuiltinCommonInstructions::Standard",
+                  "conditions": [
+                    {
+                      "type": {
+                        "value": "BooleanObjectVariable"
+                      },
+                      "parameters": [
+                        "Bullet",
+                        "Deflected",
+                        "False",
+                        ""
+                      ]
+                    },
+                    {
+                      "type": {
+                        "value": "BooleanObjectVariable"
+                      },
+                      "parameters": [
+                        "Player",
+                        "Iframe",
+                        "False",
+                        ""
+                      ]
+                    },
+                    {
+                      "type": {
+                        "value": "BooleanObjectVariable"
+                      },
+                      "parameters": [
+                        "Player",
+                        "RespawnIframe",
+                        "False",
+                        ""
+                      ]
+                    },
+                    {
+                      "type": {
+                        "inverted": false,
+                        "value": "NumberObjectVariable"
+                      },
+                      "parameters": [
+                        "Player",
+                        "PetalShield",
+                        "=",
+                        "0"
                       ]
                     }
                   ],
@@ -19973,7 +20201,7 @@
                         "Player",
                         "Posture",
                         "+",
-                        "Bullet.Variable(PostureDamage)"
+                        "Bullet.Variable(PostureDamage) * Player.Variable(PostureTakenNow)"
                       ]
                     },
                     {

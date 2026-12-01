@@ -20,7 +20,7 @@ const mutations = [
   }, "object variables used by events"],
   ["an unknown instruction type", "externalEvents/player_movement.json", s => s.replace("\"value\": \"SceneJustBegins\"", "\"value\": \"SceneJustBegin\""), "every instruction type"],
   ["a sound path pointing at a missing file", "externalEvents/leaf_ranger_boss.json", s => s.replace("assets/Sfx/arrows/release_1.wav", "assets/Sfx/arrows/release_9.wav"), "Leaf Ranger sounds"],
-  ["start over reloading the hub again (music restart)", "layouts/hub_area.json", s => s.replace("if (runtimeScene.__hubGates) runtimeScene.__hubGates.progress = { awakened: {}, beaten: {} };", "gdjs.evtTools.runtimeScene.replaceScene(runtimeScene, runtimeScene.getName(), false);"), "hub bench"],
+  ["start over reloading the hub again (music restart)", "layouts/hub_area.json", s => s.replace("runtimeScene.__hubGates.progress = { awakened: {}, beaten: {} };", "gdjs.evtTools.runtimeScene.replaceScene(runtimeScene, runtimeScene.getName(), false);"), "hub bench"],
   ["a syntax error in a script event", "layouts/hub_area.json", s => s.replace("const caw = function (b) {", "const caw = function (b) {{"), "every JavaScript event parses"],
   ["the Gunslinger deflect losing Desperation", "layouts/gunslinger.json", s => s.replace("Player.Variable(DeflectWindowNow)", "Player.Variable(DeflectWindow)"), "deflect: both deflects"],
   ["the Samurai's death hold catching the deathblow's own death", "layouts/samurai_fight.json", s => {

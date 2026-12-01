@@ -26,6 +26,8 @@ function bladekeeperAI(k) {
   const blade = (damage, w, dy, h, life, extra) => Object.assign({ dmg: damage, dx: 10, w: w || 125, dy: dy === undefined ? -118 : dy, h: h || 80, life: life || 0.15 }, extra || {});
   // One slash animation: hold the wind-up pose (the tell), then play it, a hitbox on each frame in `hits`.
   function* slash(anim, windup, hits) {
+    const first = Math.min(...Object.keys(hits).map(Number));
+    k.telegraph(windup + (first > 1 ? k.duration(anim, 1, first - 1) : 0));
     k.facePlayer(); yield* k.hold(anim, 0, windup); swish();
     const on = {}; for (const f of Object.keys(hits)) on[f] = () => k.hitbox(hits[f]);
     yield* k.play(anim, { from: 1, on });
@@ -55,6 +57,7 @@ function bladekeeperAI(k) {
     const n = byPhase(1, 3);
     for (let i = 0; i < n; i++) {
       k.facePlayer();
+      k.telegraph(k.duration("cast", 0, 1) / (i ? 1.4 : 1));
       yield* k.play("cast", { speed: i ? 1.4 : 1, on: { 2: () => {
         k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40);
         k.shoot({ x: k.x + k.facing * 64, y: k.y - 78, vx: k.facing * k.num("KnifeSpeed"), vy: 0, dmg: dmg("ThrowDamage"), anim: "Fly", scale: 3, flip: k.facing < 0, life: 3 });
@@ -87,7 +90,7 @@ function bladekeeperAI(k) {
     let t = 0, struck = false; const hold = byPhase(1.2, 0.95);
     while (t < hold) {
       yield; t += k.dt; k.show("defend", 2 + (Math.floor(t * 8) % 8));
-      if (k.pflag("IsAttacking") && k.dist() < 240) { struck = true; break; }
+      if (k.pflag("IsAttacking") && k.realDist() < 240) { struck = true; break; }
     }
     k.invuln(false);
     if (struck) {
@@ -109,9 +112,10 @@ function bladekeeperAI(k) {
     while (t < 0.5) { yield; t += k.dt; const u = Math.min(1, t / 0.5); k.x = x0 + (x1 - x0) * u; k.y = k.CFG.ground - H * Math.sin(u * Math.PI / 2); k.show("jump", 1 + Math.min(8, Math.floor(u * 9))); }
     k.facePlayer(); t = 0;
     const hang = byPhase(0.55, 0.4);
+    k.telegraph(hang + 0.34);                                // the dive's end
     while (t < hang) { yield; t += k.dt; k.show("airAtk", t < hang * 0.5 ? 0 : 1); k.y = k.CFG.ground - H + Math.sin(t * 14) * 4; k.facePlayer(); }
     const sx = k.x, sy = k.y, tx = clamp(k.px() + k.facing * -10), dur = 0.34;
-    swish(); const box = k.hitbox(Object.assign({ dmg: dmg("DiveDamage"), life: dur + 0.15 }, BODY));
+    swish(); const box = k.hitbox(Object.assign({ dmg: dmg("DiveDamage"), life: dur + 0.15, passDecoy: true }, BODY));   // she dives at a Decoy, but is not confused by it (the user's call)
     t = 0;
     while (t < dur) { yield; t += k.dt; const u = Math.min(1, t / dur); k.x = sx + (tx - sx) * u; k.y = sy + (k.CFG.ground - sy) * u * u; k.show("airAtk", 2 + Math.min(3, Math.floor(u * 4))); }
     k.x = tx; k.y = k.CFG.ground; k.air = false;
@@ -143,6 +147,7 @@ function bladekeeperAI(k) {
     k.setState("Garden"); k.facePlayer();
     yield* approach(210, 1.6);
     k.facePlayer();
+    k.telegraph(k.duration("special", 0, 2) / 0.9 + 0.55);
     yield* k.play("special", { to: 2, speed: 0.9 });
     yield* k.wait(0.55);                                   // the pause: the blade is in the floor, nothing has happened yet
     swish(); clang();
@@ -189,6 +194,7 @@ function bladekeeperAI(k) {
   const ROT = { 1: ["combo", "throw", "roll", "combo", "air", "throw"], 2: ["trap", "combo", "garden", "throw", "roll", "air", "trap", "garden", "combo"] };
   function* director() {
     if (k.state === "Intro") { k.setState("Intro"); yield* intro(); }
+    if (k.debugIdle) { k.setState("DebugIdle"); k.facePlayer(); yield* k.idleFor(0.1); return; }   // debug idle (Numpad 0): no moves of her own, only the one a debug key starts
     k.setState("Neutral"); k.facePlayer();
     yield* k.idleFor(byPhase(0.4, 0.22));
     const list = ROT[phase()]; let pick = list[rot++ % list.length];
@@ -216,10 +222,10 @@ function bladekeeperAI(k) {
         t.t += k.dt; o.setAnimationFrame(Math.min(2, Math.floor(t.t / 0.1)));
         // Blinks while it waits, so it can be seen against the floor; the last half second it blinks fast.
         const late = t.t > k.num("TrapLife") - 0.5; o.hide(Math.floor(t.t * (late ? 16 : 5)) % 2 === 1 && t.t > 0.5);
-        if (t.t >= k.num("TrapArm") && (Math.abs(k.px() - t.x1) < 95 || t.t >= k.num("TrapLife"))) {
+        if (t.t >= k.num("TrapArm") && (Math.abs(k.realX() - t.x1) < 95 || t.t >= k.num("TrapLife"))) {
           t.mode = "boom"; t.t = 0; o.hide(false); o.setAnimationName("Detonate"); o.setAnimationFrame(0);
           k.sfx("assets/Sfx/stab_flesh_01.wav", 55);
-          k.hitbox({ dmg: dmg("TrapDamage"), dx: 0, w: 250, dy: -125, h: 125, life: 0.25, follow: false, x: t.x1 - 125, directional: 0 });
+          k.hitbox({ passDecoy: true, dmg: dmg("TrapDamage"), dx: 0, w: 250, dy: -125, h: 125, life: 0.25, follow: false, x: t.x1 - 125, directional: 0 });
         }
       } else if (t.mode === "boom") {
         t.t += k.dt; o.setAnimationFrame(Math.min(4, Math.floor(t.t / 0.06)));
@@ -228,37 +234,95 @@ function bladekeeperAI(k) {
     }
   }
 
-  // Mercy (the player held E at her last kneel): she rises and takes her guard, he steps up and raises his blade to hers, one soft
-  // clink of steel with a spark, she lowers her guard and walks out of the fight (she fades), which the victory event turns into the
-  // way back to the hub. Nothing can hurt either of them meanwhile.
+  // Mercy (the player held E at her last kneel): she rises and hops back, the two walk up to each other, WIND UP (a held coil, from their own
+  // animations) and lunge at each other. Just BEFORE they meet (CUT px apart, still coiled), a comic panel of the fist bump (Bladekeeper_FistBump, drawn by tools/fx/fist_bump.js) snaps
+  // over THE TWO OF THEM, on the UI layer, and covers them (the strike poses are not a real fist bump: the panel is what shows it). It follows
+  // them through the mercy camera. Her line comes up above it, and LINE_HOLD seconds later the screen fades to black and the hub loads. Nothing
+  // can hurt either of them meanwhile.
+  const LINE = "You son of a wonderful mother, I'm in.", APART = 280, READY = 130, CUT = 112, MEET = 80, WALK = 130, WIND_UP = 0.5, LUNGE = 0.18, PICTURE_HOLD = 0.5, LINE_HOLD = 1.5, FADE = 1.2;
+  // The panel: its pop (from this size down to 1); what it is centred on (lead: world px from his centre toward her, the middle of the two strike
+  // poses; rise: above the floor); the screen limits of its middle, which keep it on screen; and how far above its middle her line sits.
+  const PANEL = { from: 1.22, pop: 0.12, lead: 55, rise: 40, minX: 390, maxX: 890, minY: 250, maxY: 535, line: 215 };
+  // The wind-up and the strike, as [animation, frame]. His attack frames are held still: Player_Attack_One stops on its third frame, because on its
+  // last one Player_Movement would take the swing as over and put him back to idle.
+  const HER_COIL = ["cast", 0], HER_STRIKE = ["atk1", 3], HIS_COIL = ["Player_Attack_Two", 1], HIS_STRIKE = ["Player_Attack_One", 2];
   function* spared() {
     k.invuln(true); k.clearAll();
-    const P = k.player(), prun = n => { if (P.getAnimationName() !== n) P.setAnimationName(n); P.playAnimation(); }, pset = (n, f) => { if (!P) return; if (P.getAnimationName() !== n) P.setAnimationName(n); P.pauseAnimation(); if (f !== undefined) P.setAnimationFrame(f); };
+    const P = k.player(), prun = n => { if (P.getAnimationName() !== n) P.setAnimationName(n); P.playAnimation(); };
     yield* k.hold("kneel", k.CFG.anims.kneel.n - 1, 0.6);
     k.face(k.dirToPlayer());
     yield* k.play("rise", { speed: 0.8 });
-    yield* k.play("defend", { to: 1 }); k.show("defend", 2);                  // she raises her guard and holds it
-    const GAP = 150, dir = P && P.getCenterXInScene() > k.x ? -1 : 1;           // dir: from him to her (1: she is on his right)
+    // The panel. Where it goes: over the two of them as the screen shows them, through the mercy camera (Combat_Shared leaves it in scene.__mercyView).
+    const spot = () => {
+      const cam = k.scene.__mercyView || { x: 640, y: 360, zoom: 1 };
+      const his = P ? P.getCenterXInScene() : k.x, toHer = k.x >= his ? 1 : -1;
+      const within = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      return { x: within(640 + (his + toHer * PANEL.lead - cam.x) * cam.zoom, PANEL.minX, PANEL.maxX), y: within(360 + (k.CFG.ground - PANEL.rise - cam.y) * cam.zoom, PANEL.minY, PANEL.maxY) };
+    };
+    let picture = null, box = null, said = null, cutAt = 0;
+    const follow = () => {                                                          // every frame the panel is up: its place, its pop, her line
+      const at = spot(), t = k.t - cutAt;
+      if (picture) { picture.o.setPosition(at.x, at.y); picture.o.setScale(t >= PANEL.pop ? 1 : PANEL.from + (1 - PANEL.from) * (t / PANEL.pop)); }
+      for (const o of [box, said]) if (o) { o.x = at.x; o.y = at.y - PANEL.line; }
+    };
+    const cut = () => {
+      const at = spot(); cutAt = k.t; picture = k.spawnFx("Bladekeeper_FistBump", at.x, at.y);
+      if (picture) { picture.o.setLayer("UI"); picture.o.setZOrder(1500000); }
+      follow(); k.sfx("assets/Sfx/sword_clash_01.wav", 38);
+    };
     if (P) {
-      P.flipX(dir < 0);
-      let t = 0;
-      while (Math.abs(k.x - P.getCenterXInScene()) > GAP && t < 5) {            // he steps up until the blades can touch
-        yield; t += k.dt; k.show("defend", 2);
-        const d = Math.abs(k.x - P.getCenterXInScene()) - GAP; P.setX(P.getX() + Math.sign(k.x - P.getCenterXInScene()) * Math.min(330 * k.dt, d));
-        prun("Player_Run");
+      // Room for the walk: she hops back to APART px from him. With a wall behind her she gets as far as it allows, and he steps back for the rest.
+      const dir = P.getCenterXInScene() > k.x ? -1 : 1;                         // dir: from him to her (1: she is on his right)
+      const herX = clamp(P.getCenterXInScene() + dir * APART), hisX = herX - dir * APART;
+      if (Math.abs(herX - k.x) > 1) yield* k.arc(herX, 90, 0.55, u => k.show("jump", Math.min(19, Math.floor(u * 20))));
+      const moveHim = (tx, speed) => { const d = tx - P.getCenterXInScene(); if (Math.abs(d) <= 1) return false; P.flipX(d < 0); P.setX(P.getX() + Math.sign(d) * Math.min(Math.abs(d), speed * k.dt)); prun("Player_Run"); return true; };
+      for (let t = 0; t < 3 && moveHim(hisX, 330); t += k.dt) { k.show("idle", 0); yield; }
+      k.face(-dir); P.flipX(dir < 0); prun("Player_Idle");
+      yield* k.idleFor(0.3);
+      // A few steps towards each other, stopping just short (READY px apart), halfway.
+      const mid = (k.x + P.getCenterXInScene()) / 2, a = k.CFG.anims.run;
+      let f = 0, ft = 0;
+      for (let t = 0; t < 4; t += k.dt) {
+        const hers = mid + dir * READY / 2 - k.x, walking = moveHim(mid - dir * READY / 2, WALK);
+        if (Math.abs(hers) <= 1 && !walking) break;
+        k.x = k.x + Math.sign(hers) * Math.min(Math.abs(hers), WALK * k.dt);
+        ft += k.dt; if (ft >= k.frameTime("run", f)) { ft = 0; f = (f + 1) % a.n; }
+        k.show("run", f); yield;
       }
-      pset("Player_Deflect_1", 0); yield* k.wait(0.3); pset("Player_Deflect_1", 2);   // his blade comes up
+      P.flipX(dir < 0);
+      const pose = ([n, f]) => { if (P.getAnimationName() !== n) P.setAnimationName(n); P.pauseAnimation(); P.setAnimationFrame(f); };   // held every frame
+      // The wind-up: both coil, and hold it.
+      for (let t = 0; t < WIND_UP; t += k.dt) { pose(HIS_COIL); k.show(HER_COIL[0], HER_COIL[1]); yield; }
+      // The lunge into each other: they dash in still coiled (the strike poses reach past each other long before the two meet, so they are only
+      // ever shown under the panel). CUT px apart the panel cuts in, and the rest of the lunge happens under it.
+      const hers0 = k.x, his0 = P.getCenterXInScene();
+      for (let t = 0; t < LUNGE;) {
+        t += k.dt; const u = Math.min(1, t / LUNGE), e = u * u;
+        k.x = hers0 + (mid + dir * MEET / 2 - hers0) * e; P.setX(P.getX() + (his0 + (mid - dir * MEET / 2 - his0) * e - P.getCenterXInScene()));
+        if (!picture && Math.abs(k.x - P.getCenterXInScene()) <= CUT) cut(); else follow();
+        const [his, hers] = picture ? [HIS_STRIKE, HER_STRIKE] : [HIS_COIL, HER_COIL];
+        pose(his); k.show(hers[0], hers[1]); if (u < 1) yield;
+      }
     }
-    yield* k.wait(0.4);
-    k.sfx("assets/Sfx/sword_clash_01.wav", 38);                                 // the clink, quiet
-    const sp = k.spawnFx("Deflect_Spark", P ? (P.getCenterXInScene() + k.x) / 2 : k.x, k.y - 100);
-    yield* k.wait(1.2);
-    if (sp) k.dropFx(sp);
-    yield* k.play("defend", { from: 10 });                                      // she lowers her guard
-    if (P) { pset("Player_Idle", 0); P.playAnimation(); }
-    yield* k.idleFor(1.0);
-    for (let t = 0; t < 1.2; t += k.dt) { k.o.setOpacity(Math.round(255 * (1 - t / 1.2))); k.show("idle", 0); yield; }   // she leaves
-    k.finish();
+    if (!picture) cut();
+    // The two stay frozen in the strike under the panel.
+    const frozen = function* (s, each) { for (let t = 0; t < s; t += k.dt) { if (P) { if (P.getAnimationName() !== HIS_STRIKE[0]) P.setAnimationName(HIS_STRIKE[0]); P.pauseAnimation(); P.setAnimationFrame(HIS_STRIKE[1]); } k.show(HER_STRIKE[0], HER_STRIKE[1]); follow(); if (each) each(t); yield; } };
+    let top = null;
+    try { if (typeof PIXI !== "undefined") top = k.scene.getLayer("UI").getRenderer().getRendererObject(); } catch (e) { /* no renderer */ }
+    yield* frozen(PICTURE_HOLD);
+    if (top) {
+      box = new PIXI.Graphics(); box.beginFill(0x05070c, 0.82); box.drawRoundedRect(-340, -33, 680, 66, 8); box.endFill(); box.zIndex = 1600000; top.addChild(box);
+      said = new PIXI.Text(LINE, { fontFamily: "Georgia, serif", fontSize: 28, fill: 0xf2ead8 });
+      if (said.anchor) said.anchor.set(0.5); said.zIndex = 1600001; top.addChild(said);
+      follow();
+    }
+    yield* frozen(LINE_HOLD);
+    let black = null;
+    if (top) { black = new PIXI.Graphics(); black.beginFill(0x000000, 1); black.drawRect(-100, -100, 1500, 900); black.endFill(); black.zIndex = 2000000; black.alpha = 0; top.addChild(black); }
+    yield* frozen(FADE, t => { if (black) black.alpha = Math.min(1, t / FADE); });
+    if (black) black.alpha = 1;
+    k.scene.__blackedOut = true;                           // the screen is black: the victory event goes straight to the hub, with no second wait and fade
+    k.finished = true; k.o.deleteFromScene(k.scene);      // not k.finish(): the picture stays up under the black until the hub loads
   }
 
   const moves = { combo, throw: throwKnife, roll: rollThrough, guard: () => guard(false), air: airStrike, trap, garden, dodge, stagger, lifeLost };
@@ -278,7 +342,7 @@ function bladekeeperAI(k) {
           hitStreak = 0; k.interrupt((function* () { yield* guard(true); })(), "Guard");
         }
       }
-      if (k.pflag("AttackPressed") && k.dist() < 230 && k.state === "Neutral" && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
+      if (k.pflag("AttackPressed") && k.realDist() < 230 && k.state === "Neutral" && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
         dodgeCount++;
         if (dodgeCount >= dodgeEvery) { k.setFlag("WillDodgeHit", true); dodgeCount = 0; dodgeEvery = Math.floor(k.rand(2, 5)); wantDodge = k.t; }
       }

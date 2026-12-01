@@ -136,6 +136,43 @@ module.exports = [
     return bad;
   }],
 
+  ["hub card: a hidden skill new to the save (the Cat petted, the Samurai's petal trial) shows HIDDEN SKILL OBTAINED once, after the gate's cutscene; old ones and ordinary wins don't", () => {
+    const code = script("HUB_Area", "Hub gates."), bad = [], saved = { PIXI: global.PIXI, localStorage: global.localStorage };
+    const run = (stored, gains, from) => {
+      const texts = [], boxes = [];
+      const Node = function () { const n = this; n.children = []; n.addChild = c => n.children.push(c); for (const m of ["clear", "beginFill", "endFill", "drawRect", "drawPolygon"]) n[m] = () => {}; n.destroy = () => { n.gone = true; }; };
+      global.PIXI = { Graphics: Node, Container: function () { Node.call(this); boxes.push(this); }, Text: function (s) { this.s = s; texts.push(s); } };
+      const gvars = vars(); gvars.get("JustBeaten").setString(from); for (const f of gains) gvars.get("BossesBeaten").getChild(f).setBoolean(true);
+      const store = { "SoulRush.progress": JSON.stringify({ awakened: {}, beaten: stored }) };
+      global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
+      const gate = Object.assign(obj("Hub_Gate_Cat", { vars: { Scene: "Cat_Fight", Label: "Ferocious Beast", State: "active", Order: "6", Note: "", Shown: "" }, extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x: 1000, y: 420, h: 236 });
+      const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }); player.x = 100; player.y = 600;
+      const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 1000, y: 360 }, getObjects: n => ({ Player: [player], Hub_Gate_Cat: [gate] })[n] || [],
+        getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+        getLayer: () => ({ getCameraX: () => 1000, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+        getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
+      const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { input: { wasKeyJustPressed: () => false }, runtimeScene: { replaceScene() {} } } };
+      let early = false; const looks = [];
+      for (let i = 0; i < 900; i++) { fn(scene, gd); if (looks[looks.length - 1] !== gate.anim) looks.push(gate.anim); if (scene.__hubGates.cut && boxes.length) early = true; }
+      return { texts, boxes, early, looks };
+    };
+    try {
+      for (const [why, gains, from, names] of [["the Cat petted", ["Cat_Fight", "Cat_Friend"], "Cat_Fight", ["Zoomies"]], ["the petal trial", ["Samurai_Fight", "Samurai_Petal"], "Samurai_Fight", ["Petal step", "Petal counter"]]]) {
+        const r = run({}, gains, from);
+        if (r.boxes.length !== 1 || r.texts[0] !== "HIDDEN SKILL OBTAINED" || !names.every(n => String(r.texts[1]).includes(n))) bad.push(why + ": expected one card naming " + names + ", got " + r.boxes.length + " " + r.texts);
+        else if (!r.boxes[0].gone) bad.push(why + ": the card should go by itself");
+        if (r.early) bad.push(why + ": the card must wait for the gate's cutscene");
+      }
+      // Back from the Cat, its gate never shows the tabby again: the live loop with an empty perch, then the completed art.
+      for (const gains of [["Cat_Fight"], ["Cat_Fight", "Cat_Fight_Spared"], ["Cat_Fight", "Cat_Friend"]]) { const looks = run({}, gains, "Cat_Fight").looks.join(" > "); if (looks !== "emptied > completed") bad.push("the Cat's gate on the way back (" + gains + ") showed " + looks); }
+      const late = run({ Samurai_Fight: true }, ["Samurai_Petal"], "Samurai_Fight");
+      if (late.boxes.length !== 1) bad.push("earned on a rematch it should still show");
+      if (run({ Cat_Fight: true, Cat_Friend: true }, ["Cat_Fight", "Cat_Friend"], "Cat_Fight").boxes.length) bad.push("one already in the save must not show again");
+      if (run({}, ["Cat_Fight", "Cat_Fight_Spared"], "Cat_Fight").boxes.length) bad.push("a mercy is not a hidden skill");
+    } finally { global.PIXI = saved.PIXI; global.localStorage = saved.localStorage; }
+    return bad;
+  }],
+
   ["fight UI: the boss block stays hidden through the Samurai's opening; Desperation shows x1-x3 after the curse flames", () => {
     const code = script("Combat_Shared", "Fight UI layout"), bad = [];
     let cb = null; const gd = { registerRuntimeScenePostEventsCallback: f => { cb = f; } };
@@ -172,7 +209,7 @@ module.exports = [
   ["deflect: both deflects use the Desperation window; one press stops only one ranged attack", () => {
     const { scenes, sheets } = load(), bad = [];
     let uses = 0; // (A ">" check is the Desperation glow, which asks whether the base window was missed, so it is not counted.)
-    for (const x of scenes.concat(sheets)) walk(x.events, e => { for (const c of e.conditions || []) if (c.type.value === "CompareObjectTimer" && String(c.parameters[1]).includes("DeflectTimer") && String(c.parameters[3]).includes("DeflectWindow") && c.parameters[2] !== ">") { uses++; if (!/DeflectWindowNow/.test(c.parameters[3])) bad.push(x.file + " deflects with " + c.parameters[3] + " instead of DeflectWindowNow"); } });
+    for (const x of scenes.concat(sheets)) walk(x.events, e => { for (const c of e.conditions || []) if (c.type.value === "CompareObjectTimer" && String(c.parameters[1]).includes("DeflectTimer") && String(c.parameters[3]).includes("DeflectWindow") && !String(c.parameters[3]).includes("PerfectFraction") && c.parameters[2] !== ">") { uses++; if (!/DeflectWindowNow/.test(c.parameters[3])) bad.push(x.file + " deflects with " + c.parameters[3] + " instead of DeflectWindowNow"); } });
     if (uses < 2) bad.push("expected two deflect checks (Combat_Shared and the Gunslinger), found " + uses);
     const cs = sheets.find(s => s.name === "Combat_Shared");
     let window = null; walk(cs.events, e => { for (const a of e.actions || []) if (a.parameters && a.parameters[1] === "DeflectWindowNow") window = a.parameters[3]; });
@@ -206,7 +243,8 @@ module.exports = [
     const bad = [];
     const BOSSES = [
       { scene: "Leaf_Ranger_Fight", who: "Leaf Ranger", obj: "Leaf_Ranger", sheet: "Leaf_Ranger_Boss" },
-      { scene: "Samurai_Fight", who: "Samurai", obj: "Samurai_NPC", sheet: "Samurai_Boss" }
+      { scene: "Samurai_Fight", who: "Samurai", obj: "Samurai_NPC", sheet: "Samurai_Boss" },
+      { scene: "Fire_Knight_Fight", who: "Fire Knight", obj: "Fire_Knight", sheet: "Fire_Knight_Boss" }
     ];
     for (const B of BOSSES) {
       const scene = load().scenes.find(s => s.name === B.scene);
@@ -387,7 +425,7 @@ module.exports = [
   ["debug keys: one switch (DEBUG_KEYS in Combat_Shared). On, nothing is touched; off, F2-F10, the numpad and the Samurai's 0 read as never pressed, normal keys still work", () => {
     const code = script("Combat_Shared", "const DEBUG_KEYS"), bad = [];
     if (!/const DEBUG_KEYS = true;/.test(code)) bad.push("DEBUG_KEYS must be true in development (flip it to false for the demo build)");
-    const keys = ["F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "Numpad0", "Numpad1", "Numpad9", "NumpadReturn", "NumpadAdd", "NumpadSubtract", "NumpadMultiply", "NumpadDivide", "Num0", "Home", "End", "Insert", "Delete", "PageUp", "PageDown", "LAlt", "l", "Num1", "Num2", "Add", "Subtract", "Multiply", "Divide"];
+    const keys = ["F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "Numpad0", "Numpad1", "Numpad9", "NumpadReturn", "NumpadAdd", "NumpadSubtract", "NumpadMultiply", "NumpadDivide", "Num0", "Home", "End", "Insert", "Delete", "PageUp", "PageDown", "LAlt", "l", "p", "o", "b", "x", "c", "Num1", "Num2", "Add", "Subtract", "Multiply", "Divide"];
     const normal = ["a", "d", "f", "j", "k", "q", "Space", "Escape", "LShift", "F11"];
     const run = (src) => {
       const real = () => true, input = { isKeyPressed: real, wasKeyJustPressed: real, wasKeyReleased: real };
@@ -404,11 +442,148 @@ module.exports = [
     return bad;
   }],
 
-  ["demo: the Fire Knight gate stays locked (his scene is unfinished). The Gunslinger's door is the real one now (piperal's work), so it is not checked", () => {
-    const HUB = require("../hub/hub.js"), bad = [];
+  ["Fire Knight: plugged into Combat_Shared (sword hits cost posture, per-boss posture decay, hitboxes scale posture and are directional), named in the fight UI, and his lost-a-life event keeps the bars up", () => {
+    const bad = [], { scenes, sheets } = load(), sc = scenes.find(s => s.name === "Fire_Knight_Fight"), sh = sheets.find(s => s.name === "Fire_Knight_Boss");
+    if (!sc || !sh) return ["Fire_Knight_Fight or Fire_Knight_Boss not found"];
+    const vals = n => Object.fromEntries((sc.objects.find(o => o.name === n) || { variables: [] }).variables.map(v => [v.name, v.value]));
+    const fk = vals("Fire_Knight"), hb = vals("FK_Hitbox");
+    if (fk.MeleeDamagesPosture !== true) bad.push("Fire_Knight.MeleeDamagesPosture must be true, or sword hits never break his posture");
+    if (fk.AimX !== -1 || fk.DeflectAnySide !== 0) bad.push("Fire_Knight needs AimX -1 and DeflectAnySide 0 for directional deflects");
+    for (const v of ["PostureRegenDelay", "PostureRegenFull", "PostureRegenEmpty"]) if (typeof fk[v] !== "number") bad.push("Fire_Knight has no " + v + " (per-boss posture decay, docs/balance.md)");
+    if (hb.PostureScale !== 1 || hb.Directional !== 1 || hb.SharedDeflect !== 0) bad.push("FK_Hitbox needs PostureScale 1, Directional 1 and SharedDeflect 0, or a deflect adds no posture");
+    const groups = Object.fromEntries(sc.objectsGroups.map(g => [g.name, g.objects.map(o => o.name)]));
+    if (String(groups.Enemy) !== "Fire_Knight" || String(groups.EnemyHitbox) !== "FK_Hitbox") bad.push("the Enemy and EnemyHitbox groups must hold Fire_Knight and FK_Hitbox");
+    const cs = sheets.find(s => s.name === "Combat_Shared");
+    let all = ""; walk(cs.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode") all += "\n" + codeOf(e); });
+    if (!/Fire_Knight_Fight: \{ obj: "Fire_Knight", name: "The Fire Knight" \}/.test(all)) bad.push("the fight UI (Combat_Shared BOSSES) doesn't know Fire_Knight_Fight, so his bars never show");
+    const findC = (list, start) => { for (let i = 0; i < list.length; i++) { if (list[i].type === "BuiltinCommonInstructions::Comment" && list[i].comment.startsWith(start)) return list[i + 1]; const r = list[i].events && findC(list[i].events, start); if (r) return r; } return null; };
+    const lost = findC(sh.events, "Lost a life: the Rekindle");
+    if (!lost) bad.push("missing the Fire Knight's Rekindle event");
+    else if (/"Hide"\},"parameters":\["Enemy_(HP|Posture)_Bar/.test(JSON.stringify(lost.actions))) bad.push("the Fire Knight's Rekindle hides his bars");
+    return bad;
+  }],
+
+  ["Fire Knight trophy: the ember block always stands in the hub, his sword (Scene Fire_Knight_Fight) is driven into it once he is beaten, drawn behind the block", () => {
+    const bad = [], { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area"), inst = n => (hub.instances || []).filter(i => i.name === n);
+    const block = inst("Hub_Ember_Block"), sword = inst("Hub_Relic_Fire_Sword");
+    if (block.length !== 1) bad.push("one Hub_Ember_Block in the hub");
+    if (sword.length !== 1 || !(sword[0].initialVariables || []).some(v => v.name === "Scene" && v.value === "Fire_Knight_Fight")) bad.push("one Hub_Relic_Fire_Sword with Scene = Fire_Knight_Fight");
+    if (block.length === 1 && sword.length === 1 && !(sword[0].zOrder < block[0].zOrder)) bad.push("the sword must be drawn behind the block, so its point sinks into the stone");
+    if (!script("HUB_Area", "// Relics.").includes('"Hub_Relic_Fire_Sword"')) bad.push("the relics event must show and hide Hub_Relic_Fire_Sword");
+    if (!require("fs").readFileSync(require("path").join(__dirname, "..", "hub", "hub.js"), "utf8").includes("Hub_Relic_Fire_Sword")) bad.push("tools/hub/hub.js must list the trophy too, or the next hub build drops it");
+    for (const f of ["ember_block.png", "relic_fire_sword.png"]) if (!exists("assets/backgrounds/hub/" + f)) bad.push("missing assets/backgrounds/hub/" + f + " (node tools/hub/props.js)");
+    return bad;
+  }],
+
+  ["Cinder blade (the Fire Knight's kill power) and the Flame attack (his mercy gift): built; Cinder blade costs 8% of max HP (not under the 20% floor), burns for 6 s without locking him, has a 20 s cooldown and ends with a lost life; the Flame attack locks him for its swing (Player_Attack_Two, never its last frame), erupts the way he faces at 0.3 s (a hit only on a boss ahead and in reach), is refused mid-action; the events burn, cap the posture and never take the last point (simulated)", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], { POWERS } = require("../powers/powers.js");
+    // The flames are drawn with ellipses and circles too: give the stand-in Graphics those (real PIXI has them).
+    for (const m of ["drawEllipse", "drawCircle", "lineStyle"]) if (!global.PIXI.Graphics.prototype[m]) global.PIXI.Graphics.prototype[m] = function () { return this; };
+    for (const id of ["cinder_blade", "flame_attack"]) { const p = POWERS.find(x => x.id === id); if (!p || !p.built) bad.push(id + " must be built in the registry"); }
+    if ((POWERS.find(x => x.id === "cinder_blade") || {}).source.kill !== "Fire_Knight_Fight" || (POWERS.find(x => x.id === "flame_attack") || {}).source.spare !== "Fire_Knight_Fight") bad.push("Cinder blade comes from killing the Fire Knight, the Flame attack from sparing him");
+    const make = (slot, over, bossX) => {
+      const G = vars({ LoadoutSlot1: slot, LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars(Object.assign({ MaxHealth: 100, Health: 100, SacrificeHP: 0, SacrificedOwed: 0, Lives: 5, CinderLeft: 0, CinderTime: 6, CinderCost: 0.08, CinderFloor: 0.2,
+        FlameFire: 0, FlameRange: 230, BossX: bossX === undefined ? 600 : bossX, BossY: 500, BossVulnerable: 1, ComboStep: 0, BurnLeft: 0,
+        DeflectDisabled: 0, DeflectQueued: 0, RollQueued: 0, IsDeflecting: 0, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0, IsHurt: 0, IsRolling: 0, StabPoison: 0 }, over));
+      let anim = "Player_Idle", frameAt = 0, flipped = false; const frames = [];
+      const player = obj("Player", { extra: { getVariables: () => pv, getScaleX: () => 2.2, getCenterXInScene: () => 400, getY: () => 450, isFlippedX: () => flipped, setColor() {},
+        setAnimationName: n => { anim = n; }, setAnimationFrame: f => { frameAt = f; if (anim === "Player_Attack_Two") frames.push(f); }, pauseAnimation() {}, playAnimation() {}, getPointX: () => 430, getPointY: () => 470 } });
+      let pressed = new Set();
+      const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Fire_Knight_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60,
+        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+      return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), b: k => pv.get(k).getAsBoolean(), set: (k, v) => pv.get(k).setNumber(v), anim: () => anim, frames, face: f => { flipped = f; } };
+    };
+    // Cinder blade: the price, the time, no lock, no change to deflecting; then the end, the cooldown, a lost life, too weak.
+    let s = make("cinder_blade"); s.run(2); s.frame(["r"]);
+    if (s.n("SacrificeHP") !== 8) bad.push("Cinder blade should cost 8 of 100 max HP as sacrificed HP, got " + s.n("SacrificeHP"));
+    if (!(s.n("CinderLeft") > 5.9 && s.n("CinderLeft") <= 6)) bad.push("Cinder blade should run for 6 s, got " + s.n("CinderLeft"));
+    if (s.b("ControlsLocked") || s.b("DeflectDisabled")) bad.push("Cinder blade must not lock him or stop his deflect");
+    s.run(60 * 5.8); if (!(s.n("CinderLeft") > 0)) bad.push("Cinder blade ended before 6 s");
+    s.run(30); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade must end after 6 s");
+    s.run(60 * 12); s.frame(["r"]); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade has a 20 s cooldown (it worked again after about 19 s)");
+    s.run(60 * 2); s.frame(["r"]); if (!(s.n("CinderLeft") > 5)) bad.push("Cinder blade should work again after 20 s");
+    s.set("Lives", 4); s.frame(); if (s.n("CinderLeft") !== 0) bad.push("losing a life must end Cinder blade");
+    s = make("cinder_blade", { Health: 25 }); s.run(2); s.frame(["r"]); if (s.n("CinderLeft") !== 0 || s.n("SacrificeHP") !== 0) bad.push("Cinder blade must be refused when it would leave less than 20% of max HP");
+    // The Flame attack: locked for the swing, the strike at 0.3 s on a boss ahead and in reach, free again after.
+    s = make("flame_attack"); s.run(2); s.frame(["r"]);
+    if (!s.b("ControlsLocked") || !s.b("DeflectDisabled") || s.anim() !== "Player_Attack_Two") bad.push("the Flame attack must lock him in Player_Attack_Two, deflect off");
+    s.run(12); if (s.n("FlameFire") !== 0) bad.push("the flames come out too early (before 0.3 s)");
+    s.run(8); if (s.n("FlameFire") !== 1) bad.push("a boss ahead and in reach must be hit at 0.3 s (FlameFire 1)");
+    s.run(30); if (s.b("ControlsLocked") || s.b("DeflectDisabled") || s.anim() !== "Player_Idle") bad.push("after the swing he must be free and idle again");
+    if (s.frames.includes(5)) bad.push("the Flame attack must never show Player_Attack_Two's last frame (the movement sheet would end the attack)");
+    for (const [why, over, x, face] of [["behind him", {}, 300, false], ["out of reach", {}, 900, false], ["facing away", {}, 600, true], ["a boss that cannot be hurt", { BossVulnerable: 0 }, 600, false]]) {
+      s = make("flame_attack", over, x); s.face(face); s.run(2); s.frame(["r"]); s.run(25); if (s.n("FlameFire") !== 0) bad.push("the Flame attack must miss " + why);
+    }
+    s = make("flame_attack", { IsRolling: 1 }); s.run(2); s.frame(["r"]); if (s.b("ControlsLocked")) bad.push("the Flame attack must be refused mid-action (in a roll)");
+    s = make("flame_attack"); s.run(2); s.frame(["r"]); s.run(5); s.set("IsHurt", 1); s.run(30); if (s.n("FlameFire") !== 0 || s.b("ControlsLocked")) bad.push("a hit before the strike spoils it and frees him");
+    // The events: Cinder blade sets burning on a hit that counts; the flames hit, burn, cap the posture, flinch and are cleared; burning never takes the last point.
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), all = JSON.stringify(cs.events);
+    let hit = null; walk(cs.events, e => { if (!hit && e.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(e.conditions || []).includes("HasHitThisSwing") && JSON.stringify(e.actions || []).includes("JustHitByPlayer")) hit = e; });
+    const child = hit && JSON.stringify(hit.events || []);
+    if (!child || !child.includes("Cinder blade, the hit") || !child.includes('"CinderLeft",">","0"') || !child.includes('"BurnLeft","=","Player.Variable(BurnTime)"')) bad.push("the player's hit event needs Cinder blade's child event that sets BurnLeft while CinderLeft runs");
+    for (const part of ["Flame attack, the hit", "Flame attack, the posture and the flinch", "Flame attack: clear the request.", "Burning: while", "Burning: its time runs out.",
+      "Player.Variable(AttackDamage) * Player.Variable(FlameDamageMult)", "Enemy.Variable(MaxPosture) - 1", "max(Enemy.Variable(Health) - Player.Variable(BurnDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))"])
+      if (!all.includes(part.replace(/"/g, '\\"'))) bad.push("Combat_Shared is missing: " + part);
+    return bad;
+  }],
+
+  ["Fire Knight mercy (hold E at his last kneel): he rises, salutes with his sword, the player nods, the clasped-forearms card shows, he fades and leaves; spared flag set; every pose he takes exists (simulated)", () => {
+    const bad = [], { scenes } = load(), sc = scenes.find(s => s.name === "Fire_Knight_Fight");
+    const code = script("Combat_Shared", "runtimeScene.__mercy = true;");
+    if (!/Fire_Knight_Fight: \{ obj: "Fire_Knight", run: fireKnight/.test(code)) return ["Combat_Shared's mercy event has no Fire Knight entry (node tools/mercy/build.js)"];
+    const frames = {}; for (const a of sc.objects.find(o => o.name === "Fire_Knight").animations) frames[a.name] = a.directions[0].sprites.length;
+    Object.assign(frames, { Player_Nod: 8, Player_Idle: 1 });
+    const mk = init => { const m = {}; const v = x => ({ x, getAsNumber() { return Number(this.x) || 0; }, setNumber(y) { this.x = y; }, getAsBoolean() { return !!this.x; }, setBoolean(y) { this.x = y; }, getAsString() { return String(this.x); }, setString(y) { this.x = y; }, getChild(k) { return this[k] || (this[k] = v(0)); } });
+      for (const k in init) m[k] = v(init[k]); return { has: k => k in m, get: k => m[k] || (m[k] = v(0)) }; };
+    const poses = [];
+    const fig = (name, x, init, anim) => ({ name, x, anim, frame: 0, flipped: false, deleted: false, vs: mk(init), op: 255,
+      getVariables() { return this.vs; }, getCenterXInScene() { return this.x; }, getCenterYInScene() { return 500; }, getHeight() { return 256; }, getX() { return this.x; }, setX(x) { this.x = x; },
+      getAABBLeft() { return this.x - 14; }, getAABBRight() { return this.x + 14; }, getAABBTop() { return 540; }, getAABBBottom() { return 624; },
+      getAnimationName() { return this.anim; }, setAnimationName(a) { if (!(a in frames)) bad.push(name + " is given an animation that does not exist: " + a); this.anim = a; }, pauseAnimation() {}, playAnimation() {},
+      setAnimationFrame(f) { if (f >= (frames[this.anim] || 0)) bad.push(this.anim + " has no frame " + f); if (poses[poses.length - 1] !== this.anim) poses.push(this.anim); this.frame = f; },
+      getAnimationFrameCount() { return frames[this.anim]; }, flipX(b) { this.flipped = b; }, setOpacity(o) { this.op = o; }, hide() {}, resetTimer() {}, activateBehavior() {}, deleteFromScene() { this.deleted = true; } });
+    const boss = fig("Fire_Knight", 700, { Lives: 1, IsPostureBroken: true, Invulnerable: false, StunDuration: 2.5, AIState: "Stunned" }, "FK_kneel");
+    const player = fig("Player", 600, { IsDeathblow: false, ControlsLocked: false, IsDead: false, IsPostureBroken: false, DeathblowRange: 200 }, "Player_Idle");
+    class Ct { constructor() { this.children = []; this.alpha = 1; } addChild(c) { this.children.push(c); } destroy() { this.gone = true; } }
+    class Gr { clear() { return this; } beginFill() { return this; } endFill() { return this; } lineStyle() { return this; } drawCircle() { return this; } drawRect() { return this; } drawRoundedRect() { return this; } arc() { return this; } }
+    const keepPIXI = global.PIXI, keepGd = global.gdjs, keepPerf = global.performance;
+    global.PIXI = { Container: Ct, Graphics: Gr, Text: class { constructor(t) { this.text = t; this.anchor = { set() {} }; } } };
+    const ui = new Ct(), world = new Ct(), cam = { z: 1, x: 640, y: 360, setCameraZoom(z) { this.z = z; }, getCameraZoom() { return this.z; }, setCameraX(x) { this.x = x; }, getCameraX() { return this.x; }, setCameraY(y) { this.y = y; }, getCameraY() { return this.y; } };
+    const G = mk({ BossesBeaten: 0 }), keys = new Set(["e"]); let cb = null;
+    const scene = { getName: () => "Fire_Knight_Fight", getElapsedTime: () => 1000 / 60, getObjects: n => n === "Fire_Knight" ? (boss.deleted ? [] : [boss]) : n === "Player" ? [player] : [],
+      getLayer: n => Object.assign(Object.create(cam), { getRenderer: () => ({ getRendererObject: () => (n === "UI" ? ui : world) }) }), getAllLayerNames: a => a.push("", "Background", "UI"),
+      getGame: () => ({ getVariables: () => G, getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getSoundManager: () => ({ playSound() {} }) }) };
+    let card = null, cardMax = 0, t = 0;
+    try {
+      global.gdjs = { registerRuntimeScenePostEventsCallback: f => { cb = f; }, evtTools: { input: { isKeyPressed: (s, k) => keys.has(k), wasKeyJustPressed: () => false } } };
+      global.performance = { now: () => 0 };
+      new Function("runtimeScene", code)(scene); if (!cb) bad.push("the mercy script registered no callback");
+      for (; cb && t < 60 * 20 && !boss.deleted; t++) { cb(scene); const c = ui.children.find(x => x.zIndex === 1000002); if (c) { card = c; cardMax = Math.max(cardMax, c.alpha); } }
+    } finally { global.PIXI = keepPIXI; global.gdjs = keepGd; global.performance = keepPerf; }
+    if (!boss.deleted) bad.push("the Fire Knight did not leave after the farewell (" + (t / 60).toFixed(1) + " s)");
+    if (!G.get("BossesBeaten").getChild("Fire_Knight_Fight_Spared").getAsBoolean()) bad.push("sparing him must set BossesBeaten.Fire_Knight_Fight_Spared");
+    if (!card || cardMax < 0.99 || !card.gone) bad.push("the clasped-forearms card must fade in fully and be removed again");
+    const order = ["FK_kneel", "FK_idle", "FK_defend", "Player_Nod"];
+    if (order.some((a, i) => poses.indexOf(a) < 0 || (i && poses.indexOf(a) < poses.indexOf(order[i - 1])))) bad.push("the farewell should go kneel, stand, salute, then the nod; it went " + poses.join(" > "));
+    if (!boss.flipped || player.flipped) bad.push("they must face each other (player on his left: he faces left, the player right)");
+    return bad;
+  }],
+
+  ["the Fire Knight gate is open (his fight is in the game since 2026-11-30): it enters Fire_Knight_Fight, it is not locked, and the construction tape and sign are gone from the hub", () => {
+    const HUB = require("../hub/hub.js"), bad = [], { scenes } = load();
     const g = (HUB.gates || []).find(x => x.label === "The Fire Knight");
-    if (!g) bad.push("The Fire Knight is missing from the hub's gates");
-    else if (g.state !== "locked") bad.push("The Fire Knight is not locked in tools/hub/hub.js (state " + g.state + ")");
+    if (!g) return ["The Fire Knight is missing from the hub's gates"];
+    if (g.scene !== "Fire_Knight_Fight") bad.push("the Fire Knight's gate must enter Fire_Knight_Fight (scene " + JSON.stringify(g.scene) + ")");
+    if (g.state === "locked") bad.push("the Fire Knight's gate is still locked in tools/hub/hub.js");
+    if (!scenes.some(s => s.name === "Fire_Knight_Fight")) bad.push("the gate's scene Fire_Knight_Fight does not exist");
+    const hub = scenes.find(s => s.name === "HUB_Area"), gate = hub.instances.find(i => i.name === "Hub_Gate_Infernal");
+    const iv = n => ((gate && gate.initialVariables) || []).find(v => v.name === n);
+    if (!gate || !iv("Scene") || iv("Scene").value !== "Fire_Knight_Fight" || (iv("State") && iv("State").value === "locked")) bad.push("the hub scene's infernal gate must carry Scene Fire_Knight_Fight and not be locked (rerun node tools/hub/build.js)");
+    for (const n of ["Hub_Construction_Tape_X", "Hub_Construction_Sign"]) if (hub.instances.some(i => i.name === n)) bad.push(n + " still stands at the Fire Knight's gate");
     return bad;
   }],
 
@@ -475,7 +650,7 @@ module.exports = [
       // The last deathblow begins on the last life: the block goes.
       pv.get("IsDeathblow").v = true; step(120);
       if (hp.op > 5) bad.push("the final deathblow should hide the block (opacity " + Math.round(hp.op) + ")");
-    } finally { global.PIXI = savedPixi; }
+    } finally { delete global.__ringList; global.PIXI = savedPixi; }
     return bad;
   }],
   ["Rooted (in a snare, vine or root): attacking is blocked and only deflecting works: every event that starts or saves an attack needs Player.IsRooted = false, the deflect does not", () => {
@@ -558,7 +733,6 @@ module.exports = [
     const val = n => (sc.objects.find(o => o.name === "Samurai_NPC").variables.find(x => x.name === n) || {}).value;
     if (!(val("MirrorDashSpeed") >= 624)) bad.push("the mirror dash must be 20% faster (MirrorDashSpeed 624 or more)");
     if (val("DashFast") !== 1 || !JSON.stringify(sh.events).includes("1 + 0.2 * Samurai_NPC.Variable(DashFast)")) bad.push("the flash step's back dash must run 20% faster by default (DashFast 1 sets the animation speed to 1.2)");
-    if (!JSON.stringify(sh.events).includes("Num1") || !JSON.stringify(sh.events).includes("Num2")) bad.push("Num1 (old dash) and Num2 (faster dash) debug keys are missing");
     if (val("UltMaxCasts") !== 3 || val("UltHpStep") !== 25) bad.push("thousand cuts must come at 75%, 50% and 25% (UltMaxCasts 3, UltHpStep 25)");
     if (JSON.stringify(sh.events).includes("\"IntermissionStep\",\"=\",\"6\"")) bad.push("no immediate Thousand Cuts after the card: the card slash leads into the normal end of the intermission (step 3)");
     const json = JSON.stringify(sh.events), json0 = json;
@@ -687,7 +861,7 @@ module.exports = [
     if (!fallback) bad.push("he must swing anyway when the echo is gone (a stun or its life ran out), or the crossing would hang");
     if (!/"Kind","=","1"[^]{0,900}CrossImgSwingTimer|CrossImgSwingTimer[^]{0,200}"Kind","=","1"/.test(json) && !json.includes("CrossImgSwingTimer")) bad.push("the echo's swing must restart his gap timer (CrossImgSwingTimer)");
     let s8 = null; walk(sh.events, e => { const c = JSON.stringify(e.conditions || []); if (c.includes('"SkillStep","=","8"') && c.includes("SceneInstancesCount") && JSON.stringify(e.actions || []).includes('"SkillStep"')) s8 = e; }); if (!s8) bad.push("step 8 must wait until the echo is gone");
-    for (const k of ["Num3", "Num4", "Num5"]) { let ke = null; walk(sh.events, e => { if (JSON.stringify(e.conditions || []).includes(k) && JSON.stringify(e.actions || []).includes("CrossForce") && JSON.stringify(e.actions).includes("Samurai_Echo")) ke = e; }); if (!ke) bad.push("debug key " + k + " must also clear echoes"); }
+    for (const [pad, page] of [[9, 1], [5, 2], [6, 2]]) { const k = "page " + page + " Numpad " + pad; let ke = null; walk(sh.events, e => { if (JSON.stringify(e.conditions || []).includes("Numpad" + pad + "\\") && JSON.stringify(e.conditions).includes('"DebugPage","=","' + page + '"') && JSON.stringify(e.actions || []).includes("CrossForce") && JSON.stringify(e.actions).includes("Samurai_Echo")) ke = e; }); if (!ke) bad.push("debug key " + k + " must also clear echoes"); }
     return bad;
   }],
 
@@ -746,7 +920,7 @@ module.exports = [
     for (const px of [500, 1100, -3000, 1500]) if (run(px, 1000, -1, 200) > 1000 - v("CrossImgMinGap") + 0.01) bad.push("the echo crossed him (player at " + px + ")");
     if (run(1500, 1000, 1, 1800) < 1000 + v("CrossImgMinGap") - 0.01) bad.push("the right-side echo crossed him");
     if (!/"AimX","=","Samurai_Echo.CenterX\(\)"/.test(json)) bad.push("the echo's swing must aim the directional deflect at itself");
-    for (const k of ["Num8", "Num9"]) { let ke = null; walk(sh.events, e => { if (JSON.stringify(e.conditions || []).includes(k) && JSON.stringify(e.actions || []).includes("JustDodgedHit")) ke = e; }); if (!ke) bad.push("debug key " + k + " (forced dodge) is missing"); }
+    for (const [k, marks] of [["Numpad + (dodge)", ["NumpadAdd"]], ["page 2 Numpad 7 (double dodge)", ["Numpad7\\", '"DebugPage","=","2"']]]) { let ke = null; walk(sh.events, e => { if (marks.every(m => JSON.stringify(e.conditions || []).includes(m)) && JSON.stringify(e.actions || []).includes("JustDodgedHit")) ke = e; }); if (!ke) bad.push("debug key " + k + " (forced dodge) is missing"); }
     return bad;
   }],
 
@@ -826,7 +1000,7 @@ module.exports = [
     if (json.split('"parameters":["Samurai_Hitbox","Opacity","=","0"]').length - 1 < 3) bad.push("the three crossing swing hitboxes must be made invisible with opacity 0 (the hitbox sprite is a full Samurai picture and covered the illusion); Hide was tried and the hits stopped hurting");
     { let forced = -1, p2i = -1; walk(sh.events, (e) => { const c = JSON.stringify(e.conditions || []); const parent = null; }); const evs = []; walk(sh.events, e => { if (e.conditions && JSON.stringify(e.actions || []).includes('"CrossLegsLeft"') && JSON.stringify(e.actions).includes('DashType')) evs.push(JSON.stringify(e.conditions)); }); forced = evs.findIndex(c => c.includes('CrossForce","=","1')); p2i = evs.findIndex(c => c.includes('CrossEnabled","=","1')); if (forced < 0 || p2i < 0 || forced > p2i) bad.push("the forced crossing (debug keys) must be checked before the phase ones, which reset ComboCount"); }
     if (!json.includes('"AimX","=","Samurai_Echo.CenterX()"')) bad.push("the echo's swing must aim the directional deflect at the echo (AimX)");
-    for (const s of ["CrossLegsLeft", "CrossUseMirror", "CrossEnabled", "Cross2Split", "CrossForceLegs", "Num4", "Num5", "CrossSoloAt"]) if (!json.includes(s)) bad.push("the crossing attacks are missing " + s);
+    for (const s of ["CrossLegsLeft", "CrossUseMirror", "CrossEnabled", "Cross2Split", "CrossForceLegs", "CrossSoloAt"]) if (!json.includes(s)) bad.push("the crossing attacks are missing " + s);
     if (!/"CrossEnabled","=","1"[^]{0,200}"Phase","=","2"|"CrossEnabled","=","1"[^]{0,200}"Phase",">=","2"/.test(json)) bad.push("phase 2 must start the front-behind-back sequence");
     if (!json.includes("\"CrossUseMirror\",\"=\",\"0\"") || !json.includes("\"CrossUseMirror\",\"=\",\"1\"")) bad.push("phase 2 must have no images (CrossUseMirror 0) and phase 3 images (1)");
     return bad;
@@ -937,7 +1111,6 @@ module.exports = [
     if (!j.includes("Player.CenterX() - ") || !j.includes("Player.CenterX() + ")) bad.push("the cuts must land left and right of the player");
     const all = JSON.stringify(sh.events);
     if (!all.includes("Mirror image cleanup")) bad.push("missing the mirror cleanup");
-    for (const k of ["Home", "End", "Insert", "Delete", "PageUp", "PageDown"]) if (!all.includes("\"\\\"" + k + "\\\"\"")) bad.push("missing debug key " + k);
     const cs = JSON.stringify(sheets.find(s => s.name === "Combat_Shared").events);
     if (!(cs.includes("\"SharedDeflect\",\"=\",\"1\"") && cs.includes("\"SharedDeflect\",\"=\",\"0\""))) bad.push("the deflect rule must treat SharedDeflect 1 as not using up the press (and the ranged branch only for SharedDeflect 0)");
     return bad;
@@ -1007,7 +1180,7 @@ module.exports = [
     const children = [];
     const savedPixi = global.PIXI; let drawn = 0, cleared = 0;
     global.PIXI = { Graphics: function () { this.clear = () => { cleared++; drawn = 0; }; this.beginFill = () => {}; this.drawCircle = () => { drawn++; }; this.endFill = () => {}; } };
-    const scene = { getObjects: n => n === "Player" ? [player] : [], getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+    const scene = { getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? walls : [], getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
       getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild: g => children.push(g) }) }) }) };
     const run = () => new Function("runtimeScene", "gdjs", code)(scene, {});
     try {
@@ -1117,8 +1290,8 @@ module.exports = [
     const evs = []; walk(cs.events, e => { if (JSON.stringify(e.conditions || []).includes("LAlt")) evs.push(e); });
     if (evs.length !== 3) return ["left Alt needs three events (snapshot, on, off), found " + evs.length];
     // A tiny interpreter for these events: number-variable conditions, SetNumberObjectVariable "=" actions, the key held down for one frame.
-    const P = { Lives: 3, CurseStacks: 1, MaxHealth: 80, Health: 50, BaseMaxHealth: 100, CursePercent: 15, DbgDesperation: 0, DbgSnap: 0, DbgLives: 0, DbgCurse: 0, DbgMaxHealth: 0, DbgHealth: 0, IsDead: false };
-    const ev = ex => new Function("P", "max", "min", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, Math.max, Math.min);
+    const P = { Lives: 3, CurseStacks: 1, MaxHealth: 80, Health: 50, BaseMaxHealth: 100, CursePercent: 15, BrandFraction: 0, HpFloorPercent: 10, DbgDesperation: 0, DbgSnap: 0, DbgLives: 0, DbgCurse: 0, DbgMaxHealth: 0, DbgHealth: 0, IsDead: false };
+    const ev = ex => new Function("P", "max", "min", "round", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, Math.max, Math.min, Math.round);
     const frame = () => { for (const e of evs) {
       const ok = e.conditions.every(c => c.type.value !== "NumberObjectVariable" || ({ "=": (x, y) => x === y })[c.parameters[2]](P[c.parameters[1]], Number(c.parameters[3])));
       if (ok) for (const a of e.actions) P[a.parameters[1]] = ev(a.parameters[3]); } };
@@ -1304,10 +1477,10 @@ module.exports = [
       else if (!(best.mean - o.x > 5)) bad.push(a.name + " should spray to the right of its origin, its blood is only " + (best.mean - o.x).toFixed(0) + " px right of it");
     });
     const cs = load().sheets.find(s => s.name === "Combat_Shared"), made = [];
-    walk(cs.events, e => { if (JSON.stringify(e.actions || []).includes("\"BloodSprite\"") && JSON.stringify(e.actions).includes("\"Create\"")) made.push(e); });
+    walk(cs.events, e => { if (JSON.stringify(e.actions || []).includes("\"BloodSprite\"") && JSON.stringify(e.actions).includes("\"Create\"") && JSON.stringify(e.conditions).includes("Player.CenterX()") && !JSON.stringify(e.conditions).includes("SrcX")) made.push(e); });   // The player's own (the shadow's copies, in tools/brand, use RiposteSrcX and EchoX).
     if (made.length !== 2) return bad.concat("expected two events that make blood (hit from the left, hit from the right), found " + made.length);
     const roll = []; walk(cs.events, e => { for (const a of e.actions || []) if (a.parameters[1] === "BloodRoll" && a.parameters[2] === "=") roll.push(a.parameters[3]); });
-    if (roll.length !== 1 || roll[0] !== "RandomInRange(0, " + (n - 1) + ")") bad.push("the roll must be RandomInRange(0, " + (n - 1) + ") for the " + n + " animations, got " + JSON.stringify(roll));
+    if (roll.length !== 6 || roll.some(r => r !== "RandomInRange(0, " + (n - 1) + ")")) bad.push("the roll (the player's, and the copies for Riposte, the echo, Projectile return, Requiem and Poison stab) must be RandomInRange(0, " + (n - 1) + ") for the " + n + " animations, got " + JSON.stringify(roll));
     for (const [e, flip, side] of [[made[0], "no", "-"], [made[1], "yes", "+"]]) {
       const acts = JSON.stringify(e.actions);
       if (!acts.includes("\"SetIndex\"".slice(1, -1)) || !acts.includes("Player.Variable(BloodRoll)")) bad.push("a blood event doesn't play the rolled animation");
@@ -1490,7 +1663,7 @@ module.exports = [
       for (const a of e.actions || []) if (a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "DeflectWindowNow") win = a.parameters[3];
       if (J(e.actions).includes("DespUsed") && J(e.conditions).includes("DespForced")) forced = e;
       if (J(e.conditions).includes('\\"l\\"') && J(e.actions).includes("DespForced")) toggle = e;
-      if (J(e.actions).includes("BloodSprite") && J(e.actions).includes("FlipX")) for (const c of e.conditions) if (c.type.value === "BuiltinCommonInstructions::CompareNumbers") blood++;
+      if (J(e.actions).includes("BloodSprite") && J(e.actions).includes("FlipX") && !J(e.conditions).includes("RiposteSrcX") && !J(e.conditions).includes("EchoX") && !J(e.conditions).includes("ReturnSrcX") && !J(e.conditions).includes("RequiemSrcX") && !J(e.conditions).includes("StabSrcX")) for (const c of e.conditions) if (c.type.value === "BuiltinCommonInstructions::CompareNumbers") blood++;
     });
     if (!win || !/DespForced/.test(win) || !/DesperationMax/.test(win)) bad.push("the window must count the stacks as the maximum when DespForced is on: " + win);
     // The window with the real expression: forced and not forced.
@@ -1503,7 +1676,7 @@ module.exports = [
     else if (J(forced.conditions).includes("CompareObjectTimer")) bad.push("the forced flag must not depend on the deflect timing");
     if (!toggle || !J(toggle.actions).includes("1 - Player.Variable(DespForced)")) bad.push("the L key must toggle DespForced (1 - DespForced)");
     const gate = codeOf(cs.events.find(e => e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("const DEBUG = /")));
-    if (!/\|l(\|m)?\)\$\//.test(gate)) bad.push("the DEBUG_KEYS gate must switch off the L key");
+    if (!/\|l(\|m)?(\|p)?(\|o\|b)?(\|x)?(\|c)?(\|g\|y)?(\|u)?\)\$\//.test(gate)) bad.push("the DEBUG_KEYS gate must switch off the L key");
     if (!/\| L +\|/.test(fs3.readFileSync(path3.join(root3, "DEBUG_KEYS.md"), "utf8"))) bad.push("DEBUG_KEYS.md must list the L key");
     const P = JSON.parse(fs3.readFileSync(path3.join(root3, "Soul Rush.json"), "utf8")).objects.find(o => o.name === "Player"); if (!P.variables.some(v => v.name === "DespForced")) bad.push("Player needs DespForced");
     if (blood !== 2) bad.push("expected two blood events (a hit from the left and from the right), found " + blood);
@@ -1511,5 +1684,2197 @@ module.exports = [
       const pj = JSON.parse(fs3.readFileSync(path3.join(root3, "Soul Rush.json"), "utf8")), bs = pj.objects.find(o => o.name === "BloodSprite"), png3 = require("../bosses/png.js");
       for (const an of bs.animations) for (const s of an.directions[0].sprites) { const im = png3.decode(path3.join(root3, s.image)); if (s.originPoint.x !== im.w / 2 || !s.centerPoint.automatic) { bad.push(an.name + " " + s.image + ": the origin x " + s.originPoint.x + " must be the image centre " + im.w / 2 + " (a flip moves the base otherwise)"); break; } } }
     return bad;
-  }]
+  }],
+  ["Brand and Mercy counts: the hub works BrandCount and MercyCount out from the saved progress (kills, spares, the Cat's three outcomes), BossCount from the gate list, and a wipe resets them", () => {
+    const code = script("HUB_Area", "Hub gates."), bad = [], HUB = require("../hub/hub.js");
+    const wantN = HUB.gates.filter(g => g.scene && g.state !== "locked").length;
+    // Runs the hub for a few frames with a saved progress and returns the three globals.
+    const run = (beaten, after, loadout) => {
+      const gvars = vars(); gvars.get("JustBeaten").setString("");
+      const store = { "SoulRush.progress": JSON.stringify({ awakened: {}, beaten, loadout: loadout || null }) };
+      global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
+      const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }), prompt = obj("Hub_Prompt");
+      player.x = 100; player.y = 600;
+      const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 100, y: 360 }, getObjects: n => ({ Player: [player], Hub_Prompt: [prompt] })[n] || [],
+        getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+        getLayer: () => ({ getCameraX: () => 100, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+        getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
+      const gd = { evtTools: { input: { wasKeyJustPressed: () => false }, runtimeScene: { replaceScene() {} } } };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      for (let i = 0; i < 3; i++) fn(scene, gd);
+      if (after) { after(scene, gvars); fn(scene, gd); }
+      const n = k => gvars.get(k).getAsNumber();
+      const s = k => gvars.get(k).getAsString();
+      return { brand: n("BrandCount"), mercy: n("MercyCount"), bosses: n("BossCount"), bonus: n("BonusLives"), owned: s("PowersOwned").split(",").filter(Boolean), slots: [s("LoadoutSlot1"), s("LoadoutSlot2"), s("LoadoutSlot3")], dodge: s("LoadoutDodge"), scene: scene };
+    };
+    const check = (what, got, brand, mercy) => { if (got.brand !== brand || got.mercy !== mercy || got.bosses !== wantN) bad.push(what + ": got brand " + got.brand + ", mercy " + got.mercy + ", bosses " + got.bosses + "; wanted " + brand + ", " + mercy + ", " + wantN); };
+    check("nothing beaten", run({}), 0, 0);
+    check("one kill", run({ Samurai_Fight: true }), 1, 0);
+    check("one spare (beaten and spared)", run({ Samurai_Fight: true, Samurai_Fight_Spared: true }), 0, 1);
+    check("a spared flag without the win counts for nothing", run({ Samurai_Fight_Spared: true }), 0, 0);
+    check("two kills and two spares", run({ Samurai_Fight: true, Bladekeeper_Fight: true, Leaf_Ranger_Fight: true, Leaf_Ranger_Fight_Spared: true, Gunslinger: true, Gunslinger_Spared: true }), 2, 2);
+    check("the Cat killed", run({ Cat_Fight: true }), 1, 0);
+    check("the Cat spared", run({ Cat_Fight: true, Cat_Fight_Spared: true }), 0, 1);
+    if (run({ Cat_Fight: true, Cat_Fight_Spared: true }).bonus !== 1) bad.push("sparing the Cat should give 1 bonus life");
+    if (run({ Cat_Fight: true }).bonus !== 0 || run({ Cat_Fight: true, Cat_Friend: true }).bonus !== 0 || run({ Samurai_Fight: true, Samurai_Fight_Spared: true }).bonus !== 0) bad.push("only sparing the Cat gives a bonus life");
+    check("the Cat petted (the pet ending) counts as neither", run({ Cat_Fight: true, Cat_Friend: true }), 0, 0);
+    check("a scene that is not a gate boss (the tutorial) counts for nothing", run({ Tutorial_Level: true }), 0, 0);
+    check("start over clears the counts", run({ Samurai_Fight: true, Leaf_Ranger_Fight: true, Leaf_Ranger_Fight_Spared: true }, (s, g) => { /* what the bench's Start over does: the saved progress, the BossesBeaten global and the live progress are all wiped */ const bb = g.get("BossesBeaten"); for (const k of Object.keys(bb.getAllChildren())) bb.removeChild(k); s.__hubGates.progress = { awakened: {}, beaten: {} }; }), 0, 0);
+    // Powers (phase 4): what the player owns comes from the saved progress and the counts, and the loadout only ever holds built, owned powers.
+    const has = (r, id) => r.owned.indexOf(id) >= 0;
+    let r = run({ Samurai_Fight: true });
+    if (!has(r, "wraith_dash") || has(r, "flash_step") || !has(r, "shadow_echo") || has(r, "riposte")) bad.push("a killed Samurai (1 brand) should give the Wraith dash and Shadow echo only: " + r.owned);
+    r = run({ Samurai_Fight: true, Samurai_Fight_Spared: true });
+    if (!has(r, "flash_step") || has(r, "wraith_dash") || !has(r, "poise") || has(r, "shadow_echo")) bad.push("a spared Samurai (1 mercy) should give the Flash step and Poise only: " + r.owned);
+    r = run({ Samurai_Fight: true, Samurai_Fight_Spared: true, Leaf_Ranger_Fight: true, Gunslinger: true, Gunslinger_Spared: true, Samurai_Petal: true });
+    for (const id of ["flash_step", "decoy", "poison_stab", "pistol_parry", "petal_step", "shadow_echo", "poise", "respite"]) if (!has(r, id)) bad.push("with a spare, a kill, a spare and the Petal step flag, " + id + " should be owned: " + r.owned);
+    for (const id of ["wraith_dash", "blood_pact", "bloom"]) if (has(r, id)) bad.push(id + " should not be owned: " + r.owned);
+    r = run({ Gunslinger: true }, null, { slots: ["blood_pact", "poise", ""], dodge: "wraith_dash" });
+    if (!has(r, "blood_pact")) bad.push("a killed Gunslinger should give Blood pact");
+    if (r.slots.join(",") !== "blood_pact,," || r.dodge !== "roll") bad.push("a built, owned active stays in the loadout, but a passive in a slot and a dodge that is not owned or built are taken out; got slots " + JSON.stringify(r.slots) + " and dodge " + r.dodge);
+    const kept = r.scene.__hubGates.progress.loadout;
+    if (!kept || kept.dodge !== "roll" || kept.slots.length !== 3) bad.push("the hub should keep a tidy loadout in its progress");
+    if (!(wantN >= 5)) bad.push("the gate list has only " + wantN + " bosses; the Fire Knight's sealed gate must not count until it has a scene");
+    return bad;
+  }],
+  ["hub build keeps hand-made animations: every animation hub.js lists as handmade is in the scene, and build.js puts it back", () => {
+    const bad = [], HUB = require("../hub/hub.js"), { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area");
+    const build = fs.readFileSync(path.join(__dirname, "..", "hub", "build.js"), "utf8");
+    if (!build.includes("HUB.handmade") || !build.includes("Object.entries(handmade)")) bad.push("build.js no longer keeps the hand-made animations");
+    for (const [name, anims] of Object.entries(HUB.handmade || {})) {
+      const o = hub.objects.find(x => x.name === name);
+      if (!o) { bad.push(name + " is listed as handmade but is not in the hub scene"); continue; }
+      for (const a of anims) {
+        const an = (o.animations || []).find(x => x.name === a);
+        if (!an) bad.push(name + " has no " + a + " animation, so a rebuild had already lost it");
+        else if (an.directions[0].sprites.length < 2) bad.push(name + "'s " + a + " animation has " + an.directions[0].sprites.length + " frame (the generated one): the hand-made one was overwritten");
+      }
+    }
+    return bad;
+  }],
+
+  // ---- Phase 2 of docs/design-brand-mercy.md: the HP budget --------------------------------------------------------------
+  // A tiny interpreter for the curse events in Combat_Shared: number and boolean variable conditions, CompareNumbers, Once, the Set...ObjectVariable
+  // actions (= + -) and nested events in order. Expressions use Player.Variable(X) (P.X) and the global Variable(X) (G.X), max, min and round.
+  ["Brand budget (phase 2): the first frame of a fight takes the earned brands off max HP (BrandBudget / N each, never below the floor), adds the Cat's life, skips the tutorial and runs once", () => {
+    const code = script("Combat_Shared", "const EXEMPT"), bad = [];
+    const run = (sceneName, g, pInit) => {
+      const G = vars(g), pv = vars(Object.assign({ BaseMaxHealth: 100, MaxHealth: 100, Health: 100, Lives: 5, BrandBudget: 60, HpFloorPercent: 10, BrandFraction: 0 }, pInit || {}));
+      const player = obj("Player", { extra: { getVariables: () => pv } });
+      const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }) };
+      const fn = new Function("runtimeScene", code); fn(scene); fn(scene);                                  // twice: the second frame must change nothing
+      const n = k => pv.get(k).getAsNumber();
+      return { max: n("MaxHealth"), hp: n("Health"), lives: n("Lives"), frac: n("BrandFraction") };
+    };
+    const want = (what, got, max, lives, frac) => { if (got.max !== max || got.hp !== max || got.lives !== lives || got.frac !== frac) bad.push(what + ": got " + JSON.stringify(got) + ", wanted max/hp " + max + ", lives " + lives + ", fraction " + frac); };
+    want("no brands", run("Samurai_Fight", { BrandCount: 0, BossCount: 5, BonusLives: 0 }), 100, 5, 0);
+    want("2 of 5 brands", run("Samurai_Fight", { BrandCount: 2, BossCount: 5, BonusLives: 0 }), 76, 5, 0.24);
+    want("all 5 brands", run("Samurai_Fight", { BrandCount: 5, BossCount: 5, BonusLives: 0 }), 40, 5, 0.6);
+    want("5 of 12 brands (a bigger N costs less per brand)", run("Samurai_Fight", { BrandCount: 5, BossCount: 12, BonusLives: 0 }), 75, 5, 0.25);
+    want("the Cat's mercy adds a life", run("Cat_Fight", { BrandCount: 1, BossCount: 5, BonusLives: 1 }), 88, 6, 0.12);
+    want("the tutorial is practice: no brands, no bonus life", run("Tutorial_Level", { BrandCount: 5, BossCount: 5, BonusLives: 1 }), 100, 5, 0);
+    want("a scene opened with no hub counts is unchanged", run("Samurai_Fight", {}), 100, 5, 0);
+    want("a very high fraction stops at the HP floor", run("Samurai_Fight", { BrandCount: 5, BossCount: 5, BonusLives: 0 }, { BrandBudget: 200 }), 10, 5, 2);
+    return bad;
+  }],
+
+  ["Curse events (phase 2): a life lost takes max HP by the new formula and a stack that would breach the HP floor is fatal (the design's table at N = 6); the deathblow clears ONE stack and the brands' loss stays", () => {
+    const bad = [], { sheets } = load(), cs = sheets.find(s => s.name === "Combat_Shared");
+    const find = pred => { let hit = null; walk(cs.events, e => { if (!hit && e.type === "BuiltinCommonInstructions::Standard" && pred(e)) hit = e; }); return hit; };
+    const lifeEvent = find(e => (e.actions || []).some(a => a.type.value === "SetNumberObjectVariable" && a.parameters[0] === "Player" && a.parameters[1] === "Lives" && a.parameters[2] === "-"));
+    const removal = find(e => (e.conditions || []).some(c => c.parameters && c.parameters[1] === "DeathblowLanded"));
+    if (!lifeEvent || !removal) return ["the life-lost or the curse-removal event is missing"];
+    const make = P => {
+      const ev = ex => new Function("P", "G", "max", "min", "round", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, {}, Math.max, Math.min, Math.round);
+      const holds = c => {
+        const p = c.parameters, t = c.type.value;
+        if (t === "BuiltinCommonInstructions::Once") return true;
+        if (t === "NumberObjectVariable") return ({ "=": (x, y) => x === y, "<=": (x, y) => x <= y, ">": (x, y) => x > y, "<": (x, y) => x < y })[p[2]](P[p[1]], ev(p[3]));
+        if (t === "BuiltinCommonInstructions::CompareNumbers") return ({ "<": (x, y) => x < y, ">": (x, y) => x > y })[p[1]](ev(p[0]), ev(p[2]));
+        if (t === "BooleanObjectVariable") return !!P[p[1]] === (p[2] === "True");
+        return true;
+      };
+      const run = e => {
+        if (e.type !== "BuiltinCommonInstructions::Standard" || !(e.conditions || []).every(holds)) return;
+        for (const a of e.actions || []) {
+          const p = a.parameters;
+          if (a.type.value === "SetNumberObjectVariable") { const v = ev(p[3]); P[p[1]] = p[2] === "=" ? v : p[2] === "+" ? P[p[1]] + v : P[p[1]] - v; }
+          if (a.type.value === "SetBooleanObjectVariable") P[p[1]] = p[2] === "True";
+        }
+        for (const k of e.events || []) run(k);
+      };
+      return run;
+    };
+    const fresh = (brands, n) => ({ Lives: 5, MaxHealth: 0, Health: 0, BaseMaxHealth: 100, CursePercent: 15, CurseStacks: 0, HpFloorPercent: 10, BrandFraction: Math.round(0.6 * brands / n * 10000) / 10000, PendingRally: 0, MaxRally: 0, Posture: 0, BreachDeath: false, DeathblowLanded: false, IsDead: false });
+    // How many curse stacks a player with this many brands (N = 6) can take before the next one is fatal: the design's table.
+    const survivable = brands => {
+      const P = fresh(brands, 6); P.MaxHealth = P.Health = Math.round(100 * (1 - P.BrandFraction));
+      const run = make(P); let stacks = 0;
+      for (let i = 0; i < 6; i++) { P.Health = 0; run(lifeEvent); if (P.BreachDeath || P.Lives <= 0) break; stacks++; }
+      return stacks;
+    };
+    for (const [brands, want] of [[0, 4], [1, 4], [2, 4], [3, 4], [4, 3], [5, 2], [6, 2]]) { const got = survivable(brands); if (got !== want) bad.push(brands + " brands: " + got + " curse stacks survivable, the design's table says " + want); }
+    // One life lost with no brands: 85 max HP, one stack, the life counted, HP refilled; and no breach on the normal death.
+    const P0 = fresh(0, 5); P0.MaxHealth = 100; P0.Health = 0; make(P0)(lifeEvent);
+    if (P0.MaxHealth !== 85 || P0.CurseStacks !== 1 || P0.Lives !== 4 || P0.Health !== 85 || P0.BreachDeath) bad.push("one life lost with no brands: " + JSON.stringify(P0));
+    // The deathblow clears exactly one stack and keeps the brands' loss (2 of 5 brands = -24%).
+    const P1 = fresh(2, 5); P1.CurseStacks = 3; P1.MaxHealth = 31; P1.Health = 5; P1.DeathblowLanded = true; make(P1)(removal);
+    if (P1.CurseStacks !== 2 || P1.MaxHealth !== 46 || P1.Health !== 46 || P1.DeathblowLanded) bad.push("a deathblow with 3 stacks and 2 brands should leave 2 stacks, max/HP 46; got " + JSON.stringify(P1));
+    const P2 = fresh(2, 5); P2.MaxHealth = 76; P2.Health = 10; P2.DeathblowLanded = true; make(P2)(removal);
+    if (P2.CurseStacks !== 0 || P2.MaxHealth !== 76 || P2.Health !== 76) bad.push("a deathblow with no stacks must keep the brands' loss (max 76) and refill HP; got " + JSON.stringify(P2));
+    return bad;
+  }],
+
+  ["Sacrificed HP (phase 2): it comes off at once, never kills, and is not added to the rally pool, so rally cannot win it back", () => {
+    const bad = [], { sheets } = load(), cs = sheets.find(s => s.name === "Combat_Shared");
+    let ev = null; walk(cs.events, e => { if (!ev && e.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(e.conditions || []).includes("SacrificeHP")) ev = e; });
+    if (!ev) return ["the sacrificed HP event is missing"];
+    const hurt = (hp, cost) => { const P = { Health: hp, SacrificeHP: cost, SacrificedOwed: 0, PendingRally: 7, MaxRally: 9 };
+      const val = ex => new Function("P", "max", "min", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, Math.max, Math.min);
+      if (!(P.SacrificeHP > 0)) return P;
+      for (const a of ev.actions) P[a.parameters[1]] = a.parameters[2] === "+" ? P[a.parameters[1]] + val(a.parameters[3]) : val(a.parameters[3]);
+      return P; };
+    let P = hurt(60, 25); if (P.Health !== 35 || P.SacrificeHP !== 0) bad.push("sacrificing 25 of 60 should leave 35 and clear the request; got " + JSON.stringify(P));
+    if (P.PendingRally !== 7 || P.MaxRally !== 9) bad.push("sacrificed HP touched the rally pool: " + JSON.stringify(P));
+    if (P.SacrificedOwed !== 25) bad.push("the 25 paid should be owed (Bloom cannot mend it), got " + P.SacrificedOwed);
+    P = hurt(10, 500); if (P.Health !== 1) bad.push("sacrificed HP must never kill (leave 1); got " + P.Health);
+    if (P.SacrificedOwed !== 9) bad.push("only what was really taken (9) is owed, got " + P.SacrificedOwed);
+    P = hurt(10, 0); if (P.Health !== 10) bad.push("no request, no change; got " + P.Health);
+    if (/PendingRally|MaxRally/.test(JSON.stringify(ev.actions))) bad.push("the sacrificed HP event writes the rally pool");
+    return bad;
+  }],
+
+  // ---- Phase 3 of docs/design-brand-mercy.md: the perfect deflect ---------------------------------------------------------
+  ["Perfect deflect (phase 3): a deflect in the first PerfectFraction of the base window adds one to PerfectCount (Combat_Shared and the Gunslinger's bullet deflect); a late deflect, and Desperation's extra window, do not; PerfectForced counts every deflect once", () => {
+    const bad = [], { scenes, sheets } = load();
+    for (const [where, list] of [["Combat_Shared", sheets.find(s => s.name === "Combat_Shared").events], ["the Gunslinger scene", scenes.find(s => s.name === "Gunslinger").events]]) {
+      let kids = null;
+      walk(list, e => { if (!kids && (e.events || []).some(k => k.type === "BuiltinCommonInstructions::Comment" && String(k.comment).startsWith("Perfect deflect:"))) kids = e.events.filter(k => k.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(k).includes("PerfectCount")); });
+      if (!kids || kids.length !== 2) { bad.push(where + ": the two perfect deflect events are missing"); continue; }
+      // The count after a deflect that lands t seconds after the sword was raised (DeflectWindow 0.25, so the perfect window is 0.0825 s).
+      const run = (t, forced) => {
+        const P = { DeflectWindow: 0.25, PerfectFraction: 0.33, PerfectFractionNow: 0.33, PerfectCount: 0, PerfectForced: forced ? 1 : 0 };
+        const ev = ex => new Function("P", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P);
+        for (const k of kids) {
+          const ok = k.conditions.every(c => c.type.value === "CompareObjectTimer" ? ({ "<=": (a, b) => a <= b, ">": (a, b) => a > b })[c.parameters[2]](t, ev(c.parameters[3])) : P[c.parameters[1]] === Number(c.parameters[3]));
+          if (ok) for (const a of k.actions) P[a.parameters[1]] += ev(a.parameters[3]);
+        }
+        return P.PerfectCount;
+      };
+      for (const [t, want] of [[0.02, 1], [0.08, 1], [0.09, 0], [0.2, 0], [0.27, 0]]) if (run(t) !== want) bad.push(where + ": a deflect at " + t + " s gave PerfectCount " + run(t) + ", wanted " + want);
+      for (const t of [0.02, 0.2, 0.27]) if (run(t, true) !== 1) bad.push(where + ": with PerfectForced a deflect at " + t + " s gave " + run(t, true) + ", wanted exactly 1");
+    }
+    return bad;
+  }],
+
+  ["Perfect deflect mark (phase 3): a gold PERFECT rises above the player once per perfect deflect and is gone after about 0.7 s", () => {
+    const code = script("Combat_Shared", "const LIFE = 0.7"), bad = [], saved = global.PIXI;
+    const made = [];
+    global.PIXI = Object.assign({}, saved, { Text: function (t) { this.text = t; this.anchor = { set() {} }; this.x = 0; this.y = 0; this.alpha = 1; this.destroyed = false; this.destroy = () => { this.destroyed = true; }; made.push(this); } });
+    try {
+      const pv = vars({ PerfectCount: 0 }), player = obj("Player", { extra: { getVariables: () => pv, getCenterYInScene() { return this.y; } } });
+      const root = { children: [], addChild(c) { this.children.push(c); } };
+      const scene = { getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }) };
+      const fn = new Function("runtimeScene", code), frame = n => { for (let i = 0; i < (n || 1); i++) fn(scene); };
+      frame(3); if (made.length) bad.push("a mark appeared with no perfect deflect");
+      pv.get("PerfectCount").setNumber(1); frame(); if (made.length !== 1 || made[0].text !== "PERFECT") bad.push("one perfect deflect should make one PERFECT mark, made " + made.length);
+      frame(5); if (made.length !== 1) bad.push("the same deflect made another mark");
+      const y0 = made[0].y; frame(10); if (!(made[0].y < y0)) bad.push("the mark should rise");
+      frame(60); if (!made[0].destroyed) bad.push("the mark should be gone after about 0.7 s");
+      pv.get("PerfectCount").setNumber(2); frame(); if (made.length !== 2) bad.push("a second perfect deflect should make a second mark");
+      pv.get("PerfectCount").setNumber(0); frame(2); pv.get("PerfectCount").setNumber(1); frame(); if (made.length !== 3) bad.push("after the count was reset, the next perfect deflect should make a mark");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+
+  ["Perfect deflect debug key P (phase 3): it toggles PerfectForced, and the DEBUG_KEYS gate switches it off", () => {
+    const bad = [], { sheets } = load(), cs = sheets.find(s => s.name === "Combat_Shared");
+    let key = null; walk(cs.events, e => { if (!key && (e.conditions || []).some(c => c.type.value === "KeyFromTextJustPressed" && c.parameters[1] === "\"p\"")) key = e; });
+    if (!key) return ["the P key event is missing"];
+    if (!JSON.stringify(key.actions).includes("1 - Player.Variable(PerfectForced)")) bad.push("the P key must toggle PerfectForced (1 - PerfectForced)");
+    const code = script("Combat_Shared", "const DEBUG_KEYS");
+    const input = { isKeyPressed: () => true, wasKeyJustPressed: () => true, wasKeyReleased: () => true };
+    new Function("runtimeScene", "gdjs", code.replace("const DEBUG_KEYS = true;", "const DEBUG_KEYS = false;"))({}, { evtTools: { input } });
+    if (input.wasKeyJustPressed(null, "p")) bad.push("with the switch off, P still works");
+    if (!input.wasKeyJustPressed(null, "a")) bad.push("with the switch off, a normal key was blocked");
+    return bad;
+  }],
+
+  // ---- Phase 5 of docs/design-brand-mercy.md: the first Composure passives (the mercy tree) -----------------------------------
+  ["Composure (phase 5): Poise (mercy 1) raises stamina regen, Respite (2) refunds stamina on a perfect deflect, Steady hand (3) widens the perfect window, each only above the HP band and never in the tutorial", () => {
+    const code = script("Combat_Shared", "Composure (docs"), bad = [];
+    // One fight scene: set the mercy count and the player's state, run the script, read the numbers.
+    const setup = (mercy, hp, extra, sceneName) => {
+      const G = vars({ MercyCount: mercy }), pv = vars(Object.assign({ Health: hp, MaxHealth: 100, ComposureBand: 0.8, StaminaRegenRate: 20, PoiseBonus: 0.5, PerfectFraction: 0.33, SteadyHandBonus: 0.12,
+        PerfectCount: 0, Stamina: 50, MaxStamina: 100, RespiteStamina: 15, IsDead: false, ComposureOn: 0, StaminaRegenNow: 20, PerfectFractionNow: 0.33 }, extra || {}));
+      pv.get("IsDead").setBoolean(!!(extra && extra.IsDead));
+      const player = obj("Player", { extra: { getVariables: () => pv } });
+      const scene = { getName: () => sceneName || "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }) };
+      const fn = new Function("runtimeScene", code);
+      return { pv, run: () => fn(scene), n: k => pv.get(k).getAsNumber() };
+    };
+    const check = (what, s, on, regen, frac) => { s.run(); if (s.n("ComposureOn") !== on || Math.abs(s.n("StaminaRegenNow") - regen) > 1e-9 || Math.abs(s.n("PerfectFractionNow") - frac) > 1e-9) bad.push(what + ": got on " + s.n("ComposureOn") + ", regen " + s.n("StaminaRegenNow") + ", window " + s.n("PerfectFractionNow") + "; wanted " + on + ", " + regen + ", " + frac); };
+    check("no mercy", setup(0, 100), 0, 20, 0.33);
+    check("mercy 1 at full HP: Poise", setup(1, 100), 1, 30, 0.33);
+    check("mercy 1 just above the band (81%)", setup(1, 81), 1, 30, 0.33);
+    check("mercy 1 below the band (79%)", setup(1, 79), 0, 20, 0.33);
+    check("mercy 2: no Steady hand yet", setup(2, 100), 1, 30, 0.33);
+    check("mercy 3: Steady hand", setup(3, 100), 1, 30, 0.45);
+    check("mercy 3 below the band: no Steady hand", setup(3, 50), 0, 20, 0.33);
+    check("the tutorial is practice", setup(3, 100, null, "Tutorial_Level"), 0, 20, 0.33);
+    check("a dead player", setup(3, 100, { IsDead: true }), 0, 20, 0.33);
+    // Respite: a NEW perfect deflect refunds stamina (capped), only from mercy 2 and above the band.
+    let s = setup(2, 100); s.run(); s.pv.get("PerfectCount").setNumber(1); s.run();
+    if (s.n("Stamina") !== 65) bad.push("Respite: a perfect deflect at mercy 2 should refund 15 stamina (50 to 65), got " + s.n("Stamina")); s.run();
+    if (s.n("Stamina") !== 65) bad.push("Respite refunded again for the same deflect");
+    s = setup(2, 100, { Stamina: 95 }); s.run(); s.pv.get("PerfectCount").setNumber(1); s.run(); if (s.n("Stamina") !== 100) bad.push("Respite must not go over the maximum stamina");
+    s = setup(1, 100); s.run(); s.pv.get("PerfectCount").setNumber(1); s.run(); if (s.n("Stamina") !== 50) bad.push("Respite works at mercy 1");
+    s = setup(2, 60); s.run(); s.pv.get("PerfectCount").setNumber(1); s.run(); if (s.n("Stamina") !== 50) bad.push("Respite works below the HP band");
+    s = setup(2, 100, { DashCharges: 0, DashChargesMax: 2 }); s.run(); s.pv.get("PerfectCount").setNumber(1); s.run(); if (s.n("DashCharges") !== 1) bad.push("Respite should also give a dash charge back (0 to 1), got " + s.n("DashCharges"));
+    s = setup(2, 100, { DashCharges: 2, DashChargesMax: 2 }); s.run(); s.pv.get("PerfectCount").setNumber(1); s.run(); if (s.n("DashCharges") !== 2) bad.push("Respite must not go over the maximum dash charges");
+    // Poise is wired in: the stamina regen event reads StaminaRegenNow.
+    const { sheets } = load(), pm = sheets.find(x => x.name === "Player_Movement"); let regen = 0;
+    walk(pm.events, e => { for (const a of e.actions || []) if (a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "Stamina" && a.parameters[2] === "+" && /TimeDelta/.test(a.parameters[3])) { regen++; if (!a.parameters[3].includes("StaminaRegenNow")) bad.push("the stamina regen event does not read StaminaRegenNow: " + a.parameters[3]); } });
+    if (regen !== 1) bad.push("expected one stamina regen event, found " + regen);
+    return bad;
+  }],
+
+
+  ["Riposte (phase 5, brand 2): a NEW perfect deflect sends the player's shadow (2 or more brands, never in the tutorial or when dead): it appears on a random side of the boss (never through a wall; no shadow when walls are on both sides), its cut sets RiposteStrike once, it fades and is deleted; the events find the boss, take health (never posture) off a vulnerable enemy and clear the flags", () => {
+    const code = script("Combat_Shared", "The Brand tree"), bad = [];
+    const setup = (brand, extra, sceneName) => {
+      const G = vars({ BrandCount: brand }), pv = vars(Object.assign({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, RiposteX: 0, RiposteSrcX: 0, IsDead: false }, extra || {}));
+      pv.get("IsDead").setBoolean(!!(extra && extra.IsDead));
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, getCenterYInScene: () => 500, getHitBoxes: () => [{ vertices: [[280, 460], [320, 460], [320, 540], [280, 540]] }] } });
+      const walls = (extra && extra.walls || []).map(w => ({ getHitBoxes: () => [{ vertices: [[w[0], w[1]], [w[2], w[1]], [w[2], w[3]], [w[0], w[3]]] }] }));
+      const made = [];
+      const scene = { getName: () => sceneName || "Samurai_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }),
+        getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? walls : [],
+        createObject: n => { const o = { name: n, op: -1, x: 0, y: 0, flip: null, gone: false, anim: "", setAnimationName(a) { this.anim = a; }, setScale() {}, getWidth: () => 120, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setZOrder() {}, flipX(f) { this.flip = f; }, setOpacity(v) { this.op = v; }, deleteFromScene() { this.gone = true; } }; made.push(o); return o; } };
+      const fn = new Function("runtimeScene", code);
+      return { pv, made, run: () => fn(scene), n: k => pv.get(k).getAsNumber() };
+    };
+    const perfect = s => { s.run(); s.pv.get("PerfectMeleeCount").setNumber(s.n("PerfectMeleeCount") + 1); s.run(); };
+    let s = setup(2); perfect(s); if (s.n("RiposteFire") !== 1) bad.push("2 brands: a perfect deflect should ask for the shadow");
+    s = setup(1); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("1 brand must not fire Riposte");
+    s = setup(2, null, "Tutorial_Level"); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("no Riposte in the tutorial");
+    s = setup(2, { IsDead: true }); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("no Riposte when dead");
+    s = setup(2); s.run(); if (s.n("RiposteFire") !== 0 || s.made.length) bad.push("no deflect, no Riposte");
+    // The event found the boss (x 600): with both sides clear, the random pick chooses (0 = left, 0.9 = right); the shadow faces the boss and cuts once.
+    const spawn = (s, rnd, bx) => { const old = Math.random; Math.random = () => rnd; try { s.run(); s.pv.get("RiposteX").setNumber(bx); s.pv.get("RiposteFire").setNumber(2); s.run(); } finally { Math.random = old; } };
+    s = setup(2); perfect(s); spawn(s, 0, 600);
+    const sh = s.made[0];
+    if (!sh || sh.name !== "Player_Shadow" || sh.anim !== "Strike") bad.push("the shadow should appear (Player_Shadow, Strike)");
+    else {
+      if (sh.x !== 600 - 80 - 60) bad.push("the shadow should stand 80 px left of the boss (x " + (600 - 80 - 60) + "), got " + sh.x);
+      if (sh.flip !== false) bad.push("a shadow left of the boss faces right (no flip)");
+      let strikes = 0;
+      for (let f = 0; f < 60 && !sh.gone; f++) { s.run(); const v = s.n("RiposteStrike"); if (v === 1) { strikes++; if (s.n("RiposteSrcX") !== 520) bad.push("the cut should say the shadow stood at x 520, got " + s.n("RiposteSrcX")); } s.pv.get("RiposteStrike").setNumber(0); if (v === 1 && f < 6) bad.push("it cut before its slash frame"); }
+      if (strikes !== 1) bad.push("the shadow should cut exactly once, cut " + strikes);
+      if (!sh.gone) bad.push("the shadow should be deleted after about half a second");
+    }
+    s = setup(2); perfect(s); spawn(s, 0.9, 600);
+    if (!s.made[0] || s.made[0].x !== 600 + 80 - 60 || s.made[0].flip !== true) bad.push("with the random pick on the right, the shadow stands right of the boss, facing left (flipped)");
+    // Walls: a wall left of the boss (between x 500 and 530, in the player's height band) rules the left side out whatever the random number; walls on both sides, no shadow.
+    s = setup(2, { walls: [[500, 400, 530, 600]] }); perfect(s); spawn(s, 0, 600);
+    if (!s.made[0] || s.made[0].x !== 600 + 80 - 60) bad.push("a wall on the left: the shadow must come from the right, got " + (s.made[0] && s.made[0].x));
+    s = setup(2, { walls: [[670, 400, 700, 600]] }); perfect(s); spawn(s, 0.9, 600);
+    if (!s.made[0] || s.made[0].x !== 600 - 80 - 60) bad.push("a wall on the right: the shadow must come from the left, got " + (s.made[0] && s.made[0].x));
+    s = setup(2, { walls: [[500, 400, 530, 600], [670, 400, 700, 600]] }); perfect(s); spawn(s, 0.3, 600);
+    if (s.made.length) bad.push("walls on both sides: no shadow should come");
+    s = setup(2, { walls: [[0, 700, 2000, 800]] }); perfect(s); spawn(s, 0, 600);
+    if (!s.made.length) bad.push("the floor (a wall below the player's body) must not block the shadow");
+    s = setup(2); perfect(s); s.run(); s.pv.get("RiposteX").setNumber(600); s.pv.get("RiposteFire").setNumber(2); s.run(); s.pv.get("IsDead").setBoolean(true); s.run();
+    if (!s.made[0].gone || s.n("RiposteStrike") !== 0) bad.push("a dead player's shadow must vanish without cutting");
+    // Melee only: the perfect-melee events (Combat_Shared's deflect) are conditioned on EnemyHitbox.IsMelee; the Gunslinger's bullets add none.
+    { const { sheets: sh2 } = load(); let meleeEvents = 0, other = 0;
+      for (const sheet of sh2) walk(sheet.events, e => { if ((e.actions || []).some(a => a.parameters[1] === "PerfectMeleeCount")) { if (sheet.name === "Combat_Shared" && JSON.stringify(e.conditions).includes('"IsMelee","True"')) meleeEvents++; else other++; } });
+      if (meleeEvents !== 2 || other) bad.push("PerfectMeleeCount should be added by two melee-only events in Combat_Shared and nowhere else, found " + meleeEvents + " and " + other); }
+    // The events: find the boss, then health only (never posture), and the flags are cleared.
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"); let dmg = null, find = null, clearStrike = null, clearFire = null;
+    const fxOf = e => { const j = JSON.stringify(e.events || []); return { sounds: (j.split("Sfx/hits/hit_").length - 1), blood: (j.match(/"BloodSprite"/g) || []).length > 0 }; };
+    walk(cs.events, e => { for (const a of e.actions || []) {
+      if (a.type.value === "SetNumberObjectVariable" && a.parameters[0] === "Enemy" && a.parameters[1] === "Health" && /RiposteMult/.test(a.parameters[3])) dmg = e;
+      if (a.parameters[1] === "RiposteX" && a.parameters[3] === "Enemy.CenterX()") find = e;
+      if (a.parameters[1] === "RiposteStrike" && a.parameters[3] === "0") clearStrike = e;
+      if (a.parameters[1] === "RiposteFire" && a.parameters[3] === "0") clearFire = e; } });
+    if (!dmg) bad.push("the Riposte damage event is missing");
+    else {
+      if (JSON.stringify(dmg.actions).includes("Posture")) bad.push("Riposte must not touch posture");
+      if (!JSON.stringify(dmg.conditions).includes("Invulnerable")) bad.push("Riposte must skip an invulnerable enemy");
+      if (!JSON.stringify(dmg.conditions).includes("RiposteStrike")) bad.push("the damage waits for the shadow's cut (RiposteStrike)");
+      const fx = fxOf(dmg); if (fx.sounds !== 5 || !fx.blood) bad.push("the shadow's cut needs the player's hit sounds (5) and blood, found " + fx.sounds + " sounds, blood " + fx.blood);
+      if (!JSON.stringify(dmg.events).includes("RiposteSrcX") || JSON.stringify(dmg.events).includes("Player.CenterX()")) bad.push("the Riposte blood must fly away from the shadow (RiposteSrcX), not from the player");
+    }
+    if (!find) bad.push("no event tells the shadow where the boss is"); else if (!JSON.stringify(find.actions).includes('"RiposteFire","=","2"')) bad.push("the find event must set RiposteFire to 2");
+    if (!clearStrike || !clearFire) bad.push("the Riposte flags are never cleared");
+    return bad;
+  }],
+
+  ["Shadow echo (phase 5, brand 1): a swing that hits is replayed one second later by a fainter shadow on the spot where the player stood (his facing and attack kept); its slash sets EchoStrike once; not with 0 brands, in the tutorial or when dead; the event takes health only, from an enemy within reach of the spot", () => {
+    const code = script("Combat_Shared", "The Brand tree"), bad = [];
+    const setup = (brand, sceneName) => {
+      const G = vars({ BrandCount: brand }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, RiposteX: 0, EchoStrike: 0, EchoX: 0, IsDead: false, HasHitThisSwing: false });
+      const me = { anim: "Player_Attack_Two", flip: false };
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => me.cx || 300, getScaleX: () => 2.2, getX: () => me.px || 240, getY: () => 500, getZOrder: () => 10, getCenterYInScene: () => 500, getAnimationName: () => me.anim, isFlippedX: () => me.flip, getHitBoxes: () => [] } });
+      const made = [];
+      const scene = { getName: () => sceneName || "Samurai_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [],
+        createObject: n => { const o = { name: n, op: -1, x: 0, y: 0, flip: null, gone: false, anim: "", setAnimationName(a) { this.anim = a; }, setScale() {}, getWidth: () => 120, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setZOrder() {}, flipX(f) { this.flip = f; }, setOpacity(v) { this.op = v; }, deleteFromScene() { this.gone = true; } }; made.push(o); return o; } };
+      const fn = new Function("runtimeScene", code);
+      return { pv, me, made, run: () => fn(scene), n: k => pv.get(k).getAsNumber(), hit: () => { pv.get("HasHitThisSwing").setBoolean(true); fn(scene); pv.get("HasHitThisSwing").setBoolean(false); fn(scene); } };
+    };
+    const frames = (s, n) => { let strikes = 0; for (let f = 0; f < n; f++) { s.run(); if (s.n("EchoStrike") === 1) { strikes++; s.pv.get("EchoStrike").setNumber(0); } } return strikes; };
+    let s = setup(1); s.run(); s.hit();
+    if (frames(s, 50)) bad.push("the echo came before its second");
+    if (s.made.length) bad.push("the echo appeared early");
+    let st = frames(s, 20);
+    if (s.made.length !== 1) bad.push("one second after the hit one echo should appear, found " + s.made.length);
+    else {
+      const o = s.made[0];
+      if (o.anim !== "Strike" || o.x !== 240 || o.y !== 500 || o.flip !== false) bad.push("the echo should stand where the player stood and swing his heavy attack, got " + JSON.stringify([o.anim, o.x, o.y, o.flip]));
+      st += frames(s, 60);
+      if (st !== 1) bad.push("an echo should cut exactly once, cut " + st);
+      if (!o.gone) bad.push("an echo should be deleted after about half a second");
+    }
+    s = setup(1); s.me.anim = "Player_Attack_One"; s.me.flip = true; s.run(); s.hit(); frames(s, 75);
+    if (!s.made[0] || s.made[0].anim !== "Strike1" || s.made[0].flip !== true) bad.push("a light attack facing left should echo as Strike1, flipped");
+    s = setup(0); s.run(); s.hit(); frames(s, 100); if (s.made.length) bad.push("no echo without a brand");
+    s = setup(1, "Tutorial_Level"); s.run(); s.hit(); frames(s, 100); if (s.made.length) bad.push("no echo in the tutorial");
+    s = setup(1); s.run(); s.hit(); s.pv.get("IsDead").setBoolean(true); frames(s, 100); if (s.made.length) bad.push("a dead player's pending echo must vanish");
+    s = setup(1); s.run(); for (let i = 0; i < 8; i++) s.hit(); frames(s, 75); if (s.made.length !== 4) bad.push("at most 4 echoes wait at once, found " + s.made.length);
+    s = setup(1); s.run(); s.pv.get("HasHitThisSwing").setBoolean(true); for (let i = 0; i < 5; i++) s.run(); frames(s, 75); if (s.made.length !== 1) bad.push("one swing is one echo however long the flag stays on, found " + s.made.length);
+    // The event: health only, within reach, vulnerable, and cleared.
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"); let dmg = null, clear = null;
+    const fxOf = e => { const j = JSON.stringify(e.events || []); return { sounds: (j.split("Sfx/hits/hit_").length - 1), blood: j.includes("\"BloodSprite\"") }; };
+    walk(cs.events, e => { for (const a of e.actions || []) {
+      if (a.type.value === "SetNumberObjectVariable" && a.parameters[0] === "Enemy" && a.parameters[1] === "Health" && /EchoMult/.test(a.parameters[3])) dmg = e;
+      if (a.parameters[1] === "EchoStrike" && a.parameters[3] === "0") clear = e; } });
+    if (!dmg) bad.push("the echo damage event is missing");
+    else {
+      const c = JSON.stringify(dmg.conditions);
+      if (JSON.stringify(dmg.actions).includes("Posture")) bad.push("an echo must not touch posture");
+      if (!c.includes("Invulnerable") || !c.includes("EchoReach") || !c.includes("EchoStrike")) bad.push("the echo damage waits for EchoStrike, needs the boss within EchoReach and skips an invulnerable one");
+    }
+    if (dmg) { const fx = fxOf(dmg); if (fx.sounds !== 5 || !fx.blood) bad.push("the echo's cut needs the player's hit sounds (5) and blood"); if (!JSON.stringify(dmg.events).includes("EchoX") || JSON.stringify(dmg.events).includes("Player.CenterX()")) bad.push("the echo blood must fly away from the echo (EchoX)"); }
+    if (!clear) bad.push("EchoStrike is never cleared");
+    return bad;
+  }],
+
+  ["Projectile return (phase 5, brand 4): a deflected arrow or thrown blade near the player (gone or HasHit on the frame DeflectBlocked turns true, HP not falling) sends a bolt that flies to the boss and sets ReturnStrike once on arrival; a hit, a far projectile, fewer than 4 brands, the tutorial or a dead player send none; the event takes health only", () => {
+    const code = script("Combat_Shared", "The Brand tree"), bad = [];
+    const setup = (brand, sceneName) => {
+      const G = vars({ BrandCount: brand }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, EchoStrike: 0, ReturnStrike: 0, ReturnSrcX: 0, BossX: 900, BossY: 500, Health: 100, DeflectBlocked: false, IsDead: false, HasHitThisSwing: false });
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getCenterYInScene: () => 500, getScaleX: () => 2.2, getX: () => 240, getY: () => 500, getZOrder: () => 10, getHitBoxes: () => [] } });
+      const lists = { Ranger_Arrow: [], Bladekeeper_Blade: [] }, made = [];
+      const scene = { getName: () => sceneName || "Leaf_Ranger_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : (lists[n] || []),
+        createObject: n => { const o = { name: n, x: 0, y: 0, ang: 0, gone: false, setZOrder() {}, getWidth: () => 48, getHeight: () => 16, setPosition(x, y) { this.x = x; this.y = y; }, setAngle(a) { this.ang = a; }, deleteFromScene() { this.gone = true; } }; made.push(o); return o; } };
+      const proj = (name, x, y) => { const hv = vars({ HasHit: false }); const o = { x, y, getVariables: () => hv, getCenterXInScene: () => o.x, getCenterYInScene: () => o.y }; lists[name].push(o); return o; };
+      const fn = new Function("runtimeScene", code);
+      return { pv, made, lists, proj, run: () => fn(scene), n: k => pv.get(k).getAsNumber() };
+    };
+    const fly = (s, frames) => { let strikes = 0, src = null; for (let f = 0; f < frames; f++) { s.run(); if (s.n("ReturnStrike") === 1) { strikes++; src = s.n("ReturnSrcX"); s.pv.get("ReturnStrike").setNumber(0); } } return { strikes, src }; };
+    const deflect = (s, a) => { s.pv.get("DeflectBlocked").setBoolean(true); a.getVariables().get("HasHit").setBoolean(true); s.run(); };
+    // A deflected arrow (HasHit on the frame of the deflect): one bolt, flying at the boss, one strike.
+    let s = setup(4), a = s.proj("Ranger_Arrow", 360, 500); s.run(); a.x = 330; s.run(); deflect(s, a);
+    if (s.made.length !== 1 || s.made[0].name !== "Player_Return_Shot") bad.push("a deflected arrow should send one bolt, found " + s.made.length);
+    else { const r = fly(s, 90); if (r.strikes !== 1) bad.push("the bolt should arrive and strike exactly once, struck " + r.strikes); else if (r.src < 800) bad.push("the bolt should be near the boss when it strikes, was at x " + r.src); if (!s.made[0].gone) bad.push("the bolt must be deleted on arrival"); }
+    // The flight is aimed: it flies right, toward the boss at x 900, turned that way.
+    s = setup(4); a = s.proj("Ranger_Arrow", 330, 500); s.run(); deflect(s, a); fly(s, 10);
+    if (s.made[0] && (Math.abs(s.made[0].ang) > 1 || s.made[0].x < 340)) bad.push("the bolt should fly right, toward the boss at x 900, got x " + s.made[0].x + " angle " + s.made[0].ang);
+    // The blade is deleted by its own events on that frame: still a bolt.
+    s = setup(4); a = s.proj("Bladekeeper_Blade", 340, 500); s.run(); s.pv.get("DeflectBlocked").setBoolean(true); s.lists.Bladekeeper_Blade.length = 0; s.run();
+    if (s.made.length !== 1) bad.push("a deflected blade that vanished on the deflect frame should still send a bolt, found " + s.made.length);
+    // Not deflects.
+    s = setup(4); a = s.proj("Ranger_Arrow", 340, 500); s.run(); a.getVariables().get("HasHit").setBoolean(true); s.pv.get("Health").setNumber(90); s.run(); if (s.made.length) bad.push("an arrow that hit the player (no deflect) must not be returned");
+    s = setup(4); a = s.proj("Ranger_Arrow", 340, 500); s.run(); s.pv.get("Health").setNumber(90); deflect(s, a); if (s.made.length) bad.push("a frame where the player lost HP is not a deflect");
+    s = setup(4); a = s.proj("Ranger_Arrow", 900, 500); s.run(); deflect(s, a); if (s.made.length) bad.push("an arrow far from the player was not the one deflected");
+    s = setup(3); a = s.proj("Ranger_Arrow", 340, 500); s.run(); deflect(s, a); if (s.made.length) bad.push("no Projectile return under 4 brands");
+    s = setup(4, "Tutorial_Level"); a = s.proj("Ranger_Arrow", 340, 500); s.run(); deflect(s, a); if (s.made.length) bad.push("no Projectile return in the tutorial");
+    s = setup(4); a = s.proj("Ranger_Arrow", 340, 500); s.run(); deflect(s, a); s.pv.get("IsDead").setBoolean(true); fly(s, 90); if (!s.made[0].gone || s.n("ReturnStrike") !== 0) bad.push("a dead player's bolt must vanish without striking");
+    // The events.
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"); let dmg = null, boss = null, clear = null;
+    walk(cs.events, e => { for (const a of e.actions || []) {
+      if (a.type.value === "SetNumberObjectVariable" && a.parameters[0] === "Enemy" && a.parameters[1] === "Health" && /ReturnMult/.test(a.parameters[3])) dmg = e;
+      if (a.parameters[1] === "BossX" && a.parameters[3] === "Enemy.PointX(\"BloodPoint\")") boss = e;
+      if (a.parameters[1] === "ReturnStrike" && a.parameters[3] === "0") clear = e; } });
+    if (!dmg) bad.push("the return damage event is missing");
+    else {
+      const c = JSON.stringify(dmg.conditions), j = JSON.stringify(dmg.events || []);
+      if (JSON.stringify(dmg.actions).includes("Posture")) bad.push("a returned projectile must not touch posture");
+      if (!c.includes("Invulnerable") || !c.includes("ReturnStrike")) bad.push("the return damage waits for ReturnStrike and skips an invulnerable enemy");
+      if ((j.split("Sfx/hits/hit_").length - 1) !== 5 || !j.includes("BloodSprite") || !j.includes("ReturnSrcX")) bad.push("the return hit needs the player's hit sounds and blood, from where the bolt was (ReturnSrcX)");
+    }
+    if (!boss || !JSON.stringify(boss.actions).includes("PointY(\\\"BloodPoint")) bad.push("the boss position (where the bolts fly) must be his BloodPoint, not the frame centre, which sits above his head");
+    if (!clear) bad.push("ReturnStrike is never cleared");
+    return bad;
+  }],
+
+  ["Roll deflect (phase 5, brand 5): RollDeflectOn from 5 brands (not in the tutorial); the sword can block the Samurai's grab only in the perfect window (it whiffs and costs the boss posture); a dodge gets no bonus (no posture, no perfect count, nothing in the boss kit)", () => {
+    const bad = [], code = script("Combat_Shared", "The Brand tree");
+    const flag = (brand, sceneName) => { const G = vars({ BrandCount: brand }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, EchoStrike: 0, ReturnStrike: 0, RollDeflectOn: 0, Health: 100, IsDead: false, HasHitThisSwing: false, DeflectBlocked: false, BossX: 0, BossY: 0 });
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getCenterYInScene: () => 500, getScaleX: () => 2.2, getX: () => 240, getY: () => 500, getZOrder: () => 10, getHitBoxes: () => [] } });
+      new Function("runtimeScene", code)({ getName: () => sceneName || "Samurai_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null });
+      return pv.get("RollDeflectOn").getAsNumber(); };
+    if (flag(5) !== 1 || flag(4) !== 0 || flag(5, "Tutorial_Level") !== 0) bad.push("RollDeflectOn should be 1 from 5 brands, and 0 below that and in the tutorial");
+    const { sheets } = load(), sb = sheets.find(x => /samurai_boss/i.test(x.name) && !/tutorial/i.test(x.name));
+    if (!sb) return bad.concat("Samurai_Boss sheet not found");
+    let list = null;
+    (function find(l) { if (list) return; for (const ev of l) { if (ev.type === "BuiltinCommonInstructions::Comment" && String(ev.comment).startsWith("Grab connects:")) { list = l; return; } if (ev.events) find(ev.events); } })(sb.events);
+    if (!list) return bad.concat("the Grab connects event is gone");
+    const at = list.findIndex(ev => ev.type === "BuiltinCommonInstructions::Comment" && String(ev.comment).startsWith("Grab connects:"));
+    const mine = list.filter(ev => ev.type === "BuiltinCommonInstructions::Comment" && String(ev.comment).startsWith("Roll deflect:"));
+    if (mine.length !== 1) return bad.concat("expected one Roll deflect event in front of the grab (the sword block; a dodge gets no bonus), found " + mine.length);
+    const blockAt = list.indexOf(mine[0]) + 1, block = list[blockAt], cj = JSON.stringify(block.conditions), aj = JSON.stringify(block.actions);
+    if (!(blockAt < at)) bad.push("the Roll deflect event must come before the event that connects the grab");
+    for (const [name, c] of [["IsDeflecting", cj.includes('"IsDeflecting","True"')], ["the perfect window", cj.includes("DeflectWindow) * Player.Variable(PerfectFractionNow)")], ["RollDeflectOn", cj.includes('"RollDeflectOn","=","1"')], ["Iframe false (a roll beats the grab first)", cj.includes('"Iframe","False"')], ["facing", cj.includes("FacingOk")]]) if (!c) bad.push("the sword block needs " + name);
+    if (!aj.includes('"AIState","=","\\"GrabWhiff\\""') || !aj.includes("Posture") || !aj.includes("PlaySound") || !aj.includes("Deflect_Spark")) bad.push("a blocked grab whiffs (GrabWhiff), costs the boss posture, with the clash and a spark");
+    // A dodge gets nothing: no RollTimer event for it, and the boss kit has no perfect dodge.
+    if (JSON.stringify(sb.events).includes("RollDeflectWindow") || JSON.stringify(sb.events).includes('"RollTimer')) bad.push("a dodge must get no bonus from the Samurai's grab events");
+    const kit = fs.readFileSync(path.join(__dirname, "..", "bosses", "kit.js"), "utf8");
+    if (/perfectDodge|RollDeflect/.test(kit)) bad.push("the boss kit must not give a dodge a bonus");
+    return bad;
+  }],
+
+  ["Grace (phase 5, mercy 5): hits cost 30% less of the player's own posture above the HP band (PostureTakenNow 0.7), not below it, not under 5 mercy, not in the tutorial; both places where his posture goes up (a hit in Combat_Shared, the Gunslinger's bullet) multiply by it", () => {
+    const code = script("Combat_Shared", "Composure (docs"), bad = [];
+    const taken = (mercy, hp, sceneName) => {
+      const G = vars({ MercyCount: mercy }), pv = vars({ Health: hp, MaxHealth: 100, ComposureBand: 0.8, StaminaRegenRate: 20, PoiseBonus: 0.5, PerfectFraction: 0.33, SteadyHandBonus: 0.12, PerfectCount: 0, Stamina: 50, MaxStamina: 100, RespiteStamina: 15, IsDead: false, ComposureOn: 0, StaminaRegenNow: 20, PerfectFractionNow: 0.33, GraceBonus: 0.3, PostureTakenNow: 1 });
+      const player = obj("Player", { extra: { getVariables: () => pv } });
+      new Function("runtimeScene", code)({ getName: () => sceneName || "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }) });
+      return pv.get("PostureTakenNow").getAsNumber();
+    };
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    if (!near(taken(5, 100), 0.7)) bad.push("5 mercy at full HP: posture taken should be 0.7, got " + taken(5, 100));
+    if (!near(taken(4, 100), 1)) bad.push("Grace needs 5 mercy");
+    if (!near(taken(5, 60), 1)) bad.push("Grace works only above the HP band");
+    if (!near(taken(5, 100, "Tutorial_Level"), 1)) bad.push("no Grace in the tutorial");
+    const { sheets, scenes } = load(); let seen = 0;
+    const check = (events, from) => walk(events, ev => { for (const a of ev.actions || []) if (a.parameters[0] === "Player" && a.parameters[1] === "Posture" && a.parameters[2] === "+") { seen++; if (a.parameters[3] !== from + ".Variable(PostureDamage) * Player.Variable(PostureTakenNow)") bad.push("a player posture hit must multiply by PostureTakenNow, got " + a.parameters[3]); } });
+    check(sheets.find(x => x.name === "Combat_Shared").events, "Enemy"); check(scenes.find(x => x.name === "Gunslinger").events, "Bullet");
+    if (seen !== 2) bad.push("expected two places where the player's posture goes up, found " + seen);
+    return bad;
+  }],
+
+  ["Metal coat (phase 5, the Bladekeeper's mercy gift): ready only with the power owned, a use left (two per playthrough, saved in the progress and wiped with it), alive, outside the tutorial; spending one saves it; the event in front of Player loses a life heals half, clears rally and posture, flinches and knocks the boss back, takes no life and no curse stack", () => {
+    const code = script("Combat_Shared", "The Brand tree"), bad = [];
+    const mem = {}; const had = global.localStorage;
+    global.localStorage = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+    try {
+      const setup = (owned, sceneName) => {
+        const G = vars({ BrandCount: 0, PowersOwned: owned }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, EchoStrike: 0, ReturnStrike: 0, RollDeflectOn: 0, MetalCoatReady: 0, MetalCoatFire: 0, Health: 100, IsDead: false, HasHitThisSwing: false, DeflectBlocked: false, BossX: 0, BossY: 0 });
+        const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getCenterYInScene: () => 500, getScaleX: () => 2.2, getX: () => 240, getY: () => 500, getZOrder: () => 10, getHitBoxes: () => [] } });
+        const scene = { getName: () => sceneName || "Bladekeeper_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null };
+        const fn = new Function("runtimeScene", code);
+        return { pv, run: () => fn(scene), n: k => pv.get(k).getAsNumber() };
+      };
+      const used = () => (JSON.parse(mem["SoulRush.progress"] || "{}").metalCoatUsed || 0);
+      let s = setup("poise,metal_coat"); s.run(); if (s.n("MetalCoatReady") !== 1) bad.push("with Metal coat owned and no uses spent it should be ready");
+      s = setup("poise"); s.run(); if (s.n("MetalCoatReady") !== 0) bad.push("not ready without the power");
+      s = setup("metal_coat", "Tutorial_Level"); s.run(); if (s.n("MetalCoatReady") !== 0) bad.push("no Metal coat in the tutorial");
+      s = setup("metal_coat", "HUB_Area"); s.run(); if (s.n("MetalCoatReady") !== 0) bad.push("no Metal coat in the hub");
+      s = setup("metal_coat"); s.pv.get("IsDead").setBoolean(true); s.run(); if (s.n("MetalCoatReady") !== 0) bad.push("not ready when dead");
+      // Spending: the event sets MetalCoatFire; the script saves one use; two uses end it; a new fight reads the saved count.
+      s = setup("metal_coat"); s.run(); s.pv.get("MetalCoatFire").setNumber(1); s.run();
+      if (used() !== 1 || s.n("MetalCoatFire") !== 0 || s.n("MetalCoatReady") !== 1) bad.push("one use spent: saved as 1, flag cleared, one left; got used " + used() + ", fire " + s.n("MetalCoatFire") + ", ready " + s.n("MetalCoatReady"));
+      s = setup("metal_coat"); s.run(); if (s.n("MetalCoatReady") !== 1) bad.push("a new fight reads the saved count: one use left");
+      s.pv.get("MetalCoatFire").setNumber(1); s.run();
+      if (used() !== 2 || s.n("MetalCoatReady") !== 0) bad.push("the second use ends it, got used " + used() + ", ready " + s.n("MetalCoatReady"));
+      s = setup("metal_coat"); s.run(); if (s.n("MetalCoatReady") !== 0) bad.push("a retry must not bring the uses back (they are saved)");
+      mem["SoulRush.progress"] = JSON.stringify({ awakened: {}, beaten: {} });          // Start over wipes the progress.
+      s = setup("metal_coat"); s.run(); if (s.n("MetalCoatReady") !== 1) bad.push("Start over wipes the progress, so both uses come back");
+    } finally { if (had === undefined) delete global.localStorage; else global.localStorage = had; }
+    // The buff icon (a PIXI shield on the UI layer, one pip per use left) and debug key Y (owns Metal coat, gives one use back).
+    {
+      const savedPixi = global.PIXI, saved2 = global.localStorage, mem2 = {}; let keyY = false; const roots = [], drawn = [], colors = [], rings = []; global.__ringList = rings;
+      global.localStorage = { getItem: k => (k in mem2 ? mem2[k] : null), setItem: (k, v) => { mem2[k] = String(v); } };
+      global.PIXI = { Graphics: function () { this.visible = true; this.alpha = 1; this.clear = () => { drawn.push("clear"); }; this.destroy = () => { this.destroyed = true; }; if (global.__ringList) global.__ringList.push(this); this.lineStyle = () => {}; this.beginFill = () => {}; this.endFill = () => {}; this.drawPolygon = () => { drawn.push("shield"); }; this.drawCircle = () => { drawn.push("pip"); }; } };
+      try {
+        const G = vars({ BrandCount: 0, PowersOwned: "" }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, EchoStrike: 0, ReturnStrike: 0, RollDeflectOn: 0, MetalCoatReady: 0, MetalCoatFire: 0, Health: 100, IsDead: false, HasHitThisSwing: false, DeflectBlocked: false, BossX: 0, BossY: 0 });
+        const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getCenterYInScene: () => 500, getScaleX: () => 2.2, getX: () => 240, getY: () => 500, getZOrder: () => 10, getHitBoxes: () => [], setColor: c => colors.push(c) } });
+        const scene = { getName: () => "Bladekeeper_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null,
+          getLayer: n => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild: c => roots.push([n, c]) }) }) }) };
+        const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => keyY && k === "y" } } };
+        const fn = new Function("runtimeScene", "gdjs", code), run = () => fn(scene, gd);
+        run(); const icon = roots.find(r => r[0] === "UI");
+        if (!icon) bad.push("the buff icon should be added to the UI layer"); else if (icon[1].visible) bad.push("no buff icon while the coat is not owned");
+        keyY = true; run(); keyY = false; run();
+        if (G.get("PowersOwned").getAsString().indexOf("metal_coat") < 0) bad.push("debug key Y should own Metal coat for this fight");
+        if (pv.get("MetalCoatReady").getAsNumber() !== 1 || !icon[1].visible) bad.push("after Y the coat is ready and the buff icon shows");
+        if (drawn.filter(d => d === "pip").length !== 2) bad.push("the buff icon has a pip per use (2), drew " + drawn.filter(d => d === "pip").length);
+        pv.get("MetalCoatFire").setNumber(1); run(); drawn.length = 0; colors.length = 0; for (let f = 0; f < 150; f++) run();
+        if (JSON.parse(mem2["SoulRush.progress"] || "{}").metalCoatUsed !== 1) bad.push("a spent use is saved");
+        const reds = colors.map(c => Number(c.split(";")[0]));
+        if (!colors.length || Math.min(...reds) > 110) bad.push("the steel look should be strong (red down to 110 or less), the darkest was " + Math.min(...reds));
+        if (Math.max(...reds.slice(0, 80)) < 230) bad.push("the steel should have a bright shine passing through it");
+        if (colors[colors.length - 1] !== "255;255;255") bad.push("the colour must end back at normal, got " + colors[colors.length - 1]);
+        if (!drawn.includes("pip") || rings.length !== 3) bad.push("two shockwave rings (and the icon) should exist, found " + rings.length);
+        if (rings.slice(1).some(r => !r.destroyed)) bad.push("the shockwave rings must be destroyed at the end");
+        keyY = true; run(); keyY = false; run();
+        if ((JSON.parse(mem2["SoulRush.progress"] || "{}").metalCoatUsed || 0) !== 0) bad.push("debug key Y gives a use back (the saved count goes down by one)");
+        keyY = true; run(); keyY = false; run(); if ((JSON.parse(mem2["SoulRush.progress"] || "{}").metalCoatUsed || 0) !== 0) bad.push("debug key Y never goes below zero used");
+        pv.get("MetalCoatFire").setNumber(1); run(); pv.get("MetalCoatFire").setNumber(1); run(); run();
+        if (icon[1].visible || pv.get("MetalCoatReady").getAsNumber() !== 0) bad.push("with both uses spent the icon hides and the coat is not ready");
+      } finally { global.PIXI = savedPixi; if (saved2 === undefined) delete global.localStorage; else global.localStorage = saved2; }
+    }
+    // The event.
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"); let at = -1, life = -1, ev = null;
+    cs.events.forEach((x, i) => { if (x.type === "BuiltinCommonInstructions::Comment" && String(x.comment).startsWith("Metal coat:")) { at = i; ev = cs.events[i + 1]; } if (x.type === "BuiltinCommonInstructions::Comment" && String(x.comment).startsWith("Player loses a life:")) life = i; });
+    if (at < 0) return bad.concat("the Metal coat event is missing");
+    if (!(at < life)) bad.push("the Metal coat event must come before Player loses a life, or the life is lost first");
+    const c = JSON.stringify(ev.conditions), a = JSON.stringify(ev.actions);
+    if (!c.includes('"Health","<=","0"') || !c.includes('"MetalCoatReady","=","1"')) bad.push("it fires on HP 0 with MetalCoatReady");
+    if (!a.includes('"Health","=","Player.Variable(MaxHealth) * Player.Variable(MetalCoatHeal)"')) bad.push("it heals MetalCoatHeal of max HP");
+    if (a.includes('"Lives"') || a.includes('"CurseStacks"')) bad.push("no life lost and no curse stack taken");
+    for (const [what, ok] of [["rally cleared", a.includes('"PendingRally","=","0"')], ["posture cleared", a.includes('"Posture","=","0"')], ["respawn invulnerability", a.includes('"RespawnIframe","True"')], ["a harder hit-stop and shake", a.includes("HitStopBreak") && a.includes("ShakeBreak")], ["the script is told to spend the use", a.includes('"MetalCoatFire","=","1"')], ["it cannot fire twice at once", a.includes('"MetalCoatReady","=","0"')]]) if (!ok) bad.push("Metal coat needs: " + what);
+    // The flinch and the slide: a separate event, only for a boss that is not invulnerable (a protected sequence), and not for a grabbed player.
+    {
+      const fi = cs.events.findIndex(x => x.type === "BuiltinCommonInstructions::Comment" && String(x.comment).startsWith("Metal coat, the flinch:"));
+      if (fi < 0) bad.push("the flinch event is missing");
+      else {
+        const f = cs.events[fi + 1], fc = JSON.stringify(f.conditions), fa = JSON.stringify(f.actions);
+        if (!fc.includes('"MetalCoatFire","=","1"') || !fc.includes('"Enemy","Invulnerable","False"') || !fc.includes('"IsGrabbed","False"')) bad.push("the flinch needs MetalCoatFire, an enemy that is not invulnerable, and a player who is not grabbed");
+        if (!fa.includes('"Enemy","JustStaggered","True"') || !fa.includes('"KnockLeft"') || !fa.includes('"KnockDir"')) bad.push("the flinch event flinches the boss (JustStaggered) and sets it sliding");
+        if (!(fi > at)) bad.push("the flinch event must come after the one that sets MetalCoatFire");
+        if (a.includes("JustStaggered") || a.includes("KnockLeft")) bad.push("the main Metal coat event itself must not flinch or slide (the flinch event decides)");
+      }
+    }
+    // In a grab (the Samurai's stab is a direct hit): the same heal but no flinch and no knockback; the first event is for the not-grabbed case.
+    if (!c.includes('"IsGrabbed","False"')) bad.push("the full Metal coat event (flinch and slide) is for a player who is not grabbed");
+    const gi = cs.events.findIndex(x => x.type === "BuiltinCommonInstructions::Comment" && String(x.comment).startsWith("Metal coat, in a grab:"));
+    if (gi < 0) bad.push("the grab version of Metal coat is missing");
+    else {
+      const g = cs.events[gi + 1], gc = JSON.stringify(g.conditions), ga = JSON.stringify(g.actions);
+      if (gc.includes('"IsGrabbed","False"') || !gc.includes('"MetalCoatReady","=","1"')) bad.push("the grab version fires for a grabbed player (and only when ready)");
+      if (!ga.includes("MetalCoatHeal") || !ga.includes('"MetalCoatFire","=","1"') || !ga.includes('"RespawnIframe","True"')) bad.push("the grab version still heals, spends the use and gives the invulnerability");
+      if (!ga.includes('"IsGrabbed","False"') || !ga.includes('"ControlsLocked","False"') || !ga.includes("Player_Idle")) bad.push("in a grab the coat breaks it: the player is released (IsGrabbed and ControlsLocked off, idle pose)");
+      if (!ga.includes('"KnockLeft"') || !ga.includes('"KnockDir"')) bad.push("in a grab the boss slides away as well");
+      if (ga.includes("JustStaggered") || /Samurai|Cat_|Bladekeeper|Leaf_Ranger|Gunslinger/.test(ga + gc)) bad.push("the Combat_Shared grab event must not name any one boss (it is linked by every fight), and must not set JustStaggered (the grabbing boss's own sheet handles that)");
+      // The Samurai's own event: it drops the grab when the coat forms while he is in GrabHold.
+      const samSheet = sheets.find(x => /samurai_boss/i.test(x.name) && !/tutorial/i.test(x.name));
+      let breakEv = null, grabConnectAt = -1, breakAt = -1, holdList = null;
+      (function find(l) { if (holdList) return; l.forEach((x, i) => { if (!holdList && x.type === "BuiltinCommonInstructions::Comment" && String(x.comment).startsWith("Metal coat, the grab breaks:")) { holdList = l; breakAt = i; breakEv = l[i + 1]; grabConnectAt = l.findIndex(y => y.type === "BuiltinCommonInstructions::Comment" && String(y.comment).startsWith("Grab connects:")); } if (!holdList && x.events) find(x.events); }); })(samSheet.events);
+      if (!breakEv) bad.push("the Samurai has no Metal coat, the grab breaks event");
+      else {
+        const bc = JSON.stringify(breakEv.conditions), ba = JSON.stringify(breakEv.actions);
+        if (!bc.includes('"MetalCoatFire","=","1"') || !bc.includes("GrabHold")) bad.push("the grab breaks only when the coat formed (MetalCoatFire) while he is in GrabHold");
+        for (const [what, ok] of [["he flinches into Stagger", ba.includes("Samurai_Stagger") && ba.includes("AIState")], ["he is not invulnerable any more", ba.includes('"Invulnerable","False"')], ["the grab cooldown restarts (no instant regrab)", ba.includes("GrabCooldownTimer") && ba.includes("GrabCooldownNow")], ["the warning and hitboxes are cleared", ba.includes("Samurai_Grab_Warning") && ba.includes("Samurai_Hitbox")], ["no dash state is left over (DashType)", ba.includes('"DashType"')], ["the skill step is reset", ba.includes('"SkillStep","=","0"')]]) if (!ok) bad.push("the broken grab needs: " + what);
+        if (!(breakAt < grabConnectAt)) bad.push("the grab-break event must come before the grab events");
+      }
+      // The ultimate: the coat blows the remaining cuts away into petals and sparks (the ultimate's own finish event then restores everything); and the flinch must skip the ultimate and the intermission.
+      let ultEv = null, flinchEv = null, finishEv = null;
+      walk(samSheet.events, x => {
+        const xc = JSON.stringify(x.conditions || []), xa = JSON.stringify(x.actions || []);
+        if (xc.includes('"MetalCoatFire","=","1"') && xc.includes("Ultimate")) ultEv = x;
+        if (xc.includes("JustStaggered") && xa.includes("Samurai_Stagger")) flinchEv = x;
+        if (xc.includes("Thousand_Cuts_Ultimate") && xc.includes('"=","0"') && xc.includes("UltStep")) finishEv = x;
+      });
+      if (!ultEv) bad.push("the coat must clear the ultimate's remaining cuts");
+      else {
+        const ua = JSON.stringify(ultEv.actions);
+        if (!ua.includes("Thousand_Cuts_Ultimate") || !ua.includes("Samurai_Petal_Pop") || !ua.includes("Deflect_Spark")) bad.push("the cuts vanish in petals and sparks (a flashy burst)");
+        if (!ua.includes("Ult_Deflect_Tell")) bad.push("the deflect tell is cleared too");
+        if (ua.includes("JustStaggered") || ua.includes('"AIState"') || ua.includes("Invulnerable")) bad.push("the ultimate must be ended only by deleting the cuts, through its own finish event (no state changes here)");
+        if (!(JSON.stringify(ultEv.events || []).includes("setBlendMode"))) bad.push("the new sparks are drawn additively");
+      }
+      if (!finishEv) bad.push("the ultimate's own finish event (no cuts left: unlock, vulnerable) is gone");
+      if (!flinchEv) bad.push("the lunge flinch event is gone");
+      else { const fcj = JSON.stringify(flinchEv.conditions); for (const st of ["Ultimate", "Intermission", "GrabHold"]) if (!fcj.includes(st)) bad.push("the flinch must be skipped in " + st); }
+      // The petals: the coat bursts every Samurai petal still out, using the burst event the petals already have (a pop and the blade removed).
+      let petalEv = null, burstEv = null;
+      walk(samSheet.events, x => {
+        if (x.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(x.conditions || []).includes('"MetalCoatFire","=","1"') && JSON.stringify(x.actions || []).includes("Samurai_Petal")) petalEv = x;
+        if (x.type === "BuiltinCommonInstructions::ForEach" && JSON.stringify(x.conditions || []).includes("burst") && JSON.stringify(x.conditions || []).includes("Samurai_Petal") && JSON.stringify(x.actions || []).includes("Samurai_Petal_Pop")) burstEv = x;
+      });
+      if (!petalEv) bad.push("when the coat forms, the Samurai's petals must burst");
+      else if (!JSON.stringify(petalEv.actions).includes("burst") || JSON.stringify(petalEv.actions).includes("PetalTornado")) bad.push("the coat sets every Samurai_Petal to State burst and leaves the tornado alone");
+      if (!burstEv) bad.push("the petal burst event (pop and delete) the coat relies on is gone");
+      if (!(gi > at)) bad.push("the full event must come before the grab one (it uses up the ready flag first)");
+    }
+    // The slide: an ease-out over KnockTime, in its own event, while KnockLeft lasts.
+    const ki = cs.events.findIndex(x => x.type === "BuiltinCommonInstructions::Comment" && String(x.comment).startsWith("Metal coat, the knockback:"));
+    if (ki < 0) bad.push("the knockback slide event is missing");
+    else {
+      const m = cs.events[ki + 1], mc = JSON.stringify(m.conditions), ma = m.actions.find(x => x.type.value === "SetX");
+      if (!mc.includes('"KnockLeft",">","0"')) bad.push("the slide runs only while KnockLeft lasts");
+      if (!ma || !/KnockDir/.test(ma.parameters[2]) || !/KnockLeft\) \/ Player\.Variable\(KnockTime/.test(ma.parameters[2]) || !/TimeDelta\(\)/.test(ma.parameters[2])) bad.push("the slide should be an ease-out: speed falls with KnockLeft, times TimeDelta, along KnockDir");
+      if (!JSON.stringify(m.actions).includes('"KnockLeft","-","TimeDelta()"')) bad.push("the slide must run down KnockLeft");
+    }
+    return bad;
+  }],
+
+  ["Samurai grab stab blood (the fight's sheet and the tutorial's): the stab spawns blood like every other hit (a random one of the 9 splashes, flying away from him, on the middle of the player's body), not a bare Create at the frame centre that went up from his head", () => {
+    const bad = [], { sheets } = load();
+    for (const name of ["Samurai_Boss", "Tutorial_Samurai_Boss"]) {
+      const sh = sheets.find(x => x.name === name);
+      if (!sh) { bad.push(name + " not found"); continue; }
+      let stab = null, last = "";
+      walk(sh.events, ev => { if (ev.type === "BuiltinCommonInstructions::Comment") { last = String(ev.comment); return; } if (!stab && last.startsWith("Grab: the blade goes in")) stab = ev; last = ""; });
+      if (!stab) { bad.push(name + ": the stab event is gone"); continue; }
+      if (JSON.stringify(stab.actions).includes('"BloodSprite"')) bad.push(name + ": the stab must not create blood itself (a bare Create has no animation: a fountain going up)");
+      const kids = (stab.events || []).filter(c => c.type === "BuiltinCommonInstructions::Standard"), kj = JSON.stringify(kids);
+      const makes = kids.filter(c => JSON.stringify(c.actions || []).includes('"BloodSprite"') && JSON.stringify(c.actions).includes('"Create"'));
+      if (makes.length !== 2) { bad.push(name + ": expected two blood events (from the left and from the right of the player), found " + makes.length); continue; }
+      if (!kj.includes("RandomInRange(0, 8)")) bad.push(name + ": the splash must be rolled (RandomInRange(0, 8))");
+      for (const m of makes) {
+        const j = JSON.stringify(m.actions), c = JSON.stringify(m.conditions);
+        if (!j.includes("Player.Y() + 62 * Player.ScaleY()")) bad.push(name + ": the blood must start on the middle of the player's body (Player.Y() + 62 * ScaleY), not on his head");
+        if (!c.includes("Samurai_NPC.CenterX()") || !c.includes("Player.CenterX()")) bad.push(name + ": the side is the Samurai's against the player's");
+        if (!j.includes("Player.Variable(BloodRoll)") || !j.includes("FlipX")) bad.push(name + ": the blood plays the rolled splash and flips for a hit from the right");
+      }
+      const flips = makes.map(m => (m.actions.find(a => a.type.value.endsWith("FlipX")) || { parameters: [] }).parameters[2]);
+      if (flips[0] !== "no" || flips[1] !== "yes") bad.push(name + ": the Samurai on the left sprays right (no flip), on the right flipped; got " + JSON.stringify(flips));
+      if (!JSON.stringify(makes[0].conditions).includes('"<"') || !JSON.stringify(makes[1].conditions).includes('">="')) bad.push(name + ": the two blood events are the Samurai left of the player, and right of him");
+    }
+    return bad;
+  }],
+
+  ["Requiem (phase 6, brand 3): R is refused when he cannot be hurt, is not under 30% HP or is too far (no use spent); otherwise a one-per-fight sequence locks the player and makes him untouchable, zooms the camera in, brings the big shadow, strikes at 0.78 s (RequiemFire) and puts everything back; a dead player aborts it; the event takes the boss to 0 HP only when vulnerable and weak", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], savedPixi = global.PIXI;
+    global.__arcPts = [];
+    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; }, Graphics: function () { this.alpha = 1; this.clear = () => {}; this.lineStyle = () => {}; this.moveTo = (x, y) => { if (global.__arcPts) global.__arcPts.push([x, y]); }; this.lineTo = (x, y) => { if (global.__arcPts) global.__arcPts.push([x, y]); }; this.beginFill = () => {}; this.endFill = () => {}; this.drawRect = () => {}; this.destroy = () => { this.destroyed = true; }; } });
+    try {
+      const make = (sceneName, over) => {
+        const G = vars({ LoadoutSlot1: "requiem", LoadoutSlot2: "", LoadoutSlot3: "" });
+        const pv = vars(Object.assign({ MaxHealth: 100, Health: 100, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0, RespawnIframe: 0, RequiemFire: 0, RequiemSrcX: 0,
+          RequiemHpFrac: 0.3, RequiemRange: 260, BossX: 500, BossY: 450, BossHpFrac: 0.2, BossVulnerable: 1 }, over));
+        let reset = 0, zoom = 1; const zooms = [], made = [], gfx = [];
+        const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, resetTimer: () => { reset++; } } });
+        let pressed = new Set();
+        const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k), isKeyPressed: () => false } } };
+        const scales = [], tm = { scale: 1, getTimeScale: () => tm.scale, setTimeScale: v => { tm.scale = v; scales.push(v); }, getElapsedTime: () => (1000 / 60) * tm.scale };
+        const zoomed = new Set(), layerFor = name => ({ getCameraZoom: () => zoom, setCameraZoom: z => { zoom = z; zooms.push(z); zoomed.add(name); }, getRenderer: () => ({ getRendererObject: () => ({ addChild: c => gfx.push(c) }) }) });
+        const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getTimeManager: () => tm, getLayer: n => layerFor(n),
+          createObject: n => { const o = { name: n, gone: false, op: -1, x: 0, y: 0, setAnimationName(a) { this.anim = a; }, pauseAnimation() { this.paused = true; }, setAnimationFrame(i) { (this.frames = this.frames || []).push(i); }, setScale(s) { this.sc = s; }, getWidth: () => 120, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setZOrder() {}, flipX(f) { this.flip = f; }, setOpacity(v) { this.op = v; }, deleteFromScene() { this.gone = true; } }; made.push(o); return o; },
+          getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+        const fn = new Function("runtimeScene", "gdjs", code);
+        const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+        return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), pv, made, zooms, gfx, zoomed, tm, scales, reset: () => reset, zoom: () => zoom };
+      };
+      const msg = s => (s.gfx.length, ""), refused = (over, label) => { const s = make("Samurai_Fight", over); s.run(2); s.frame(["r"]); s.run(3); if (s.n("ControlsLocked") !== 0 || s.made.length) bad.push(label + ": Requiem must be refused"); s.run(120); if (s.n("RequiemFire") !== 0) bad.push(label + ": no strike when refused"); return s; };
+      refused({ BossVulnerable: 0 }, "an invulnerable boss"); refused({ BossHpFrac: 0.5 }, "a boss over 30% HP"); refused({ BossX: 900 }, "a far boss");
+      // A refused try spends nothing: the same fight can still use it.
+      let s = make("Samurai_Fight"); s.run(2); s.pv.get("BossHpFrac").setNumber(0.6); s.frame(["r"]); s.pv.get("BossHpFrac").setNumber(0.2); s.frame(["r"]); s.run(2);
+      if (s.n("ControlsLocked") !== 1) bad.push("after a refused try the next R should work (nothing is spent)");
+      // The sequence.
+      s = make("Samurai_Fight"); s.run(2); s.frame(["r"]);
+      if (s.n("ControlsLocked") !== 1 || s.n("RespawnIframe") !== 1 || s.reset() < 1) bad.push("Requiem locks the player and makes him untouchable for its length (RespawnIframe and its timer)");
+      let strikeAt = -1, maxZoom = 1, shadow = null;
+      if (s.tm.scale > 0.01) bad.push("the game must be frozen (time scale near 0) from the moment Requiem starts, so the boss cannot dash away; it is " + s.tm.scale);
+      s.pv.get("HitStopLeft").setNumber(0.4); s.frame(); if (s.n("HitStopLeft") !== 0) bad.push("a hit-stop must not end the freeze early (it is cleared during the sequence)");
+      s.tm.scale = 1; s.frame(); if (s.tm.scale > 0.01) bad.push("the freeze is re-asserted every frame, even if something sets the time scale back");
+      let frozenAll = true;
+      for (let f = 1; f <= 200; f++) { s.frame(); if (s.zoom() > 1.001 && s.tm.scale > 0.01) frozenAll = false; if (strikeAt < 0 && s.n("RequiemFire") === 1) { strikeAt = f / 60; if (s.n("RequiemSrcX") !== 400) bad.push("the strike says where the player stood (RequiemSrcX)"); } maxZoom = Math.max(maxZoom, s.zoom()); shadow = shadow || s.made.find(o => o.name === "Player_Shadow"); if (s.n("RequiemFire") === 1) s.pv.get("RequiemFire").setNumber(0); }
+      if (strikeAt < 0.6 || strikeAt > 0.95) bad.push("the strike should come about 0.78 s in (the sequence is slow enough to take in), came at " + strikeAt);
+      if (!s.zoomed.has("") || !s.zoomed.has("Background") || s.zoomed.has("UI")) bad.push("every layer but the UI must zoom: the floor and the backdrop are on the Background layer and clipped into the fighters when only the base layer zoomed; zoomed " + JSON.stringify([...s.zoomed]));
+      if (maxZoom < 1.25 || maxZoom > 1.36) bad.push("the camera should zoom in about 30%, peaked at " + maxZoom);
+      if (!shadow || shadow.anim !== "Strike" || shadow.sc < 2.5) bad.push("the big shadow should cut (Player_Shadow, Strike, 1.6 times the player's scale)");
+      if (shadow && shadow.x !== 500 - 95 - 60) bad.push("the shadow stands 95 px from the boss on the player's side (left), got " + shadow.x);
+      if (s.zoom() !== 1) bad.push("the camera zoom must go back to normal, is " + s.zoom());
+      if (s.tm.scale !== 1) bad.push("the time scale must go back to 1 at the end, is " + s.tm.scale);
+      if (!frozenAll) bad.push("the game must stay frozen for the whole sequence");
+      if (shadow && (!shadow.paused || !shadow.frames || Math.max(...shadow.frames) !== 5 || shadow.frames[0] !== 0 || shadow.frames.some((v, i, a) => i && v < a[i - 1]))) bad.push("the shadow's frames are stepped by hand (paused animation, frame 0 to 5 in order), since the game time is frozen");
+      if (s.n("ControlsLocked") !== 0) bad.push("the player must be free again at the end");
+      if (!shadow || !shadow.gone) bad.push("the shadow is deleted at the end");
+      if (s.gfx.some(g => g.destroyed === undefined && false)) bad.push("graphics");
+      // The script says when the game is frozen (the strike's effect on the boss waits for it), from the start until it unfreezes, also if he dies.
+      const q = make("Samurai_Fight"); q.run(2); if (q.n("RequiemFrozen") !== 0) bad.push("RequiemFrozen must be 0 before Requiem"); q.frame(["r"]); q.run(60); if (q.n("RequiemFrozen") !== 1 || q.tm.scale > 0.01) bad.push("RequiemFrozen must be 1 while the game is frozen"); q.run(60 * 2); if (q.n("RequiemFrozen") !== 0 || q.tm.scale !== 1) bad.push("RequiemFrozen must drop when the game unfreezes");
+      const dq = make("Samurai_Fight"); dq.run(2); dq.frame(["r"]); dq.run(60); dq.pv.get("IsDead").setNumber(1); dq.run(3); if (dq.n("RequiemFrozen") !== 0) bad.push("a death must drop RequiemFrozen");
+      // How long it lasts: still going at 2 s, over by 3 s.
+      const len = make("Samurai_Fight"); len.run(2); len.frame(["r"]); len.run(60 * 2); if (len.n("ControlsLocked") !== 1) bad.push("the sequence should still be running at 2 s"); len.run(60 * 1); if (len.n("ControlsLocked") !== 0) bad.push("the sequence should be over by 3 s");
+      // Once per fight.
+      s.pv.get("BossHpFrac").setNumber(0.1); s.run(2); s.frame(["r"]); s.run(2); if (s.n("ControlsLocked") !== 0 || s.n("RequiemFire") !== 0) bad.push("Requiem works once per fight");
+      // Debug U: unlimited and any HP (range and vulnerability still count).
+      s = make("Samurai_Fight", { BossHpFrac: 0.9 }); s.run(2); if (s.n("RequiemHpFracNow") !== 0.3) bad.push("normally the damage event checks 30% (RequiemHpFracNow 0.3)");
+      s.frame(["r"]); s.run(2); if (s.n("ControlsLocked") !== 0) bad.push("a healthy boss refuses Requiem without the debug key");
+      s.frame(["u"]); s.run(2); if (s.n("RequiemHpFracNow") < 5) bad.push("debug U lifts the HP check the damage event reads (RequiemHpFracNow)");
+      s.frame(["r"]); s.run(2); if (s.n("ControlsLocked") !== 1) bad.push("with debug U Requiem works on a healthy boss");
+      s.run(60 * 3); if (s.n("ControlsLocked") !== 0) bad.push("the debug Requiem sequence should end");
+      s.frame(["r"]); s.run(2); if (s.n("ControlsLocked") !== 1) bad.push("with debug U Requiem works again in the same fight");
+      s.run(60 * 3); s.frame(["u"]); s.run(2); if (s.n("RequiemHpFracNow") !== 0.3) bad.push("a second U turns the debug off");
+      s = make("Samurai_Fight", { BossHpFrac: 0.9, BossVulnerable: 0 }); s.run(2); s.frame(["u"]); s.frame(["r"]); s.run(2); if (s.n("ControlsLocked") !== 0) bad.push("debug U does not make an invulnerable boss a target");
+      s = make("Samurai_Fight", { BossHpFrac: 0.9, BossX: 900 }); s.run(2); s.frame(["u"]); s.frame(["r"]); s.run(2); if (s.n("ControlsLocked") !== 0) bad.push("debug U keeps the range limit");
+      // Dead: the sequence stops and the camera is restored (the locked flag stays as death set it).
+      s = make("Samurai_Fight"); s.run(2); s.frame(["r"]); s.run(10); s.pv.get("IsDead").setNumber(1); s.run(3);
+      if (s.zoom() !== 1) bad.push("a dead player's Requiem must restore the camera zoom"); if (s.tm.scale !== 1) bad.push("a dead player's Requiem must unfreeze the game"); s.run(90); if (s.n("RequiemFire") !== 0) bad.push("a dead player's Requiem must not strike");
+      // No powers in the tutorial or the hub.
+      for (const name of ["Tutorial_Level", "HUB_Area"]) { s = make(name); s.run(2); s.frame(["r"]); s.run(2); if (s.n("ControlsLocked") !== 0) bad.push("no Requiem in " + name); }
+    } finally { global.PIXI = savedPixi; }
+    // The crescent must cut THROUGH the boss (500, 450) and come from the shadow's side (left of him: x 405), not circle him at a distance.
+    {
+      const pts = global.__arcPts; delete global.__arcPts;
+      if (!pts.length) bad.push("the crescent was never drawn");
+      else {
+        const near = Math.min(...pts.map(p => Math.hypot(p[0] - 500, p[1] - 450)));
+        if (near > 35) bad.push("the crescent should pass through the boss, the closest it came was " + Math.round(near) + " px");
+        const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+        if (cx > 500) bad.push("the crescent comes from the shadow's side of the boss (his left here), its middle was at x " + Math.round(cx));
+        if (Math.max(...pts.map(p => Math.hypot(p[0] - 405, p[1] - 450))) > 125) bad.push("the crescent is centred on the shadow (not far from it)");
+      }
+    }
+    // The events.
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"); let dmg = null, effect = null, info = false, vuln = 0, clear = null;
+    walk(cs.events, ev => {
+      for (const a of ev.actions || []) {
+        if (a.parameters[1] === "RequiemBreak" && a.parameters[3] === "1" && JSON.stringify(ev.conditions).includes("RequiemFire")) dmg = ev;
+        if (a.parameters[0] === "Enemy" && a.parameters[1] === "Health" && a.parameters[3] === "1" && JSON.stringify(ev.conditions).includes("RequiemBreak")) effect = ev;
+        if (a.parameters[1] === "BossHpFrac" && /Enemy\.Variable\(Health\)/.test(a.parameters[3])) info = true;
+        if (a.parameters[1] === "BossVulnerable") vuln++;
+        if (a.parameters[1] === "RequiemFire" && a.parameters[3] === "0") clear = ev;
+      }
+    });
+    if (!dmg) bad.push("the Requiem damage event is missing");
+    else {
+      const c = JSON.stringify(dmg.conditions), j = JSON.stringify(dmg.events || []);
+      if (!c.includes("RequiemHpFracNow")) bad.push("the Requiem damage needs a boss at or under RequiemHpFracNow");
+      if (c.includes("Invulnerable")) bad.push("the Requiem damage must not need the boss to be vulnerable at the strike (the game is frozen, and R already checked it)");
+      if (JSON.stringify(dmg.actions).includes("HitStop")) bad.push("no hit-stop in the Requiem hit: the whole sequence is frozen already, and a hit-stop would end the freeze early");
+      if ((j.split("Sfx/hits/hit_").length - 1) !== 5 || !j.includes("BloodSprite") || !j.includes("RequiemSrcX")) bad.push("Requiem's hit has the player's hit sounds and blood, from where he stood (RequiemSrcX)");
+    }
+    if (!effect) bad.push("the event that applies Requiem's strike to the boss is missing");
+    else {
+      const da = JSON.stringify(effect.actions);
+      if (!JSON.stringify(effect.conditions).includes('"RequiemFrozen","=","0"')) bad.push("the strike takes effect only when the freeze is over");
+      if (!da.includes('"Enemy","Posture","=","Enemy.Variable(MaxPosture)"')) bad.push("Requiem must fill the boss's posture, so the posture break puts him in the kneeling stun as soon as time resumes");
+      if (!da.includes('"Enemy","Health","=","1"')) bad.push("Requiem leaves the boss at 1 HP: the deathblow (F) finishes the life, so the kneel and the mercy choice always happen");
+      const bi = cs.events.findIndex(x => x.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(x.actions || []).includes("JustPostureBroken") && JSON.stringify(x.conditions || []).includes("MaxPosture")), ri = cs.events.indexOf(effect);
+      if (bi < 0 || bi < ri) bad.push("the posture-break event must run AFTER Requiem takes effect, in the same frame (it is at " + bi + ", the effect at " + ri + ")");
+    }
+    if (!info || vuln !== 2) bad.push("the boss info events (BossHpFrac, BossVulnerable 1 and 0) are missing");
+    if (!clear) bad.push("RequiemFire is never cleared");
+    return bad;
+  }],
+
+  ["Debug key C in the hub: the hub gates script keeps the debug dodge (gdjs.__soulRushDebugDodge) instead of rewriting LoadoutDodge from the saved loadout every frame (it showed the Flash step for a moment, then went back to the roll); the altar clears the override; the key itself sets it", () => {
+    const bad = [], { scenes, sheets } = load();
+    const hub = scenes.find(x => x.name === "HUB_Area");
+    let gates = "", altar = "";
+    walk(hub.events, ev => { if (ev.type === "BuiltinCommonInstructions::JsCode") { const c = codeOf(ev); if (c.includes('get("LoadoutDodge").setString')) gates += c; if (c.includes("progress.loadout = cycle(")) altar += c; } });
+    if (!gates.includes('setString(gdjs.__soulRushDebugDodge || st.progress.loadout.dodge)')) bad.push("the hub must write LoadoutDodge as the debug override when there is one, else the saved loadout");
+    if (!altar.includes("gdjs.__soulRushDebugDodge = null")) bad.push("the altar must clear the debug dodge when the player changes the loadout, or the altar's choice would be ignored");
+    const cs = sheets.find(x => x.name === "Combat_Shared"); let dodge = "";
+    walk(cs.events, ev => { if (ev.type === "BuiltinCommonInstructions::JsCode" && codeOf(ev).includes("const order = [")) dodge += codeOf(ev); });
+    if (!dodge.includes("gdjs.__soulRushDebugDodge = next")) bad.push("debug key C must remember its choice in gdjs.__soulRushDebugDodge");
+    return bad;
+  }],
+
+  ["Poison stab's padlock: a lock shows just right of the boss's posture bar while StabPoison lasts, follows its place, fade and hiding, snaps shut as it appears, and is removed when the poison ends", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], savedPixi = global.PIXI;
+    const Gfx = function () { this.visible = true; this.rects = []; this.alphas = []; this.alpha = 1; this.clear = () => { this.rects = []; this.alphas = []; }; this.lineStyle = (w, c, a) => { if (a !== undefined) this.alphas.push(a); }; this.moveTo = () => {}; this.lineTo = () => {}; this.beginFill = (c, a) => { this.alphas.push(a); }; this.endFill = () => {}; this.drawRect = (x, y, w, h) => { this.rects.push([x, y, w, h]); }; this.drawCircle = () => {}; this.drawEllipse = () => {}; this.drawPolygon = () => {}; this.destroy = () => { this.destroyed = true; }; };
+    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.visible = true; }, Graphics: Gfx });
+    try {
+      const G = vars({ LoadoutSlot1: "poison_stab", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars({ MaxHealth: 100, Health: 100, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0, StabPoison: 0, BossX: 500, BossY: 450, BossVulnerable: 1 });
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10 } });
+      const B = { x: 450, y: 663, opacity: 255, hidden: false };
+      const bar = { getX: () => B.x, getY: () => B.y, getWidth: () => 380, getHeight: () => 22, getOpacity: () => B.opacity, isHidden: () => B.hidden, getLayer: () => "UI" };
+      const added = [];
+      const gd = { evtTools: { input: { wasKeyJustPressed: () => false, isKeyPressed: () => false } } };
+      const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : n === "Enemy_Posture_Bar" ? [bar] : [], getElapsedTime: () => 1000 / 60,
+        getLayer: name => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild: c => added.push([name, c]) }) }) }),
+        getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const run = n => { for (let i = 0; i < n; i++) fn(scene, gd); };
+      const lock = () => scene.__powers && scene.__powers.lock;
+      // The lock's body: the biggest rect drawn. Its centre and width.
+      const body = () => { const r = lock().gfx.rects.slice().sort((a, b) => b[2] * b[3] - a[2] * a[3])[0]; return { x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, w: r[2] }; };
+      run(3); if (lock()) bad.push("no padlock without poison");
+      pv.get("StabPoison").setNumber(5); run(1);
+      if (!lock()) return ["a padlock should appear while the boss is poisoned"];
+      const g = lock().gfx, first = body().w;
+      if (!added.some(a => a[0] === "UI" && a[1] === g)) bad.push("the padlock is drawn on the bar's own layer (UI)");
+      run(40);
+      const b = body();
+      if (!(b.x > 830 && b.x < 860)) bad.push("the padlock sits just right of the posture bar (it ends at x 830), got x " + Math.round(b.x));
+      if (!(Math.abs(b.y - 674) < 14)) bad.push("the padlock is level with the posture bar (middle y 674), got " + Math.round(b.y));
+      B.x = 400; run(1); if (!(body().x < 810)) bad.push("the padlock follows the bar when it moves"); B.x = 450;
+      if (!(first > body().w + 0.5)) bad.push("the padlock pops as it appears, then settles (first width " + first + ", settled " + body().w + ")");
+      B.opacity = 128; run(1); if (Math.max(...g.alphas) > 0.52) bad.push("the padlock fades with the bar");
+      B.opacity = 255; B.hidden = true; run(1); if (g.visible) bad.push("a hidden bar hides the padlock"); B.hidden = false;
+      scene.__hideBars = true; run(1); if (g.visible) bad.push("__hideBars (the mercy) hides the padlock"); scene.__hideBars = false;
+      run(1); if (!g.visible) bad.push("the padlock comes back with the bar");
+      pv.get("StabPoison").setNumber(0); run(2);
+      if (lock() || !g.destroyed) bad.push("the padlock is removed when the poison ends");
+      pv.get("StabPoison").setNumber(5); run(1); if (!lock() || lock().gfx === g) bad.push("a new poison brings a new padlock");
+    } finally { global.PIXI = savedPixi; }
+    return bad;
+  }],
+
+  ["Poison stab (phase 6, the Leaf Ranger's kill power): R is refused when he cannot be hurt or is out of range (no cooldown spent); otherwise (no animation and no lock: the player stays free) a green charge over his head, an arrow driven in at about 0.18 s (StabFire once), a cooldown of 14 s; a boss that cannot be hurt at the strike takes nothing; the poison shows (drips and a countdown) while StabPoison lasts; the events do a small hit, hold the posture regen timer at zero every frame and count down", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], savedPixi = global.PIXI, texts = [], gfx = [];
+    global.PIXI = Object.assign({}, savedPixi, { Text: function (s) { this.text = s; this.x = 0; this.y = 0; this.visible = true; texts.push(this); }, Graphics: function () { this.visible = true; this.cur = null; this.lines = []; this.circles = 0; this.maxCircles = 0; this.history = []; this.clear = () => { if (this.lines.length) this.history.push(this.lines); this.lines = []; this.circles = 0; }; this.lineStyle = () => {}; this.moveTo = (x, y) => { this.cur = [x, y]; }; this.lineTo = (x, y) => { this.lines.push([this.cur, [x, y]]); this.cur = [x, y]; }; this.beginFill = () => {}; this.endFill = () => {}; this.drawCircle = () => { this.circles++; this.maxCircles = Math.max(this.maxCircles, this.circles); }; this.destroy = () => { this.destroyed = true; }; gfx.push(this); } });
+    try {
+      const make = over => {
+        const G = vars({ LoadoutSlot1: "poison_stab", LoadoutSlot2: "", LoadoutSlot3: "" });
+        const pv = vars(Object.assign({ MaxHealth: 100, Health: 100, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0, StabFire: 0, StabPoison: 0, StabRange: 420, StabSrcX: 0, BossX: 500, BossY: 450, BossVulnerable: 1 }, over));
+        const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10 } });
+        let pressed = new Set();
+        const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k), isKeyPressed: () => false } } };
+        const root = { addChild() {} };
+        const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }),
+          getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+        const fn = new Function("runtimeScene", "gdjs", code);
+        const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+        return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), pv, active: () => !!(scene.__powers && scene.__powers.stab) };
+      };
+      const refused = (over, label) => { const s = make(over); s.run(2); s.frame(["r"]); const started = s.active(); s.run(90); if (started || s.n("StabFire") !== 0) bad.push(label + ": Poison stab must be refused"); return s; };
+      let s = refused({ BossVulnerable: 0 }, "an invulnerable boss"); refused({ BossX: 900 }, "a boss 500 px away (the range is 420)");
+      s = make({ BossX: 750 }); s.run(2); s.frame(["r"]); if (!s.active()) bad.push("Poison stab is semi-ranged: a boss 350 px away is in reach");
+      // A refused try spends no cooldown.
+      s = make({ BossX: 900 }); s.run(2); s.frame(["r"]); s.pv.get("BossX").setNumber(500); s.frame(["r"]); if (!s.active()) bad.push("a refused try must not start the cooldown");
+      // The sequence: no lock (the player can act the whole time), a charge over his head, the strike at about 0.18 s.
+      s = make(); s.run(2); s.frame(["r"]);
+      let strikeAt = -1, fires = 0, lockedEver = s.n("ControlsLocked") !== 0, charged = false;
+      for (let f = 1; f <= 120; f++) { s.frame(); if (s.n("StabFire") === 1) { fires++; if (strikeAt < 0) strikeAt = f / 60; if (s.n("StabSrcX") !== 400) bad.push("the strike says where the player stood"); s.pv.get("StabFire").setNumber(0); } if (s.n("ControlsLocked") !== 0) lockedEver = true; if (f === 7) charged = gfx.some(g => g.maxCircles >= 5 && !g.destroyed); }
+      if (strikeAt < 0.1 || strikeAt > 0.3) bad.push("the arrow lands about 0.18 s in, landed at " + strikeAt);
+      if (fires !== 1) bad.push("one stab is one strike, got " + fires);
+      if (lockedEver) bad.push("the stab must not lock the player (no animation, option 1): he can attack, deflect and dash during it");
+      if (!charged) bad.push("a green charge (an orb of several circles) should show over his head before the arrow fires");
+      if (s.active()) bad.push("the sequence ends by itself once the arrow has dissolved");
+      if (gfx.length < 1 || !gfx.some(g => g.destroyed)) bad.push("the arrow graphic is drawn and cleaned up");
+      { const flight = gfx.find(g => g.history && g.history.length && g.history[0].length >= 3), first = flight && flight.history[0][0], headTop = 500 + 44 * 2.2;
+        if (!first) bad.push("the flying arrow was never drawn");
+        else {
+          if (!(first[1][1] < headTop - 40)) bad.push("the arrow is fired from above the player's head (its tip on the first frame is higher than the top of his head), its tip starts at y " + Math.round(first[1][1]) + ", his head top is at " + Math.round(headTop));
+          const len = Math.hypot(first[1][0] - first[0][0], first[1][1] - first[0][1]); if (Math.abs(len - 63) > 1) bad.push("the arrow is 63 px long (10% shorter than 70), is " + Math.round(len));
+        }
+        // It DISSOLVES on landing into motes (a burst of circles), and is not left in the boss.
+        const burst = Math.max(...gfx.map(g => g.maxCircles || 0)); if (burst < 18) bad.push("the landed arrow should dissolve into a burst of motes (about 20 circles in a frame), the most seen was " + burst);
+        if (flight && flight.lines.length) bad.push("the arrow must not stay drawn once it has landed (it dissolves)");
+      }
+      // A boss lower than the start of the arrow: it comes DOWN at him (a declining angle), the reverse of the old chest-level upward shot.
+      { const d = make({ BossY: 700 }); d.run(2); d.frame(["r"]); d.run(60); const fl = gfx.filter(g => g.history && g.history.length && g.history[0].length >= 3).pop(), ln = fl && fl.history[0][0]; if (!ln || !(ln[1][1] > ln[0][1])) bad.push("the arrow descends toward the boss (its tip lower than its tail)"); }
+      // The cooldown: 14 s.
+      s.frame(["r"]); if (s.active()) bad.push("Poison stab has a cooldown");
+      s.run(60 * 14); s.frame(["r"]); if (!s.active()) bad.push("Poison stab works again after 14 s");
+      // A boss that becomes invulnerable before the strike takes nothing.
+      s = make(); s.run(2); s.frame(["r"]); s.pv.get("BossVulnerable").setNumber(0); s.run(60); if (s.n("StabFire") !== 0) bad.push("a boss that cannot be hurt at the strike takes nothing");
+      // Dead: the lock is not left on (death owns it).
+      s = make(); s.run(2); s.frame(["r"]); s.run(5); s.pv.get("IsDead").setNumber(1); s.run(3); if (s.n("StabFire") !== 0) bad.push("a dead player's stab must not strike");
+      // The poison's look: a countdown while it lasts, hidden when it is over.
+      s = make({ StabPoison: 4.2 }); s.run(3);
+      const txt = texts.filter(x => /POISON/.test(x.text)).pop();
+      if (!txt || !/POISON +4\.\d s/.test(txt.text)) bad.push("a poison countdown shows while StabPoison lasts, got " + JSON.stringify(txt && txt.text));
+      s.run(60); { const fxg = gfx.filter(g => g.maxCircles > 0).pop(); if (!fxg || fxg.maxCircles < 8) bad.push("the poison shows a soft aura (4 circles) and rising spores (more circles over time), the most seen was " + (fxg && fxg.maxCircles)); if (fxg && fxg.history.some(h => h.length)) bad.push("no arrow is left stuck in the boss any more (the poison is aura and spores)"); }
+      s.pv.get("StabPoison").setNumber(0); s.run(2); if (txt && txt.visible) bad.push("the countdown hides when the poison is over");
+      // Debug U: no cooldown (as often as you like); a stab cannot start while one is going.
+      s = make(); s.run(2); s.frame(["u"]); s.frame(["r"]); s.run(90); s.frame(["r"]); if (!s.active()) bad.push("with debug U Poison stab has no cooldown");
+      s = make(); s.run(2); s.frame(["u"]); s.frame(["r"]); s.run(3); s.frame(["r"]); let locks = 0; for (let f = 0; f < 120; f++) { s.frame(); if (s.n("StabFire") === 1) { locks++; s.pv.get("StabFire").setNumber(0); } } if (locks !== 1) bad.push("a second R during a stab must not start another one (even with debug U), strikes: " + locks);
+    } finally { global.PIXI = savedPixi; }
+    // The events.
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"); let hit = null, tick = null, clear = null, regen = -1, tickAt = -1;
+    cs.events.forEach((ev, i) => {
+      const c = JSON.stringify(ev.conditions || []), a = JSON.stringify(ev.actions || []);
+      if (ev.type === "BuiltinCommonInstructions::Standard" && c.includes('"StabFire","=","1"') && a.includes("StabPoisonTime")) hit = ev;
+      if (ev.type === "BuiltinCommonInstructions::Standard" && c.includes('"StabPoison",">","0"')) { tick = ev; tickAt = i; }
+      if (ev.type === "BuiltinCommonInstructions::Standard" && c.includes('"StabFire","=","1"') && a.includes('"StabFire","=","0"')) clear = ev;
+      if (ev.type === "BuiltinCommonInstructions::Comment" && String(ev.comment).startsWith("Enemy posture recovers")) regen = i;
+    });
+    if (!hit) bad.push("the Poison stab hit event is missing");
+    else {
+      const hj = JSON.stringify(hit.actions), j = JSON.stringify(hit.events || []), c = JSON.stringify(hit.conditions);
+      if (!c.includes("Invulnerable")) bad.push("the stab skips an invulnerable boss");
+      if (!hj.includes("StabDamageMult") || hj.includes('"Posture"')) bad.push("a small hit: StabDamageMult of his damage, HP only, never posture");
+      if (hj.includes("HitStop")) bad.push("no hit-stop freeze frame in the stab's hit (the player keeps fighting while the arrow lands); the shake stays");
+      if ((j.split("Sfx/hits/hit_").length - 1) !== 5 || !j.includes("BloodSprite") || !j.includes("StabSrcX")) bad.push("the stab has the player's hit sounds and blood, from where he stood (StabSrcX)");
+    }
+    if (!tick) bad.push("the poison event (holds the posture regen timer) is missing");
+    else {
+      const tj = JSON.stringify(tick.actions);
+      if (!tj.includes('"Enemy","\\"PostureRegenTimer\\""') && !(tj.includes("ResetObjectTimer") && tj.includes("PostureRegenTimer"))) bad.push("the poison holds the enemy's PostureRegenTimer at zero every frame");
+      if (!tj.includes('"StabPoison","-","TimeDelta()"')) bad.push("the poison counts down");
+      if (!(tickAt < regen)) bad.push("the poison event must run BEFORE the posture regen event (it is at " + tickAt + ", the regen at " + regen + "), or the regen timer is checked before it is held");
+    }
+    if (!clear) bad.push("StabFire is never cleared");
+    return bad;
+  }],
+
+  ["Bloom (phase 6, the Leaf Ranger's mercy gift): R calls an arrow from the top of the screen, at a slant from the side away from the boss, onto the spot where the player stood (no lock), and it flowers; standing in the patch for its whole BloomTime heals exactly BloomHealHP HP whatever the max HP, outside it nothing; sacrificed HP is never mended and what is mended leaves the rally pool; refused at full HP or while a patch is out (no cooldown spent); a 20 s cooldown; the patch is cleaned up", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [];
+    if (!require("../powers/powers.js").POWERS.find(p => p.id === "bloom").built) bad.push("Bloom must be built in the registry");
+    const project = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "Soul Rush.json"), "utf8"));
+    const art = project.objects.find(o => o.name === "Player_Bloom");
+    if (!art || !["Grow", "Fly"].every(n => art.animations.some(a => a.name === n))) bad.push("the global object Player_Bloom with Grow and Fly is missing");
+    const make = over => {
+      const G = vars({ LoadoutSlot1: "bloom", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars(Object.assign({ MaxHealth: 100, Health: 40, PendingRally: 0, SacrificedOwed: 0, BloomHealHP: 25, BloomTime: 6, BloomRadius: 90, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0, StabPoison: 0, BossX: 700 }, over));
+      let x = 400; const made = [];
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => x, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10 } });
+      let pressed = new Set();
+      const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getCameraY: () => 360, getCameraZoom: () => 1, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+        getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }),
+        createObject: n => { const o = { name: n, x: 0, y: 0, angle: 0, anim: "", deleted: false, setAngle(v) { this.angle = v; }, tip() { const a = this.angle * Math.PI / 180; return [this.x - 50 * Math.sin(a), this.y - 50 * (1 - Math.cos(a))]; }, setAnimationName(a) { this.anim = a; }, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setZOrder() {}, setOpacity() {}, deleteFromScene() { this.deleted = true; } }; made.push(o); return o; } };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+      return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), set: (k, v) => pv.get(k).setNumber(v), pv, made, move: v => { x = v; }, active: () => !!(scene.__powers && scene.__powers.bloom) };
+    };
+    // At full HP, or with only sacrificed HP missing, it is refused and spends nothing.
+    let s = make({ Health: 100 }); s.run(2); s.frame(["r"]); if (s.active()) bad.push("Bloom at full HP must be refused");
+    s.set("Health", 50); s.frame(["r"]); if (!s.active()) bad.push("a refused Bloom must not start the cooldown");
+    s = make({ Health: 70, SacrificedOwed: 30 }); s.run(2); s.frame(["r"]); if (s.active()) bad.push("with only sacrificed HP missing there is nothing to mend");
+    // The arrival: from above the top edge of the screen, from the side away from the boss, pointing along its way; no lock and no healing in flight; then 25 HP over 6 s.
+    s = make(); s.run(2); s.frame(["r"]);
+    const feet = 500 + 80 * 2.2, art1 = s.made[0];
+    if (!art1 || art1.name !== "Player_Bloom" || art1.anim !== "Fly") bad.push("the arrow should appear as Fly, got " + JSON.stringify(art1 && [art1.name, art1.anim]));
+    const first = art1.tip(); if (!(first[1] < 30 && first[0] < 300)) bad.push("with the boss to the right it should start at the top of the screen, well to the left, tip at " + first.map(Math.round));
+    if (!(art1.angle < -10 && art1.angle > -25)) bad.push("it should point down and to the right, a slight slant, got " + art1.angle);
+    s.move(520); s.run(12); const mid1 = art1.tip(), line = Math.atan2(mid1[0] - first[0], mid1[1] - first[1]) * 180 / Math.PI;
+    if (Math.abs(line + art1.angle) > 0.1) bad.push("it should fly the way it points, flew at " + line.toFixed(1) + " deg while turned " + art1.angle.toFixed(1));
+    if (s.n("Health") !== 40 || art1.anim !== "Fly") bad.push("no healing before the arrow is in the ground");
+    s.move(400); s.run(26); const down = art1.tip(); if (art1.anim !== "Grow" || art1.angle !== 0 || Math.abs(down[0] - 400) > 0.5 || Math.abs(down[1] - feet) > 0.5) bad.push("it should land upright where he stood at the press (not follow him) and flower, got " + art1.anim + " " + art1.angle + " at " + down.map(Math.round));
+    if (s.n("ControlsLocked") !== 0) bad.push("Bloom must not lock the player");
+    const mid = s.n("Health"); if (!(mid > 40.5 && mid < 43)) bad.push("the healing is slow: after about 0.3 s in the patch HP should be a little over 40, got " + mid);
+    s.run(60 * 7); if (Math.abs(s.n("Health") - 65) > 0.01) bad.push("a whole patch heals exactly 25 HP (40 to 65), got " + s.n("Health").toFixed(2));
+    if (s.active() || !art1.deleted) bad.push("the patch must end by itself and delete its arrow");
+    // With the boss on the left it comes from the right.
+    s = make({ BossX: 100 }); s.run(2); s.frame(["r"]); if (!(s.made[0].angle > 10 && s.made[0].tip()[0] > 500)) bad.push("with the boss to the left it should come from the right, got " + s.made[0].angle + " at " + s.made[0].tip().map(Math.round));
+    // A lowered max HP (curse, brands) does not shrink it: 25 HP all the same.
+    s = make({ MaxHealth: 70, Health: 20 }); s.run(2); s.frame(["r"]); s.run(60 * 7); if (Math.abs(s.n("Health") - 45) > 0.01) bad.push("at 70 max HP a whole patch must still heal 25 (20 to 45), got " + s.n("Health").toFixed(2));
+    // Outside the patch nothing; stepping back in heals again.
+    s = make(); s.run(2); s.frame(["r"]); s.move(400 + 91); s.run(60); if (s.n("Health") !== 40) bad.push("outside the patch (91 px away) nothing heals, got " + s.n("Health"));
+    s.move(400 - 89); s.run(60); if (!(s.n("Health") > 43)) bad.push("back inside (89 px) it heals again, got " + s.n("Health"));
+    // Sacrificed HP stays gone: 100 max, 30 owed, from 60 it can mend only to 70.
+    s = make({ Health: 60, SacrificedOwed: 30 }); s.run(2); s.frame(["r"]); s.run(60 * 7); if (Math.abs(s.n("Health") - 70) > 0.01) bad.push("Bloom must stop at max HP less the sacrificed HP (70), got " + s.n("Health"));
+    // What is mended leaves the rally pool: HP 40, 55 waiting to be rallied, 5 owed: the pool shrinks as he heals so both together never pass 95.
+    s = make({ Health: 40, PendingRally: 55, SacrificedOwed: 5 }); s.run(2); s.frame(["r"]); s.run(60 * 7);
+    if (s.n("Health") + s.n("PendingRally") > 95.01) bad.push("healed HP must come out of the rally pool: HP " + s.n("Health").toFixed(1) + " + pool " + s.n("PendingRally").toFixed(1));
+    // A full refill (a deathblow, a new life) clears what is owed; and it is never more than what is missing.
+    s = make({ Health: 100, SacrificedOwed: 30 }); s.run(2); if (s.n("SacrificedOwed") !== 0) bad.push("a full refill must clear the sacrificed HP owed");
+    s = make({ Health: 90, SacrificedOwed: 30 }); s.run(2); if (s.n("SacrificedOwed") !== 10) bad.push("no more can be owed than is missing, got " + s.n("SacrificedOwed"));
+    // One patch at a time, a 20 s cooldown, and nothing left after a death.
+    s = make({ Health: 10 }); s.run(2); s.frame(["r"]); s.run(60 * 8); s.frame(["r"]); if (s.active()) bad.push("Bloom has a cooldown");
+    s.run(60 * 12); s.frame(["r"]); if (!s.active()) bad.push("Bloom works again after 20 s");
+    s.run(30); s.pv.get("IsDead").setNumber(1); const at = s.n("Health"); s.run(3); if (s.active() || !s.made[s.made.length - 1].deleted || s.n("Health") !== at) bad.push("a death ends the patch and removes it");
+    // Debug U: plantable at full HP (to look at it), but still one patch at a time.
+    s = make({ Health: 100 }); s.run(2); s.frame(["u"]); s.frame(["r"]); s.run(5); s.frame(["r"]); if (!s.active() || s.made.length !== 1) bad.push("debug U allows Bloom at full HP, one patch at a time; patches made: " + s.made.length);
+    return bad;
+  }],
+
+  ["Berserk (phase 6, the Bladekeeper's kill power): R pays 15% of max HP as sacrificed HP (not under the 20% floor) for 8 s with no deflecting and no early end; sword and lunge hits take 1.4x health and never more posture; the Samurai's Thousand Cuts breaks it and it cannot start during them; a hit wins back more rally, never past the pool or max HP; it ends with its time, a death or a lost life, and deflecting comes back; 25 s cooldown", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [];
+    if (!require("../powers/powers.js").POWERS.find(p => p.id === "berserk").built) bad.push("Berserk must be built in the registry");
+    const make = over => {
+      const G = vars({ LoadoutSlot1: "berserk", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars(Object.assign({ MaxHealth: 100, Health: 100, SacrificeHP: 0, SacrificedOwed: 0, Lives: 5, BerserkLeft: 0, BerserkTime: 8, BerserkCost: 0.15, BerserkFloor: 0.2,
+        DeflectDisabled: 0, DeflectQueued: 0, DeflectPressed: 0, IsDeflecting: 0, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0, StabPoison: 0 }, over));
+      const boss = vars({ AIState: "Idle" });
+      let color = "255;255;255";
+      const player = obj("Player", { extra: { getVariables: () => pv, getScaleX: () => 2.2, setColor: c => { color = c; } } });
+      let pressed = new Set();
+      const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : n === "Samurai_NPC" ? [{ getVariables: () => boss }] : [], getElapsedTime: () => 1000 / 60,
+        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+      return { boss: v => boss.get("AIState").setString(v), frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), b: k => pv.get(k).getAsBoolean(), set: (k, v) => pv.get(k).setNumber(v), pv, color: () => color, msg: () => scene.__powers.msg };
+    };
+    // The cast: the price, the time, no deflecting, red.
+    let s = make(); s.run(2); s.frame(["r"]);
+    if (s.n("SacrificeHP") !== 15) bad.push("Berserk should cost 15 of 100 max HP as sacrificed HP, got " + s.n("SacrificeHP"));
+    if (!(s.n("BerserkLeft") > 7.9 && s.n("BerserkLeft") <= 8)) bad.push("it should run for 8 s, got " + s.n("BerserkLeft"));
+    if (!s.b("DeflectDisabled")) bad.push("no deflecting while it is on");
+    if (s.color() === "255;255;255") bad.push("he should be tinted while it is on");
+    if (s.n("ControlsLocked") !== 0) bad.push("it must not lock the player");
+    // A saved deflect press is dropped and a press says why; R again neither ends it nor pays again (no early end).
+    s.pv.get("DeflectQueued").setBoolean(true); s.pv.get("DeflectDisabled").setBoolean(false); s.pv.get("DeflectPressed").setBoolean(true); s.frame();
+    if (s.b("DeflectQueued") || !s.b("DeflectDisabled") || !/No deflecting/.test(s.msg())) bad.push("a deflect press in Berserk must be dropped, with a message");
+    s.pv.get("DeflectPressed").setBoolean(false);
+    s.pv.get("SacrificeHP").setNumber(0); s.run(60); s.frame(["r"]); if (s.n("SacrificeHP") !== 0 || !(s.n("BerserkLeft") > 6)) bad.push("there is no early end and no second cast while it runs");
+    // About 8 s in all, then everything is given back.
+    s.run(60 * 6.8); if (!(s.n("BerserkLeft") > 0)) bad.push("it ended early, before 8 s");
+    s.run(30); if (s.n("BerserkLeft") !== 0 || s.b("DeflectDisabled") || s.color() !== "255;255;255") bad.push("after 8 s it must end: time 0, deflecting back, the tint gone");
+    // 25 s from the press.
+    s.run(60 * 15); s.frame(["r"]); if (s.n("BerserkLeft") !== 0) bad.push("Berserk has a 25 s cooldown (worked again after about 24 s)");
+    s.run(60 * 2); s.frame(["r"]); if (!(s.n("BerserkLeft") > 7)) bad.push("Berserk should work again after 25 s");
+    // A death or a lost life ends it.
+    s.run(30); s.set("Lives", 4); s.frame(); if (s.n("BerserkLeft") !== 0 || s.b("DeflectDisabled")) bad.push("losing a life must end it");
+    s = make(); s.run(2); s.frame(["r"]); s.pv.get("IsDead").setNumber(1); s.frame(); if (s.n("BerserkLeft") !== 0 || s.b("DeflectDisabled")) bad.push("a death must end it");
+    // Too weak (30 - 15 < 20), or in the middle of a deflect: refused, nothing spent, no cooldown.
+    s = make({ Health: 30 }); s.run(2); s.frame(["r"]); if (s.n("BerserkLeft") !== 0 || s.n("SacrificeHP") !== 0) bad.push("too weak must be refused");
+    s.set("Health", 100); s.frame(["r"]); if (!(s.n("BerserkLeft") > 7)) bad.push("a refusal must not start the cooldown");
+    s = make({ IsDeflecting: 1 }); s.run(2); s.frame(["r"]); if (s.n("BerserkLeft") !== 0 || s.n("SacrificeHP") !== 0) bad.push("it must not start in the middle of a deflect");
+    // The Samurai's Thousand Cuts breaks it as it starts, and it cannot be started during them (nothing spent).
+    s = make(); s.run(2); s.frame(["r"]); s.run(30); s.boss("Ultimate"); s.frame();
+    if (s.n("BerserkLeft") !== 0 || s.b("DeflectDisabled") || s.color() !== "255;255;255" || !/Thousand Cuts/.test(s.msg())) bad.push("the Thousand Cuts must break the Berserk and give deflecting back");
+    s = make(); s.boss("Ultimate"); s.run(2); s.frame(["r"]); if (s.n("BerserkLeft") !== 0 || s.n("SacrificeHP") !== 0) bad.push("it must not start during the Thousand Cuts");
+    s.boss("Aggressive"); s.frame(["r"]); if (!(s.n("BerserkLeft") > 7)) bad.push("after the Thousand Cuts it works (no cooldown spent by the refusal)");
+    // The hit event: the extra damage and rally are child events of the player's hit.
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared");
+    let hit = null; walk(cs.events, e => { if (!hit && e.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(e.conditions || []).includes("HasHitThisSwing") && JSON.stringify(e.actions || []).includes("JustHitByPlayer")) hit = e; });
+    if (!hit) return bad.concat(["the player's hit event was not found"]);
+    const swing = (left, lunging, P, E) => {
+      const num = x => Number(new Function("P", "E", "min", "return (" + x.replace(/Player\.Variable\((\w+)\)/g, "P.$1").replace(/Enemy\.Variable\((\w+)\)/g, "E.$1") + ");")(P, E, Math.min));
+      const holds = c => {
+        const [who, name, op, v] = c.parameters, box = who === "Enemy" ? E : P;
+        if (c.type.value === "BooleanObjectVariable") return name === "IsLunging" ? lunging : true;
+        if (c.type.value === "NumberObjectVariable") return op === ">" ? box[name] > num(v) : box[name] === num(v);
+        return false;
+      };
+      P.BerserkLeft = left;
+      const apply = a => {
+        const [who, name, op, v] = a.parameters, box = who === "Enemy" ? E : P;
+        if (a.type.value !== "SetNumberObjectVariable" || !["Health", "PendingRally", "Posture"].includes(name)) return;
+        box[name] = op === "=" ? num(v) : op === "+" ? box[name] + num(v) : box[name] - num(v);
+      };
+      hit.actions.forEach(apply);
+      const run = list => { for (const e of list) if (e.type === "BuiltinCommonInstructions::Standard") {
+        const t = JSON.stringify(e.conditions || []);
+        if (t.includes("CompareNumbers") || t.includes("HitSoundRoll")) continue;          // (blood and sounds)
+        if ((e.conditions || []).every(holds)) { e.actions.forEach(apply); run(e.events || []); }
+      } };
+      run(hit.events);
+    };
+    const fresh = () => [{ AttackDamage: 10, LungeBonusDamage: 6, PostureDamage: 8, BerserkDamageMult: 1.4, BerserkRallyBonus: 0.25, Health: 40, MaxHealth: 100, PendingRally: 20, MaxRally: 20 }, { Health: 200, Posture: 0, MeleeDamagesPosture: 1 }];
+    for (const [left, lunging, dmg, healed, label] of [[0, false, 10, 5, "a plain hit"], [3, false, 14, 10, "a Berserk hit"], [0, true, 16, 5, "a plain lunge"], [3, true, 22.4, 10, "a Berserk lunge"]]) {
+      const [P, E] = fresh(); swing(left, lunging, P, E);
+      if (Math.abs(200 - E.Health - dmg) > 1e-9) bad.push(label + " should take " + dmg + " health, took " + (200 - E.Health));
+      if (E.Posture !== 8) bad.push(label + " must add the usual posture (8), added " + E.Posture);
+      if (P.Health !== 40 + healed || P.PendingRally !== 20 - healed) bad.push(label + " should win back " + healed + " rally HP, got HP " + P.Health + ", pool " + P.PendingRally);
+    }
+    let [P, E] = fresh(); P.PendingRally = 7; swing(3, false, P, E); if (P.Health !== 47 || P.PendingRally !== 0) bad.push("Berserk rally must not win back more than the pool holds, got HP " + P.Health + ", pool " + P.PendingRally);
+    [P, E] = fresh(); P.Health = 97; swing(3, false, P, E); if (P.Health !== 100) bad.push("Berserk rally must stop at max HP, got " + P.Health);
+    return bad;
+  }],
+
+  ["Petal step (the Samurai's bonus): R leaves his petals where he stood and he re-forms fast behind the boss, facing it, untouchable on the way; a wall behind puts him on his own side; the boss is asked to flinch once; not in Berserk, nor in the middle of any action; 18 s cooldown; a death cleans it up", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [];
+    if (!require("../powers/powers.js").POWERS.find(p => p.id === "petal_step").built) bad.push("Petal step must be built in the registry");
+    const project = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "Soul Rush.json"), "utf8"));
+    const art = project.objects.find(o => o.name === "Player_Petals");
+    if (!art || !art.animations.some(a => a.name === "Burst")) bad.push("the global object Player_Petals with Burst is missing");
+    const make = (over, walls, startX) => {
+      const G = vars({ LoadoutSlot1: "petal_step", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars(Object.assign({ MaxHealth: 100, Health: 100, BerserkLeft: 0, BossX: 600, BossY: 450, BossVulnerable: 1, PetalFire: 0, PetalGap: 90, PlayerHits: 0, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0,
+        IsPostureBroken: 0, RespawnIframe: 0, StabPoison: 0, SacrificeHP: 0 }, over));
+      let x = startX === undefined ? 400 : startX, flipped = false, anim = "Player_Attack", op = 255;
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => x, getX: () => x - 60, setX: v => { x = v + 60; }, getY: () => 500, getScaleX: () => 2.2, getZOrder: () => 10,
+        getHitBoxes: () => [{ vertices: [[x - 20, 520], [x + 20, 520], [x + 20, 660], [x - 20, 660]] }], isFlippedX: () => flipped, flipX: v => { flipped = v; }, setAnimationName: n => { anim = n; }, setOpacity: v => { op = v; } } });
+      const wallObjs = (walls || []).map(([l, r]) => ({ getHitBoxes: () => [{ vertices: [[l, 0], [r, 0], [r, 720], [l, 720]] }] }));
+      let pressed = new Set(); const made = [];
+      const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? wallObjs : [], getElapsedTime: () => 1000 / 60,
+        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }),
+        createObject: n => { const o = { name: n, x: 0, y: 0, anim: "", deleted: false, flip: null, setAnimationName(a) { this.anim = a; }, setScale() {}, flipX(v) { this.flip = v; }, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setZOrder() {}, deleteFromScene() { this.deleted = true; } }; made.push(o); return o; } };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+      return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), b: k => pv.get(k).getAsBoolean(), pv, made, x: () => x, flip: () => flipped, anim: () => anim, op: () => op, active: () => !!scene.__powers.petal, msg: () => scene.__powers.msg };
+    };
+    // Boss to the right: he goes past it, faces back left; petals stay where he was; unseen, then back and free well within half a second.
+    let s = make(); s.run(2); s.frame(["r"]);
+    const cloud = s.made[0];
+    if (!cloud || cloud.name !== "Player_Petals" || cloud.anim !== "Burst" || cloud.x !== 340 || cloud.y !== 500) bad.push("his petals should stay where he stood, got " + JSON.stringify(cloud && [cloud.name, cloud.anim, cloud.x, cloud.y]));
+    if (s.op() !== 0 || !s.b("ControlsLocked") || !s.b("IsGrabbed") || !s.b("RespawnIframe")) bad.push("at once he is unseen, locked and untouchable");
+    if (s.n("PetalFire") !== 1) bad.push("the boss should be asked to flinch at once");
+    s.run(8); if (s.x() !== 690 || s.flip() !== true || s.anim() !== "Player_Petal_Gather" || s.op() !== 255) bad.push("he should re-form 90 px behind the boss, facing it, got x " + s.x() + " flipped " + s.flip() + " " + s.anim() + " opacity " + s.op());
+    s.run(16); if (s.b("ControlsLocked") || s.b("IsGrabbed") || s.b("RespawnIframe") || s.anim() !== "Player_Idle") bad.push("within half a second he must be free, idle and hittable again, got " + s.anim());
+    if (cloud.deleted) bad.push("the petals he left should fade slowly: still there after 0.4 s");
+    s.run(80); if (!cloud.deleted || s.active()) bad.push("the petals must be gone after their fade");
+    // From the right of the boss he ends on its left, facing right.
+    s = make({}, [], 800); s.run(2); s.frame(["r"]); s.run(30); if (s.x() !== 510 || s.flip() !== false) bad.push("from the right he should end on the left facing right, got " + s.x() + " " + s.flip());
+    // A wall behind the boss: beside it on his own side.
+    s = make({}, [[640, 704]]); s.run(2); s.frame(["r"]); s.run(30); if (s.x() !== 510 || s.flip() !== false) bad.push("with a wall behind the boss he should come out on his own side, got " + s.x());
+    // Respawn invulnerability he already had stays on.
+    s = make({ RespawnIframe: 1 }); s.run(2); s.frame(["r"]); s.run(30); if (!s.b("RespawnIframe")) bad.push("it must not cancel respawn invulnerability that was already on");
+    // Never over another action: refused, the action untouched, no cooldown spent.
+    for (const doing of ["IsAttacking", "AllowCombo", "IsLunging", "IsRolling", "IsDeflecting", "IsHurt", "IsRooted"]) {
+      s = make({ [doing]: 1 }); s.run(2); s.frame(["r"]);
+      if (s.active() || s.b("ControlsLocked") || !s.b(doing) || s.op() !== 255 || s.x() !== 400 || !/Too busy/.test(s.msg())) bad.push("it must not start while " + doing + " (" + s.msg() + ")");
+      s.pv.get(doing).setBoolean(false); s.frame(["r"]); if (!s.active()) bad.push("once " + doing + " is over it should work at once");
+    }
+    // Berserk and cooldown.
+    s = make({ BerserkLeft: 5 }); s.run(2); s.frame(["r"]); if (s.active() || !/Berserk/.test(s.msg())) bad.push("no Petal step in Berserk");
+    s.pv.get("BerserkLeft").setNumber(0); s.frame(["r"]); if (!s.active()) bad.push("the refusal must not spend the cooldown");
+    s.run(60 * 12); s.frame(["r"]); if (s.active()) bad.push("Petal step has an 18 s cooldown");
+    s.run(60 * 7); s.frame(["r"]); if (!s.active()) bad.push("Petal step works again after 18 s");
+    // A death on the way: cleaned up, visible.
+    s = make(); s.run(2); s.frame(["r"]); s.run(3); s.pv.get("IsDead").setNumber(1); s.frame(); if (s.active() || s.op() !== 255 || !s.made[0].deleted) bad.push("a death must clean it up and show him");
+    return bad;
+  }],
+
+  ["Petal step's unlock: earned by winning the Samurai fight either unhit or with all three Thousand Cuts passed without a hit; both ways he is hurt are counted; the win saves BossesBeaten.Samurai_Petal only then; the boss flinches (not when invulnerable or kneeling) after the frame's reaction flags are cleared", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [];
+    const make = name => {
+      const G = vars({ LoadoutSlot1: "", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars({ MaxHealth: 100, Health: 100, PlayerHits: 0, IsDead: 0, BerserkLeft: 0, StabPoison: 0 });
+      const boss = vars({ AIState: "Idle", Lives: 3 });
+      const player = obj("Player", { extra: { getVariables: () => pv } });
+      const gd = { evtTools: { input: { wasKeyJustPressed: () => false, isKeyPressed: () => false } } };
+      const scene = { getName: () => name || "Samurai_Fight", getObjects: n => n === "Player" ? [player] : n === "Samurai_NPC" ? [{ getVariables: () => boss }] : [], getElapsedTime: () => 1000 / 60,
+        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = () => fn(scene, gd);
+      const hit = () => { pv.get("PlayerHits").setNumber(pv.get("PlayerHits").getAsNumber() + 1); frame(); };
+      const cuts = landed => { boss.get("AIState").setString("Ultimate"); frame(); if (landed) hit(); boss.get("AIState").setString("AggroReady"); frame(); };
+      frame();
+      return { scene, frame, hit, cuts, pv, earned: () => !!(scene.__petalTrial && scene.__petalTrial.earned) };
+    };
+    let s = make(); if (!s.earned()) bad.push("unhit so far, a win would earn it");
+    s.pv.get("Health").setNumber(60); s.frame(); if (!s.earned()) bad.push("HP paid for a power is not a hit");
+    s.hit(); if (s.earned()) bad.push("one hit and no cuts yet: not earned");
+    s.cuts(false); s.cuts(false); if (s.earned()) bad.push("two clean Thousand Cuts are not enough");
+    s.cuts(false); if (!s.earned()) bad.push("three clean Thousand Cuts earn it even after a hit");
+    s.hit(); if (!s.earned()) bad.push("a hit after the three clean casts does not take it away");
+    s = make(); s.hit(); s.cuts(false); s.cuts(true); s.cuts(false); s.cuts(false); if (s.earned()) bad.push("a slash that landed means not every Thousand Cuts was deflected");
+    s = make(); s.cuts(true); if (s.earned()) bad.push("hit in a Thousand Cuts: neither unhit nor all deflected");
+    if (make("Cat_Fight").scene.__petalTrial) bad.push("the trial belongs to the Samurai fight only");
+    // The events.
+    const { sheets, scenes } = load(), cs = sheets.find(x => x.name === "Combat_Shared");
+    const counted = (list, expr) => { let ok = false; walk(list, e => { const a = e.actions || []; if (a.some(x => x.parameters[0] === "Player" && x.parameters[1] === "Health" && x.parameters[2] === "-" && x.parameters[3] === expr) && a.some(x => x.parameters[1] === "PlayerHits" && x.parameters[2] === "+")) ok = true; }); return ok; };
+    if (!counted(cs.events, "EnemyHitbox.Variable(Damage)")) bad.push("an attack that hits must count a hit");
+    const sam = sheets.find(x => /Samurai/i.test(x.name) && !/Tutorial/i.test(x.name) && counted(x.events, "Samurai_NPC.Variable(GrabDamage)"));
+    if (!sam) bad.push("the Samurai's grab stab must count a hit");
+    const top = cs.events, at = f => top.findIndex(f);
+    const clearAt = at(e => JSON.stringify(e.actions || []).includes('"JustStaggered","False"'));
+    const flinchAt = at(e => JSON.stringify(e.conditions || []).includes("PetalFire") && JSON.stringify(e.actions || []).includes("JustStaggered"));
+    if (!(clearAt >= 0 && flinchAt > clearAt)) bad.push("the flinch must come after the reaction flags are cleared (clear at " + clearAt + ", flinch at " + flinchAt + ")");
+    else if (!["Invulnerable", "IsPostureBroken"].every(n => top[flinchAt].conditions.some(c => c.parameters[0] === "Enemy" && c.parameters[1] === n && c.parameters[2] === "False"))) bad.push("no flinch while the boss is invulnerable or kneeling");
+    // The win: run the saving line of the Boss beaten script.
+    let winCode = null; walk(cs.events, e => { if (!winCode && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("MAX_SETTLE")) winCode = codeOf(e); });
+    const lines = (winCode || "").split("\n"), save = lines.findIndex(l => l.includes("Samurai_Petal")), leave = lines.findIndex(l => l.includes("replaceScene"));
+    if (save < 0 || !(save < leave)) bad.push("the win must save the Petal step before leaving the scene");
+    else for (const [earned, want] of [[true, true], [false, false]]) {
+      const flags = vars({}), scene = { __petalTrial: { earned }, getGame: () => ({ getVariables: () => ({ get: () => flags.get("BossesBeaten") }) }) };
+      new Function("runtimeScene", lines[save])(scene);
+      if (!!flags.get("BossesBeaten").getChild("Samurai_Petal").getAsBoolean() !== want) bad.push("the win should save Samurai_Petal only when earned (earned " + earned + ")");
+    }
+    return bad;
+  }],
+
+  ["Petal counter (the reactive Petal step): R puts the player in a 0.5 s stance where he cannot move, attack, roll or deflect, and is refused in the middle of any action; a caught hit starts the vanish and reappear behind the boss; unused it is wasted; 12 s cooldown; not in Berserk or the Thousand Cuts; every way a boss hurts him has an event in front of it that catches the hit so that it does nothing", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [];
+    const reg = require("../powers/powers.js").POWERS;
+    if (!["petal_step", "petal_counter"].every(id => reg.some(p => p.id === id && p.built && p.source.bonus === "Samurai_Petal"))) bad.push("both petal powers must be built, from the same unlock");
+    const make = over => {
+      const G = vars({ LoadoutSlot1: "petal_counter", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars(Object.assign({ BerserkLeft: 0, BossX: 600, BossY: 450, BossVulnerable: 1, PetalFire: 0, PetalGap: 90, PetalGuardLeft: 0, PetalGuardTime: 0.5, PetalSoak: 0, PetalShield: 0, ControlsLocked: 0, IsDead: 0,
+        IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0, RespawnIframe: 0, StabPoison: 0, DeflectDisabled: 0, DeflectQueued: 0, RollQueued: 0 }, over));
+      const boss = vars({ AIState: "Idle", Lives: 3 });
+      let x = 400, op = 255;
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => x, getX: () => x - 60, setX: v => { x = v + 60; }, getY: () => 500, getScaleX: () => 2.2, setOpacity: v => { op = v; }, isFlippedX: () => false, flipX() {} } });
+      let pressed = new Set(); const made = [];
+      const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : n === "Samurai_NPC" ? [{ getVariables: () => boss }] : [], getElapsedTime: () => 1000 / 60,
+        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }),
+        createObject: n => { const o = { name: n, deleted: false, setAnimationName() {}, setScale() {}, flipX() {}, setX() {}, setY() {}, setZOrder() {}, deleteFromScene() { this.deleted = true; } }; made.push(o); return o; } };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+      return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), b: k => pv.get(k).getAsBoolean(), set: (k, v) => pv.get(k).setNumber(v), pv, made, x: () => x, op: () => op, boss: v => boss.get("AIState").setString(v), msg: () => scene.__powers.msg };
+    };
+    // A stance for half a second: locked, no deflect, his swing dropped, not yet moved or shielded; unused, it is wasted and everything comes back.
+    let s = make(); s.run(2); s.frame(["r"]); if (!(s.n("PetalGuardLeft") > 0.45 && s.n("PetalGuardLeft") <= 0.5) || !s.b("ControlsLocked") || !s.b("DeflectDisabled") || s.b("IsGrabbed") || s.made.length || s.x() !== 400) bad.push("R should put him in the stance: locked, no deflect, got guard " + s.n("PetalGuardLeft"));
+    s.pv.get("DeflectQueued").setBoolean(true); s.pv.get("RollQueued").setBoolean(true); s.frame(); if (s.b("DeflectQueued") || s.b("RollQueued")) bad.push("a press saved in the stance must be dropped");
+    s.run(23); if (!(s.n("PetalGuardLeft") > 0) || !s.b("ControlsLocked")) bad.push("he should still be held after 0.4 s");
+    s.run(12); if (s.n("PetalGuardLeft") !== 0 || s.x() !== 400 || s.b("ControlsLocked") || s.b("DeflectDisabled") || !/Nothing/.test(s.msg())) bad.push("after 0.5 s unused it should be over with his controls back, got " + s.n("PetalGuardLeft") + " " + s.msg());
+    s.frame(["r"]); if (s.n("PetalGuardLeft") !== 0) bad.push("a wasted counter still has its cooldown");
+    s.run(60 * 12); s.frame(["r"]); if (!(s.n("PetalGuardLeft") > 0)) bad.push("it should work again after 12 s");
+    // Never over another action: refused, the action untouched, nothing locked, and no cooldown spent.
+    for (const doing of ["IsAttacking", "AllowCombo", "IsLunging", "IsRolling", "IsDeflecting", "IsHurt", "IsRooted"]) {
+      s = make({ [doing]: 1 }); s.run(2); s.frame(["r"]);
+      if (s.n("PetalGuardLeft") !== 0 || s.b("ControlsLocked") || s.b("DeflectDisabled") || !s.b(doing) || !/Too busy/.test(s.msg())) bad.push("it must not start while " + doing + " (guard " + s.n("PetalGuardLeft") + ", " + s.msg() + ")");
+      s.pv.get(doing).setBoolean(false); s.frame(["r"]); if (!(s.n("PetalGuardLeft") > 0)) bad.push("once " + doing + " is over it should work at once");
+    }
+    // The 0.5 s is the Player's own value.
+    const built = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "Soul Rush.json"), "utf8")).objects.find(o => o.name === "Player").variables.find(v => v.name === "PetalGuardTime");
+    if (!built || built.value !== 0.5) bad.push("PetalGuardTime should be 0.5 in the project, got " + (built && built.value));
+    // A caught hit (as the events leave it): vanish, behind the boss, free again, the shield lowered, the boss asked to flinch.
+    s = make(); s.run(2); s.frame(["r"]); s.run(10); s.set("PetalSoak", 1); s.set("PetalShield", 1); s.set("PetalGuardLeft", 0); s.pv.get("IsGrabbed").setBoolean(true); s.frame();
+    if (s.op() !== 0 || s.n("PetalSoak") !== 0 || s.n("PetalFire") !== 1 || s.n("PetalShield") !== 1 || !s.made.length) bad.push("a caught hit should make him vanish and ask the boss to flinch");
+    s.run(30); if (s.x() !== 690 || s.b("IsGrabbed") || s.b("ControlsLocked") || s.b("RespawnIframe") || s.n("PetalShield") !== 0 || s.op() !== 255) bad.push("he should reappear behind the boss, free and unshielded, got x " + s.x() + " shield " + s.n("PetalShield"));
+    // Refusals, and what closes it.
+    s = make({ BerserkLeft: 5 }); s.run(2); s.frame(["r"]); if (s.n("PetalGuardLeft") !== 0) bad.push("no counter in Berserk");
+    s = make(); s.boss("Ultimate"); s.run(2); s.frame(["r"]); if (s.n("PetalGuardLeft") !== 0) bad.push("no counter in the Thousand Cuts");
+    s = make(); s.run(2); s.frame(["r"]); s.run(5); s.boss("Ultimate"); s.frame(); if (s.n("PetalGuardLeft") !== 0 || s.b("DeflectDisabled") || !s.b("ControlsLocked")) bad.push("the Thousand Cuts must end the stance, open his deflect and keep their own lock");
+    s = make(); s.run(2); s.frame(["r"]); s.run(5); s.pv.get("IsDead").setNumber(1); s.frame(); if (s.n("PetalGuardLeft") !== 0 || !s.b("ControlsLocked")) bad.push("a death ends the stance and leaves him locked");
+    // The events in front of every way he is hurt.
+    const { sheets, scenes } = load(), all = sheets.concat(scenes);
+    const find = (action) => { const out = []; for (const src of all) (function w(list) { list.forEach((e, i) => { if ((e.actions || []).some(a => action.every((v, k) => a.parameters[k] === v))) out.push({ src: src.name, list, i, e }); if (e.events) w(e.events); }); })(src.events); return out; };
+    const catches = find(["Player", "PetalSoak", "=", "1"]);
+    const has = (e, who, name, v) => (e.conditions || []).some(c => c.parameters[0] === who && c.parameters[1] === name && (v === undefined || c.parameters.includes(v)));
+    for (const c of catches) {
+      if (!has(c.e, "Player", "PetalGuardLeft", ">")) bad.push(c.src + ": a catch must need the counter standing");
+      if (!c.e.actions.some(a => a.parameters[1] === "IsGrabbed" && a.parameters[2] === "True") || !c.e.actions.some(a => a.parameters[1] === "PetalShield" && a.parameters[3] === "1")) bad.push(c.src + ": a catch must shield him");
+      if (c.e.actions.some(a => a.parameters[0] === "Player" && ["Health", "Posture", "IsRooted", "PlayerHits"].includes(a.parameters[1]))) bad.push(c.src + ": a caught hit must do nothing to him");
+    }
+    // [the hurting action, how many catches it needs somewhere before it in the same list]
+    for (const [what, action] of [["an attack", ["Player", "Health", "-", "EnemyHitbox.Variable(Damage)"]], ["a bullet", ["Player", "Health", "-", "Bullet.Damage"]],
+      ["the bramble", ["Player", "Health", "-", "Leaf_Ranger.Variable(GraspDamage)"]], ["the snare", ["Player", "RootLeft", "=", "Leaf_Ranger.Variable(TrapRootTime)"]]]) {
+      for (const hurt of find(action)) if (!catches.some(c => c.list === hurt.list && c.i < hurt.i)) bad.push(what + " (" + hurt.src + ") has no catch in front of it");
+      if (!find(action).length) bad.push(what + " event not found");
+    }
+    const grabs = all.filter(src => /Samurai/i.test(src.name) && !/Tutorial/i.test(src.name));
+    let grabOk = false;
+    for (const src of grabs) (function w(list) { const at = f => list.findIndex(f); const catchAt = at(e => (e.actions || []).some(a => a.parameters[1] === "PetalSoak")), blockAt = at(e => has(e, "Player", "RollDeflectOn")), grabAt = at(e => has(e, "Samurai_NPC", "AIState", "\"GrabReach\"") && (e.actions || []).some(a => a.parameters[1] === "IsGrabbed" && a.parameters[2] === "True") && !(e.actions || []).some(a => a.parameters[1] === "PetalSoak"));
+      if (catchAt >= 0 && blockAt >= 0 && grabAt >= 0 && blockAt < catchAt && catchAt < grabAt) grabOk = true; list.forEach(e => e.events && w(e.events)); })(src.events);
+    if (!grabOk) bad.push("the Samurai's grab needs its catch between the sword's block and the grab");
+    for (const [what, action] of [["the bullet", ["Player", "Health", "-", "Bullet.Damage"]], ["the bramble", ["Player", "Health", "-", "Leaf_Ranger.Variable(GraspDamage)"]], ["the snare", ["Player", "RootLeft", "=", "Leaf_Ranger.Variable(TrapRootTime)"]]])
+      for (const hurt of find(action)) if (!has(hurt.e, "Player", "PetalShield", "=")) bad.push(what + " must not reach a shielded player");
+    return bad;
+  }],
+
+  ["Requiem's strike takes effect when the freeze ends: the slash changes nothing on the boss (he holds his pose: no stun, HP or posture while the game is frozen, so nothing that waits for low HP can start); once unfrozen he is at 1 HP and posture broken in one frame, although recovery runs in between and he was not hit lately (it once shaved the full bar a hair under the maximum), for every boss", () => {
+    const bad = [], { scenes, sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared");
+    const at = f => cs.events.findIndex(f), text = e => JSON.stringify(e), std = e => e.type === "BuiltinCommonInstructions::Standard";
+    const strike = at(e => std(e) && text(e.conditions).includes('"RequiemFire"') && text(e.actions).includes('"RequiemBreak"'));
+    const apply = at(e => std(e) && text(e.conditions).includes('"RequiemBreak"') && text(e.actions).includes("MaxPosture"));
+    const regen = at(e => std(e) && text(e).includes("PostureRegenEmpty"));
+    const brk = at(e => std(e) && (e.actions || []).some(a => a.parameters[0] === "Enemy" && a.parameters[1] === "IsPostureBroken" && a.parameters[2] === "True"));
+    if (!(strike >= 0 && apply > strike && regen > apply && brk > regen)) return ["expected the strike, then its effect, then posture recovery, then the posture break; got " + [strike, apply, regen, brk]];
+    if (cs.events[strike].actions.some(a => a.parameters[0] === "Enemy")) bad.push("the slash itself must not change anything on the boss");
+    if (!cs.events[brk].actions.some(a => a.type.value === "PlaySound" && a.parameters[1].includes("posture_broken"))) bad.push("the posture break must sound as it happens");
+    // Runs the real events about the boss's posture, from the strike to the break, in sheet order, for one frame.
+    const slice = cs.events.slice(strike, brk + 1).filter(e => /"Enemy","(Posture|IsPostureBroken)"|"RequiemBreak"/.test(text(e)));
+    const frame = (P, E, timers, dt) => {
+      const num = x => Number(new Function("P", "E", "TimeDelta", "min", "max", "clamp", "return (" + String(x).replace(/Player\.Variable\((\w+)\)/g, "P.$1").replace(/Enemy\.Variable\((\w+)\)/g, "E.$1") + ");")(P, E, () => dt, Math.min, Math.max, (v, a, b) => Math.min(b, Math.max(a, v))));
+      const box = who => who === "Enemy" ? E : P;
+      const cmp = (a, op, b) => op === ">" ? a > b : op === ">=" ? a >= b : op === "<" ? a < b : op === "<=" ? a <= b : a === b;
+      const holds = c => {
+        const p = c.parameters, t = c.type.value;
+        if (p.join().includes("CenterX()")) return false;                       // (the blood splashes: where they fly from)
+        const r = t === "NumberObjectVariable" ? cmp(box(p[0])[p[1]], p[2], num(p[3])) : t === "BooleanObjectVariable" ? !!box(p[0])[p[1]] === (p[2] === "True")
+          : t === "CompareObjectTimer" ? cmp(timers[p[1].replace(/"/g, "")], p[2], num(p[3])) : t === "BuiltinCommonInstructions::CompareNumbers" ? cmp(num(p[0]), p[1], num(p[2])) : null;
+        if (r === null) return t === "BuiltinCommonInstructions::Once";
+        return c.type.inverted ? !r : r;
+      };
+      const run = list => { for (const e of list) {
+        if (!std(e) || !(e.conditions || []).every(holds)) continue;
+        for (const a of e.actions || []) {
+          const p = a.parameters, t = a.type.value;
+          if (t === "ResetObjectTimer" && p[0] === "Enemy") timers[p[1].replace(/"/g, "")] = 0;
+          else if (t === "SetNumberObjectVariable" && (p[0] === "Enemy" || p[1] === "RequiemBreak")) { const v = num(p[3]), o = box(p[0]); o[p[1]] = p[2] === "=" ? v : p[2] === "+" ? o[p[1]] + v : o[p[1]] - v; }
+          else if (t === "SetBooleanObjectVariable" && p[0] === "Enemy") E[p[1]] = p[2] === "True";
+        }
+        run(e.events || []);
+      } };
+      run(slice);
+    };
+    let bosses = 0;
+    for (const scene of scenes) {
+      if (/Tutorial/.test(scene.name)) continue;
+      for (const o of scene.objects) {
+        const vars0 = Object.fromEntries((o.variables || []).map(v => [v.name, v.value]));
+        if (vars0.PostureRegenDelay === undefined) continue;
+        bosses++;
+        for (const posture of [0, 40]) {
+          const hp = Number(vars0.MaxHealth) * 0.2;
+          const E = Object.assign({}, vars0, { Posture: posture, Health: hp, Invulnerable: false, IsPostureBroken: false, JustPostureBroken: false });
+          const P = { RequiemFire: 1, RequiemBreak: 0, RequiemFrozen: 1, RequiemHpFracNow: 0.3, StabPoison: 0, HitStopLeft: 0, ShakeLeft: 0, ShakeStrength: 0, ShakeTime: 0.2, ShakeBreak: 8 };
+          // Ten seconds since he was last touched, and the frozen game's tiny frames: the strike, then more of the freeze.
+          const timers = { PostureRegenTimer: 10, StunTimer: 0 }, tiny = 1 / 60 * 0.0001;
+          frame(P, E, timers, tiny); P.RequiemFire = 0; frame(P, E, timers, tiny); frame(P, E, timers, tiny);
+          const who = scene.name + " (posture " + posture + " before): ";
+          if (E.IsPostureBroken || E.Health !== hp || E.Posture > posture) bad.push(who + "while frozen nothing may change; got HP " + E.Health + ", posture " + E.Posture + ", broken " + E.IsPostureBroken);
+          P.RequiemFrozen = 0; frame(P, E, timers, tiny);
+          if (!E.IsPostureBroken || E.Posture !== E.MaxPosture || E.Health !== 1 || P.RequiemBreak !== 0) bad.push(who + "when the freeze ends he should be at 1 HP, broken with a full bar; got HP " + E.Health + ", posture " + E.Posture + " of " + E.MaxPosture + ", broken " + E.IsPostureBroken);
+        }
+      }
+    }
+    if (bosses < 5) bad.push("expected the five bosses, found " + bosses);
+    return bad;
+  }],
+
+  ["No debug key may be a control key: every key the player plays with (read from Player_Movement, plus R, E, F, W, S, Escape) is outside the DEBUG_KEYS gate, and no debug script reads one (J, the attack key, was once the unlimited toggle)", () => {
+    const bad = [], { sheets } = load(), pm = sheets.find(x => x.name === "Player_Movement"), cs = sheets.find(x => x.name === "Combat_Shared");
+    const controls = new Set(["r", "e", "f", "w", "s", "Escape", "Space"]);
+    walk(pm.events, ev => { const scan = list => { for (const c of list || []) { if (/KeyFromText|KeyPressed|KeyReleased/.test(c.type.value)) { const k = String(c.parameters[1] || "").split('"').join(""); if (k && !/^F[0-9]+$/.test(k)) controls.add(k); } scan(c.subInstructions); } }; scan(ev.conditions); });
+    for (const k of ["a", "d", "j", "k", "q"]) if (!controls.has(k)) bad.push("expected to find the control key " + k + " in Player_Movement");
+    const gate = codeOf(cs.events.find(x => x.type === "BuiltinCommonInstructions::JsCode" && codeOf(x).includes("const DEBUG_KEYS")));
+    const line = gate.split("\n").find(l => l.includes("const DEBUG = /"));
+    const re = new RegExp(line.slice(line.indexOf("/") + 1, line.lastIndexOf("/")));
+    for (const k of controls) if (re.test(k)) bad.push("the control key " + k + " is in the debug gate: switching debug keys off would kill it");
+    // The debug toggle of the actives: U, and nothing else reads a control key as a toggle.
+    const powers = (() => { let c = ""; walk(cs.events, ev => { if (ev.type === "BuiltinCommonInstructions::JsCode" && codeOf(ev).includes("const POWER = {")) c = codeOf(ev); }); return c; })();
+    if (!powers.includes('wasKeyJustPressed(runtimeScene, "u")') || powers.includes('wasKeyJustPressed(runtimeScene, "j")')) bad.push("the unlimited-actives toggle must be U, not J");
+    return bad;
+  }],
+
+  ["Boss debug keys: one numpad layout. Samurai and Leaf Ranger have every move on a page and digit, no old key is left in any sheet, F3 and Numpad - are shared by every fight, Numpad 0 is idle", () => {
+    const bad = [], { sheets } = load(), sheet = n => sheets.find(x => x.name === n);
+    const keyNames = ev => { const out = []; const scan = l => { for (const c of l || []) { if (/KeyFromText/.test(c.type.value)) out.push(String(c.parameters[1]).split('"').join("")); scan(c.subInstructions); } }; scan(ev.conditions); return out; };
+    const pageOf = ev => { const c = (ev.conditions || []).find(c => c.parameters[1] === "DebugPage"); return c ? Number(c.parameters[3]) : 0; };
+    // What each page and digit must do, told by something only that event's actions hold.
+    const expect = {
+      Samurai_Boss: { 1: ["Samurai_Judgement_Cut", "QuickdrawCount", "PetalCast", "Tornado", "Grab", "DashTell|strike", "wall", "MeleePhase", "CrossForce"], 2: ["MirrorCutStart", "MirrorPetalStart", "MirrorTornadoStart", "MirrorTornadoStart", "CrossForce", "CrossForce", "DodgeChainForce", "Lives", "UltsCast"] },
+      Leaf_Ranger_Boss: { 1: ["Shot", "Shot", "Shot", "Shot", "Shot", "Stab", "Rain", "Air", "Beam"], 2: ["Wall", "Over", "Slide", "Leaf_Ranger", "Grasp", "Ranger_Poison", "PerchNow", "poison", "entangle"] }
+    };
+    for (const [name, pages] of Object.entries(expect)) {
+      const evs = []; walk(sheet(name).events, ev => { if (keyNames(ev).length) evs.push(ev); });
+      for (const page of [1, 2]) pages[page].forEach((mark, i) => {
+        const on = evs.filter(ev => keyNames(ev).join() === "Numpad" + (i + 1) && pageOf(ev) === page);
+        if (!on.length) bad.push(name + ": nothing on page " + page + ", Numpad " + (i + 1));
+        else if (!on.every(ev => new RegExp(mark).test(JSON.stringify([ev.actions, ev.events])))) bad.push(name + ": page " + page + ", Numpad " + (i + 1) + " should do \"" + mark + "\"");
+      });
+      for (const ev of evs) { const k = keyNames(ev).join("|"); if (!/^(Numpad[0-9]|Add\|NumpadAdd)$/.test(k) && !(name === "Leaf_Ranger_Boss" && k === "Multiply|NumpadMultiply")) bad.push(name + ": a debug key outside the layout: " + k); if (/^Numpad[1-9]$/.test(k) && !pageOf(ev)) bad.push(name + ": " + k + " is not tied to a page"); }
+      if (!evs.some(ev => keyNames(ev).join("|") === "Add|NumpadAdd")) bad.push(name + ": no dodge on Numpad +");
+      if (!evs.some(ev => keyNames(ev).join() === "Numpad0")) bad.push(name + ": no idle on Numpad 0");
+    }
+    { const evs = []; walk(sheet("Tutorial_Samurai_Boss").events, ev => { if (keyNames(ev).length) evs.push(keyNames(ev).join("|")); }); if (evs.join() !== "Numpad0") bad.push("the tutorial keeps only Numpad 0, has " + evs.join()); }
+    // The next phase: one press, one phase (the phase 3 event comes first and needs two lives, the phase 2 one needs three).
+    { const evs = []; walk(sheet("Samurai_Boss").events, ev => { if (keyNames(ev).join() === "Numpad8" && pageOf(ev) === 2) evs.push(JSON.stringify(ev.conditions)); });
+      if (evs.length !== 2 || !evs[0].includes('"Samurai_NPC","Lives","=","2"') || !evs[1].includes('"Samurai_NPC","Lives",">=","3"')) bad.push("page 2 Numpad 8 must be: first the phase 3 jump (2 lives), then the phase 2 jump (3 lives), or one press moves two phases"); }
+    // Shared, in Combat_Shared.
+    const cs = sheet("Combat_Shared"); let f3 = null, minus = null, pages = "";
+    walk(cs.events, ev => { const k = keyNames(ev).join("|"); if (k === "F3") f3 = ev; if (k === "Subtract|NumpadSubtract") minus = ev; if (ev.type === "BuiltinCommonInstructions::JsCode" && codeOf(ev).includes("TWO_PAGES")) pages = codeOf(ev); });
+    if (!f3 || !JSON.stringify(f3).includes("DebuggerTools::EnableDebugDraw") || !JSON.stringify(f3.actions).includes("1 - Player.Variable(DebugDraw)")) bad.push("F3 must toggle the hitbox drawing in Combat_Shared");
+    if (!minus || !JSON.stringify(minus.actions).includes('"Enemy","Health","=","0"') || !JSON.stringify(minus.conditions).includes('"Invulnerable","False"')) bad.push("Numpad - must take a life (HP to 0) from a boss that can be hurt, in Combat_Shared");
+    if (!pages) bad.push("the page script is missing");
+    else {
+      const run = (sceneName, gated) => {
+        const pv = vars({ DebugPage: 1 }), player = obj("Player", { extra: { getVariables: () => pv } }), texts = [], saved = global.PIXI;
+        global.PIXI = { Text: function () { this.text = ""; texts.push(this); } };
+        try {
+          let key = false; const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getGameResolutionWidth: () => 1280 }), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }) };
+          const gd = { __soulRushDebugGate: gated, evtTools: { input: { wasKeyJustPressed: (s, k) => key && !gated && k === "NumpadReturn" } } };
+          const fn = new Function("runtimeScene", "gdjs", pages), seen = [];
+          for (const press of [false, true, false, true]) { key = press; fn(scene, gd); seen.push(pv.get("DebugPage").getAsNumber()); }
+          return { seen: seen.join(), text: texts.length ? texts[0].text : null };
+        } finally { global.PIXI = saved; }
+      };
+      let r = run("Samurai_Fight"); if (r.seen !== "1,2,2,1" || !/page 1 of 2/.test(r.text)) bad.push("Numpad Enter should switch the page and show it, got " + r.seen + " " + r.text);
+      r = run("Cat_Fight"); if (r.seen !== "1,1,1,1" || r.text !== null) bad.push("a boss with one page has no page switch and no line");
+      r = run("Leaf_Ranger_Fight", true); if (r.seen !== "1,1,1,1" || r.text) bad.push("with DEBUG_KEYS off the page line is empty and the key does nothing");
+    }
+    // The Leaf Ranger's idle stays: a flag, set and cleared by the toggle, sends a finished move back to Inactive.
+    { const leaf = sheet("Leaf_Ranger_Boss"); let back = false, set = false, clear = false;
+      walk(leaf.events, ev => { const c = JSON.stringify(ev.conditions || []), a = JSON.stringify(ev.actions || []); if (c.includes('"DebugInactive","True"') && c.includes("Neutral") && a.includes("Inactive")) back = true; if (c.includes('"DebugInactive","False"') && a.includes('"DebugInactive","True"')) set = true; if (a.includes('"DebugInactive","False"')) clear = true; });
+      if (!back || !set || !clear) bad.push("the Leaf Ranger must go back to idle after a debug move (back " + back + ", set " + set + ", clear " + clear + ")"); }
+    return bad;
+  }],
+
+  ["Hub debug key G (behind the DEBUG_KEYS gate): every gate with a scene is awake, the saved progress untouched, a second press undoes it; the gate stays out of Fire Knight-style locked gates", () => {
+    const bad = [], { scenes } = load(), hub = scenes.find(x => x.name === "HUB_Area");
+    if (!hub) return ["HUB_Area not found"];
+    let code = null; walk(hub.events, ev => { if (!code && ev.type === "BuiltinCommonInstructions::JsCode" && codeOf(ev).includes("debugOpen")) code = codeOf(ev); });
+    if (!code) return ["the hub gates script has no debugOpen (debug key G)"];
+    if (!code.includes('wasKeyJustPressed(runtimeScene, "g")')) bad.push("the hub should read the G key");
+    if (!code.includes('st.debugOpen) && v.get("State").getAsString() !== "locked" && scene')) bad.push("debugOpen must open only gates that are not locked and have a scene");
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), gate = cs.events.find(x => x.type === "BuiltinCommonInstructions::JsCode" && codeOf(x).includes("const DEBUG_KEYS"));
+    if (!codeOf(gate).includes("|g|y")) bad.push("the DEBUG_KEYS gate must switch off the G and Y keys");
+    return bad;
+  }],
+
+  ["Debug keys O and B and the debug readout: the keys add one to the GLOBAL mercy / brand count and wrap to 0 after every boss; the readout adds two lines to the Debug_UI text after the scene's own text, never piles up, replaces the placeholder TEXT, and the text is hidden when DEBUG_KEYS is off", () => {
+    const code = script("Combat_Shared", "__soulRushDebugCounts"), bad = [];
+    const make = (text, g, pInit, off) => {
+      const G = vars(g), box = obj("Debug_UI"), pv = vars(Object.assign({ PerfectCount: 0, PerfectForced: 0, ComposureOn: 0 }, pInit || {})), player = obj("Player", { extra: { getVariables: () => pv } });
+      box.text = text; let cb = null, pressed = new Set();
+      const gd = { registerRuntimeScenePostEventsCallback: f => { cb = f; }, evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) } } };
+      if (off) gd.__soulRushDebugGate = true;
+      const scene = { getObjects: n => n === "Debug_UI" ? [box] : n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      return { G, box, frame(...keys) { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); if (cb) cb(scene); return box.text; }, gd, fn, scene };
+    };
+    // The keys: the global counts step 1, 2, 3, 4, 5, 0, 1 for 5 bosses; the other count does not move.
+    const k = make("", { MercyCount: 0, BrandCount: 0, BossCount: 5 }); const seen = [];
+    for (let i = 0; i < 7; i++) { k.frame("o"); seen.push(k.G.get("MercyCount").getAsNumber()); }
+    if (seen.join(",") !== "1,2,3,4,5,0,1") bad.push("O counts " + seen.join(",") + ", wanted 1,2,3,4,5,0,1 (wrapping after 5 bosses)");
+    if (k.G.get("BrandCount").getAsNumber() !== 0) bad.push("O moved the brand count");
+    k.frame("b"); k.frame("b"); if (k.G.get("BrandCount").getAsNumber() !== 2 || k.G.get("MercyCount").getAsNumber() !== 1) bad.push("B should move only the brand count");
+    k.frame(); if (k.G.get("MercyCount").getAsNumber() !== 1) bad.push("a frame with no key changed a count");
+    // The readout.
+    const counts = { BrandCount: 2, MercyCount: 1, BossCount: 5 };
+    let r = make("Lives: 3\nStamina: 50", counts, { PerfectCount: 3, PerfectForced: 1, ComposureOn: 1 }); const first = r.frame(), second = r.frame();
+    if (first !== "Lives: 3\nStamina: 50\nBrand: 2 / 5 | Mercy: 1 / 5\nPerfect: 3 (forced) | Composure: on") bad.push("the lines should follow the scene's text, got " + JSON.stringify(first));
+    if (second !== first) bad.push("the lines piled up on the second frame: " + JSON.stringify(second));
+    r = make("TEXT", counts); if (r.frame() !== "Brand: 2 / 5 | Mercy: 1 / 5\nPerfect: 0 | Composure: off") bad.push("the placeholder TEXT should be replaced, got " + JSON.stringify(r.box.text));
+    r = make("Lives: 3", counts, null, true); r.frame(); if (!r.box.hidden || r.box.text !== "Lives: 3") bad.push("with DEBUG_KEYS off the text must be hidden and left alone");
+    let regs = 0; const gd2 = { registerRuntimeScenePostEventsCallback: () => { regs++; }, evtTools: { input: { wasKeyJustPressed: () => false } } };
+    const G2 = vars({ BossCount: 5 }); const sc2 = { getObjects: () => [], getGame: () => ({ getVariables: () => G2 }) };
+    new Function("runtimeScene", "gdjs", code)(sc2, gd2); new Function("runtimeScene", "gdjs", code)(sc2, gd2); if (regs !== 1) bad.push("the script registered " + regs + " callbacks, wanted 1");
+    // The old scene-variable events must be gone (they changed a variable the readout never read).
+    const { sheets } = load(), cs = sheets.find(s => s.name === "Combat_Shared"); let old = 0;
+    walk(cs.events, e => { for (const a of e.actions || []) if (a.type.value === "SetNumberVariable" && /(Mercy|Brand)Count/.test(a.parameters[0])) old++; });
+    if (old) bad.push(old + " event(s) still set the mercy or brand count as a scene variable");
+    return bad;
+  }],
+
+  // ---- Phase 4 of docs/design-brand-mercy.md: the powers, the loadout and the dodge slot (data first) -------------------------
+  ["Powers (phase 4): the registry is sound (unique ids, known kinds and sources, real boss scenes), and equip keeps a power in one slot, only built owned powers of the right kind, the dodge to roll when empty", () => {
+    const bad = [], PW = require("../powers/powers.js"), HUB = require("../hub/hub.js"), { scenes } = load();
+    const ids = new Set(), sceneNames = new Set(scenes.map(s => s.name));
+    const gateScenes = new Set(HUB.gates.filter(g => g.scene).map(g => g.scene));
+    for (const p of PW.POWERS) {
+      if (ids.has(p.id)) bad.push("duplicate power id " + p.id); ids.add(p.id);
+      if (!["active", "passive", "dodge"].includes(p.kind)) bad.push(p.id + " has an unknown kind " + p.kind);
+      const keys = Object.keys(p.source); if (keys.length !== 1 || !["kill", "spare", "brand", "mercy", "bonus"].includes(keys[0])) bad.push(p.id + " has a bad source " + JSON.stringify(p.source));
+      const s = p.source;
+      if (s.kill || s.spare) { const sc = s.kill || s.spare; if (!gateScenes.has(sc) && sc !== "Fire_Knight_Fight") bad.push(p.id + " comes from " + sc + ", which is not a hub gate"); else if (gateScenes.has(sc) && !sceneNames.has(sc)) bad.push(p.id + " comes from " + sc + ", which is not a scene"); }
+      if ((s.brand || s.mercy) && !(Number.isInteger(s.brand || s.mercy) && (s.brand || s.mercy) >= 1 && (s.brand || s.mercy) <= 6)) bad.push(p.id + " has a bad count " + JSON.stringify(s));
+    }
+    // The Brand and Mercy trees of the design: one power per count from 1 to 5.
+    for (const [key, names] of [["brand", ["shadow_echo", "riposte", "requiem", "projectile_return", "roll_deflect"]], ["mercy", ["poise", "respite", "steady_hand", "light_step", "grace"]]])
+      names.forEach((id, i) => { const p = PW.POWERS.find(x => x.id === id); if (!p || p.source[key] !== i + 1) bad.push(id + " should be " + key + " " + (i + 1)); });
+    // equip(): with a test list where two actives and a dodge are built.
+    const list = [{ id: "a", kind: "active", built: true, source: {} }, { id: "b", kind: "active", built: true, source: {} }, { id: "c", kind: "active", built: true, source: {} },
+      { id: "u", kind: "active", built: false, source: {} }, { id: "p", kind: "passive", built: true, source: {} }, { id: "d1", kind: "dodge", built: true, source: {} }];
+    const own = ["a", "b", "c", "u", "p", "d1"];
+    let l = PW.EMPTY_LOADOUT;
+    l = PW.equip(list, l, own, 0, "a"); l = PW.equip(list, l, own, 1, "b");
+    if (l.slots.join(",") !== "a,b,") bad.push("equip: slots should be a,b,empty, got " + l.slots);
+    l = PW.equip(list, l, own, 2, "a"); if (l.slots.join(",") !== ",b,a") bad.push("equip: a power moved to another slot must leave the first one, got " + l.slots);
+    l = PW.equip(list, l, own, 0, "u"); if (l.slots[0] !== "") bad.push("equip: a power that is not built went in a slot");
+    l = PW.equip(list, l, own, 0, "p"); if (l.slots[0] !== "") bad.push("equip: a passive went in a slot");
+    l = PW.equip(list, l, ["a", "b"], 0, "c");       // c is built but not in the owned list
+    if (l.slots.includes("c")) bad.push("equip: a power that is not owned stayed in a slot");
+    l = PW.equip(list, PW.EMPTY_LOADOUT, own, "dodge", "d1"); if (l.dodge !== "d1") bad.push("equip: the dodge slot should take d1");
+    l = PW.equip(list, l, own, "dodge", "a"); if (l.dodge !== "roll") bad.push("equip: an active in the dodge slot should fall back to the roll, got " + l.dodge);
+    l = PW.equip(list, PW.equip(list, PW.EMPTY_LOADOUT, own, "dodge", "d1"), own, "dodge", ""); if (l.dodge !== "roll") bad.push("equip: emptying the dodge slot should give the roll");
+    if (PW.tidy(list, null, own).dodge !== "roll" || PW.tidy(list, undefined, own).slots.length !== 3) bad.push("tidy: a missing loadout should become the empty one");
+    return bad;
+  }],
+
+  ["Altar talent trees: T on the loadout screen shows Mercy left and Brand right from the counts; WASD move (the four tier VI diamonds too) and change no loadout; T goes back; F or Esc close all; every tier matches the power registry", () => {
+    const bad = [], PW = require("../powers/powers.js"), T = require("../loadout/tree.js");
+    // The trees show exactly the count powers of the registry, tier by tier.
+    for (const [col, key] of [[0, "mercy"], [1, "brand"]]) for (let i = 0; i < 5; i++) {
+      const p = PW.POWERS.find(x => x.source[key] === i + 1), n = T.TREE[col].nodes[i];
+      if (!p || p.id !== n.id || p.name !== n.name) bad.push(key + " tier " + (i + 1) + ": the tree shows " + n.name + ", the registry has " + (p && p.name));
+    }
+    if (T.treeState(0, 0) !== "next" || T.treeState(2, 3) !== "unlocked" || T.treeState(4, 3) !== "locked") bad.push("node states are wrong");
+    let c = { col: 0, row: 5, pick: 0 }; const walk = []; for (let i = 0; i < 4; i++) { c = T.treeMove(c, 1, 0); walk.push(c.col * 2 + c.pick); }
+    if (walk.join() !== "1,2,3,0") bad.push("A/D on tier VI should walk the four diamonds, got " + walk);
+    const code = script("HUB_Area", "Hub interactions"), saved = global.PIXI, texts = [];
+    const Node = function () { this.children = []; this.visible = true; this.addChild = o => { o.parent = this; this.children.push(o); }; this.removeChild = o => { this.children = this.children.filter(x => x !== o); }; for (const m of ["beginFill", "endFill", "drawRect", "drawCircle", "drawPolygon", "lineStyle", "moveTo", "lineTo", "clear"]) this[m] = () => this; this.destroy = () => { this.destroyed = true; }; };
+    global.PIXI = Object.assign({}, saved, { Graphics: Node, Container: Node, Text: function (s) { this.text = s; this.destroy = () => {}; texts.push(this); } });
+    try {
+      const altar = obj("Hub_Altar", { vars: { Action: "loadout" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
+      altar.x = 500; altar.w = 52; player.x = 500; prompt.hidden = true;
+      const gvars = vars(); gvars.get("PowersOwned").setString("poise,respite,steady_hand,shadow_echo,riposte"); gvars.get("MercyCount").setNumber(3); gvars.get("BrandCount").setNumber(2);
+      let pressed = new Set(); global.localStorage = { setItem() {}, getItem() {} };
+      const root = new Node();
+      const progress = { awakened: {}, beaten: {}, loadout: { slots: ["", "", ""], dodge: "roll" } };
+      const scene = { __hubGates: { progress }, getName: () => "HUB_Area", getObjects: n => ({ Player: [player], Hub_Altar: [altar], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
+        getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }),
+        getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars }) };
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
+      const fn = new Function("runtimeScene", "gdjs", code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
+      const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean(), view = () => scene.__hubInteract && scene.__hubInteract.menu;
+      const shows = s => texts.some(t => String(t.text).includes(s));
+      frame(); frame(); frame("f"); frame();
+      if (!shows("T  talent trees")) bad.push("the loadout screen should say T opens the trees");
+      frame("t");
+      if (root.children.length !== 3) { bad.push("T should add the tree screen, got " + root.children.length + " things"); return bad; }
+      for (const s of ["MERCY", "BRAND", "3 spared", "2 slain", "Poise", "Grace", "Shadow echo", "Roll deflect", "Kindred", "Soul Rush", "Passive. Stamina comes back faster."]) if (!shows(s)) bad.push("the tree screen should show " + s);
+      frame("d"); if (!shows("Passive. A shadow repeats each swing")) bad.push("D should move to the Brand tree");
+      frame("s"); frame("s"); if (!shows("Requiem   (needs 3 slain)")) bad.push("a locked talent should say what it needs");
+      if (progress.loadout.slots.join("") !== "" || progress.loadout.dodge !== "roll") bad.push("moving in the trees must not change the loadout");
+      frame("t"); if (root.children.length !== 2 || !locked()) bad.push("T should go back to the loadout screen");
+      frame("t"); frame("Escape"); frame();
+      if (root.children.length || locked()) bad.push("Esc in the trees should close everything and free the player, " + root.children.length + " left");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+
+  ["Altar loadout screen (phase 4): F opens it and locks the player; W/S pick a row, A/D change it (only built, owned powers; one power in one slot; the dodge slot), it is saved at once, and F or Esc close it and free the player", () => {
+    const code0 = script("HUB_Area", "Hub interactions"), bad = [], saved = global.PIXI;
+    // Blood pact (an active) and the Flash step (a dodge) are built. For this test Poison stab (a second active) counts as built too.
+    let code = code0;
+    for (const id of ["poison_stab"]) { const re = new RegExp("(\"id\":\"" + id + "\"[^}]*\\}[^}]*\"built\":)false"); if (re.test(code)) code = code.replace(re, "$1true"); else if (!new RegExp("\"id\":\"" + id + "\"[^}]*\}[^}]*\"built\":true").test(code)) bad.push(id + " is not in the baked power list"); }   // (built for real since 2026-11-26: nothing to force)
+    const objs = [];
+    global.PIXI = Object.assign({}, saved, {
+      Graphics: function () { for (const m of ["beginFill", "drawRect", "endFill", "clear"]) this[m] = () => this; this.destroy = () => { this.destroyed = true; }; },
+      Text: function (t) { this.text = t; this.x = 0; this.y = 0; this.destroy = () => { this.destroyed = true; }; objs.push(this); }
+    });
+    try {
+      const altar = obj("Hub_Altar", { vars: { Action: "loadout" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
+      altar.x = 500; altar.w = 52; player.x = 500; prompt.hidden = true;
+      const gvars = vars(); const unbuilt = require("../powers/powers.js").POWERS.find(p => p.kind === "active" && !p.built);   // an owned power that is not ready yet, if any is left (none since the Fire Knight's two, 2026-11-30)
+      gvars.get("PowersOwned").setString("blood_pact,poison_stab," + (unbuilt ? unbuilt.id + "," : "") + "flash_step,poise");
+      let pressed = new Set(); const store = {};
+      global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
+      const root = { children: [], addChild(o) { o.parent = root; this.children.push(o); }, removeChild(o) { o.parent = null; this.children = this.children.filter(x => x !== o); } };
+      const scene = { __hubGates: { progress: { awakened: {}, beaten: {}, loadout: { slots: ["", "", ""], dodge: "roll" } } }, getName: () => "HUB_Area",
+        getObjects: n => ({ Player: [player], Hub_Altar: [altar], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
+        getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }),
+        getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars }) };
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
+      const loadout = () => scene.__hubGates.progress.loadout, text = () => (objs.filter(o => typeof o.text === "string" && o.text.includes("THE ALTAR")).pop() || { text: "" }).text;
+      const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean();
+      frame(); frame(); if (!prompt.hidden === false && prompt.text !== "[F] Altar") bad.push("the prompt at the altar should say [F] Altar, got " + JSON.stringify(prompt.text));
+      frame("f"); frame();
+      if (!/THE ALTAR/.test(text()) || !locked()) { bad.push("F at the altar should open the screen and lock the player (text " + JSON.stringify(text().slice(0, 30)) + ", locked " + locked() + ")"); return bad; }
+      if (!/> 1:  <  nothing  >/.test(text())) bad.push("the first row should start marked and on nothing: " + JSON.stringify(text().split("\n").slice(3, 8)));
+      if (unbuilt && !new RegExp("Owned, not ready yet:  .*" + unbuilt.name).test(text())) bad.push("an owned power that is not built should be listed as not ready yet");
+      if (!/Always on:  .*Poise/.test(text())) bad.push("an owned passive should be listed under Always on");
+      frame("d"); if (loadout().slots[0] !== "poison_stab") bad.push("A/D on row 1 should equip the first built active (Poison stab), got " + JSON.stringify(loadout().slots));
+      if (!/poison_stab/.test(store["SoulRush.progress"] || "")) bad.push("the loadout was not saved when changed: " + store["SoulRush.progress"]);
+      frame("d"); if (loadout().slots[0] !== "blood_pact") bad.push("the next step should be Blood pact, got " + JSON.stringify(loadout().slots));
+      frame("d"); if (loadout().slots[0] !== "") bad.push("a third step should wrap back to nothing, got " + JSON.stringify(loadout().slots));
+      frame("d"); frame("s"); frame("d");
+      if (loadout().slots.join(",") !== ",poison_stab,") bad.push("Poison stab moved to row 2 must leave row 1, got " + JSON.stringify(loadout().slots));
+      frame("s"); frame("s"); frame("d");
+      if (loadout().dodge !== "flash_step") bad.push("A/D on the dodge row should pick the Flash step, got " + loadout().dodge);
+      frame("a"); if (loadout().dodge !== "roll") bad.push("stepping back should give the roll, got " + loadout().dodge);
+      frame("w"); frame("w"); frame("w"); frame("w"); frame("w");   // back round the rows
+      frame("Escape"); frame();
+      if (locked()) bad.push("Esc should free the player");
+      if (root.children.length) bad.push("closing should remove the panel and the text, " + root.children.length + " left");
+      frame("f"); frame(); if (!/THE ALTAR/.test(text()) || !locked()) bad.push("F at the altar again should open it again"); frame("f"); frame(); if (locked()) bad.push("F should close the screen");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+
+  ["Altar menu rules (phase 4): a row offers nothing (or the roll) and every built, owned power of its kind, and stepping wraps both ways", () => {
+    const bad = [], PW = require("../powers/powers.js"), M = require("../loadout/menu.js");
+    const list = [{ id: "a", name: "A", kind: "active", built: true, source: {} }, { id: "b", name: "B", kind: "active", built: true, source: {} }, { id: "x", name: "X", kind: "active", built: false, source: {} },
+      { id: "d", name: "D", kind: "dodge", built: true, source: {} }, { id: "p", name: "P", kind: "passive", built: true, source: {} }];
+    const own = ["a", "b", "x", "d", "p"];
+    if (M.candidates(list, own, 0).join(",") !== ",a,b") bad.push("row 1 should offer nothing, a, b: " + M.candidates(list, own, 0));
+    if (M.candidates(list, own, 3).join(",") !== "roll,d") bad.push("the dodge row should offer roll, d: " + M.candidates(list, own, 3));
+    if (M.candidates(list, ["a"], 1).join(",") !== ",a") bad.push("only owned powers are offered");
+    let l = PW.EMPTY_LOADOUT;
+    l = M.cycle(list, l, own, 0, 1); if (l.slots[0] !== "a") bad.push("first step: a, got " + l.slots);
+    l = M.cycle(list, l, own, 0, 1); if (l.slots[0] !== "b") bad.push("second step: b, got " + l.slots);
+    l = M.cycle(list, l, own, 0, 1); if (l.slots[0] !== "") bad.push("third step wraps to nothing, got " + l.slots);
+    l = M.cycle(list, l, own, 0, -1); if (l.slots[0] !== "b") bad.push("stepping back from nothing wraps to the last, got " + l.slots);
+    const text = M.menuText(list, l, own, 0);
+    if (!/> 1:  <  B  >/.test(text) || !/Dodge:  <  Roll  >/.test(text)) bad.push("the menu text should show the equipped power and the dodge: " + text.split("\n").slice(3, 9).join(" | "));
+    if (!/nothing to choose yet/.test(M.menuText(list, PW.EMPTY_LOADOUT, [], 0))) bad.push("with nothing owned the rows should say there is nothing to choose");
+    return bad;
+  }],
+
+  ["Powers in a fight (phase 4, slice 2): R uses the selected power, Blood pact pays a part of max HP as sacrificed HP and refills stamina (not when too weak, not on cooldown, not while locked), a tap of E selects the next, the tutorial and hub have none, debug key X equips it", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], saved = global.PIXI;
+    const texts = [];
+    global.PIXI = Object.assign({}, saved, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; texts.push(this); } });
+    try {
+      const make = (sceneName, slot1, extra) => {
+        const G = vars({ LoadoutSlot1: slot1 || "", LoadoutSlot2: (extra && extra.slot2) || "", LoadoutSlot3: "" });
+        const pv = vars(Object.assign({ MaxHealth: 100, Health: 100, Stamina: 20, MaxStamina: 100, SacrificeHP: 0, BloodPactCost: 0.15, BloodPactFloor: 0.2,
+          ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0 }, extra && extra.p));
+        const player = obj("Player", { extra: { getVariables: () => pv } });
+        let pressed = new Set(), held = new Set();
+        const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k), isKeyPressed: (s, k) => held.has(k) } } };
+        const root = { addChild() {} };
+        const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60,
+          getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
+        const fn = new Function("runtimeScene", "gdjs", code);
+        const frame = (opts) => { pressed = new Set((opts && opts.press) || []); held = new Set((opts && opts.hold) || []); fn(scene, gd); pressed = new Set(); };
+        const run = (n, opts) => { for (let i = 0; i < n; i++) frame(opts); };
+        const n = k => pv.get(k).getAsNumber(), hud = () => (texts[texts.length - 1] || { text: "" }).text;
+        return { frame, run, n, G, pv, hud, scene, texts: () => texts };
+      };
+      let s = make("Samurai_Fight", "");
+      s.run(3, { press: ["r"] }); if (s.n("SacrificeHP") !== 0 || s.n("Stamina") !== 20) bad.push("R with nothing equipped did something");
+      s = make("Samurai_Fight", "blood_pact"); s.run(2);
+      if (!/^R  Blood pact/.test(s.hud())) bad.push("the readout should say R  Blood pact, got " + JSON.stringify(s.hud()));
+      s.frame({ press: ["r"] });
+      if (s.n("Stamina") !== 100 || s.n("SacrificeHP") !== 15) bad.push("Blood pact should refill stamina and sacrifice 15 HP, got stamina " + s.n("Stamina") + ", sacrifice " + s.n("SacrificeHP"));
+      if (!/Blood pact  -15 HP/.test(s.hud())) bad.push("the readout should show the cost, got " + JSON.stringify(s.hud()));
+      s.pv.get("Stamina").setNumber(10); s.pv.get("SacrificeHP").setNumber(0);
+      s.frame({ press: ["r"] }); if (s.n("SacrificeHP") !== 0) bad.push("Blood pact worked again at once (it has a cooldown)");
+      s.run(100); s.frame({ press: ["r"] }); if (s.n("SacrificeHP") !== 15 || s.n("Stamina") !== 100) bad.push("Blood pact should work again after its cooldown");
+      // Too weak: 30 HP minus a 15 HP cost leaves 15, under the floor of 20% of max.
+      s = make("Samurai_Fight", "blood_pact", { p: { Health: 30 } }); s.run(2); s.frame({ press: ["r"] });
+      if (s.n("SacrificeHP") !== 0 || s.n("Stamina") !== 20) bad.push("Blood pact worked when it would leave under the floor");
+      if (!/Too weak/.test(s.hud())) bad.push("the readout should say too weak, got " + JSON.stringify(s.hud()));
+      s.pv.get("Health").setNumber(100); s.frame({ press: ["r"] }); if (s.n("SacrificeHP") !== 15) bad.push("a refused Blood pact must not start the cooldown");
+      // The player cannot act.
+      for (const flag of ["ControlsLocked", "IsDead", "IsDeathblow", "IsGrabbed", "IsPostureBroken"]) { s = make("Samurai_Fight", "blood_pact", { p: { [flag]: 1 } }); s.run(2); s.frame({ press: ["r"] }); if (s.n("SacrificeHP") !== 0) bad.push("Blood pact worked while " + flag); }
+      // No powers in the tutorial or the hub.
+      for (const name of ["Tutorial_Level", "HUB_Area"]) { s = make(name, "blood_pact"); s.run(2); s.frame({ press: ["r"] }); if (s.n("SacrificeHP") !== 0) bad.push("Blood pact worked in " + name); }
+      // E: a tap selects the next filled slot; a long hold (the mercy) does not.
+      s = make("Samurai_Fight", "blood_pact", { slot2: "blood_pact" }); s.run(2);
+      if (!/tap E/.test(s.hud())) bad.push("with two powers the readout should say tap E, got " + JSON.stringify(s.hud()));
+      if (s.scene.__powers.sel !== 0) bad.push("the first filled slot should be selected at the start, got " + s.scene.__powers.sel);
+      s.run(5, { hold: ["e"] }); s.frame();
+      if (s.scene.__powers.sel !== 1) bad.push("a tap of E should select the next slot, got " + s.scene.__powers.sel);
+      s.run(5, { hold: ["e"] }); s.frame();
+      if (s.scene.__powers.sel !== 0) bad.push("a second tap should wrap to the first slot, got " + s.scene.__powers.sel);
+      s.run(90, { hold: ["e"] }); s.frame();
+      if (s.scene.__powers.sel !== 0) bad.push("holding E for 1.5 s (the mercy) must not change the selection, got " + s.scene.__powers.sel);
+      // Debug X equips Blood pact in slot 1.
+      s = make("Samurai_Fight", ""); s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("debug X should equip Blood pact in slot 1 first");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "requiem") bad.push("a second debug X should equip Requiem, got " + s.G.get("LoadoutSlot1").getAsString());
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "poison_stab") bad.push("a third debug X should equip Poison stab");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "bloom") bad.push("a fourth debug X should equip Bloom");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "berserk") bad.push("a fifth debug X should equip Berserk");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "petal_step") bad.push("a sixth debug X should equip Petal step");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "petal_counter") bad.push("a seventh debug X should equip Petal counter");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "pistol_parry") bad.push("an eighth debug X should equip Pistol parry");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "zoomies") bad.push("a ninth debug X should equip Zoomies");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "decoy") bad.push("a tenth debug X should equip Decoy");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "cinder_blade") bad.push("an eleventh debug X should equip Cinder blade");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "flame_attack") bad.push("a twelfth debug X should equip the Flame attack");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("a thirteenth debug X should go round to Blood pact");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+
+  ["Zoomies (the Cat's pet ending): owned only after the pet ending; R puts the cat behind the player, it bows, then sprints across the arena the way he faces and hits once as it passes a boss that can be hurt (a miss if the boss is the other way); no lock; the events take HP and add posture without filling it", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], PW = require("../powers/powers.js");
+    const own = beaten => PW.owned(PW.POWERS, beaten, { brand: 0, mercy: 0 }).indexOf("zoomies") >= 0;
+    if (!own({ Cat_Fight: true, Cat_Friend: true })) bad.push("the pet ending should give Zoomies");
+    if (own({ Cat_Fight: true }) || own({ Cat_Fight: true, Cat_Fight_Spared: true })) bad.push("neither killing nor sparing the Cat gives Zoomies");
+    const make = (over) => {
+      const G = vars({ LoadoutSlot1: "zoomies", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const init = Object.assign({ MaxHealth: 100, Health: 100, BossX: 700, BossY: 450, BossVulnerable: 1 }, ...["ControlsLocked", "IsDead", "IsDeathblow", "IsGrabbed", "IsPostureBroken", "DeflectDisabled", "ZoomiesFire", "BerserkLeft", "PetalGuardLeft", "PetalSoak"].map(n => ({ [n]: 0 })), over);
+      const pv = vars(init);
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, isFlippedX: () => !!(over && over.FacingLeft) } });
+      const cat = { xs: [], anims: [], flip: null, gone: false };
+      let pressed = new Set();
+      const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+        createObject: n => n !== "Player_Cat" ? null : { setAnimationName: a => cat.anims.push(a), pauseAnimation() {}, setAnimationFrame() {}, setScale() {}, flipX: v => { cat.flip = v; }, setPosition: x => cat.xs.push(x), setZOrder() {}, setOpacity() {}, deleteFromScene: () => { cat.gone = true; } },
+        getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+      const play = () => { let hits = 0, at = null, locked = false; for (let i = 0; i < 150; i++) { frame(); if (pv.get("ZoomiesFire").getAsNumber() === 1) { hits++; at = cat.xs[cat.xs.length - 1]; pv.get("ZoomiesFire").setNumber(0); } if (pv.get("ControlsLocked").getAsNumber()) locked = true; } return { hits, at, locked }; };
+      return { frame, play, cat, pv, active: () => !!(scene.__powers && scene.__powers.zoomies) };
+    };
+    const saved = global.PIXI; global.PIXI = {};
+    try {
+      for (const [left, bossX, label] of [[0, 700, "facing right"], [1, 150, "facing left"]]) {
+        const s = make({ FacingLeft: left, BossX: bossX }); s.frame(); s.frame(["r"]);
+        const behind = 400 + (left ? 120 : -120);
+        if (s.cat.xs[0] !== behind) bad.push(label + ": the cat should appear behind him at " + behind + ", was " + s.cat.xs[0]);
+        const r = s.play();
+        if (r.hits !== 1 || Math.abs(r.at - bossX) > 25) bad.push(label + ": one hit as it passes the boss, got " + r.hits + " at " + r.at);
+        if (r.locked) bad.push(label + ": the player must stay free");
+        if (s.cat.flip !== !!left) bad.push(label + ": the cat faces the way it runs");
+        if (s.cat.anims.join() !== "Bow,Dash") bad.push(label + ": the bow, then the dash, got " + s.cat.anims);
+        const end = s.cat.xs[s.cat.xs.length - 1];
+        if (!s.cat.gone || s.active() || (left ? end > 0 : end < 1280)) bad.push(label + ": it should run off the far side and be removed, ended at " + end);
+        s.frame(["r"]); if (s.active()) bad.push(label + ": Zoomies has a cooldown");
+      }
+      { const h = make(); h.frame(); h.frame(["r"]); h.play(); if (h.pv.get("PistolParried").getAsNumber() !== 1) bad.push("a hit should also cut off what a flinch cannot (the stun)"); }
+      let s = make({ BossX: 150 }); s.frame(); s.frame(["r"]); if (s.play().hits !== 0) bad.push("a boss behind the cat's path is missed");
+      s = make({ BossVulnerable: 0 }); s.frame(); s.frame(["r"]); if (s.active()) bad.push("refused on a boss that cannot be hurt");
+      s = make(); s.frame(); s.frame(["r"]); s.pv.get("BossVulnerable").setNumber(0); if (s.play().hits !== 0) bad.push("a boss that turned invulnerable takes nothing");
+    } finally { global.PIXI = saved; }
+    const events = JSON.stringify(load().sheets.find(x => x.name === "Combat_Shared").events);
+    for (const part of ["Zoomies, the hit", "Zoomies, the posture", "Zoomies: clear the request.", "Zoomies, the stun", "Zoomies, bleeding: while", "Zoomies, bleeding: its time runs out.", "max(Enemy.Variable(Health) - Player.Variable(BleedDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))", "Player.Variable(BleedTime)", "ZoomiesPostureFrac), Enemy.Variable(MaxPosture) - 1)"]) if (!events.includes(part)) bad.push("Combat_Shared is missing: " + part);
+    // Bleeding's look: drops and an icon left of the HP bar while Player.BleedLeft runs, on any boss; gone afterwards, and at once with a mercy.
+    const made = [], Gfx = function () { const g = this; g.calls = 0; for (const m of ["clear", "beginFill", "endFill", "drawCircle", "drawEllipse", "drawPolygon"]) g[m] = () => { if (m.startsWith("draw")) g.calls++; }; g.destroy = () => { g.gone = true; }; made.push(g); };
+    for (const bossName of ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Cat", "Bladekeeper"]) {
+      made.length = 0; global.PIXI = { Graphics: Gfx };
+      try {
+        const G = vars({ LoadoutSlot1: "", LoadoutSlot2: "", LoadoutSlot3: "" }), pv = vars({ BleedLeft: 2, BossX: 700, BossY: 450, BossVulnerable: 1, IsDead: 0, IsDeathblow: 0 });
+        const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500 } });
+        let hidden = false;
+        const bar = { getX: () => 360, getY: () => 680, getWidth: () => 560, getHeight: () => 26, getLayer: () => "UI", isHidden: () => false }, bossVars = vars({ Lives: 2, IsPostureBroken: 0, AIState: "Neutral" }), boss = { isHidden: () => hidden, getVariables: () => bossVars };
+        const scene = { getName: () => "Cat_Fight", getObjects: n => n === "Player" ? [player] : n === "Enemy_HP_Bar" ? [bar] : n === bossName ? [boss] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+          getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+        const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { input: { wasKeyJustPressed: () => false, isKeyPressed: () => false } } };
+        for (let i = 0; i < 40; i++) fn(scene, gd);
+        const q = scene.__powers.bleed;
+        if (!q || !q.drops.length || !q.icon || !q.icon.visible || !q.icon.calls) { bad.push(bossName + ": it should drip and show the icon"); continue; }
+        hidden = true; for (let i = 0; i < 90; i++) fn(scene, gd); if (q.drops.length) bad.push(bossName + ": no new drops while it is hidden");
+        pv.get("BleedLeft").setNumber(0); for (let i = 0; i < 150; i++) fn(scene, gd);
+        if (scene.__powers.bleed || made.some(g => !g.gone)) bad.push(bossName + ": the overlay and the icon go when the bleeding ends");
+        // Anything that changes the fight cuts it at once: nothing carries over.
+        hidden = false;
+        for (const [why, set, undo, frames] of [
+          ["a posture break", () => bossVars.get("IsPostureBroken").setNumber(1), () => bossVars.get("IsPostureBroken").setNumber(0), 1],
+          ["a lost life", () => bossVars.get("Lives").setNumber(1), () => bossVars.get("Lives").setNumber(2), 1],
+          ["a deathblow", () => pv.get("IsDeathblow").setNumber(1), () => pv.get("IsDeathblow").setNumber(0), 1],
+          ["an intermission", () => bossVars.get("AIState").setString("Intermission"), () => bossVars.get("AIState").setString("Neutral"), 1],
+          ["a long protected stretch", () => pv.get("BossVulnerable").setNumber(0), () => pv.get("BossVulnerable").setNumber(1), 55]]) {
+          pv.get("BossVulnerable").setNumber(1); pv.get("BleedLeft").setNumber(6); for (let i = 0; i < 30; i++) fn(scene, gd);
+          made.length = 0; const live = scene.__powers.bleed; set(); for (let i = 0; i < frames; i++) fn(scene, gd);
+          if (!live || scene.__powers.bleed || pv.get("BleedLeft").getAsNumber() !== 0 || !live.gfx.gone || !live.icon.gone) bad.push(bossName + ": " + why + " should cut the bleeding at once");
+          undo();
+        }
+        pv.get("BossVulnerable").setNumber(1); pv.get("BleedLeft").setNumber(6); for (let i = 0; i < 10; i++) fn(scene, gd);
+        pv.get("BossVulnerable").setNumber(0); for (let i = 0; i < 30; i++) fn(scene, gd);
+        if (!scene.__powers.bleed) bad.push(bossName + ": a short dodge must not end the bleeding");
+        pv.get("BossVulnerable").setNumber(1);
+        pv.get("BleedLeft").setNumber(2); scene.__hideBars = true; fn(scene, gd);
+        if (pv.get("BleedLeft").getAsNumber() !== 0 || scene.__powers.bleed) bad.push(bossName + ": a mercy ends the bleeding at once");
+      } finally { global.PIXI = saved; }
+    }
+    return bad;
+  }],
+
+  ["Pistol parry (the Gunslinger's mercy gift): R is refused mid-action, on a boss that cannot be hurt or out of range; otherwise a locked 0.31 s hipshot (Player_Pistol) the way he faces (a miss if the boss is behind), the shot at 0.03 s, then the controls come back; a hit before the shot spoils it; 10 s cooldown; the events flinch the boss and add part of its posture bar without ever filling it", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [];
+    if (!require("../powers/powers.js").POWERS.find(p => p.id === "pistol_parry").built) bad.push("Pistol parry must be built in the registry");
+    const make = (over, scene_, others) => {
+      const G = vars({ LoadoutSlot1: "pistol_parry", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const names = ["ControlsLocked", "IsDead", "IsDeathblow", "IsGrabbed", "IsPostureBroken", "IsAttacking", "AllowCombo", "IsLunging", "IsRolling", "IsDeflecting", "IsHurt", "IsRooted", "RollQueued", "DeflectQueued", "DeflectDisabled", "ComboStep", "PistolFire", "PistolHit", "PistolTimed", "PistolParried", "BerserkLeft", "PetalGuardLeft", "PetalSoak"];
+      const init = { MaxHealth: 100, Health: 100, PistolRange: 840, PistolWindow: 0.35, BossX: 600, BossY: 450, BossVulnerable: 1 };
+      for (const n of names) init[n] = 0;
+      const pv = vars(Object.assign(init, over)), seen = { anim: "Player_Idle", flip: null };
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, flipX: v => { seen.flip = v; }, isFlippedX: () => !!(over && over.FacingLeft), setAnimationName: n => { seen.anim = n; }, setAnimationFrame() {}, playAnimation() {} } });
+      let pressed = new Set();
+      const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => scene_ || "Samurai_Fight", getObjects: n => n === "Player" ? [player] : (others && others[n]) || [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+        getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+      return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), pv, seen, active: () => !!(scene.__powers && scene.__powers.pistol) };
+    };
+    const saved = global.PIXI;
+    global.PIXI = {};
+    try {
+      for (const [over, label] of [[{ BossVulnerable: 0 }, "an invulnerable boss"], [{ BossX: 1300 }, "a boss 900 px away"], [{ IsAttacking: 1 }, "an attack"], [{ IsRolling: 1 }, "a roll"], [{ IsDeflecting: 1 }, "a deflect"], [{ IsHurt: 1 }, "a hit reaction"]]) {
+        const s = make(over); s.run(2); s.frame(["r"]); if (s.active()) bad.push(label + ": Pistol parry must be refused"); s.run(30); if (s.n("PistolFire") !== 0) bad.push(label + ": no shot");
+      }
+      // A refused try spends no cooldown.
+      let s = make({ BossX: 1300 }); s.run(2); s.frame(["r"]); s.pv.get("BossX").setNumber(600); s.frame(["r"]); if (!s.active()) bad.push("a refused try must not start the cooldown");
+      // The hipshot: locked, no deflect, the pose, facing the boss; the shot at about 0.12 s; free again at about 0.36 s.
+      s = make({ BossX: 200, FacingLeft: 1 }); s.run(2); s.frame(["r"]);
+      if (s.n("ControlsLocked") !== 1 || s.n("DeflectDisabled") !== 1) bad.push("the shot locks him and shuts deflecting");
+      if (s.seen.anim !== "Player_Pistol") bad.push("he plays Player_Pistol, got " + s.seen.anim);
+      let shotAt = -1, bangs = 0, hits = 0, freeAt = -1;
+      for (let f = 1; f <= 60; f++) {
+        s.frame();
+        if (s.n("PistolFire") === 1) { bangs++; if (shotAt < 0) shotAt = f / 60; s.pv.get("PistolFire").setNumber(0); }
+        if (s.n("PistolHit") === 1) { hits++; s.pv.get("PistolHit").setNumber(0); }
+        if (freeAt < 0 && s.n("ControlsLocked") === 0) freeAt = f / 60;
+      }
+      if (bangs !== 1 || hits !== 1) bad.push("one use is one bang and one hit, got " + bangs + " and " + hits);
+      if (shotAt > 0.04) bad.push("the shot comes about 0.03 s in (the second game frame), came at " + shotAt);
+      s = make({ BossX: 1200 }); s.run(2); s.frame(["r"]); if (!s.active()) bad.push("the shot reaches 800 px: about the whole arena");
+      s = make({ BossX: 200, FacingLeft: 1 }); s.run(2); s.frame(["r"]); s.run(60);
+      if (freeAt < 0.3 || freeAt > 0.45) bad.push("he is free after about 0.36 s, was at " + freeAt);
+      if (s.n("DeflectDisabled") !== 0 || s.seen.anim !== "Player_Idle" || s.active()) bad.push("afterwards: deflect open, idle, sequence over");
+      // The cooldown: 10 s.
+      s.frame(["r"]); if (s.active()) bad.push("Pistol parry has a cooldown");
+      s.run(60 * 10); s.frame(["r"]); if (!s.active()) bad.push("Pistol parry works again after 10 s");
+      // His back to the boss: the shot goes the way he faces, misses, and still spends the cooldown. He is never turned round.
+      for (const [bossX, left, label] of [[200, 0, "facing right, boss on the left"], [600, 1, "facing left, boss on the right"]]) {
+        const w = make({ BossX: bossX, FacingLeft: left }); w.run(2); w.frame(["r"]);
+        if (!w.active()) bad.push(label + ": he can still shoot");
+        w.run(60);
+        if (w.n("PistolFire") !== 1 || w.n("PistolHit") !== 0 || w.n("PistolTimed") !== 0) bad.push(label + ": the gun fires and hits nothing");
+        if (w.seen.flip !== null) bad.push(label + ": the shot must not turn him");
+        w.frame(["r"]); if (w.active()) bad.push(label + ": the wasted shot spends the cooldown");
+      }
+      // A boss that cannot be hurt at the shot: a bang, no hit.
+      s = make(); s.run(2); s.frame(["r"]); s.pv.get("BossVulnerable").setNumber(0); s.run(12); if (s.n("PistolHit") !== 0 || s.n("PistolFire") !== 1) bad.push("a boss that turned invulnerable: the gun fires, nothing is hit");
+      // A hit before the shot spoils it and gives the controls back.
+      s = make(); s.run(2); s.frame(["r"]); s.pv.get("IsHurt").setNumber(1); s.run(30); if (s.n("PistolFire") !== 0 || s.n("PistolHit") !== 0) bad.push("a hit before the shot spoils it"); if (s.n("ControlsLocked") !== 0 || s.n("DeflectDisabled") !== 0) bad.push("a spoiled shot gives the controls back");
+      // A grab keeps its own lock.
+      s = make(); s.run(2); s.frame(["r"]); s.run(2); s.pv.get("IsGrabbed").setNumber(1); s.run(30); if (s.n("ControlsLocked") !== 1) bad.push("a grab during the shot keeps him locked");
+      s = make({}, "HUB_Area"); s.run(2); s.frame(["r"]); if (s.active()) bad.push("no Pistol parry in the hub");
+    } finally { global.PIXI = saved; }
+    // The timing: only a shot that lands within PistolWindow before the strike is timed. A boss object stands in for each wind-up.
+    global.PIXI = {};
+    try {
+      const timed = (name, bossVars, extra) => {
+        const bv = vars(bossVars), seen = {}, boss = obj(name, { extra: Object.assign({ getVariables: () => bv, setAnimationName: n => { seen.anim = n; }, setAnimationFrame: f => { seen.frame = f; } }, extra) });
+        const s = make({}, "Samurai_Fight", { [name]: [boss] }); s.run(2); s.frame(["r"]); s.run(6);
+        return { timed: s.n("PistolTimed") === 1, hit: s.n("PistolHit") === 1, parried: s.n("PistolParried") === 1, bv, seen };
+      };
+      const sam = over => Object.assign({ AIState: "Attacking", AttackSubState: 3, SkillStep: 0, SwingPause: 0.5, DashType: "" }, over);
+      const swing = since => timed("Samurai_NPC", sam({}), { getAnimationFrame: () => 3, getTimerElapsedTimeInSeconds: () => since });
+      let r = swing(0.3); if (!r.timed || !r.hit || !r.parried) bad.push("a shot 0.2 s before the Samurai's swing is timed");
+      r = swing(0.0); if (r.timed || !r.hit) bad.push("a shot 0.5 s before the swing is too early: it flinches, no posture");
+      r = timed("Samurai_NPC", sam({ AIState: "AggroReady" }), { getAnimationFrame: () => 0 }); if (r.timed) bad.push("nothing winding up: not timed");
+      r = timed("Samurai_NPC", sam({ AIState: "GrabReach", SkillStep: 1 }), { getAnimationFrame: () => 0 }); if (r.timed) bad.push("a grab cannot be parried");
+      r = timed("Samurai_NPC", sam({ AIState: "Quickdraw", SkillStep: 1 }), { getAnimationFrame: () => 5 }); if (!r.timed) bad.push("the quickdraw is timed shortly before the cut leaves him");
+      r = timed("Leaf_Ranger", { AIState: "Air", Step: 1, AirKind: "poison", StateT: 0 }, { getAnimationFrame: () => 3 });
+      if (!r.timed || r.bv.get("Step").getAsNumber() !== 3 || r.bv.get("AirKind").getAsString() !== "" || r.seen.anim !== "Ranger_jump_down") bad.push("a timed shot on the Ranger's air arrow: it is never loosed and he comes down");
+      const gun = over => Object.assign({ AIPaused: 0, IsPostureBroken: 0, IsDashing: 0, StunSniperActive: 0, StunSniperShotDone: 0, FanShotsLeft: 0, HasFired: 0, WeaponFireTime: 1.12, WeaponAnimTime: 0.9, GunAnimSpeedNow: 1 }, over);
+      r = timed("Gunslinger_NPC", gun({}), { getAnimationName: () => "attack_shotgun" });
+      if (!r.timed || r.bv.get("WeaponAnimTime").getAsNumber() !== 0 || r.seen.frame !== 0) bad.push("a timed shot makes the Gunslinger start his wind-up over");
+      r = timed("Gunslinger_NPC", gun({ FanShotsLeft: 3, FanNextGap: 0.15 }), { getAnimationName: () => "attack_pistol", getTimerElapsedTimeInSeconds: () => 0 });
+      if (!r.timed || r.bv.get("FanShotsLeft").getAsNumber() !== 0) bad.push("a timed shot ends the Gunslinger's fan");
+      r = timed("Gunslinger_NPC", gun({ WeaponAnimTime: 0.1 }), { getAnimationName: () => "attack_shotgun" }); if (r.timed || r.bv.get("WeaponAnimTime").getAsNumber() !== 0.1) bad.push("an early shot leaves the Gunslinger alone");
+      r = timed("Cat", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Cat's own clock is read");
+      r = timed("Bladekeeper", {}, { __strikeIn: -1 }); if (r.timed) bad.push("no strike coming: not timed");
+    } finally { global.PIXI = saved; }
+    // The kit: a move says when it strikes, and a timed shot cuts it off even when a flinch could not.
+    {
+      const kit = fs.readFileSync(path.join(__dirname, "..", "bosses", "kit.js"), "utf8");
+      for (const need of ["k.telegraph", "__strikeIn", "PistolParried"]) if (!kit.includes(need)) bad.push("the boss kit needs " + need);
+      for (const [file, least] of [["cat.js", 7], ["bladekeeper.js", 4]]) { const n = fs.readFileSync(path.join(__dirname, "..", "bosses", file), "utf8").split("k.telegraph(").length - 1; if (n < least) bad.push(file + " must time its attacks, found " + n); }
+    }
+    // The animation and the events.
+    const pl = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")).objects.find(o => o.name === "Player");
+    const anim = pl.animations.find(a => a.name === "Player_Pistol");
+    if (!anim || anim.directions[0].sprites.length !== 6 || anim.directions[0].looping) bad.push("the Player needs Player_Pistol: 6 frames, not looping");
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"); let hit = null, at = -1, playerHit = -1;
+    cs.events.forEach((ev, i) => {
+      const c = JSON.stringify(ev.conditions || []), a = JSON.stringify(ev.actions || []);
+      if (ev.type === "BuiltinCommonInstructions::Standard" && c.includes('"PistolHit","=","1"') && a.includes("JustStaggered")) { hit = ev; at = i; }
+      if (ev.type === "BuiltinCommonInstructions::Standard" && c.includes("HasHitThisSwing") && a.includes("JustHitByPlayer")) playerHit = i;
+    });
+    if (!hit) bad.push("the Pistol parry hit event is missing");
+    else {
+      const c = JSON.stringify(hit.conditions), a = JSON.stringify(hit.actions);
+      if (!c.includes("Invulnerable") || !c.includes("IsPostureBroken")) bad.push("the hit skips an invulnerable or kneeling boss");
+      if (a.includes('"Posture"')) bad.push("a shot adds no posture unless it is timed");
+      const t = cs.events.find(ev => ev.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(ev.conditions || []).includes('"PistolTimed","=","1"'));
+      const ta = JSON.stringify((t && t.actions) || []), tc = JSON.stringify((t && t.conditions) || []);
+      if (!ta.includes("PistolPostureFrac") || !ta.includes("Enemy.Variable(MaxPosture) - 1")) bad.push("a timed shot adds PistolPostureFrac of the bar and stops 1 short of it");
+      if (!ta.includes("PostureRegenTimer")) bad.push("the posture recovery timer is reset");
+      if (!tc.includes("Invulnerable") || !tc.includes("IsPostureBroken")) bad.push("the timed hit skips an invulnerable or kneeling boss");
+      const pl2 = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")).objects.find(o => o.name === "Player");
+      const num = n => Number((pl2.variables.find(v => v.name === n) || {}).value);
+      if (!(num("PistolPostureFrac") * 80 > num("DeflectPostureDamage"))) bad.push("a timed shot must add more posture than a deflect");
+      if (num("PistolRange") !== 840) bad.push("the range is 840");
+      if (a.includes('"Health"')) bad.push("no HP damage");
+      if (!(at > playerHit)) bad.push("the flinch must come after the player's hit event, or the reaction flags clear it");
+    }
+    if (!JSON.stringify(cs.events).includes("assets/Sfx/pistol.mp3")) bad.push("the shot has its bang");
+    return bad;
+  }],
+
+  ["Dodge slot (phase 4, slice 4): the roll events read their numbers from the Player (DodgeSpeed, DodgeIframe, DodgeStamina), nothing else hard-codes 400, 0.32 or 30", () => {
+    const bad = [], { sheets } = load(), pm = sheets.find(s => s.name === "Player_Movement");
+    const found = { start: 0, cost: 0, iframe: 0, move: 0 };
+    walk(pm.events, e => {
+      for (const c of e.conditions || []) {
+        if (c.type.value === "NumberObjectVariable" && c.parameters[1] === "Stamina" && c.parameters[2] === ">=" && (e.actions || []).some(a => JSON.stringify(a.parameters).includes("RollTimer"))) { found.start++; if (c.parameters[3] !== "Player.Variable(DodgeStamina)") bad.push("the roll needs " + c.parameters[3] + " stamina to start, not DodgeStamina"); }
+        if (c.type.value === "CompareObjectTimer" && JSON.stringify(c.parameters).includes("RollTimer") && c.parameters[2] === ">=") { found.iframe++; if (c.parameters[3] !== "Player.Variable(DodgeIframeActive)") bad.push("the i-frames end after " + c.parameters[3] + ", not DodgeIframeActive"); }
+      }
+      for (const a of e.actions || []) {
+        if (a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "Stamina" && a.parameters[2] === "-" && (e.actions || []).some(x => JSON.stringify(x.parameters).includes("RollTimer"))) { found.cost++; if (a.parameters[3] !== "Player.Variable(DodgeStamina)") bad.push("the roll costs " + a.parameters[3] + ", not DodgeStamina"); }
+        if (a.type.value === "SetX" && a.parameters[0] === "Player" && (e.conditions || []).some(c => JSON.stringify(c.parameters).includes("IsRolling"))) { found.move++; if (a.parameters[2] !== "Player.Variable(DodgeSpeed) * TimeDelta()") bad.push("the roll moves " + a.parameters[2] + ", not DodgeSpeed");
+          if (!(e.conditions || []).some(c => c.type.value === "CompareObjectTimer" && c.parameters[2] === "<" && c.parameters[3] === "Player.Variable(DodgeMoveTime)")) bad.push("the roll's move must stop after DodgeMoveTime seconds (RollTimer < DodgeMoveTime)"); }
+      }
+    });
+    if (found.start !== 1 || found.cost !== 1 || found.iframe !== 1 || found.move !== 2) bad.push("expected the roll's start, cost, i-frame end and two moves, found " + JSON.stringify(found));
+    return bad;
+  }],
+
+  ["Dodge slot (phase 4, slice 4): the roll, the Flash step (charges, falls back to the roll) and the Wraith dash (HP, falls back to the roll) write the numbers for the next press and pay for the dodge that started; Light step; no dashes in the tutorial, but the hub has them; debug key C", () => {
+    const code = script("Combat_Shared", "const order = [\"roll\""), bad = [], saved = global.PIXI;
+    global.PIXI = Object.assign({}, saved, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; } });
+    try {
+      const make = (sceneName, dodge, extra) => {
+        const G = vars({ LoadoutDodge: dodge, MercyCount: (extra && extra.mercy) || 0 });
+        const pv = vars(Object.assign({ MaxHealth: 100, Health: 100, SacrificeHP: 0, BloodPactFloor: 0.2, IsRolling: 0, ComposureOn: 0,
+          DodgeSpeed: 400, DodgeIframe: 0.32, DodgeStamina: 30, DodgeSpeedBase: 400, DodgeIframeBase: 0.32, DodgeStaminaBase: 30, BerserkLeft: 0, BerserkDodgeDiscount: 0.5,
+          DashSpeedFlash: 640, DashIframeFlash: 0.36, DashChargesMax: 2, DashCharges: 2, DashRecharge: 3, DashSpeedWraith: 520, DashIframeWraith: 0.46, WraithCost: 0.06,
+          LightStepDashBonus: 0.5, LightStepRollBonus: 0.25 }, extra && extra.p));
+        const player = obj("Player", { extra: { getVariables: () => pv } });
+        let pressed = new Set();
+        const gd = { registerRuntimeScenePostEventsCallback() {}, evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) } } };
+        const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60,
+          getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
+        const fn = new Function("runtimeScene", "gdjs", code);
+        const frame = (...keys) => { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
+        const n = k => pv.get(k).getAsNumber();
+        // A press: the numbers are read by the roll event, which then sets IsRolling for a short while.
+        const roll = () => { frame(); pv.get("IsRolling").setBoolean(true); frame(); pv.get("IsRolling").setBoolean(false); frame(); };
+        return { G, pv, frame, n, roll };
+      };
+      const near = (a, b) => Math.abs(a - b) < 1e-6;
+      // The roll.
+      let s = make("Samurai_Fight", "roll"); s.frame();
+      if (s.n("DodgeSpeed") !== 400 || !near(s.n("DodgeIframe"), 0.32) || s.n("DodgeStamina") !== 30) bad.push("the roll should be 400 px/s, 0.32 s, 30 stamina, got " + s.n("DodgeSpeed") + ", " + s.n("DodgeIframe") + ", " + s.n("DodgeStamina"));
+      // The Flash step: faster, no stamina, a charge each; with none left the press is a roll again; the charges come back.
+      s = make("Samurai_Fight", "flash_step"); s.frame();
+      if (s.n("DodgeSpeed") !== 640 || !near(s.n("DodgeIframe"), 0.36) || s.n("DodgeStamina") !== 0) bad.push("the Flash step should be 640 px/s, 0.36 s, no stamina, got " + s.n("DodgeSpeed") + ", " + s.n("DodgeIframe") + ", " + s.n("DodgeStamina"));
+      s.roll(); if (Math.abs(s.n("DashCharges") - 1) > 0.05) bad.push("a Flash step should take one charge (2 to 1), got " + s.n("DashCharges"));
+      s.roll(); if (s.n("DashCharges") >= 1) bad.push("a second Flash step should take another charge, got " + s.n("DashCharges"));
+      if (s.n("DodgeSpeed") !== 400 || s.n("DodgeStamina") !== 30) bad.push("with no charge left the press should be a plain roll (400, 30), got " + s.n("DodgeSpeed") + ", " + s.n("DodgeStamina"));
+      for (let i = 0; i < 60 * 3.2; i++) s.frame(); if (s.n("DashCharges") < 1 || s.n("DodgeSpeed") !== 640) bad.push("after 3 s a charge should be back (the Flash step again), got " + s.n("DashCharges"));
+      for (let i = 0; i < 60 * 10; i++) s.frame(); if (s.n("DashCharges") !== 2) bad.push("the charges should stop at the maximum, got " + s.n("DashCharges"));
+      // The roll while in Flash step mode with a charge does not spend stamina; a roll pressed with no charge is paid in stamina by the event (DodgeStamina 30).
+      // The Wraith dash: the longest i-frames, HP instead of stamina.
+      s = make("Samurai_Fight", "wraith_dash"); s.frame();
+      if (s.n("DodgeSpeed") !== 520 || !near(s.n("DodgeIframe"), 0.46) || s.n("DodgeStamina") !== 0) bad.push("the Wraith dash should be 520 px/s, 0.46 s, no stamina, got " + s.n("DodgeSpeed") + ", " + s.n("DodgeIframe") + ", " + s.n("DodgeStamina"));
+      s.roll(); if (s.n("SacrificeHP") !== 6) bad.push("a Wraith dash should sacrifice 6 HP (6% of 100), got " + s.n("SacrificeHP"));
+      s.pv.get("Health").setNumber(25); s.frame(); if (s.n("DodgeSpeed") !== 400 || s.n("DodgeStamina") !== 30) bad.push("a Wraith dash that would leave under the floor (25 - 6 < 20) should be a roll");
+      // Light step (mercy 4, above the band): charges back faster, the roll cheaper.
+      s = make("Samurai_Fight", "roll", { mercy: 4, p: { ComposureOn: 1 } }); s.frame(); if (s.n("DodgeStamina") !== 22.5) bad.push("Light step: the roll should cost 22.5, got " + s.n("DodgeStamina"));
+      s = make("Samurai_Fight", "roll", { mercy: 4, p: { ComposureOn: 0 } }); s.frame(); if (s.n("DodgeStamina") !== 30) bad.push("Light step must not work below the band");
+      s = make("Samurai_Fight", "flash_step", { mercy: 4, p: { ComposureOn: 1, DashCharges: 0 } }); for (let i = 0; i < 60 * 2; i++) s.frame(); if (s.n("DashCharges") < 0.99) bad.push("Light step: a charge should be back after 2 s (3 s / 1.5), got " + s.n("DashCharges"));
+      s = make("Samurai_Fight", "flash_step", { mercy: 3, p: { ComposureOn: 1, DashCharges: 0 } }); for (let i = 0; i < 60 * 2; i++) s.frame(); if (s.n("DashCharges") >= 1) bad.push("without Light step a charge should not be back after 2 s, got " + s.n("DashCharges"));
+      // Berserk: no dashes (the Flash step and the Wraith dash are the plain roll, nothing paid for them), and the roll costs half (15).
+      s = make("Samurai_Fight", "roll", { p: { BerserkLeft: 5 } }); s.frame(); if (!near(s.n("DodgeStamina"), 15)) bad.push("in Berserk the roll should cost 15 stamina, got " + s.n("DodgeStamina"));
+      for (const dash of ["flash_step", "wraith_dash"]) {
+        s = make("Samurai_Fight", dash, { p: { BerserkLeft: 5 } }); s.frame();
+        if (s.n("DodgeSpeed") !== 400 || !near(s.n("DodgeIframe"), 0.32) || !near(s.n("DodgeStamina"), 15)) bad.push("in Berserk the " + dash + " must be a plain half-price roll (400, 0.32, 15), got " + [s.n("DodgeSpeed"), s.n("DodgeIframe"), s.n("DodgeStamina")]);
+        s.roll(); if (s.n("SacrificeHP") !== 0 || s.n("DashCharges") !== 2) bad.push("a roll in Berserk must cost no HP and no dash charge (" + dash + ")");
+        s.pv.get("BerserkLeft").setNumber(0); s.frame(); if (s.n("DodgeStamina") !== 0 || s.n("DodgeSpeed") === 400) bad.push("after Berserk the " + dash + " must be back");
+      }
+      s = make("Samurai_Fight", "flash_step", { p: { BerserkLeft: 5, DashCharges: 0 } }); for (let i = 0; i < 20; i++) s.frame(); if (s.n("DashCharges") > 0.2) bad.push("Berserk must not speed the dash charges up, got " + s.n("DashCharges"));
+      // The tutorial has the roll; the hub has the loadout's dodge (2026-11-25).
+      s = make("Tutorial_Level", "flash_step"); s.frame(); if (s.n("DodgeSpeed") !== 400 || s.n("DodgeStamina") !== 30) bad.push("the tutorial should have the plain roll, got " + s.n("DodgeSpeed"));
+      s = make("HUB_Area", "flash_step"); s.frame(); if (s.n("DodgeSpeed") !== 640 || s.n("DodgeStamina") !== 0) bad.push("the hub should have the loadout's Flash step (640 px/s in this test, no stamina), got " + s.n("DodgeSpeed"));
+      // Debug C cycles roll, Flash step, Wraith dash.
+      s = make("Samurai_Fight", "roll"); const seen = []; for (let i = 0; i < 4; i++) { s.frame("c"); seen.push(s.G.get("LoadoutDodge").getAsString()); }
+      if (seen.join(",") !== "flash_step,wraith_dash,roll,flash_step") bad.push("C cycles " + seen.join(",") + ", wanted flash_step,wraith_dash,roll,flash_step");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+
+
+  ["Dash effects (phase 4): the Flash step and the Wraith dash draw the Samurai's speed lines (gold, green), growing with the dash, placed like his, fading smoothly over 0.3 s (not in steps); the roll draws nothing; the images and the global object exist", () => {
+    const code = script("Combat_Shared", "const FADE = 0.3"), bad = [];
+    const created = [];
+    const mk = () => ({ anim: "", x: 0, y: 0, w: 0, h: 0, op: -1, z: 99, flip: null, deleted: false, flipX(v) { this.flip = v; }, setAnimationName(n) { this.anim = n; }, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setWidth(v) { this.w = v; }, setHeight(v) { this.h = v; },
+      setOpacity(v) { this.op = v; }, setZOrder(v) { this.z = v; }, deleteFromScene() { this.deleted = true; } });
+    const player = obj("Player", { extra: { getCenterYInScene() { return this.y; } } });
+    const dodge = { active: "" };
+    const scene = { __dodge: dodge, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, createObject: n => { if (n !== "Player_Dash_Trail") return null; const o = mk(); created.push(o); return o; } };
+    const fn = new Function("runtimeScene", code);
+    const reset = () => { created.length = 0; scene.__dashFx = null; player.x = 500; player.y = 600; dodge.active = ""; };
+    const dash = (kind, frames, step) => { dodge.active = kind; for (let i = 0; i < frames; i++) { player.x += step; fn(scene); } };
+    reset(); dash("roll", 20, 6); fn(scene); if (created.length) bad.push("the plain roll drew a trail");
+    // The Flash step, rightwards: 20 frames of 10 px.
+    reset(); dash("flash_step", 20, 10); const t = created[0];
+    if (created.length !== 1 || !t) { bad.push("a Flash step should make one trail, made " + created.length); return bad; }
+    if (t.anim !== "Flash") bad.push("the Flash step's trail should be the Flash animation, got " + t.anim);
+    if (t.x !== 500 + 10 || Math.abs(t.w - 190) > 0.001) bad.push("the trail should start where the dash did (x 510) and be 190 px wide, got x " + t.x + ", width " + t.w);
+    if (t.y !== 575 || t.h !== 50) bad.push("the trail should be 50 high, centred on the player (top 25 above, y 575), got y " + t.y + ", height " + t.h);
+    if (t.z !== 0) bad.push("the trail should sit behind the player, z " + t.z);
+    if (t.flip !== true) bad.push("a dash to the right should flip the image (its bright end is on the left, and must lead), got " + t.flip);
+    // The dash ends: five steps, then gone.
+    dodge.active = ""; const ops = []; for (let i = 0; i < 24; i++) { fn(scene); ops.push(t.deleted ? "gone" : t.op); }
+    const seq = ops.filter((v, i) => i === 0 || v !== ops[i - 1]).join(",");
+    const vals = ops.filter(v => v !== "gone");
+    if (ops[ops.length - 1] !== "gone" || ops.indexOf("gone") < 16 || ops.indexOf("gone") > 21) bad.push("the trail should be gone after about 0.3 s (frame 18), it went at frame " + ops.indexOf("gone"));
+    if (vals.some((v, i) => i > 0 && v > vals[i - 1])) bad.push("the fade must never get brighter again: " + seq);
+    if (new Set(vals).size < 12) bad.push("the fade should be smooth (many different opacities), got only " + new Set(vals).size + ": " + seq);
+    if (vals[0] < 200) bad.push("the fade should start near full opacity, got " + vals[0]);
+    // Leftwards, and the Wraith dash.
+    reset(); dash("wraith_dash", 15, -10); const w = created[0];
+    if (!w || w.anim !== "Wraith") bad.push("the Wraith dash's trail should be the Wraith animation, got " + (w && w.anim));
+    else if (w.flip !== false) bad.push("a dash to the left should not flip the image, got " + w.flip);
+    else if (w.x !== 500 - 150 || Math.abs(w.w - 140) > 0.001) bad.push("a leftward dash's trail starts at its smaller x (350) and is 140 wide (from 490), got x " + w.x + ", width " + w.w);
+    // A second dash after the first made its own trail.
+    dodge.active = ""; for (let i = 0; i < 20; i++) fn(scene); dash("flash_step", 5, 10); if (created.length !== 2) bad.push("a new dash should make a new trail, " + created.length + " made");
+    // The assets: the two recoloured sheets, registered, and the global object with both animations.
+    const project = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8"));
+    for (const f of ["dash_trail_flash.png", "dash_trail_wraith.png"]) { const rel = "assets/Player/Dash/" + f; if (!exists(rel)) bad.push(rel + " is missing"); const res = project.resources.resources.find(r => r.name === rel); if (!res) bad.push(rel + " is not registered"); else if (res.smoothed !== true) bad.push(rel + " should be smoothed (it is stretched over a dash)"); }
+    const po = project.objects.find(o => o.name === "Player_Dash_Trail");
+    if (!po) bad.push("the global object Player_Dash_Trail is missing");
+    else if (po.animations.map(a => a.name).join(",") !== "Flash,Wraith") bad.push("Player_Dash_Trail should have the animations Flash and Wraith, has " + po.animations.map(a => a.name));
+    return bad;
+  }],
+
+  ["Dash timing (phase 4): a dash moves for DashMoveTime only (the roll for its whole length), the player is invisible during it, and after DashEndTime the roll is ended at once (idle pose, visible, free to act); an interrupted dash shows him again", () => {
+    const code = script("Combat_Shared", "const order = [\"roll\""), bad = [], saved = global.PIXI;
+    global.PIXI = Object.assign({}, saved, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; } });
+    try {
+      const make = (dodge) => {
+        const G = vars({ LoadoutDodge: dodge, MercyCount: 0 });
+        const pv = vars({ MaxHealth: 100, Health: 100, SacrificeHP: 0, BloodPactFloor: 0.2, IsRolling: 0, ComposureOn: 0, DodgeSpeed: 400, DodgeMoveTime: 99, DodgeIframe: 0.32, DodgeStamina: 30,
+          DodgeSpeedBase: 400, DodgeMoveTimeBase: 99, DodgeIframeBase: 0.32, DodgeStaminaBase: 30, DashSpeedFlash: 3300, DashIframeFlash: 0.36, DashChargesMax: 2, DashCharges: 2, DashRecharge: 3,
+          DashSpeedWraith: 2900, DashIframeWraith: 0.46, WraithCost: 0.06, DashMoveTime: 0.09, DashEndTime: 0.12, LightStepDashBonus: 0.5, LightStepRollBonus: 0.25 });
+        const player = obj("Player", { extra: { getVariables: () => pv } }); player.op = 255; player.anim = "Player_Roll";
+        const gd = { registerRuntimeScenePostEventsCallback() {}, evtTools: { input: { wasKeyJustPressed: () => false } } };
+        const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60,
+          getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
+        const fn = new Function("runtimeScene", "gdjs", code);
+        return { pv, player, frame: () => fn(scene, gd), rolling: () => pv.get("IsRolling").getAsBoolean(), n: k => pv.get(k).getAsNumber() };
+      };
+      // The numbers the roll events read.
+      let s = make("roll"); s.frame(); if (s.n("DodgeMoveTime") !== 99) bad.push("the roll should move for its whole length (DodgeMoveTime 99), got " + s.n("DodgeMoveTime"));
+      s = make("flash_step"); s.frame(); if (s.n("DodgeMoveTime") !== 0.09 || s.n("DodgeSpeed") !== 3300) bad.push("the Flash step should move 3300 px/s for 0.09 s, got " + s.n("DodgeSpeed") + " for " + s.n("DodgeMoveTime"));
+      s = make("wraith_dash"); s.frame(); if (s.n("DodgeMoveTime") !== 0.09 || s.n("DodgeSpeed") !== 2900) bad.push("the Wraith dash should move 2900 px/s for 0.09 s, got " + s.n("DodgeSpeed") + " for " + s.n("DodgeMoveTime"));
+      // A Flash step: the press starts the roll; the player vanishes at once, and is back, idle and no longer rolling, after 0.12 s.
+      s = make("flash_step"); s.frame(); s.pv.get("IsRolling").setBoolean(true); s.frame();
+      if (s.player.op !== 0) bad.push("the player should vanish when a dash starts, opacity " + s.player.op);
+      for (let i = 0; i < 4; i++) s.frame(); if (s.player.op !== 0 || !s.rolling()) bad.push("he should still be gone and rolling 0.07 s in");
+      for (let i = 0; i < 6; i++) s.frame();
+      if (s.player.op !== 255) bad.push("he should be back after 0.12 s, opacity " + s.player.op);
+      if (s.rolling()) bad.push("the dash should end the roll at once (IsRolling off) so he is free to act");
+      if (s.player.anim !== "Player_Idle") bad.push("after a dash he should be in the idle pose, got " + s.player.anim);
+      // The plain roll is left alone: visible, and it ends by its own animation.
+      s = make("roll"); s.frame(); s.pv.get("IsRolling").setBoolean(true); for (let i = 0; i < 30; i++) s.frame();
+      if (s.player.op !== 255 || !s.rolling() || s.player.anim !== "Player_Roll") bad.push("the plain roll must stay visible and keep rolling, got opacity " + s.player.op + ", rolling " + s.rolling() + ", " + s.player.anim);
+      // A dash interrupted (a posture break ends the roll): he is shown again.
+      s = make("wraith_dash"); s.frame(); s.pv.get("IsRolling").setBoolean(true); s.frame(); s.frame(); s.pv.get("IsRolling").setBoolean(false); s.frame();
+      if (s.player.op !== 255) bad.push("an interrupted dash must show the player again, opacity " + s.player.op);
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+
+  ["Dodge numbers are frozen while a dodge is going (a second Flash step used to turn into a roll's 400 px/s mid-dash), the i-frames use the length copied at the start, and the player never leaves the arena (the outer walls hold every frame; a dodge also stops at the hub's stairs)", () => {
+    const code = script("Combat_Shared", "const order = [\"roll\""), bad = [], saved = global.PIXI;
+    global.PIXI = Object.assign({}, saved, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; } });
+    try {
+      let cb = null;
+      const walls = [
+        // A rect: { l, r, t, b }. The side walls beside the arena, and the floor under it.
+        { l: -64, r: 0, t: 0, b: 720 }, { l: 1280, r: 1344, t: 0, b: 720 }, { l: 0, r: 1344, t: 660, b: 700 }
+      ].map(w => ({ getHitBoxes: () => [{ vertices: [[w.l, w.t], [w.r, w.t], [w.r, w.b], [w.l, w.b]] }] }));
+      const make = (dodge, p) => {
+        const G = vars({ LoadoutDodge: dodge, MercyCount: 0 });
+        const pv = vars(Object.assign({ MaxHealth: 100, Health: 100, SacrificeHP: 0, BloodPactFloor: 0.2, IsRolling: 0, ComposureOn: 0, DodgeSpeed: 400, DodgeMoveTime: 99, DodgeIframe: 0.32, DodgeIframeActive: 0.32, DodgeStamina: 30,
+          DodgeSpeedBase: 400, DodgeMoveTimeBase: 99, DodgeIframeBase: 0.32, DodgeStaminaBase: 30, DashSpeedFlash: 3300, DashIframeFlash: 0.36, DashChargesMax: 2, DashCharges: 2, DashRecharge: 3,
+          DashSpeedWraith: 2900, DashIframeWraith: 0.46, WraithCost: 0.06, DashMoveTime: 0.09, DashEndTime: 0.12, LightStepDashBonus: 0.5, LightStepRollBonus: 0.25 }, p));
+        // The player: a 20 px wide, 60 px high body whose x is its centre.
+        const player = obj("Player", { extra: { getVariables: () => pv, getHitBoxes() { return [{ vertices: [[this.x - 10, 560], [this.x + 10, 560], [this.x + 10, 620], [this.x - 10, 620]] }]; }, getX() { return this.x; } } });
+        player.x = 640; player.op = 255;
+        const gd = { registerRuntimeScenePostEventsCallback: f => { cb = f; }, evtTools: { input: { wasKeyJustPressed: () => false } } };
+        const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? walls : [], getElapsedTime: () => 1000 / 60,
+          getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
+        const fn = new Function("runtimeScene", "gdjs", code);
+        return { pv, player, scene, frame: () => fn(scene, gd), n: k => pv.get(k).getAsNumber(), rolling: v => pv.get("IsRolling").setBoolean(v) };
+      };
+      // Frozen numbers: a Flash step with ONE charge left is paid at the start, so the next press would be a roll; the dash must not turn into one.
+      let s = make("flash_step", { DashCharges: 1 }); s.frame();
+      if (s.n("DodgeSpeed") !== 3300) bad.push("before the press the Flash step numbers should be ready, got " + s.n("DodgeSpeed"));
+      s.rolling(true); s.frame(); s.frame();
+      if (s.n("DashCharges") >= 1) bad.push("the dash should have taken the last charge, got " + s.n("DashCharges"));
+      if (s.n("DodgeSpeed") !== 3300 || s.n("DodgeMoveTime") !== 0.09) bad.push("the numbers must stay the dash's while it goes (3300, 0.09), got " + s.n("DodgeSpeed") + ", " + s.n("DodgeMoveTime"));
+      if (Math.abs(s.n("DodgeIframeActive") - 0.36) > 1e-9) bad.push("the i-frames of the dash should be copied at its start (0.36), got " + s.n("DodgeIframeActive"));
+      for (let i = 0; i < 10; i++) s.frame();           // The dash ends (0.12 s).
+      if (s.n("DodgeSpeed") !== 400 || s.n("DodgeMoveTime") !== 99 || s.n("DodgeStamina") !== 30) bad.push("after the dash the numbers should be the roll's for the next press, got " + s.n("DodgeSpeed") + ", " + s.n("DodgeMoveTime") + ", " + s.n("DodgeStamina"));
+      if (Math.abs(s.n("DodgeIframeActive") - 0.36) > 1e-9) bad.push("the dash's i-frame length must stay until the next dodge starts, got " + s.n("DodgeIframeActive"));
+      // The second dash of two: it must also keep the dash numbers while it goes (charges 2, then 1, then 0 during the second).
+      s = make("flash_step"); s.frame(); s.rolling(true); s.frame(); for (let i = 0; i < 10; i++) s.frame(); s.frame();
+      s.rolling(true); s.frame(); s.frame();
+      if (s.n("DodgeSpeed") !== 3300 || s.n("DodgeMoveTime") !== 0.09) bad.push("the SECOND dash must keep 3300 px/s for 0.09 s while it goes (it used to fall to a roll's), got " + s.n("DodgeSpeed") + ", " + s.n("DodgeMoveTime"));
+      // A Wraith dash whose HP cost pushes the next one under the floor keeps its numbers too.
+      s = make("wraith_dash", { Health: 27 }); s.frame(); s.rolling(true); s.frame(); s.pv.get("Health").setNumber(21); s.frame();
+      if (s.n("DodgeSpeed") !== 2900) bad.push("the Wraith dash must keep 2900 px/s while it goes even when its cost leaves little HP, got " + s.n("DodgeSpeed"));
+      // The arena: a dodge started at x 1200 is clamped under the right wall (1280), one started at 100 over the left (0); the floor is ignored; nothing when not rolling.
+      s = make("flash_step"); s.player.x = 1200; s.frame(); cb(s.scene); s.rolling(true); s.frame();
+      s.player.x = 1350; cb(s.scene); if (s.player.x !== 1270) bad.push("a dash past the right wall should be put back at 1270 (its right edge on the wall), got " + s.player.x);
+      s.player.x = 1200; cb(s.scene); if (s.player.x !== 1200) bad.push("inside the arena the player must not move, got " + s.player.x);
+      s = make("flash_step"); s.player.x = 100; s.frame(); cb(s.scene); s.rolling(true); s.frame();
+      s.player.x = -40; cb(s.scene); if (s.player.x !== 10) bad.push("a dash past the left wall should be put back at 10, got " + s.player.x);
+      // Hugging a wall: 10 px from it, the first frame of the dash already throws him 55 px through it, before the script has seen the dash start.
+      s = make("flash_step"); s.player.x = 22; s.frame(); cb(s.scene); s.rolling(true); s.player.x = -33; cb(s.scene); if (s.player.x !== 10) bad.push("hugging the left wall (10 px away) and dashing at it must stop at the wall (x 10), got " + s.player.x);
+      s = make("flash_step"); s.player.x = 1258; s.frame(); cb(s.scene); s.rolling(true); s.player.x = 1313; cb(s.scene); if (s.player.x !== 1270) bad.push("hugging the right wall and dashing at it must stop at the wall (x 1270), got " + s.player.x);
+      // The arena's outer walls hold ALWAYS, not only mid-dash. (Escapes found in play, mostly on the right: turning round beside the wall moves his off-centre
+      // collision box about 25 px, which can leave its middle past the wall's face; the clamp then took that wall for one BEHIND him and ignored it. And the
+      // frame a dash ends, it is no longer rolling.)
+      s = make("flash_step"); s.player.x = 1200; s.frame(); cb(s.scene); s.player.x = 1283; cb(s.scene); if (s.player.x !== 1270) bad.push("standing with his middle past the right wall's face, he must be put back at 1270, got " + s.player.x);
+      s.rolling(true); s.frame(); s.player.x = 1338; cb(s.scene); if (s.player.x !== 1270) bad.push("a dash from there must still stop at the wall, got " + s.player.x);
+      s = make("flash_step"); s.player.x = 1250; s.frame(); cb(s.scene); s.player.x = 1400; cb(s.scene); if (s.player.x !== 1270) bad.push("moved past the right wall while not rolling (the frame a dash ends), he must be put back, got " + s.player.x);
+      s = make("flash_step"); s.player.x = 100; s.frame(); cb(s.scene); s.player.x = -3; cb(s.scene); if (s.player.x !== 10) bad.push("the same at the left wall (x 10), got " + s.player.x);
+      s = make("flash_step"); s.player.x = 640; s.frame(); cb(s.scene); s.player.x = 900; cb(s.scene); if (s.player.x !== 900) bad.push("inside the arena he is never moved, got " + s.player.x);
+      // The hub's staircases (Ruins_Tiles pieces, seen only through their AABB): a dash stops at the lowest step's face; the floor piece under his feet (its top a
+      // hair above them) and the ceiling piece are not walls.
+      {
+        const tile = (l, tp, w, h) => ({ getAABBLeft: () => l, getAABBRight: () => l + w, getAABBTop: () => tp, getAABBBottom: () => tp + h });
+        const tiles = [tile(-64, 619, 4640, 64), tile(-64, -32, 4640, 128), tile(900, 556, 288, 64), tile(964, 492, 192, 64), tile(-64, 556, 192, 64)];
+        const stairs = x => { const q = make("flash_step"); const base = q.scene.getObjects; q.scene.getObjects = n => n === "Ruins_Tiles" ? tiles : base(n); q.player.x = x; q.frame(); cb(q.scene); q.rolling(true); return q; };
+        let q = stairs(700); q.player.x = 1000; cb(q.scene); if (q.player.x !== 890) bad.push("a dash into the right-hand stairs must stop at the lowest step's face (x 890), got " + q.player.x);
+        q = stairs(300); q.player.x = 60; cb(q.scene); if (q.player.x !== 138) bad.push("a dash into the left-hand stairs must stop at the step's face (x 138), got " + q.player.x);
+        q = stairs(700); q.rolling(false); q.player.x = 1000; cb(q.scene); if (q.player.x !== 1000) bad.push("the stairs only stop a dodge: walking onto them is allowed, got " + q.player.x);
+        q = stairs(500); q.player.x = 800; cb(q.scene); if (q.player.x !== 800) bad.push("a dash along the open floor must not be stopped by the floor or ceiling pieces, got " + q.player.x);
+      }
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+
+  ["Dash speed lines sit on the player's body, not on his 120x80 frame (whose centre is about 20 px above his body)", () => {
+    const code = script("Combat_Shared", "const FADE = 0.3"), bad = [];
+    const made = [];
+    const mk = () => ({ x: 0, y: 0, w: 0, h: 0, setAnimationName() {}, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setWidth(v) { this.w = v; }, setHeight(v) { this.h = v; }, setOpacity() {}, setZOrder() {}, deleteFromScene() {} });
+    // The frame centre is (600, 620); the body (collision box) is x 590 to 610 around 600, y 640 to 680.
+    const player = obj("Player", { extra: { getCenterYInScene() { return 620; }, getHitBoxes() { return [{ vertices: [[this.x - 10, 640], [this.x + 10, 640], [this.x + 10, 680], [this.x - 10, 680]] }]; } } });
+    player.x = 600;
+    const dodge = { active: "flash_step" };
+    const scene = { __dodge: dodge, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, createObject: n => { const o = mk(); made.push(o); return o; } };
+    const fn = new Function("runtimeScene", code);
+    fn(scene); player.x = 700; fn(scene);
+    const t = made[0];
+    if (!t) return ["no trail was made"];
+    if (t.y !== 660 - 25 || t.h !== 50) bad.push("the trail should be centred on the body (y 660), 50 high: top 635, got top " + t.y + ", height " + t.h);
+    if (t.x !== 600 || Math.abs(t.w - 100) > 0.001) bad.push("the trail should run from the body's x at the start (600) to its x now (700), got x " + t.x + ", width " + t.w);
+    return bad;
+  }],
+  ["Mercy (Bladekeeper): she hops back, the two walk up to each other, the fist bump picture comes up with her line, 1.5 s later the screen fades to black and goes straight to the hub; also with a wall behind her", () => {
+    const bad = [], { mercyRun } = require("./bosses.test.js"), LINE = "You son of a wonderful mother, I'm in.";
+    for (const [why, hisX, herX] of [["in the open", 600, 690], ["with a wall behind her", 1080, 1150], ["with the other wall behind her", 200, 130]]) {
+      const r = mercyRun("Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss", (bv, p, boss) => { bv.get("Lives").setNumber(1); bv.get("IsPostureBroken").setBoolean(true); p.x = hisX; boss.x = herX; });
+      try {
+        const dir = Math.sign(herX - hisX);
+        let shown = -1, said = -1, gone = -1, picture = null, apart = 0, gapAtPicture = 0, inside = true, coil = 0, coilGap = 0, struck = "", early = "", endGap = 0;
+        let uncovered = "";
+        const poses = () => r.player.getAnimationName() + " " + r.player.getAnimationFrame() + " + " + r.boss.getAnimationName() + " " + r.boss.getAnimationFrame();
+        for (let i = 0; i < 60 * 20 && gone < 0; i++) {
+          r.frame(i < 70);
+          if (!r.sc.list("Bladekeeper_FistBump")[0] && poses() === "Player_Attack_Two 1 + cast 0") { coil++; coilGap = Math.max(coilGap, (r.boss.x - r.player.x) * dir); }
+          if (!r.sc.list("Bladekeeper_FistBump")[0] && /Player_Attack_One|atk1/.test(poses())) early = poses();
+          if (shown >= 0 && gone < 0 && !r.boss.deleted && poses() !== "Player_Attack_One 2 + atk1 3") struck = poses();
+          if (shown < 0) { apart = Math.max(apart, (r.boss.x - r.player.x) * dir); if (r.boss.x < 119 || r.boss.x > 1161 || r.player.x < 30 || r.player.x > 1250) inside = false; }
+          const found = r.sc.list("Bladekeeper_FistBump")[0];
+          if (found && shown < 0) { shown = i; picture = found; gapAtPicture = (r.boss.x - r.player.x) * dir; if (!(found.scale > 1)) bad.push(why + ": the panel should pop in from bigger than its size"); }
+          if (said < 0 && r.texts.some(t => t.text === LINE)) said = i;
+          if (shown >= 0 && i > shown + 10 && gone < 0 && !r.boss.deleted && !uncovered) {
+            // On screen, through the mercy camera: the strike poses reach from 1 px behind his centre to 138 px ahead, 77 px up from the floor
+            // (hers lies inside that). The panel's picture covers 360 px either side of its middle and 140 above and below.
+            const cam = r.sc.__mercyView, floor = 657, sx = x => 640 + (x - cam.x) * cam.zoom, sy = y => 360 + (y - cam.y) * cam.zoom;
+            if (!cam) uncovered = "the mercy camera does not say where it looks (scene.__mercyView)";
+            else {
+              const xs = [sx(r.player.x - dir * 20), sx(r.player.x + dir * 138), sx(r.boss.x + dir * 29), sx(r.boss.x - dir * 53)], top = sy(floor - 77), bottom = sy(floor);
+              if (Math.min(...xs) < picture.x - 360 || Math.max(...xs) > picture.x + 360 || top < picture.y - 140 || bottom > picture.y + 140) uncovered = "they stick out of the panel: x " + Math.round(Math.min(...xs)) + " to " + Math.round(Math.max(...xs)) + ", y " + Math.round(top) + " to " + Math.round(bottom) + ", panel middle " + Math.round(picture.x) + ", " + Math.round(picture.y);
+            }
+          }
+          if (shown >= 0 && !r.boss.deleted) endGap = (r.boss.x - r.player.x) * dir;
+          if (r.boss.deleted) gone = i;
+        }
+        if (shown < 0 || said < 0 || gone < 0) { bad.push(why + ": picture, line and end expected, got frames " + [shown, said, gone].join(", ")); continue; }
+        if (apart < 270) bad.push(why + ": they should be about 280 px apart before the walk (got " + Math.round(apart) + ")");
+        if (!(gapAtPicture >= 95 && gapAtPicture <= 112.5)) bad.push(why + ": the panel should cut in as they are about to meet, still apart (95 to 112 px, got " + Math.round(gapAtPicture) + ")");
+        if (Math.abs(endGap - 80) > 3) bad.push(why + ": under the panel they should finish 80 px apart, each on their own side (got " + Math.round(endGap) + ")");
+        if (early) bad.push(why + ": a strike pose showed before the panel covered it: " + early);
+        if (!inside) bad.push(why + ": one of them left the arena");
+        if (coil < 30 || coil > 48) bad.push(why + ": about half a second of the wind-up pose (his Player_Attack_Two 1, her cast 0) expected before the panel, got " + coil + " frames");
+        if (!(coilGap > gapAtPicture + 15)) bad.push(why + ": they should wind up short of each other and lunge in (wind-up gap " + Math.round(coilGap) + ", at the bump " + Math.round(gapAtPicture) + ")");
+        if (uncovered) bad.push(why + ": " + uncovered);
+        if (struck) bad.push(why + ": under the panel both should hold the strike pose, saw " + struck);
+        if (picture.scale !== 1) bad.push(why + ": after the pop the panel should be at its own size");
+        if (!(said > shown)) bad.push(why + ": her line should come after the picture");
+        const wait = (gone - said) / 60;
+        if (wait < 2.6 || wait > 2.85) bad.push(why + ": 1.5 s with the line and a 1.2 s fade expected before the end, got " + wait.toFixed(2) + " s");
+        if (!r.sc.__blackedOut) bad.push(why + ": the screen is black at the end, so the hub must load without a second fade");
+        if (picture.deleted || !r.sc.list("Bladekeeper_FistBump").length) bad.push(why + ": the picture must stay up under the black");
+      } finally { r.restore(); }
+    }
+    return bad;
+  }],
+  ["Fire Knight debug idle (Numpad 0): while on he starts no move of his own, a move key does that one move and he goes back to idle (also the phase 2 backstep, which otherwise dashes straight back in, and the Overheat); off again he fights", () => {
+    const bad = [], fsx = require("fs"), file = f => JSON.parse(fsx.readFileSync(require("path").join(__dirname, "../..", f), "utf8"));
+    const sheet = file("externalEvents/fire_knight_boss.json"), scene = file("layouts/fire_knight_fight.json");
+    // The sheet's own state events, run by a small stand-in: variables, keys and number comparisons are real, every cooldown has run out,
+    // and animations count as finished (and their frames as reached) when the test says so.
+    const run = (vars, pressed, dist, over) => {
+      const val = x => { const t = String(x).split("abs(Player.CenterX() - Fire_Knight.CenterX())").join(String(dist)).replace(/Fire_Knight\.Variable\((\w+)\)/g, (m, n) => String(vars[n] || 0)); try { return Function("return (" + t + ")")(); } catch (e) { return NaN; } };
+      const cmp = (a, op, b) => op === "=" ? a === b : op === ">=" ? a >= b : op === "<=" ? a <= b : op === ">" ? a > b : op === "<" ? a < b : a !== b;
+      const holds = c => {
+        const t = c.type.value, p = c.parameters; let r = false;
+        if (t === "BuiltinCommonInstructions::Or") r = c.subInstructions.some(holds);
+        else if (t === "KeyFromTextJustPressed") r = pressed === p[1].replace(/"/g, "");
+        else if (t === "StringObjectVariable" && p[0] === "Fire_Knight") r = cmp(vars[p[1]], p[2], p[3].replace(/"/g, ""));
+        else if (t === "NumberObjectVariable" && p[0] === "Fire_Knight") r = cmp(vars[p[1]] || 0, p[2], val(p[3]));
+        else if (t === "BooleanObjectVariable" && p[0] === "Fire_Knight") r = !!vars[p[1]] === (p[2] === "True");
+        else if (t === "BuiltinCommonInstructions::CompareNumbers") r = cmp(val(p[0]), p[1], val(p[2]));
+        else if (t === "CompareObjectTimer") r = true;
+        else if (t.endsWith("HasAnimationEnded") || t === "Sprite") r = !!over;
+        return c.type.inverted ? !r : r;
+      };
+      const walk = list => { for (const e of list) {
+        if (e.type !== "BuiltinCommonInstructions::Standard" || !(e.conditions || []).every(holds)) continue;
+        for (const a of e.actions || []) {
+          const p = a.parameters;
+          if (p[0] !== "Fire_Knight") continue;
+          const pick = /^SubStr\(Fire_Knight\.VariableString\((\w+)\), Fire_Knight\.Variable\((\w+)\), 1\)$/.exec(p[3]);   // the next move of his rotation
+          if (a.type.value === "SetStringObjectVariable") vars[p[1]] = p[3].startsWith('"') ? p[3].replace(/"/g, "") : pick ? String(vars[pick[1]]).charAt(vars[pick[2]] || 0) : "";
+          else if (a.type.value === "SetNumberObjectVariable") { const v = val(p[3]); if (!Number.isNaN(v)) vars[p[1]] = p[2] === "+" ? (vars[p[1]] || 0) + v : p[2] === "-" ? (vars[p[1]] || 0) - v : v; }
+          else if (a.type.value === "SetBooleanObjectVariable") vars[p[1]] = p[2] === "True";
+        }
+        if (e.events) walk(e.events);
+      } };
+      walk(sheet.events);
+    };
+    const fresh = () => { const v = {}; for (const x of scene.objects.find(o => o.name === "Fire_Knight").variables) v[x.name] = x.value; return Object.assign(v, { AIState: "Neutral", Lives: 2, Phase: 1 }); };
+    if (fresh().DebugIdle !== 0) bad.push("the Fire Knight needs a DebugIdle variable that starts at 0");
+    const frames = (v, n, dist, over) => { const seen = new Set(); for (let i = 0; i < n; i++) { run(v, null, dist, over); seen.add(v.AIState); } return [...seen]; };
+    // Control: without debug idle he does start a move up close.
+    let v = fresh(); const control = []; for (let i = 0; i < 4; i++) { run(v, null, 150, false); control.push(v.AIState); }
+    if (control.every(x => x === "Neutral")) bad.push("without debug idle he should attack up close (the stand-in found no move)");
+    // On: nothing of his own, near, crowded, far, or with full Heat.
+    v = fresh(); run(v, "Numpad0", 150, false); frames(v, 4, 150, true);   // a move he began that same frame finishes first
+    for (const [dist, heat] of [[150, 0], [60, 0], [700, 0], [150, 100]]) { v.Heat = heat; const seen = frames(v, 20, dist, false); if (seen.join() !== "DebugIdle") bad.push("debug idle at " + dist + " px, Heat " + heat + ": he left it (" + seen.join(", ") + ")"); }
+    v.Heat = 0;
+    // One key, one move, back to idle.
+    for (const [key, state, phase] of [["Numpad1", "Slash", 1], ["Numpad2", "Combo", 1], ["Numpad3", "Combo", 2], ["Numpad4", "Flame", 1], ["Numpad5", "Dash", 2], ["NumpadAdd", "Backstep", 1], ["NumpadAdd", "Backstep", 2], ["Numpad6", "Overheat", 1]]) {
+      v.Phase = phase; v.AIState = "DebugIdle"; v.Heat = 0; run(v, key, 150, false);
+      if (v.AIState !== state) { bad.push(key + " in debug idle should start " + state + " (phase " + phase + "), got " + v.AIState); continue; }
+      const seen = frames(v, 12, 150, true);
+      if (state === "Overheat") { v.StateT = 99; seen.push(...frames(v, 3, 150, true)); }
+      const extra = seen.filter(x => x !== state && x !== "DebugIdle" && x !== "Neutral" && !(state === "Overheat" && x === "Vent"));
+      if (v.AIState !== "DebugIdle" || extra.length) bad.push("after " + state + " (phase " + phase + ") he should be back in debug idle with no other move, got " + v.AIState + (extra.length ? " after " + extra.join(", ") : ""));
+    }
+    // Off: he fights again.
+    v.AIState = "DebugIdle"; run(v, "Numpad0", 150, false); const after = frames(v, 4, 150, false);
+    if (v.DebugIdle !== 0 || v.AIState === "DebugIdle") bad.push("a second Numpad 0 should switch debug idle off (states: " + after.join(", ") + ")");
+    return bad;
+  }],
 ];

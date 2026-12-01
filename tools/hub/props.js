@@ -1,6 +1,6 @@
 // Draws the hub's furniture and trophies as pixel art (1x, saved at 2x):
 // bench, keeper (2 breathing frames), lectern, pew, rug, candles, plinth, sword_stand, relic_katana, relic_bow,
-// necro_altar, relic_staff, dummy,
+// necro_altar, relic_staff, ember_block, relic_fire_sword, dummy,
 // construction_sign, construction_tape_x, construction_tape_cones (the gag at unfinished bosses' gates),
 // plus god_ray.png (a soft light beam, saved at 1x so it stays smooth).
 // Usage: node tools/hub/props.js
@@ -235,6 +235,48 @@ function relicStaff() {
   return c;
 }
 
+
+// The Fire Knight's trophy. ember_block: a scorched black stone block with glowing cracks and a bed of embers on
+// top, always shown. relic_fire_sword: his broad dark blade, driven point-first into the block once he is beaten,
+// its edge still glowing like hot iron, with a red-wrapped grip and a brass guard and pommel. The hub draws the block
+// over the sword, so the point disappears into the stone.
+const scorch = hex("#16121a"), scorchLit = hex("#2c2430"), crackHot = hex("#ff8a2a"), crackDim = hex("#a8380e"),
+  bladeDark = hex("#2a2428"), blade = hex("#453a3e"), bladeLit = hex("#6a5a5c"), brass = hex("#b08a3a"), brassDark = hex("#6e5220");
+function emberBlock() {
+  const c = canvas(26, 16);
+  // The block: a lit top edge, a dark body and a wider foot.
+  rect(c, 2, 2, 24, 4, scorchLit); rect(c, 2, 4, 24, 14, scorch); rect(c, 2, 4, 3, 14, scorchLit);
+  rect(c, 0, 13, 26, 16, scorch); rect(c, 0, 13, 26, 14, scorchLit);
+  // Glowing cracks running down its face, hot at the top and dimmer lower down.
+  for (const [x0, len, dir] of [[6, 8, 1], [13, 9, -1], [19, 6, 1]]) {
+    let x = x0;
+    for (let k = 0; k < len; k++) {
+      if (k % 2 === 1) x += k % 4 === 1 ? dir : -dir; // A zigzag: one step aside every other row, back and forth.
+      c.set(x, 4 + k, k < len / 2 ? crackHot : crackDim);
+      if (k === 3) c.set(x + dir, 5 + k, crackDim); // A small branch.
+    }
+  }
+  // Embers on top, where the blade goes in.
+  for (let x = 4; x < 22; x++) if (noise(x, 3) > 0.45) c.set(x, 1, noise(x, 7) > 0.5 ? P.ember : crackDim);
+  c.set(9, 0, P.flame); c.set(16, 0, P.ember);
+  return c;
+}
+function relicFireSword() {
+  const c = canvas(14, 46);
+  // Pommel, grip, guard, then the blade down to its point (at the bottom, buried in the block).
+  rect(c, 5, 0, 9, 3, brass); c.set(5, 0, brassDark); c.set(8, 2, brassDark);
+  for (let y = 3; y < 11; y++) rect(c, 6, y, 8, y + 1, y % 2 ? P.wrap : P.wrapLit);
+  rect(c, 0, 11, 14, 13, brass); rect(c, 0, 12, 14, 13, brassDark); c.set(0, 11, brassDark); c.set(13, 11, brassDark);
+  for (let y = 13; y < 46; y++) {
+    const half = y < 40 ? 3 : Math.max(0, 3 - (y - 39)); // A broad blade that narrows to the point.
+    for (let x = 7 - half; x < 7 + half; x++) c.set(x, y, x === 7 - half ? bladeLit : x === 6 + half ? bladeDark : blade);
+    // The edge still glows: hotter near the block.
+    if (half > 0) c.set(6 + half, y, y > 30 ? crackHot : y > 20 ? P.ember : crackDim);
+    if (half > 0 && y < 40) c.set(7, y, y % 7 === 0 ? bladeLit : blade); // The fuller.
+  }
+  return c;
+}
+
 // A training dummy: a wooden post on a cross foot with a crossbar for arms, a stuffed burlap body and head tied
 // with rope, straw poking out at the seams, and a few old sword cuts across the chest. F at it offers practice.
 const burlap = hex("#8e6e40"), burlapLit = hex("#b08c56"), burlapDark = hex("#5e4628"), straw = hex("#d8b860"), strawDark = hex("#a8883c"), rope = hex("#3e2a18");
@@ -406,6 +448,8 @@ savePng(relicKatana(), path.join(OUT, "relic_katana.png"));
 savePng(relicBow(), path.join(OUT, "relic_bow.png"));
 savePng(necroAltar(), path.join(OUT, "necro_altar.png"));
 savePng(relicStaff(), path.join(OUT, "relic_staff.png"));
+savePng(emberBlock(), path.join(OUT, "ember_block.png"));
+savePng(relicFireSword(), path.join(OUT, "relic_fire_sword.png"));
 savePng(dummy(), path.join(OUT, "dummy.png"));
 savePng(constructionSign(), path.join(OUT, "construction_sign.png"));
 savePng(tapeX(), path.join(OUT, "construction_tape_x.png"));

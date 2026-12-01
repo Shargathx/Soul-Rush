@@ -9770,6 +9770,49 @@
           ]
         }
       ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Bladekeeper_FistBump",
+      "persistentUuid": "259b8a86-a3ba-422c-9a49-4b2e7a30d2ef",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Picture",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Bladekeeper/fx/fist_bump.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 390,
+                    "y": 180
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "objectsFolderStructure": {
@@ -9877,6 +9920,9 @@
           },
           {
             "objectName": "Bladekeeper_Trap"
+          },
+          {
+            "objectName": "Bladekeeper_FistBump"
           }
         ]
       }
@@ -9938,6 +9984,7 @@
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "SceneJustBegins"
           },
           "parameters": [
@@ -9952,13 +9999,14 @@
           },
           "parameters": [
             "",
-            "assets/Music/Dust and Steel - usesuno.com.mp3",
+            "assets/Music/Dust and Steel - usesuno.com.ogg",
             "yes",
             "30",
             ""
           ]
         }
-      ]
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",

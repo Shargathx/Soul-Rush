@@ -6,6 +6,13 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const HUB = require("./hub.js");
+const PW = require("../powers/powers.js");
+const MENU = require("../loadout/menu.js");
+const TT = require("../loadout/tree.js");
+// The source of some functions as lines, to copy into a generated script (the line endings made plain first).
+const fnLines = fns => fns.flatMap(f => f.toString().split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).split(String.fromCharCode(10)));
+const menuSnippet = fs.readFileSync(path.join(__dirname, "..", "loadout", "hubmenu.js"), "utf8").split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).split(String.fromCharCode(10)).filter(l => l !== "");
+const treeSnippet = fs.readFileSync(path.join(__dirname, "..", "loadout", "hubtree.js"), "utf8").split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10)).split(String.fromCharCode(10)).filter(l => l !== "");
 const root = process.argv.slice(2).find(a => !a.startsWith("--")) || path.join(__dirname, "..", "..");
 const P = f => path.join(root, f);
 const load = f => JSON.parse(fs.readFileSync(P(f), "utf8"));
@@ -19,7 +26,7 @@ const ambientSource = fs.readFileSync(path.join(__dirname, "..", "arenas", "ambi
 const ATLAS = "assets/tilemaps/ruins/ruins_hub.png";
 const OLD_ATLAS = "assets/tilemaps/ruins/ruins_night.png";
 const OURS = /^Hub_/;
-const OUR_COMMENT = /^(Camera follow:|Hub ambience:|Hub gates:|Hub music:|Hub lights:|Hub crow:|Hub interactions:|Hub sounds:|Hub cat:|Cat tree extras:)/;
+const OUR_COMMENT = /^(Camera follow:|Hub ambience:|Hub gates:|Hub music:|Hub lights:|Hub crow:|Hub interactions:|Hub sounds:|Hub cat:|Hub strays:|Cat tree extras:)/;
 
 const F = "layouts/hub_area.json";
 const d = load(F);
@@ -45,6 +52,12 @@ if (!process.argv.includes("--force")) {
 const before = JSON.parse(JSON.stringify(d));
 
 // 1. Clean out the previous build.
+// Animations made by hand in the editor (hub.js: handmade) are taken first and put back after the objects are rebuilt.
+const handmade = {};
+for (const [objName, animNames] of Object.entries(HUB.handmade || {})) {
+  const old = d.objects.find(o => o.name === objName);
+  if (old) handmade[objName] = { uuid: old.persistentUuid, anims: animNames.map(n => (old.animations || []).find(a => a.name === n)).filter(Boolean) };
+}
 d.objects = d.objects.filter(o => !OURS.test(o.name));
 // Ruins_Tiles instances are the user's once they exist (painted and resized by hand in the editor): kept as they are.
 const userTiles = d.instances.some(i => i.name === "Ruins_Tiles");
@@ -150,6 +163,12 @@ subfolder.children.push({ objectName: "Hub_Prompt" });
 d.instances.push({ angle: 0, customSize: false, depth: 1, height: 0, keepRatio: true, layer: "", name: "Hub_Prompt", persistentUuid: uuid(),
   width: 0, x: 0, y: 0, zOrder: 50, numberProperties: [], stringProperties: [], initialVariables: [] });
 folder.children.push(subfolder);
+// Put the hand-made animations back, and the object's id so nothing that refers to it breaks.
+for (const [objName, k] of Object.entries(handmade)) {
+  const o = d.objects.find(x => x.name === objName); if (!o) continue;
+  o.persistentUuid = k.uuid;
+  for (const a of k.anims) { const i = (o.animations || []).findIndex(x => x.name === a.name); if (i >= 0) o.animations[i] = a; else (o.animations = o.animations || []).push(a); }
+}
 
 // 5. Events, after the Player_Movement link: camera follow, then (after Combat_Shared) ambience and gates.
 const pm = d.events.findIndex(e => e.type === "BuiltinCommonInstructions::Link" && e.target === "Player_Movement");
@@ -255,6 +274,10 @@ const gatesJs = [
   "const ART_REACH = 70; // How far from an art gate's centre the player still counts as standing in its doorway.",
   "const CUT = { glideIn: 1.2, wait: 0.5, hold: 1.8, glideOut: 1.0, zoom: 1.45 }; // Cutscene timings (seconds) and zoom.",
   "const LEAVE_FADE = 0.45; // Seconds of the fade to black when stepping into a gate.",
+  "// The hidden skills (the bonus powers in tools/powers/powers.js): progress flag -> the names it unlocks. A flag new to the save shows a card.",
+  "const HIDDEN = " + JSON.stringify(PW.POWERS.filter(p => p.source.bonus).reduce((m, p) => { (m[p.source.bonus] = m[p.source.bonus] || []).push(p.name); return m; }, {})) + ";",
+  "const CARD = { fadeIn: 0.6, hold: 4.5, fadeOut: 0.9 }; // The card's timings (seconds).",
+  "const GONG = " + JSON.stringify(HUB.sounds.gong.file) + ";",
   "const DUMMY_SCENE = " + JSON.stringify(HUB.dummy.scene) + "; // Back from this scene, the player starts at the training dummy.",
   "const st = runtimeScene.__hubGates || (runtimeScene.__hubGates = { t: 0, ready: false, fronts: [], cut: null });",
   "const time = runtimeScene.getTimeManager();",
@@ -276,17 +299,42 @@ const gatesJs = [
   "if (!st.progress) {",
   "  let p = null;",
   "  try { p = JSON.parse(localStorage.getItem(SAVE_KEY) || \"null\"); } catch (e) {}",
-  "  st.progress = { awakened: (p && p.awakened) || {}, beaten: (p && p.beaten) || {}, attempts: (p && p.attempts) || {} };",
+  "  st.progress = { awakened: (p && p.awakened) || {}, beaten: (p && p.beaten) || {}, attempts: (p && p.attempts) || {}, loadout: (p && p.loadout) || null };",
   "  // The win we just came back from, if any, and whether it's new (not in the save yet): only a new one gets the cutscene.",
   "  const jb = game.getVariables().get(\"JustBeaten\");",
   "  st.returnFrom = jb.getAsString(); jb.setString(\"\");",
   "  st.freshWin = !!st.returnFrom && !st.progress.beaten[st.returnFrom];",
+  "  st.hidden = [];",
   "  for (const scene in st.progress.beaten) beaten.getChild(scene).setBoolean(true);",
   "}",
   "for (const scene of Object.keys(beaten.getAllChildren())) {",
-  "  if (beaten.getChild(scene).getAsBoolean() && !st.progress.beaten[scene]) { st.progress.beaten[scene] = true; save(); }",
+  "  if (beaten.getChild(scene).getAsBoolean() && !st.progress.beaten[scene]) { st.progress.beaten[scene] = true; save(); for (const name of HIDDEN[scene] || []) st.hidden.push(name); }",
   "}",
   "const isBeaten = function (scene) { return !!scene && !!st.progress.beaten[scene]; };",
+  "// Brand and Mercy counts (docs/design-brand-mercy.md, phase 1), worked out from the saved progress every frame and written into",
+  "// the globals the fights read. A beaten boss with <scene>_Spared is a mercy; a beaten boss with neither that nor its NEUTRAL flag",
+  "// (the Cat's pet ending) was killed, so it is a brand. BOSSES is every gate with a scene that is not sealed: N, the boss count.",
+  "const BOSSES = " + JSON.stringify(HUB.gates.filter(g => g.scene && g.state !== "locked").map(g => g.scene)) + ";",
+  "const NEUTRAL = " + JSON.stringify(Object.fromEntries(HUB.gates.filter(g => g.scene && g.neutral).map(g => [g.scene, g.neutral]))) + ";",
+  "const MERCY_LIVES = " + JSON.stringify(Object.fromEntries(HUB.gates.filter(g => g.scene && g.mercyLives).map(g => [g.scene, g.mercyLives]))) + ";",
+  "let brand = 0, mercy = 0, bonusLives = 0;",
+  "for (const scene of BOSSES) {",
+  "  if (!isBeaten(scene)) continue;",
+  "  if (st.progress.beaten[scene + \"_Spared\"]) { mercy++; bonusLives += MERCY_LIVES[scene] || 0; }",
+  "  else if (!(NEUTRAL[scene] && st.progress.beaten[NEUTRAL[scene]])) brand++;",
+  "}",
+  "const counts = game.getVariables();",
+  "// Powers (tools/powers/powers.js): the ones the player owns, and the saved loadout with anything not owned (or not built) taken out. Written into globals for the fights:",
+  "// PowersOwned (ids, comma separated), LoadoutSlot1 to LoadoutSlot3 (the actives on R) and LoadoutDodge (roll, flash_step or wraith_dash).",
+  "const POWERS = " + JSON.stringify(PW.POWERS) + ";",
+  "const ownedPowers = " + PW.owned.toString().split("\r").join("").replace("function owned(", "function (") + ";",   // (no CRs: a Windows checkout of powers.js would bake them in)
+  "const tidyLoadout = " + PW.tidy.toString().split("\r").join("").replace("function tidy(", "function (") + ";",
+  "const ownedIds = ownedPowers(POWERS, st.progress.beaten, { brand: brand, mercy: mercy });",
+  "st.progress.loadout = tidyLoadout(POWERS, st.progress.loadout, ownedIds);",
+  "counts.get(\"PowersOwned\").setString(ownedIds.join(\",\"));",
+  "for (let i = 0; i < 3; i++) counts.get(\"LoadoutSlot\" + (i + 1)).setString(st.progress.loadout.slots[i]);",
+  "counts.get(\"LoadoutDodge\").setString(gdjs.__soulRushDebugDodge || st.progress.loadout.dodge);   // (debug key C sets the override; the altar clears it)",
+  "counts.get(\"BrandCount\").setNumber(brand); counts.get(\"MercyCount\").setNumber(mercy); counts.get(\"BossCount\").setNumber(BOSSES.length); counts.get(\"BonusLives\").setNumber(bonusLives);",
   "const glows = runtimeScene.getObjects(\"Hub_Gate_Glow\");",
   "const arts = [];",
   "for (const name of ART) for (const o of runtimeScene.getObjects(name)) arts.push(o);",
@@ -308,10 +356,11 @@ const gatesJs = [
   "  if (v.get(\"State\").getAsString() === \"locked\" || !scene) continue;",
   "  if (!isBeaten(scene)) nextOrder = Math.min(nextOrder, order);",
   "}",
+  "if (gdjs.evtTools.input.wasKeyJustPressed(runtimeScene, \"g\")) st.debugOpen = !st.debugOpen;   // Debug key G (behind the DEBUG_KEYS gate): every gate with a scene is awake, saved progress untouched. Press again to undo.",
   "const artState = function (o) {",
   "  const v = o.getVariables(), scene = v.get(\"Scene\").getAsString();",
   "  if (isBeaten(scene)) return \"completed\";",
-  "  if (v.get(\"Open\").getAsString() === \"1\" && v.get(\"State\").getAsString() !== \"locked\" && scene) return \"active\"; // Open: awake from the start (testing).",
+  "  if ((v.get(\"Open\").getAsString() === \"1\" || st.debugOpen) && v.get(\"State\").getAsString() !== \"locked\" && scene) return \"active\"; // Open: awake from the start (testing); st.debugOpen: debug key G.",
   "  if (v.get(\"State\").getAsString() === \"locked\" || !scene) return \"locked\";",
   "  if ((Number(v.get(\"Order\").getAsString()) || Infinity) > nextOrder) return \"locked\";",
   "  return st.progress.awakened[scene] ? \"active\" : \"ready\";",
@@ -352,7 +401,9 @@ const gatesJs = [
   "  const cutHere = st.cut && st.cut.gate === o;",
   "  const shown = cutHere && !st.cut.woke ? (st.cut.kind === \"defeat\" ? \"active\" : \"ready\") : state;",
   "  o.getVariables().get(\"Shown\").setString(shown);",
-  "  const anim = shown === \"locked\" || shown === \"ready\" ? \"inactive\" : shown;",
+  "  // The Cat is gone once its fight is over, so its gate keeps the live loop with an empty perch until it turns.",
+  "  const emptied = cutHere && !st.cut.woke && st.cut.kind === \"defeat\" && o.getVariables().get(\"Scene\").getAsString() === \"Cat_Fight\";",
+  "  const anim = emptied ? \"emptied\" : shown === \"locked\" || shown === \"ready\" ? \"inactive\" : shown;",
   "  if (o.getAnimationName() !== anim) { o.setAnimationName(anim); o.setAnimationFrame(0); }",
   "  const inFront = player && Math.abs(player.getCenterXInScene() - o.getCenterXInScene()) < ART_REACH && feet > o.getY() + o.getHeight() / 2;",
   "  if (inFront) near = { o: o, state: state, promptY: o.getY() - 30 };",
@@ -419,6 +470,37 @@ const gatesJs = [
   "    }",
   "  }",
   "  if (st.cut) runtimeScene.__cameraOverride = c.cam;",
+  "}",
+  "// The HIDDEN SKILL OBTAINED card: after a hidden unlock (st.hidden), once any cutscene is over. It takes no input and locks nothing (F stays free for the gate",
+  "// he stands at): it fades in, holds and fades out by itself.",
+  "if (st.hidden.length && st.returned && !st.cut) {",
+  "  const c = st.card || (st.card = { t: 0, box: null, lines: null });",
+  "  if (c.t === 0) {",
+  "    game.getSoundManager().playSound(GONG, false, 55, 1.35);",
+  "    if (typeof PIXI !== \"undefined\" && PIXI.Graphics && PIXI.Container) {",
+  "      try {",
+  "        const W = game.getGameResolutionWidth(), box = new PIXI.Container(), band = new PIXI.Graphics(), lines = new PIXI.Graphics();",
+  "        // A dark band, faded at its ends.",
+  "        for (let i = 0; i < 24; i++) { band.beginFill(0x05030a, 0.075); band.drawRect(-410 + i * 8, -78, 820 - i * 16, 156); band.endFill(); }",
+  "        box.addChild(band); box.addChild(lines);",
+  "        const text = function (str, y, style) { const t = new PIXI.Text(str, Object.assign({ fontFamily: \"Georgia, serif\", stroke: 0x000000, strokeThickness: 4 }, style)); if (t.anchor) t.anchor.set(0.5); t.y = y; box.addChild(t); };",
+  "        text(\"HIDDEN SKILL OBTAINED\", -38, { fontSize: 32, fill: 0xf2d27a, letterSpacing: 5 });",
+  "        text(st.hidden.join(\"   \\u00b7   \"), 14, { fontSize: 27, fill: 0xfff1f5 });",
+  "        text(\"Equip it at the altar\", 52, { fontSize: 16, fontStyle: \"italic\", fill: 0xb9b2c8 });",
+  "        box.x = W / 2; box.y = 200; box.zIndex = 800000; box.alpha = 0;",
+  "        runtimeScene.getLayer(\"UI\").getRenderer().getRendererObject().addChild(box);",
+  "        c.box = box; c.lines = lines;",
+  "      } catch (e) { c.box = null; }",
+  "    }",
+  "  }",
+  "  c.t += dt;",
+  "  if (c.box) {",
+  "    c.box.alpha = Math.max(0, Math.min(1, c.t / CARD.fadeIn, (CARD.fadeIn + CARD.hold + CARD.fadeOut - c.t) / CARD.fadeOut));",
+  "    // Two gold rules drawing out from the middle, each with a diamond on it.",
+  "    const w = 300 * (1 - Math.pow(1 - Math.min(1, c.t / 0.9), 3)), g = c.lines; g.clear();",
+  "    for (const y of [-72, 72]) { g.beginFill(0xf2d27a, 0.9); g.drawRect(-w, y - 1, w * 2, 2); g.drawPolygon([0, y - 7, 7, y, 0, y + 7, -7, y]); g.endFill(); }",
+  "  }",
+  "  if (c.t >= CARD.fadeIn + CARD.hold + CARD.fadeOut) { if (c.box && c.box.destroy) c.box.destroy({ children: true }); st.card = null; st.hidden = []; }",
   "}",
   "// Prompt and the F key.",
   "const prompts = runtimeScene.getObjects(\"Hub_Prompt\");",
@@ -559,6 +641,7 @@ const interactJs = [
   "//   train - the training dummy: asks whether to practise (A/D choose, F answers, Esc means no). Yes loads the",
   "//           training scene; no gets a short line.",
   "//   read  - the lectern: the next page.",
+  "//   loadout - the altar: opens the loadout screen (tools/loadout: choose the powers on R and the dodge).",
   "// Lines show in Hub_Dialog above the speaker (over the [F] prompt) and fade after 2.5 to 4.5 seconds, by length;",
   "// until a line has faded, that speaker's prompt stays hidden and F does nothing there (other things still work).",
   "// Also shows each trophy relic once its boss is beaten (the relic's Scene variable).",
@@ -572,7 +655,7 @@ const interactJs = [
   "const gates = runtimeScene.__hubGates || {};",
   "const progress = gates.progress || { awakened: {}, beaten: {} };",
   "// Relics.",
-  "for (const name of [\"Hub_Relic_Katana\", \"Hub_Relic_Bow\", \"Hub_Relic_Staff\"]) for (const o of runtimeScene.getObjects(name))",
+  "for (const name of [\"Hub_Relic_Katana\", \"Hub_Relic_Bow\", \"Hub_Relic_Fire_Sword\", \"Hub_Relic_Staff\"]) for (const o of runtimeScene.getObjects(name))",
   "  o.hide(!progress.beaten[o.getVariables().get(\"Scene\").getAsString()]);",
   "// The dialog line fades out on its own.",
   "const dialogs = runtimeScene.getObjects(\"Hub_Dialog\"), dialog = dialogs.length ? dialogs[0] : null;",
@@ -611,7 +694,7 @@ const interactJs = [
   "    const g = runtimeScene.getGame().getVariables(), bb = g.get(\"BossesBeaten\");",
   "    for (const scene of Object.keys(bb.getAllChildren())) bb.removeChild(scene);",
   "    g.get(\"JustBeaten\").setString(\"\");",
-  "    if (runtimeScene.__hubGates) runtimeScene.__hubGates.progress = { awakened: {}, beaten: {} };",
+  "    if (runtimeScene.__hubGates) { runtimeScene.__hubGates.progress = { awakened: {}, beaten: {} }; runtimeScene.__hubGates.hidden = []; }",
   "    st.talk = 0; st.read = 0;",
   "  }",
   "  if (!r.restored && r.t >= REST / 2) {",
@@ -627,6 +710,15 @@ const interactJs = [
   "  }",
   "  return;",
   "}",
+  "// The altar's loadout screen (tools/loadout): the power rules and text, then the screen itself.",
+  "const POWERS = " + JSON.stringify(PW.POWERS) + ";",
+  ...fnLines([PW.tidy, PW.equip, MENU.candidates, MENU.cycle, MENU.menuText]),
+  "// The talent trees (tools/loadout/tree.js: their rules; hubtree.js: the screen), opened with T from the loadout screen.",
+  "const TREE = " + JSON.stringify(TT.TREE) + ";",
+  "const TREE_TOP = 5;",
+  ...fnLines([TT.treeMove, TT.treeState, TT.treeInfo]),
+  ...treeSnippet,
+  ...menuSnippet,
   "// Questions (the dummy's, the bench's): the player stands still while one is open, and it stays up until answered.",
   "const progressLine = function () {",
   "  const stage = progress.beaten.Cat_Friend ? \"catFriend\" : progress.beaten.Cat_Fight ? \"catBeaten\" : progress.beaten.Bladekeeper_Fight ? \"bladeBeaten\" : progress.beaten.Leaf_Ranger_Fight ? \"leafBeaten\" : progress.beaten.Samurai_Fight ? \"samuraiBeaten\" : progress.awakened.Samurai_Fight ? \"samuraiAwake\" : \"start\";",
@@ -682,7 +774,7 @@ const interactJs = [
   "const prompts = runtimeScene.getObjects(\"Hub_Prompt\"), prompt = prompts.length ? prompts[0] : null;",
   "if (prompt && !prompt.isHidden()) return;",
   "let near = null;",
-  "for (const name of [\"Hub_Bench\", \"Hub_Keeper\", \"Hub_Lectern\", \"Hub_Dummy\"]) for (const o of runtimeScene.getObjects(name))",
+  "for (const name of [\"Hub_Bench\", \"Hub_Keeper\", \"Hub_Lectern\", \"Hub_Dummy\", \"Hub_Altar\"]) for (const o of runtimeScene.getObjects(name))",
   "  if (Math.abs(player.getCenterXInScene() - o.getCenterXInScene()) < o.getWidth() / 2 + REACH / 2) near = o;",
   "if (!near) return;",
   "// While this speaker's line is still showing, no prompt and no F here: pressing again can't swap the text mid-read.",
@@ -690,7 +782,7 @@ const interactJs = [
   "if (st.dialogLeft > 0 && st.dialogFrom === near) { if (prompt) prompt.hide(true); return; }",
   "const action = near.getVariables().get(\"Action\").getAsString();",
   "if (prompt) {",
-  "  prompt.setText(action === \"rest\" ? \"[F] Rest\" : action === \"speak\" ? \"[F] Speak\" : action === \"train\" ? \"[F] Practise\" : \"[F] Read\");",
+  "  prompt.setText(action === \"rest\" ? \"[F] Rest\" : action === \"speak\" ? \"[F] Speak\" : action === \"train\" ? \"[F] Practise\" : action === \"loadout\" ? \"[F] Altar\" : \"[F] Read\");",
   "  prompt.setX(near.getCenterXInScene() - prompt.getWidth() / 2);",
   "  prompt.setY(near.getY() - 50);",
   "  prompt.hide(false);",
@@ -707,6 +799,9 @@ const interactJs = [
   "  say(progressLine(), near);",
   "} else if (action === \"read\") {",
   "  say(DATA.lectern[st.read % DATA.lectern.length], near); st.read++;",
+  "} else if (action === \"loadout\") {",
+  "  openMenu();",
+  "  if (prompt) prompt.hide(true);",
   "}"
 ];
 const soundsJs = [
@@ -733,28 +828,21 @@ const soundsJs = [
 ];
 const M = HUB.music;
 const musicJs = [
-  "// Hub music: " + M.title + ". The intro plays once, then the loop repeats (it picks up exactly where the intro ends).",
-  "// Both play as sounds, not music: sounds are decoded up front and loop without a gap, while music streams and can click at the seam.",
+  "// Hub music: " + M.title + ". One long file (about 4 minutes) that loops.",
+  "// It plays as a sound, not music: sounds are decoded up front and start at once, while music streams.",
   "// The next scene stops it (Stop sounds on startup). Generated by tools/hub/build.js from tools/hub/hub.js: edit there and rebuild.",
-  "const INTRO = " + JSON.stringify(M.intro) + ";",
-  "const LOOP = " + JSON.stringify(M.loop) + ";",
+  "const FILE = " + JSON.stringify(M.file) + ";",
   "const VOLUME = " + M.volume + "; // 0 to 100, like the fight music.",
   "const CHANNEL = " + M.channel + ";",
   "if (runtimeScene.__hubMusicStarted) return;",
   "runtimeScene.__hubMusicStarted = true;",
-  "const sm = runtimeScene.getGame().getSoundManager();",
-  "sm.playSoundOnChannel(INTRO, CHANNEL, false, VOLUME, 1);",
-  "const intro = sm.getSoundOnChannel(CHANNEL);",
-  "intro.once(\"end\", function () {",
-  "  // Only if the intro is still this channel's sound (not stopped by a scene change or replaced).",
-  "  if (sm.getSoundOnChannel(CHANNEL) === intro) sm.playSoundOnChannel(LOOP, CHANNEL, true, VOLUME, 1);",
-  "});"
+  "runtimeScene.getGame().getSoundManager().playSoundOnChannel(FILE, CHANNEL, true, VOLUME, 1);"
 ];
 // The cat tree gate's extras (scratches, yarn ball, purr): the runtime text with a CFG line in front, comment lines dropped.
 const catGateCfg = { saveKey: "SoulRush.progress", scene: "Cat_Fight", ground: HUB.gates.find(g => g.label === "Ferocious Beast").ground, purrs: [1, 2].map(k => "assets/Sfx/cat/purr_" + k + ".wav") };
 const catGateJs = ("const CFG = " + JSON.stringify(catGateCfg) + ";\n" + fs.readFileSync(P("tools/hub/cat_gate.runtime.js"), "utf8").split(/\r?\n/).filter(l => !/^\/\//.test(l)).join("\n")).split("\n");
 d.events.push(
-  comment("Hub music: " + M.title + " (" + M.credit + "). The intro plays once, then the loop repeats."),
+  comment("Hub music: " + M.title + " (" + M.credit + "). It loops."),
   jsEvent(musicJs),
   comment("Hub ambience: fog drifts and dust motes float in the candlelight. The pieces are in the \"Hub pieces\" folder; their layout is in tools/hub/hub.js."),
   jsEvent(ambience),
@@ -839,12 +927,15 @@ const lightsJs = [
   "  e.p.alpha = (1 - t) * (0.6 + 0.4 * Math.sin(e.life * 20 + e.ph));",
   "}"
 ];
+// The hall's other cats: tools/hub/strays.runtime.js after its CFG (HUB.strays); its heading comments stay out of the scene.
+const straysJs = ("const CFG = " + JSON.stringify(HUB.strays) + ";\n// Generated by tools/hub/build.js from tools/hub/strays.runtime.js. Edit that and rebuild.\n" +
+  fs.readFileSync(path.join(__dirname, "strays.runtime.js"), "utf8").split(/\r?\n/).filter(l => !/^\/\//.test(l)).join("\n")).split("\n");
 const catJs = [
   "// Generated by tools/hub/build.js from hub.js (CAT). The befriended Cat sits at one of its spots, chosen at random when the hub loads (never the same twice in a row).",
   "const CAT = " + JSON.stringify(HUB.cat) + ";",
   "const progress = (runtimeScene.__hubGates || {}).progress;",
   "const st = runtimeScene.__hubCat || (runtimeScene.__hubCat = { o: null });",
-  "const friend = !!(progress && progress.beaten && progress.beaten.Cat_Friend);",
+  "const friend = !!(progress && progress.beaten && (progress.beaten.Cat_Friend || progress.beaten.Cat_Fight_Spared));",
   "if (!friend) { if (st.o) { st.o.hide(true); } return; }",
   "if (!st.o) {",
   "  const game = runtimeScene.getGame();",
@@ -866,6 +957,8 @@ d.events.push(
   jsEvent(interactJs),
   comment("Hub cat: once the Cat has become the player's friend (the hidden ending of its fight; progress.beaten.Cat_Friend), it sits in the hall, at a different one of its spots (hub.js, CAT) each time the hub loads."),
   jsEvent(catJs),
+  comment("Hub strays: the hall's other cats, scenery only. A couple sit about the cat tree and one or two wander the hall; which coats, where and doing what is drawn afresh each time the hub loads. Source: tools/hub/strays.runtime.js and hub.js (STRAYS)."),
+  jsEvent(straysJs),
   comment("Hub sounds: the hearth crackles louder as the player nears it, and a distant bell rings now and then."),
   jsEvent(soundsJs));
 
@@ -888,17 +981,21 @@ const images = new Set([ATLAS, GLOW, ...HUB.items.flatMap(i => i.animations ? i.
 p.resources.resources = p.resources.resources.filter(r => r.name !== OLD_ATLAS && !(r.name.startsWith("assets/backgrounds/hub/") && !images.has(r.name)));
 for (const img of images) if (!p.resources.resources.some(r => r.name === img))
   p.resources.resources.push({ file: img, kind: "image", metadata: "", name: img, smoothed: false, userAdded: true });
-// The music, preloaded as sounds so the intro starts at once and the loop is gapless.
+// The music, preloaded as sounds so it starts at once.
 // Hub sounds no longer in hub.js are dropped.
 const soundFiles = new Set(Object.values(HUB.sounds).flatMap(x => x.files || [x.file]));
-// Hub music files no longer in use (an earlier track's intro and loop) are dropped too, so they aren't preloaded.
-p.resources.resources = p.resources.resources.filter(r => !r.name.startsWith("assets/Music/cathedral_") || r.name === M.intro || r.name === M.loop);
+// Hub music files no longer in use (earlier tracks) are dropped too, so they aren't preloaded.
+p.resources.resources = p.resources.resources.filter(r => !r.name.startsWith("assets/Music/cathedral_") || r.name === M.file);
 p.resources.resources = p.resources.resources.filter(r => !r.name.startsWith("assets/Sfx/hub/") || soundFiles.has(r.name));
-for (const f of [M.intro, M.loop, ...soundFiles]) {
+for (const f of [M.file, ...soundFiles]) {
   const have = p.resources.resources.find(r => r.name === f), want = { file: f, kind: "audio", metadata: "", name: f, preloadAsMusic: false, preloadAsSound: true, preloadInCache: false, userAdded: true };
   if (have) Object.assign(have, want); else p.resources.resources.push(want);   // in place: moving it would reorder the list in git
 }
 // BossesBeaten: the global structure Combat_Shared fills in when a boss falls, read by the hub gates.
 if (!p.variables.some(v => v.name === "BossesBeaten")) p.variables.push({ name: "BossesBeaten", persistentUuid: uuid(), type: "structure", children: [] });
+// BrandCount, MercyCount, BossCount: worked out by the hub gates script from the saved progress, read by the fights (docs/design-brand-mercy.md).
+for (const name of ["BrandCount", "MercyCount", "BossCount", "BonusLives"]) if (!p.variables.some(v => v.name === name)) p.variables.push({ name, persistentUuid: uuid(), type: "number", value: 0 });
+// PowersOwned, LoadoutSlot1 to 3 and LoadoutDodge: the powers the player owns and has equipped, worked out by the hub gates script (tools/powers/powers.js).
+for (const [name, value] of [["PowersOwned", ""], ["LoadoutSlot1", ""], ["LoadoutSlot2", ""], ["LoadoutSlot3", ""], ["LoadoutDodge", "roll"]]) if (!p.variables.some(v => v.name === name)) p.variables.push({ name, persistentUuid: uuid(), type: "string", value });
 save("Soul Rush.json", p);
 console.log("HUB_Area:", HUB.items.length, "piece types,", HUB.tiles.length, "tile pieces,", HUB.gates.length, "gates | images:", images.size);
