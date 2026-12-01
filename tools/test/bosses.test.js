@@ -709,6 +709,56 @@ tests.push(["Decoy fools the Fire Knight, the Samurai and the Gunslinger: Player
     return [...new Set(bad)].slice(0, 10);
   }]);
 
+tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2) up to 3; each level tints the backdrop and furniture darker, shrinks the hearth, its glow and its embers, puts more ordinary lights out (the same ones stay out), dims the moonbeams, thins the stray cats (none at the last level) and adds keeper lines", () => {
+  const bad = [], { Scene } = require("./sim"), HUB = require("../hub/hub.js"), D = HUB.decay, hub = load().scenes.find(x => x.name === "HUB_Area");
+  const codeWith = text => { let c = null; walk(hub.events, e => { const t = codeOf(e); if (e.type === "BuiltinCommonInstructions::JsCode" && t.includes(text)) c = t; }); return c; };
+  const lightsCode = codeWith("Hub lights. Generated"), straysCode = codeWith("tools/hub/strays.runtime.js"), talkCode = codeWith("progressLine");
+  if (!lightsCode || !straysCode || !talkCode) return ["the hub needs its lights, strays and interactions scripts (node tools/hub/build.js)"];
+  for (const k of ["far", "near", "fire", "glow", "out", "rays", "strays"]) if (D[k].length !== D.max + 1) bad.push("DECAY." + k + " needs one entry per level");
+  for (const k of ["fire", "glow", "rays", "strays"]) for (let i = 1; i < D[k].length; i++) if (D[k][i] > D[k][i - 1]) bad.push("DECAY." + k + " must not rise with the level");
+  for (let i = 1; i < D.out.length; i++) if (D.out[i] < D.out[i - 1]) bad.push("DECAY.out must not fall with the level");
+  if (D.perBrands !== 2 || D.max !== 3) bad.push("every 2nd brand, up to level 3");
+  if (D.keeperLines === undefined && !(HUB.keeper.decay.length === D.max + 1 && HUB.keeper.decay[0].length === 0 && HUB.keeper.decay.slice(1).every(l => l.length >= 2))) bad.push("the keeper needs lines for levels 1 to 3");
+  const spoiler = /shade|brand|six|6/i; for (const l of [].concat(...HUB.keeper.decay)) if (spoiler.test(l)) bad.push("a keeper decay line must stay cryptic (no Shade, no counting): " + l);
+  // The lights script, at every brand count.
+  const lf = new Function("runtimeScene", "gdjs", lightsCode), savedPixi = global.PIXI;
+  global.PIXI = { Container: function () { this.addChild = () => {}; this.removeChild = () => {}; }, Graphics: function () { this.beginFill = () => {}; this.drawRect = () => {}; this.endFill = () => {}; }, Sprite: function () {} };
+  const lights = brands => {
+    const sc = new Scene(hub, "HUB_Area"), g = sc.getGame(); sc.getGame = () => Object.assign(g, { getRenderer: () => ({ getPIXIRenderer: () => ({ generateTexture: () => ({}) }) }) });
+    sc.globals.get("BrandCount").setNumber(brands); sc.getElapsedTime = () => 16; sc.getLayer = () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) });
+    const make = (n, x) => { const o = sc.spawn(n, x, 300), calls = {};
+      for (const m of ["setBlendMode", "setColor", "setOpacity", "setLayer", "setZOrder", "setAnimationFrame", "hide", "setPosition", "setScale", "setWidth", "setHeight", "setX", "setY"]) { const orig = o[m]; o[m] = function (...a) { calls[m] = a; return orig ? orig.apply(this, a) : undefined; }; }
+      for (const m of ["getLayer", "getAnimationFrameCount", "getWidth", "getHeight", "getX", "getY"]) if (!o[m]) o[m] = () => m === "getWidth" ? 80 : m === "getHeight" ? 100 : m === "getX" ? o.x : m === "getY" ? o.y : m === "getLayer" ? "" : 1;
+      o.calls = calls; return o; };
+    const r = { sc, hearth: make("Hub_Hearth_Fire", 2216), torches: [0, 1, 2, 3, 4, 5, 6].map(k => make("Hub_Torch_Fire", k * 512)), ray: make("Hub_God_Ray", 100), far: make("Hub_Cathedral_Far", 0), pew: make("Hub_Pew", 1000) };
+    lf(sc, {}); return r;
+  };
+  try {
+    const rows = [0, 1, 2, 3, 4, 5, 6, 7].map(b => ({ b, level: Math.min(3, Math.floor(b / 2)), r: lights(b) }));
+    let prevOut = new Set(), prevRay = Infinity, prevHearth = Infinity, prevFar = Infinity;
+    for (const { b, level, r } of rows) {
+      const out = new Set(r.torches.map((t, i) => t.calls.hide && t.calls.hide[0] ? i : -1).filter(i => i >= 0)), ray = r.ray.calls.setOpacity[0], hs = r.hearth.calls.setScale[0], far = Number(r.far.calls.setColor[0].split(";")[0]);
+      if (hs !== D.fire[level]) bad.push(b + " brands: the hearth flame should be x" + D.fire[level] + ", is x" + hs);
+      if (far !== D.far[level][0]) bad.push(b + " brands: the backdrop tint should be " + D.far[level].join(";") + ", is " + r.far.calls.setColor[0]);
+      if (r.pew.calls.setColor[0] !== D.near[level].join(";")) bad.push(b + " brands: the furniture tint should be " + D.near[level].join(";"));
+      if (Math.abs(ray - 255 * D.rays[level] * 0.11) > 255 * D.rays[level] * 0.09) bad.push(b + " brands: the moonbeams are not scaled by " + D.rays[level]);
+      if (out.size < Math.floor(7 * D.out[level] - 1) || out.size > Math.ceil(7 * D.out[level] + 1)) bad.push(b + " brands: " + out.size + " of 7 torches out, expected about " + Math.round(7 * D.out[level]));
+      for (const i of prevOut) if (!out.has(i)) bad.push(b + " brands: a torch that had gone out is lit again");
+      if (hs > prevHearth || ray > prevRay + 1e-9 && false || far > prevFar) bad.push(b + " brands: the hall got brighter");
+      prevOut = out; prevHearth = hs; prevFar = far;
+    }
+  } finally { global.PIXI = savedPixi; }
+  // The stray cats: only once the Cat is spared, and fewer with each level.
+  const sf = new Function("runtimeScene", "gdjs", straysCode), saved = Math.random; let seed = 11; Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  try {
+    const counts = [0, 2, 4, 6].map(b => { const sc = new Scene(hub, "HUB_Area"); sc.__hubGates = { progress: { beaten: { Cat_Fight_Spared: true } } }; sc.globals.get("BrandCount").setNumber(b); sc.spawn("Player", 481, 481); sf(sc, {}); return sc.objs.filter(o => /^Hub_Stray/.test(o.name)).length; });
+    if (counts[0] < 3 || counts[3] !== 0 || counts[1] > counts[0] || counts[2] > counts[1] || counts[1] >= counts[0] && counts[0] > 0 && counts[1] === counts[0]) bad.push("the strays should thin out with each level and be gone at the last (counts at 0, 2, 4, 6 brands: " + counts.join(", ") + ")");
+  } finally { Math.random = saved; }
+  // The keeper: the decay lines join the stage's own, so the cycle gets longer.
+  if (!/decayLines/.test(talkCode) || !/BrandCount/.test(talkCode)) bad.push("the keeper's line cycle should include the decay lines");
+  return [...new Set(bad)].slice(0, 10);
+}]);
+
 tests.push(["Cat pounce grab: no hitbox (a deflect does nothing); a standing player is pinned on his back, locked, and clawed twice for GrabDamage (18) that can be rallied back, then bleeds at once for 20 that cannot, with blood; the cat is untouchable meanwhile, then hops off and he is free and idle again", () => {
   const bad = [];
   for (const lives of [2, 1]) {

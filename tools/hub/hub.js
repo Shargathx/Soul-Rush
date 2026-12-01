@@ -271,8 +271,21 @@
     { what: "steps at the far right, upper", x: 4352, y: FLOOR - 128, rows: [blockRow(TOP, 6), blockRow(BOTTOM, 6)] }
   ];
 
+  // The hall decays with the player's brands (brands only; they never go down, so neither does this). Level = floor(BrandCount / perBrands), at most 3.
+  // Each list is indexed by level. tint multiplies the colour of the backdrop and furniture (RGB 0-255; far is the back wall); fire is the hearth's flame and glow;
+  // glow is every other ordinary light's brightness; out is the share of those lights that have gone out (the same ones stay out as it rises); rays are the moonbeams;
+  // strays is the share of the stray cats that remain (the befriended Cat is not one of them). tintObjects: what gets the tint.
+  const DECAY = {
+    perBrands: 2, max: 3,
+    far: [[255, 255, 255], [196, 200, 218], [148, 152, 182], [104, 108, 140]],
+    near: [[255, 255, 255], [214, 216, 230], [172, 176, 202], [132, 136, 166]],
+    fire: [1, 0.8, 0.55, 0.32], glow: [1, 0.85, 0.62, 0.4], out: [0, 0.25, 0.5, 0.75], rays: [1, 0.8, 0.55, 0.3], strays: [1, 0.66, 0.33, 0],
+    farObjects: ["Hub_Cathedral_Far"],
+    nearObjects: ["Hub_Cathedral_Mid", "Ruins_Tiles", "Hub_Torch", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
+  };
+
   const HUB = {
-    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT, strays: STRAYS,
+    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT, strays: STRAYS, decay: DECAY,
     // handmade: animations made in the editor (Piskel and the like) that a rebuild must keep: { objectName: [animation names] }. build.js copies them from the existing
     // scene before it regenerates the hub objects and puts them back, with the object's id. The desert door's completed loop (20 frames) is one.
     handmade: { Hub_Gate_Desert: ["completed"] },
@@ -300,7 +313,14 @@
       leafBeaten: ["Two have fallen. The forge-gate sleeps still; even I cannot wake it.", "Rest. The fire will keep."],
       bladeBeaten: ["The steel has gone quiet in the left wing. Listen: something small is still moving there.", "A keeper of blades, and now what? Rest. The fire will keep."],
       catFriend: ["The cat has made the hall its own. Do not ask me who feeds it.", "It sits where it pleases, and it chose to sit with you. Rest."],
-      catBeaten: ["Nine lives, and you took every one. I would not mention it to the mice.", "Rest. The fire will keep."]
+      catBeaten: ["Nine lives, and you took every one. I would not mention it to the mice.", "Rest. The fire will keep."],
+      // Added to the line list of the player's stage once the hall has decayed (by level; none at level 0). Cryptic on purpose.
+      decay: [
+        [],
+        ["The fire sits lower than it did. I have not touched it.", "Mind your shadow in here. It has begun to keep its own counsel."],
+        ["The cats keep to the walls now. Soon, not even there.", "Something else listens when you walk these halls. Do not turn too quickly."],
+        ["The embers lean toward the door whenever you pass. I do not care for what they are pointing at.", "It is very quiet. The dark is not empty; it is waiting for its turn."]
+      ]
     },
     // The training dummy: F asks this yes/no question (A/D to choose, F to answer, Esc for no). Yes loads the scene;
     // no shows the declined line over the dummy.
