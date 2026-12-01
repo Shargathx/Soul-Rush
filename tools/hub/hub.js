@@ -179,6 +179,12 @@
     // Hub_Banner shows while the hall is whole; from DECAY.raggedFrom (the 2nd brand) Hub_Banner_Ragged takes its place (the lights script swaps them).
     { name: "Hub_Banner", img: H + "banner.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
     { name: "Hub_Banner_Ragged", img: H + "banner_ragged.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
+    // Ruin props (tools/hub/ruin.js), shown from the level in DECAY.showFrom: cobwebs in the corners under the arcade capitals (x = column +/- 32, y = 356) and rubble heaps on the
+    // floor, in the gaps between the furniture and the gates.
+    { name: "Hub_Cobweb", img: H + "cobweb.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 32, 356]) },
+    { name: "Hub_Cobweb_Left", img: H + "cobweb_left.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x - 32 - 52, 356]) },
+    { name: "Hub_Rubble_A", img: H + "rubble_a.png", scale: 1, z: 1060, at: [1560, 2760].map(x => [x - 66, FLOOR - 50]) },
+    { name: "Hub_Rubble_B", img: H + "rubble_b.png", scale: 1, z: 1060, at: [560, 3700].map(x => [x - 46, FLOOR - 30]) },
     { name: "Hub_Torch", img: H + "torch.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x - 14, 400]) },
     { name: "Hub_Torch_Fire", frames: [1, 2, 3, 4].map(k => H + "flame_torch_" + k + ".png"), frameTime: 0.09, layer: "Mid", scale: 1,
       at: TORCH_COLUMNS.map(x => [x - 10, 382]),
@@ -281,11 +287,12 @@
   // strays is the share of the stray cats that remain (the befriended Cat is not one of them). tintObjects: what gets the tint.
   const DECAY = {
     perBrands: 2, max: 3, raggedFrom: 1,   // raggedFrom: the level from which the banners are torn
+    showFrom: { Hub_Cobweb: 2, Hub_Cobweb_Left: 2, Hub_Rubble_A: 2, Hub_Rubble_B: 2 },   // the level from which each ruin prop is there (level 2 = 4 brands, the hall's third look)
     far: [[255, 255, 255], [196, 200, 218], [148, 152, 182], [104, 108, 140]],
     near: [[255, 255, 255], [214, 216, 230], [172, 176, 202], [132, 136, 166]],
     fire: [1, 0.8, 0.55, 0.32], glow: [1, 0.85, 0.62, 0.4], out: [0, 0.25, 0.5, 0.75], rays: [1, 0.8, 0.55, 0.3], strays: [1, 0.66, 0.33, 0],
     farObjects: ["Hub_Cathedral_Far"],
-    nearObjects: ["Hub_Cathedral_Mid", "Hub_Banner", "Hub_Banner_Ragged", "Ruins_Tiles", "Hub_Torch", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
+    nearObjects: ["Hub_Cathedral_Mid", "Hub_Banner", "Hub_Banner_Ragged", "Ruins_Tiles", "Hub_Torch", "Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
   };
 
   const HUB = {
