@@ -1,6 +1,6 @@
 // Draws the hub's ruin props, which appear as the hall decays (tools/hub/hub.js, DECAY.showFrom): rubble heaps for the floor and a cobweb for the arcade columns (both
 // ways round). 1x, saved at 2x like the rest of the hub's art. Pure functions of the position, so the art is the same every run.
-// Also the cracked and shattered window overlays and a wall crack. Usage: node tools/hub/ruin.js   -> assets/backgrounds/hub/rubble_a.png, rubble_b.png, cobweb.png, cobweb_left.png, window_cracked_0..3.png, window_shattered_0..2.png, wall_crack_0..1.png
+// Also the cracked and shattered window overlays and a wall crack. Usage: node tools/hub/ruin.js   -> assets/backgrounds/hub/rubble_a.png, rubble_b.png, cobweb.png, cobweb_left.png, window_cracked_0..3.png, window_shattered_0..4.png, window_dirt_0..2.png, wall_crack_0..1.png
 const path = require("path");
 const { canvas, savePng, hex, mix, inArch, archTop } = require("./pixel.js");
 const { decode } = require("../bosses/png.js");
@@ -85,7 +85,8 @@ function windowCracks(variant) {
 // The shattered windows (three, one per look). Most of the glass is still whole; the breaking comes in from ONE direction (from below, from the lower right, from the lower left), the way
 // a real window gives out: whole glass, then cracks gathering, then a ragged front of sharp teeth reaching into the part that is gone (a few much longer than the rest), and past
 // the front nothing but night in a pale lead frame. dir is the way the break advances, T how far from the window's middle (80, 190) the front sits along it.
-const FRONTS = [{ dir: [0.1, 1], T: 18 }, { dir: [0.75, 0.65], T: 14 }, { dir: [-0.8, 0.6], T: 12 }];
+// Five looks: from below, the lower right, the lower left, from the top, from the upper left (never straight across from a side).
+const FRONTS = [{ dir: [0.1, 1], T: 18 }, { dir: [0.75, 0.65], T: 14 }, { dir: [-0.8, 0.6], T: 12 }, { dir: [-0.12, -1], T: 38 }, { dir: [-0.7, -0.72], T: 30 }];
 function windowShattered(variant) {
   const ox = WIN.cx - WIN.hw - 4, oy = Math.floor(WIN.top) - 4, c = canvas(2 * WIN.hw + 8, WIN.sill - oy + 2), ok = (x, y) => inWindow(x + ox, y + oy);
   const F = FRONTS[variant % FRONTS.length], len = Math.hypot(F.dir[0], F.dir[1]), nx = F.dir[0] / len, ny = F.dir[1] / len;
@@ -109,6 +110,31 @@ function windowShattered(variant) {
   return c;
 }
 
+// Dirt on the glass: grime streaks running down from the top, soft blotches (more toward the sill, where it settles), dark specks like dried drops, dirt gathering above each lead bar and a
+// dusty sill. Translucent brown-grey over the window's glass, so the hub fades it in with the decay level (DECAY.dirt: the overlays' opacity). Three different windows.
+function windowDirt(variant) {
+  const ox = WIN.cx - WIN.hw - 4, oy = Math.floor(WIN.top) - 4, c = canvas(2 * WIN.hw + 8, WIN.sill - oy + 2), ok = (x, y) => inWindow(x + ox, y + oy);
+  const GRIME = hex("#2c2a22"), MUD = hex("#4a4232"), DARK = hex("#15130e");
+  const smooth = (x, y, k, seed) => { const gx = x / k, gy = y / k, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, a = noise(ix + seed, iy), b = noise(ix + 1 + seed, iy), cc = noise(ix + seed, iy + 1), d = noise(ix + 1 + seed, iy + 1); return (a * (1 - fx) + b * fx) * (1 - fy) + (cc * (1 - fx) + d * fx) * fy; };
+  // Soft blotches: low-frequency noise, thicker down the glass.
+  for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+    if (!ok(x, y)) continue;
+    const low = (y + oy - WIN.top) / (WIN.sill - WIN.top), v = smooth(x, y, 7, variant * 11) * 0.6 + smooth(x, y, 3, variant * 11 + 5) * 0.4;
+    if (v > 0.5 - low * 0.12) c.blend(x, y, v > 0.68 ? MUD : GRIME, Math.min(0.5, (v - 0.4) * (0.5 + low * 0.9)));
+  }
+  // Streaks running down from the top (from the lead, where rain runs).
+  for (let i = 0; i < 9; i++) {
+    let x = 4 + noise(i, 31 + variant) * (c.w - 8), y = Math.floor(noise(i, 32 + variant) * 120), n = 14 + Math.floor(noise(i, 33 + variant) * 70);
+    for (let k = 0; k < n; k++) { y++; x += (noise(k, i + variant) - 0.5) * 0.5; if (ok(x, y)) c.blend(x, y, GRIME, 0.28 * (1 - k / n) + 0.06); }
+  }
+  // Dried drops: dark specks, singles and pairs.
+  for (let i = 0; i < 42; i++) { const x = noise(i, 41 + variant) * c.w, y = noise(i, 42 + variant) * c.h; if (ok(x, y)) { c.blend(x, y, DARK, 0.55); if (noise(i, 43) > 0.6) c.blend(x + 1, y, DARK, 0.4); } }
+  // Dirt gathered along the lead bars and the sill.
+  for (let by = WIN.spring + 22; by < WIN.sill; by += 22) for (let x = 0; x < c.w; x++) for (let d = 1; d <= 3; d++) if (ok(x, by - oy - d) && noise(x, by + variant) > 0.35) c.blend(x, by - oy - d, GRIME, 0.3 / d);
+  for (let x = 0; x < c.w; x++) for (let d = 1; d <= 9; d++) if (ok(x, WIN.sill - oy - d) && noise(x, d + variant) > 0.25) c.blend(x, WIN.sill - oy - d, MUD, 0.5 * (1 - d / 10));
+  return c;
+}
+
 // A long crack in the wall and a damp stain under it, drawn over the masonry between a window and its pillar (the bay is 160 px wide, the pillars at x = 0): 22 x 150 at 1x.
 function wallCrack(variant) {
   const c = canvas(26, 160), ok = () => true;
@@ -123,5 +149,6 @@ savePng(rubble(34, 12, 2), path.join(OUT, "rubble_b.png"));
 savePng(cobweb(false), path.join(OUT, "cobweb.png"));
 savePng(cobweb(true), path.join(OUT, "cobweb_left.png"));
 for (let v = 0; v < CRACKED.length; v++) savePng(windowCracks(v), path.join(OUT, "window_cracked_" + v + ".png"));
-for (let v = 0; v < 3; v++) savePng(windowShattered(v), path.join(OUT, "window_shattered_" + v + ".png"));
+for (let v = 0; v < 5; v++) savePng(windowShattered(v), path.join(OUT, "window_shattered_" + v + ".png"));
+for (let v = 0; v < 3; v++) savePng(windowDirt(v), path.join(OUT, "window_dirt_" + v + ".png"));
 for (let v = 0; v < 2; v++) savePng(wallCrack(v), path.join(OUT, "wall_crack_" + v + ".png"));

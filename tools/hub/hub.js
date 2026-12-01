@@ -110,8 +110,9 @@
   const RAY_WINDOWS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => -320 + 160 + 320 * k);
   // Window damage: each window gets one of the variants (so neighbours differ). The cracked windows, the shattered ones and the wall cracks (on every other bay).
   const WINDOW_DAMAGE = [
+    ...[0, 1, 2].map(v => ({ name: "Hub_Window_Dirt_" + v, img: H + "window_dirt_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 3 === v).map(x => [x - 160 + 104, 148]) })),   // dirt on every window's glass, under the damage (so broken glass hides it); its opacity follows DECAY.dirt
     ...[0, 1, 2, 3].map(v => ({ name: "Hub_Window_Cracked_" + v, img: H + "window_cracked_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 4 === v).map(x => [x - 160 + 104, 148]) })),
-    ...[0, 1, 2].map(v => ({ name: "Hub_Window_Shattered_" + v, img: H + "window_shattered_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 3 === v).map(x => [x - 160 + 104, 148]) })),
+    ...[0, 1, 2, 3, 4].map(v => ({ name: "Hub_Window_Shattered_" + v, img: H + "window_shattered_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 5 === v).map(x => [x - 160 + 104, 148]) })),
     ...[0, 1].map(v => ({ name: "Hub_Wall_Crack_" + v, img: H + "wall_crack_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 2 === 0 && (i / 2) % 2 === v).map(x => [x - 160 + 244, 0]) }))
   ];
   // Which decay level each look is there at: name -> [from, until] (DECAY.show). Banners: one look per level. Webs, rubble and wall cracks from level 2; cracked windows at level 2 only,
@@ -119,7 +120,8 @@
   const SHOW = { Hub_Banner: [0, 0], Hub_Banner_Ragged: [1, 1], Hub_Banner_Worn: [2, 2], Hub_Banner_Ripped: [3, 3] };
   for (const n of ["Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Wall_Crack_0", "Hub_Wall_Crack_1"]) SHOW[n] = [2, 99];
   for (let v = 0; v < 4; v++) SHOW["Hub_Window_Cracked_" + v] = [2, 2];
-  for (let v = 0; v < 3; v++) SHOW["Hub_Window_Shattered_" + v] = [3, 99];
+  for (let v = 0; v < 5; v++) SHOW["Hub_Window_Shattered_" + v] = [3, 99];
+  for (let v = 0; v < 3; v++) SHOW["Hub_Window_Dirt_" + v] = [1, 99];
   // Furniture and trophies (props.js draws them).
   const BENCH = HEARTH - 112, KEEPER = HEARTH + 100, LECTERN = 1400, DUMMY = 760, ALTAR = HEARTH + 260; // The dummy stands where the Training Grounds gate was.
   const PEWS = [1190, 3212];
@@ -307,7 +309,8 @@
     show: SHOW,   // name -> [from level, until level]: the looks (banners, webs, rubble, cracks, windows) that are there at each level
     far: [[255, 255, 255], [196, 200, 218], [148, 152, 182], [104, 108, 140]],
     near: [[255, 255, 255], [214, 216, 230], [172, 176, 202], [132, 136, 166]],
-    fire: [1, 0.8, 0.55, 0], hearthOut: [62, 60, 76],   // hearthOut: the colour of the cold logs once the fire is out (the coals go dark)
+    fire: [1, 0.8, 0.55, 0], dirt: [0, 0.4, 0.7, 1],   // dirt: how strongly the window dirt shows (its opacity) at each level
+     hearthOut: [62, 60, 76],   // hearthOut: the colour of the cold logs once the fire is out (the coals go dark)
     glow: [1, 0.85, 0.62, 0.4], out: [0, 0.25, 0.5, 0.75], rays: [1, 0.8, 0.55, 0.3], strays: [1, 0.66, 0.33, 0],
     farObjects: ["Hub_Cathedral_Far"].concat(WINDOW_DAMAGE.map(i => i.name)),
     nearObjects: ["Hub_Cathedral_Mid", "Hub_Banner", "Hub_Banner_Ragged", "Hub_Banner_Worn", "Hub_Banner_Ripped", "Ruins_Tiles", "Hub_Torch", "Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
