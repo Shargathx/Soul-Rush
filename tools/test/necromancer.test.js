@@ -315,4 +315,35 @@ tests.push(["Spirit ward, simulated: R calls a spirit for WardTime (8 s); it cat
   return bad;
 }]);
 
+// Pistol parry's clock (tools/fx/necro_strike.js), run in the stand-in scene.
+tests.push(["Necromancer and Pistol parry: his sheet says how long until a spell lets go (__strikeIn, from his own release frames); runtime.js reads it; a timed shot (PistolParried) staggers a spell that has not let go, even rain and the nova", () => {
+  const bad = [], sh = load().sheets.find(s => s.name === "Necromancer_Boss");
+  let code = null; walk(sh.events, e => { if (!code && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("__strikeIn")) code = codeOf(e); });
+  if (!code) return ["no strike clock in Necromancer_Boss (node tools/fx/necro_strike_install.js)"];
+  if (code.includes("__RELEASE__") || code.includes("__TBF__")) bad.push("the installer should fill in the release frames");
+  const cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
+  if (!cs.includes('[\\"Cat\\", \\"Bladekeeper\\", \\"Necromancer\\"]')) bad.push("tools/powers/runtime.js's strikeIn() should read the Necromancer's clock");
+  const run = (state, frame, over) => {
+    const sc = new Scene(load().scenes.find(s => s.name === "Boss_Necromancer"), "Boss_Necromancer");
+    const boss = sc.spawn("Necromancer", 1000, 480), player = sc.spawn("Player", 300, 617);
+    boss.vars.get("AIState").setString(state); boss.vars.get("SpawnN").setNumber((over && over.spawned) || 0); boss.vars.get("Phase").setNumber((over && over.phase) || 1);
+    boss.setAnimationName({ Bolt: "Summon", Skulls: "Summon", Fan: "Barrage" }[state] || "Cast"); boss.setAnimationFrame(frame);
+    if (over && over.parried) player.vars.get("PistolParried").setNumber(1);
+    new Function("runtimeScene", "gdjs", code)(sc, {});
+    return { at: boss.__strikeIn, state: boss.vars.get("AIState").getAsString(), word: player.vars.get("PistolParried").getAsNumber(), anim: boss.getAnimationName() };
+  };
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  let r = run("Bolt", 8); if (!near(r.at, 3 * 0.07)) bad.push("a bolt 3 frames from release: 0.21 s (got " + r.at + ")");
+  r = run("Bolt", 12, { spawned: 1 }); if (r.at !== -1) bad.push("phase 1: the bolt has gone, nothing coming");
+  r = run("Bolt", 12, { spawned: 1, phase: 2 }); if (!near(r.at, 2 * 0.07)) bad.push("phase 2: the clock counts to the second bolt");
+  r = run("Fan", 2); if (!near(r.at, 4 * 0.075)) bad.push("the fan lets go at Barrage frame 6");
+  r = run("Nova", 8); if (r.at !== 0) bad.push("on the release frame: 0");
+  r = run("Rain", 9, { spawned: 1 }); if (r.at !== -1) bad.push("the rain has let go: -1");
+  r = run("Neutral", 0); if (r.at !== -1) bad.push("drifting: nothing coming");
+  r = run("Nova", 5, { parried: true }); if (r.state !== "Stagger" || r.anim !== "Hurt" || r.word !== 0) bad.push("a timed shot staggers the nova before it goes off");
+  r = run("Skulls", 3, { parried: true }); if (r.state !== "Stagger") bad.push("a timed shot staggers the skulls");
+  r = run("Rain", 9, { spawned: 1, parried: true }); if (r.state !== "Rain" || r.word !== 0) bad.push("a spell already let go is not cut off (the word is still cleared)");
+  return bad;
+}]);
+
 module.exports = tests;

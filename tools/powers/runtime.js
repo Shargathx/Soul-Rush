@@ -17,14 +17,14 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // In the middle of something: an attack or a saved follow-up, a lunge, a roll or dash, a deflect, a hit reaction, or rooted. The petal powers never cut these short.
   const midAction = () => ["IsAttacking", "AllowCombo", "IsLunging", "IsRolling", "IsDeflecting", "IsHurt", "IsRooted"].some(pb);
   // Pistol parry's clock: the seconds until the boss's coming strike (the blow, or the moment a shot or cast is let go), or null when none is winding up.
-  // Worked out from each boss's own state, step, animation frame and timers; the Cat and the Bladekeeper say it themselves (their kit sets __strikeIn).
+  // Worked out from each boss's own state, step, animation frame and timers; the Cat, the Bladekeeper and the Necromancer say it themselves (their kit, or tools/fx/necro_strike.js, sets __strikeIn).
   // What no parry can answer is left out: grabs, the protected sequences (they are invulnerable anyway), the Ranger's perch.
   const bossOf = n => (runtimeScene.getObjects(n) || [])[0];
   const illusion = () => { const r = bossOf("Leaf_Ranger"); return !!r && !!r.getVariables && r.getVariables().get("AIState").getAsString() === "Illusion"; };   // her own decoys (tools/ranger)
   const strikeIn = function () {
     const read = o => { const v = o.getVariables(); return { n: k => v.get(k).getAsNumber(), s: k => v.get(k).getAsString(), b: k => v.get(k).getAsBoolean(),
       f: () => o.getAnimationFrame(), t: name => (o.getTimerElapsedTimeInSeconds ? o.getTimerElapsedTimeInSeconds(name) || 0 : 0) }; };
-    for (const name of ["Cat", "Bladekeeper"]) { const o = bossOf(name); if (o) return o.__strikeIn >= 0 ? o.__strikeIn : null; }
+    for (const name of ["Cat", "Bladekeeper", "Necromancer"]) { const o = bossOf(name); if (o) return o.__strikeIn >= 0 ? o.__strikeIn : null; }
     let o = bossOf("Samurai_NPC");
     if (o) {
       const q = read(o), state = q.s("AIState"), step = q.n("SkillStep"), frames = (to, dt) => Math.max(0, to - q.f()) * dt;
