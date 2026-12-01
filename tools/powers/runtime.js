@@ -270,6 +270,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       }
     }
   };
+  for (const add of runtimeScene.__extraPowers || []) add({ POWER: POWER, st: st, pv: pv, pn: pn, pb: pb, player: player, dt: dt });   // More powers from other scripts (the Necromancer's: tools/necro_powers).
   if (input.wasKeyJustPressed(runtimeScene, "x")) {                                                          // Debug: the next built active in slot 1.
     const ids = ["blood_pact", "requiem", "poison_stab", "bloom", "berserk", "petal_step", "petal_counter", "pistol_parry", "zoomies", "decoy", "cinder_blade", "flame_attack"].filter(i => POWER[i]), now = ids.indexOf(g.get("LoadoutSlot1").getAsString());   // (add each new built active here)
     g.get("LoadoutSlot1").setString(ids[(now + 1) % ids.length]);

@@ -7,7 +7,8 @@
 //   Swing    3 frames  the cut: forward and down (the attack box comes with frame 1)
 //   Stagger  2 frames  knocked back by a deflect: leaning away, arms out
 //   Crumble  8 frames  it falls apart: the bones drop and scatter, the skull bounces, then the pile fades
-// Each animation is drawn twice: green eyes (phase 1) and red eyes (phase 2), the second set named <Anim>_P2.
+// Each animation is drawn three times: green eyes (phase 1), red eyes (phase 2, <Anim>_P2), and violet eyes (<Anim>_Ally: the player's own skeleton
+// from Raise Dead, the Necromancer's kill power, the global Player_Skeleton object).
 // Output: assets/Enemies/Necromancer/skeleton/<anim>[_p2]_NN.png
 // Run: node tools/fx/necro_skeleton.js
 const fs = require("fs");
@@ -19,7 +20,7 @@ const ROOT = path.join(__dirname, "..", "..");
 const DIR = "assets/Enemies/Necromancer/skeleton/";
 const BONE = [[232, 226, 204], [192, 184, 158], [132, 124, 104]], INK = [24, 20, 30], RUST = [[150, 96, 64], [110, 66, 46]], STEEL = [[170, 170, 178], [120, 120, 130]];
 const DIRT = [[82, 64, 70], [58, 46, 54]];
-const EYES = { p1: [[150, 255, 170], [80, 220, 120]], p2: [[255, 150, 140], [230, 60, 60]] };
+const EYES = { p1: [[150, 255, 170], [80, 220, 120]], p2: [[255, 150, 140], [230, 60, 60]], ally: [[225, 190, 255], [160, 90, 240]] };
 
 function canvas() { const c = { data: Buffer.alloc(W * H * 4) }; return c; }
 const set = (c, x, y, col, a = 255) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const p = (y * W + x) * 4; c.data[p] = col[0]; c.data[p + 1] = col[1]; c.data[p + 2] = col[2]; c.data[p + 3] = a; };
@@ -100,8 +101,8 @@ const ANIMS = {
   Stagger: [0, 1].map(i => POSE({ dx: -2 - i, lean: -16 - i * 6, head: -12, fArm: [-40, -70], bArm: [-140, -170], sword: -90, bLeg: [70, 100], fLeg: [110, 90] }))
 };
 const frames = {};
-for (const [set2, eyes] of [["p1", EYES.p1], ["p2", EYES.p2]]) {
-  const suf = set2 === "p1" ? "" : "_P2";
+for (const [set2, eyes] of [["p1", EYES.p1], ["p2", EYES.p2], ["ally", EYES.ally]]) {
+  const suf = set2 === "p1" ? "" : set2 === "p2" ? "_P2" : "_Ally";
   for (const a of Object.keys(ANIMS)) frames[a + suf] = ANIMS[a].map((p, i) => draw(p, a === "Windup" ? [eyes[0], eyes[0]] : eyes));
   // Rise: a hand first, then it climbs out, clipped at the ground.
   frames["Rise" + suf] = [0, 1, 2, 3, 4, 5, 6, 7].map(i => {

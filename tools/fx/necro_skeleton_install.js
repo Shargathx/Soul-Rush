@@ -59,8 +59,9 @@ save(LAYOUT, scene);
 // 2. Resources.
 const PROJECT = "Soul Rush.json";
 const proj = load(PROJECT);
+// Its old frames come out of the registry (not the _ally_ ones: those are Player_Skeleton's, tools/necro_powers).
 const want = [...anims.flatMap(a => a.directions[0].sprites.map(s => [s.image, "image"])), ...["rise", "swing", "break"].map(n => ["assets/Sfx/necro/necro_skel_" + n + ".wav", "audio"])];
-for (const r of proj.resources.resources.filter(r => r.name.startsWith(DIR) && !want.some(([f]) => f === r.name))) proj.resources.resources.splice(proj.resources.resources.indexOf(r), 1);
+for (const r of proj.resources.resources.filter(r => r.name.startsWith(DIR) && !/_ally_/.test(r.name) && !want.some(([f]) => f === r.name))) proj.resources.resources.splice(proj.resources.resources.indexOf(r), 1);
 const sample = kind => proj.resources.resources.find(r => r.kind === kind);
 for (const [file, kind] of want) if (!proj.resources.resources.some(r => r.name === file)) {
   const r = JSON.parse(JSON.stringify(sample(kind))); r.name = file; r.file = file; proj.resources.resources.push(r);
