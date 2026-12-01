@@ -3,6 +3,7 @@
 // Also the cracked and shattered window overlays and a wall crack. Usage: node tools/hub/ruin.js   -> assets/backgrounds/hub/rubble_a.png, rubble_b.png, cobweb.png, cobweb_left.png, window_cracked_0..3.png, window_shattered_0..2.png, wall_crack_0..1.png
 const path = require("path");
 const { canvas, savePng, hex, mix, inArch, archTop } = require("./pixel.js");
+const { decode } = require("../bosses/png.js");
 const OUT = path.join(__dirname, "..", "..", "assets", "backgrounds", "hub");
 const noise = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 const STONE = [hex("#1c1c23"), hex("#2a2a33"), hex("#33333d"), hex("#40404c"), hex("#4d4d5a")], DUST = hex("#7a7a8c"), WEB = hex("#b9bccb");
@@ -46,7 +47,7 @@ function cobweb(left) {
 
 // ---- Windows and walls (the far strip's geometry, tools/hub/cathedral.js: a window at the middle of each 160 px bay, 48 px either side of its centre, springing at y = 120, sill at 286) ----
 const WIN = { cx: 80, hw: 24, spring: 120, sill: 286, r: 48, top: 120 - archTop(56, 104, 48) };
-const NIGHT = hex("#080b14"), LEAD = hex("#0d0e13"), GLASS = hex("#9cb0c8");
+const FRAME = hex("#2a3042"), NIGHT = hex("#080b14"), LEAD = hex("#0d0e13"), GLASS = hex("#9cb0c8");
 const inWindow = (x, y) => y < WIN.sill && inArch(x, y, WIN.cx - WIN.hw, WIN.cx + WIN.hw, WIN.spring, WIN.r);
 // A crack: a random walk from (x, y) heading by angle a for len steps, forking now and then. A dark line with a pale edge on its lit side, only where the glass is (ok(x, y)).
 function crack(c, x, y, a, len, seed, ok, depth) {
@@ -81,7 +82,7 @@ function windowCracks(variant) {
   }
   return c;
 }
-// The shattered windows (three, one per look): whole panes of the glass are gone, the night shows through right up to the lead, and a couple of sharp pieces of glass still stick out from the frame. The panes are the cells
+// The shattered windows (three, one per look): every pane of the glass is gone (the oculus too), the night shows through right up to the lead, and only a few sharp pieces of glass still stick out of the frame, each window with its own. The panes are the cells
 // the lead bars make (a mullion down the middle, a bar every 22 px from the springing) and the oculus; a share of them are broken, picked differently for each window, and the
 // rest keep a few cracks. The shards are jagged: each edge of a broken pane keeps a saw-tooth of glass.
 function windowShattered(variant) {
@@ -91,7 +92,8 @@ function windowShattered(variant) {
   const bars = [WIN.spring]; for (let y = WIN.spring + 22; y < WIN.sill; y += 22) bars.push(y); bars.push(WIN.sill);
   for (const [x0, x1] of cols) for (let i = 0; i + 1 < bars.length; i++) cells.push({ x0, x1, y0: bars[i] + 1, y1: bars[i + 1] - 1 });
   for (const [x0, x1] of cols) cells.push({ x0: x0 + 2, x1: x1 - 2, y0: Math.floor(WIN.top) + 12, y1: WIN.spring - 2 });                    // the two small lancets above the springing
-  const broken = cells.filter((cell, i) => noise(i, 50 + variant * 9) > 0.42);
+  const broken = cells;   // every pane is gone
+  const kept = new Set(); for (let i = 0; kept.size < 3 + (variant % 2); i++) kept.add(Math.floor(noise(i, 50 + variant * 9) * cells.length));   // the cells whose frame still holds a shard or two
   const SHARD = hex("#61779a"), SHARD_LIT = hex("#c4d4ea");
   // A sharp shard: a thin triangle growing from (bx, by) on a pane's edge, its base along the edge (bdx, bdy) and its tip pointing into the pane (tx, ty). Mid-blue glass with a bright edge.
   const shard = (c, bx, by, bdx, bdy, tx, ty, base) => {
@@ -105,11 +107,18 @@ function windowShattered(variant) {
       }
     }
   };
+  // Nothing is left of the glass, the oculus and the small lancets included: night shows through everywhere the far strip's window has glass, and its lead (the bars, the mullion,
+  // the tracery and the oculus ring, read off the drawn strip) stays as a pale frame, so the shards have something to stick out of.
+  const strip = decode(path.join(OUT, "cathedral_far.png"));
+  for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+    if (!ok(x, y)) continue;
+    const i = ((y + oy) * 2 * strip.w + (x + ox) * 2) * 4, lead = strip.data[i] + strip.data[i + 1] + strip.data[i + 2] < 70;
+    c.set(x, y, lead ? FRAME : NIGHT);
+  }
   broken.forEach((cell, n) => {
-    // The whole pane is gone: night shows through right up to the lead.
-    for (let y = cell.y0; y <= cell.y1; y++) for (let x = cell.x0; x <= cell.x1; x++) if (ok(x - ox, y - oy)) c.set(x - ox, y - oy, NIGHT);
     // A couple of sharp pieces still stuck in the frame, pointing in from different edges.
-    const w = cell.x1 - cell.x0, h = cell.y1 - cell.y0, edges = [0, 1, 2, 3].filter(e => noise(e, 40 + n + variant * 5) > 0.35).slice(0, 2);
+    if (!kept.has(n)) return;
+    const w = cell.x1 - cell.x0, h = cell.y1 - cell.y0, edges = [0, 1, 2, 3].filter(e => noise(e, 40 + n + variant * 5) > 0.45).slice(0, 2);
     for (const e of edges.length ? edges : [noise(n, variant) > 0.5 ? 0 : 2]) {
       const t = 0.15 + 0.7 * noise(e, 33 + n * 3 + variant), len = 9 + Math.floor(noise(e, 44 + n) * 9), base = 4 + Math.floor(noise(e, 55 + n) * 4), lean = (noise(e, 66 + n) - 0.5) * 4;
       if (e === 0) shard(c, cell.x0 + t * w, cell.y0, 1, 0, lean, len, base);                      // from the top edge, pointing down
@@ -118,11 +127,6 @@ function windowShattered(variant) {
       else shard(c, cell.x1, cell.y0 + t * h, 0, 1, -len, lean, base);                             // from the right edge, pointing left
     }
   });
-  // The oculus, broken in some windows.
-  if (noise(variant, 90) > 0.3) for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (Math.hypot(x, y) < 7 * (0.7 + 0.6 * noise(Math.floor(Math.atan2(y, x) * 1.3), variant)) && Math.hypot(x, y) > 2.5) c.set(WIN.cx + x - ox, WIN.spring - 22 + y - oy, NIGHT);
-  // Cracks across the glass that is left.
-  for (let j = 0; j < 2; j++) { const hx = 12 + Math.floor(noise(j, 60 + variant) * 30), hy = 140 + Math.floor(noise(j, 61 + variant) * 120) - oy;
-    for (let i = 0; i < 5; i++) crack(c, hx, hy, i * 1.25 + noise(i, variant) * 0.7, 10 + Math.floor(noise(i, 2 + j) * 20), i * 5 + 3 + j * 11 + variant, (x, y) => ok(x, y) && c.get(x, Math.round(y))[3] === 0, 0); }
   return c;
 }
 // A long crack in the wall and a damp stain under it, drawn over the masonry between a window and its pillar (the bay is 160 px wide, the pillars at x = 0): 22 x 150 at 1x.
