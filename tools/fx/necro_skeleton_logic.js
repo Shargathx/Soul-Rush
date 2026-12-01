@@ -1,7 +1,7 @@
 // Skeletons: the Necromancer keeps the graveyard stirring. At most SkelMaxP1 skeletons stand at a time (phase 2: SkelMaxP2); whenever
 // there are fewer, a new one claws out of the ground SkelDelayP1 (SkelDelayP2) seconds later, so killing them only buys a breather.
 // They are weak: one sword hit (a swing or the lunge) and they fall apart. Each walks at the player (SkelSpeed), and in reach
-// (SkelReach) raises its sword (SkelWindup seconds, its eyes flare: the tell), cuts (a Necro_Hitbox: SkelDamage, melee, deflectable
+// (SkelReach; it walks at Player.SeenX, the Decoy while he is fooled) raises its sword (SkelWindup seconds, its eyes flare: the tell), cuts (a Necro_Hitbox: SkelDamage, melee, deflectable
 // facing it, no posture to the Necromancer), then recovers (SkelRecover). A deflected cut knocks it back (Stagger), open to a hit.
 // No new ones while he is in his intro, stunned or staggered, or the player is down; those standing hold still meanwhile. The Rekindle,
 // his death and the mercy ending make every skeleton crumble. Phase 2 skeletons have red eyes (the *_P2 animations).
@@ -25,6 +25,8 @@ const gone = !necro || state === "Dead" || state === "Rekindle" || !!runtimeScen
 const calm = !player || ["Intro", "Stunned", "Stagger", "Idle"].indexOf(state) >= 0 || (player && V(player, "Health").getAsNumber() <= 0);
 // Where a thing is, whatever its origin: the middle of its box and its bottom; and moving it so they land somewhere.
 const midX = o => (o.getAABBLeft() + o.getAABBRight()) / 2;
+// Where he believes the player is (Player.SeenX: the Decoy while he is fooled by one, tools/fx/necro_lure.js): the skeletons walk to it and cut at it.
+const seenX = () => (player ? V(player, "SeenX").getAsNumber() : 640);
 const putFeet = (o, x, y) => { o.setX(o.getX() + x - midX(o)); o.setY(o.getY() + y - o.getAABBBottom()); };
 const putBox = (o, left, top) => { o.setX(o.getX() + left - o.getAABBLeft()); o.setY(o.getY() + top - o.getAABBTop()); };
 const body = o => { const x = midX(o), b = o.getAABBBottom(); return { l: x - 22, r: x + 22, t: b - 90, b: b }; };
@@ -40,13 +42,13 @@ const crumble = o => {
   go(o, "crumble"); sound("necro_skel_break", 70);
 };
 
-// Raising one: on the floor, 260 to 420 px from the player (toward him if there is room), clear of the others.
+// Raising one: on the floor, 260 to 420 px from where he believes the player is (toward him if there is room), clear of the others.
 const raise = () => {
   const o = runtimeScene.createObject("Necro_Skeleton"); if (!o) return;
   o.__sk = { s: "rise", t: 0, p2: p2, hb: null, hp: 0, cool: 0 };
   if (o.setScale) o.setScale(SCALE);
   o.setZOrder(12);
-  const px = player ? midX(player) : 640, side0 = necro && midX(necro) < px ? -1 : 1;
+  const px = seenX(), side0 = necro && midX(necro) < px ? -1 : 1;
   let x = px;
   for (let k = 0; k < 8; k++) {
     const side = k % 2 ? -side0 : side0, d = 260 + rnd() * 160, cx = Math.max(80, Math.min(1200, px + side * d));
@@ -92,12 +94,12 @@ for (const o of runtimeScene.getObjects("Necro_Skeleton")) {
       if (deflected && k.s !== "crumble") go(o, "stagger");
     } else if (!still) k.hb = null;
   }
-  const face = () => { if (player) o.flipX(midX(player) < midX(o)); };
+  const face = () => { if (player) o.flipX(seenX() < midX(o)); };
   const dir = () => (o.isFlippedX() ? -1 : 1);
   if (k.s === "rise") { show(o, "Rise", k.t / 0.8 * 8); if (k.t >= 0.8) { go(o, "walk"); k.cool = 0.3; } }
   else if (k.s === "walk") {
     face(); k.cool -= dt;
-    const dx = player ? midX(player) - midX(o) : 0, reach = T("SkelReach");
+    const dx = player ? seenX() - midX(o) : 0, reach = T("SkelReach");
     if (calm) show(o, "Walk", 0);
     else if (Math.abs(dx) > reach) {
       const blocked = live.some(s => s !== o && Math.abs(midX(s) - midX(o)) < 48 && Math.sign(midX(s) - midX(o)) === Math.sign(dx) && Math.abs(midX(s) - (midX(o) + dx)) < Math.abs(dx));

@@ -38,6 +38,7 @@ function fight(opts = {}) {
             if (r.deflect) r.deflects++; else { r.hits++; pv.get("Health").setNumber(pv.get("Health").getAsNumber() - hv.get("Damage").getAsNumber()); }
           }
         }
+        if (!r.lure) pv.get("SeenX").setNumber(player.x);   // the lure script's job when no decoy is out (a test can set r.lure to hold it)
         fn(sc, gd);
         // His sheet: attack boxes last Life seconds.
         for (const h of sc.list("Necro_Hitbox")) { const l = h.vars.get("Life"); l.setNumber(l.getAsNumber() - dt); if (l.getAsNumber() <= 0) h.deleteFromScene(); }
@@ -179,6 +180,56 @@ tests.push(["Necromancer debug keys on the shared layout: Numpad 0 debug idle (i
   { const r = fight({ phase: 1 }); r.bv.get("DebugIdle").setNumber(1); r.step(60 * 10);
     if (r.skeletons().length) bad.push("no skeleton should rise on its own in debug idle");
     r.keys.add("Numpad8"); r.step(2); if (r.standing().length !== 1) bad.push("Numpad 8 should still raise one in debug idle"); }
+  return bad;
+}]);
+
+// The lure script at the top of his sheet (tools/fx/necro_lure.js), run in the stand-in scene.
+function lureRun(state) {
+  const sh = load().sheets.find(s => s.name === "Necromancer_Boss");
+  let code = null; walk(sh.events, e => { if (!code && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("WHERE") === false && codeOf(e).includes("__necroLure")) code = codeOf(e); });
+  if (!code) throw new Error("no lure script in Necromancer_Boss (node tools/fx/necro_decoy.js)");
+  const sc = new Scene(load().scenes.find(s => s.name === "Boss_Necromancer"), "Boss_Necromancer");
+  const boss = sc.spawn("Necromancer", 1000, 480); boss.vars.get("AIState").setString(state || "Neutral");
+  const player = sc.spawn("Player", 300, 617); player.w = 42; player.h = 80;
+  const fn = new Function("runtimeScene", "gdjs", code);
+  return { sc, boss, player, seen: () => player.vars.get("SeenX").getAsNumber(), run: () => fn(sc, {}) };
+}
+
+tests.push(["Necromancer and Decoy: a script first in his sheet writes Player.SeenX (the decoy while he is fooled, else the player); every aiming expression of his reads it, the nova's crowding check stays on the real player; the decoy is spawned against him", () => {
+  const bad = [], sh = load().sheets.find(s => s.name === "Necromancer_Boss");
+  const first = sh.events.find(e => e.type !== "BuiltinCommonInstructions::Comment");
+  if (!first || first.type !== "BuiltinCommonInstructions::JsCode" || !codeOf(first).includes("__necroLure")) bad.push("the lure script should be his sheet's first event");
+  let real = 0, seenN = 0, crowd = 0;
+  walk(sh.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode") return; const t = JSON.stringify([e.conditions, e.actions]); real += t.split("Player.CenterX()").length - 1; seenN += t.split("Player.Variable(SeenX)").length - 1;
+    for (const c of e.conditions || []) if (c.type.value === "Distance" && c.parameters[0] === "Player") crowd++; });
+  if (real) bad.push(real + " expression(s) still aim at Player.CenterX()");
+  if (seenN < 10) bad.push("his aiming should read Player.Variable(SeenX) (found " + seenN + ")");
+  if (!crowd) bad.push("the crowding check (Distance to the Player) should still be there, on the real player");
+  const cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
+  if (!cs.includes('\\"Leaf_Ranger\\", \\"Necromancer\\"].map(bossOf)')) bad.push("tools/powers/runtime.js should spawn the decoy against the Necromancer");
+  return bad;
+}]);
+
+tests.push(["Necromancer and Decoy, simulated: fooled he aims at the afterimage; not while stunned, staggered or in the Rekindle; his melee (a skeleton's cut, the nova) striking it marks it hit and delays his next spell; a bolt does not; his skeletons walk to it", () => {
+  const bad = [];
+  { const r = lureRun("Neutral"); r.run(); if (r.seen() !== r.player.getCenterXInScene()) bad.push("with no decoy SeenX should be the player");
+    r.sc.__decoy = { x: 900, left: 2, hit: false }; r.run(); if (r.seen() !== 900) bad.push("a new decoy should lure him (SeenX " + r.seen() + ")");
+    r.sc.__decoy.left = 0; r.run(); if (r.seen() !== r.player.getCenterXInScene()) bad.push("an expired decoy lets go"); }
+  { const r = lureRun("Neutral"); r.sc.__decoy = { x: 900, left: 2, hit: false }; r.run(); r.boss.vars.get("AIState").setString("Stunned"); r.run();
+    if (r.seen() !== r.player.getCenterXInScene()) bad.push("fooled, then stunned: he should let go of the decoy"); }
+  for (const state of ["Stunned", "Stagger", "Rekindle", "Intro"]) { const r = lureRun(state); r.sc.__decoy = { x: 900, left: 2, hit: false }; r.run(); if (r.seen() !== r.player.getCenterXInScene()) bad.push(state + ": he should not be lured"); }
+  for (const [melee, expect] of [[true, true], [false, false]]) {
+    const r = lureRun("Neutral"); r.sc.__decoy = { x: 900, left: 2, hit: false }; r.run();
+    let reset = 0; r.boss.resetTimer = n => { if (n === "ActionTimer") reset++; };
+    const h = r.sc.spawn("Necro_Hitbox", 905, 590); h.w = 60; h.h = 80; h.vars.get("IsMelee").setBoolean(melee);
+    r.run();
+    if (r.sc.__decoy.hit !== expect) bad.push((melee ? "a melee box" : "a bolt") + " on the afterimage should " + (expect ? "" : "not ") + "mark it hit");
+    if (expect && !reset) bad.push("struck, he should be confused: his ActionTimer starts over");
+    if (expect && r.seen() !== r.player.getCenterXInScene()) bad.push("struck, he aims at the player again");
+  }
+  { const r = fight({ phase: 1, playerX: 300 }); r.lure = true; r.pv.get("SeenX").setNumber(1150); r.step(60 * 3.2);
+    const s = r.standing()[0]; if (!s) bad.push("no skeleton for the decoy check");
+    else { const x0 = s.x; r.step(60); if (!(s.x > x0)) bad.push("a skeleton should walk toward the decoy (SeenX), not the player"); } }
   return bad;
 }]);
 
