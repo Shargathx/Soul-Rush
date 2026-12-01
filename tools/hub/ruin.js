@@ -82,51 +82,33 @@ function windowCracks(variant) {
   }
   return c;
 }
-// The shattered windows (three, one per look): every pane of the glass is gone (the oculus too), the night shows through right up to the lead, and only a few sharp pieces of glass still stick out of the frame, each window with its own. The panes are the cells
-// the lead bars make (a mullion down the middle, a bar every 22 px from the springing) and the oculus; a share of them are broken, picked differently for each window, and the
-// rest keep a few cracks. The shards are jagged: each edge of a broken pane keeps a saw-tooth of glass.
+// The shattered windows (three, one per look). Most of the glass is still whole; the breaking comes in from ONE direction (from below, from the right, from the lower left), the way
+// a real window gives out: whole glass, then cracks gathering, then a ragged front of sharp teeth reaching into the part that is gone (a few much longer than the rest), and past
+// the front nothing but night in a pale lead frame. dir is the way the break advances, T how far from the window's middle (80, 190) the front sits along it.
+const FRONTS = [{ dir: [0.1, 1], T: 18 }, { dir: [1, 0.12], T: 4 }, { dir: [-0.8, 0.6], T: 12 }];
 function windowShattered(variant) {
   const ox = WIN.cx - WIN.hw - 4, oy = Math.floor(WIN.top) - 4, c = canvas(2 * WIN.hw + 8, WIN.sill - oy + 2), ok = (x, y) => inWindow(x + ox, y + oy);
-  const cells = [];
-  const cols = [[WIN.cx - WIN.hw, WIN.cx - 2], [WIN.cx + 1, WIN.cx + WIN.hw]];
-  const bars = [WIN.spring]; for (let y = WIN.spring + 22; y < WIN.sill; y += 22) bars.push(y); bars.push(WIN.sill);
-  for (const [x0, x1] of cols) for (let i = 0; i + 1 < bars.length; i++) cells.push({ x0, x1, y0: bars[i] + 1, y1: bars[i + 1] - 1 });
-  for (const [x0, x1] of cols) cells.push({ x0: x0 + 2, x1: x1 - 2, y0: Math.floor(WIN.top) + 12, y1: WIN.spring - 2 });                    // the two small lancets above the springing
-  // Nothing is left of the glass, the oculus and the small lancets included: night shows through everywhere the far strip's window has glass, and its lead (the bars, the mullion,
-  // the tracery and the oculus ring, read off the drawn strip) stays as a pale frame.
+  const F = FRONTS[variant % FRONTS.length], len = Math.hypot(F.dir[0], F.dir[1]), nx = F.dir[0] / len, ny = F.dir[1] / len;
+  const U = (x, y) => nx * (x + ox - WIN.cx) + ny * (y + oy - 190), Tt = (x, y) => -ny * (x + ox - WIN.cx) + nx * (y + oy - 190);   // along the break, and across it
+  // The front's ragged edge: teeth every 5 px, uneven (squared, so most are short and a few are tall), a few of them very long; joined straight, so they are sharp.
+  const knot = k => { const v = noise(k, 70 + variant * 13); return 16 * Math.pow(v, 1.7) * (v > 0.82 ? 1.9 : 1); };
+  const reach = t => { const k = Math.floor(t / 5), u = t / 5 - k; return knot(k) * (1 - u) + knot(k + 1) * u; };
+  const broken = (x, y) => U(x, y) > F.T + reach(Tt(x, y));
   const strip = decode(path.join(OUT, "cathedral_far.png"));
   for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
-    if (!ok(x, y)) continue;
+    if (!ok(x, y) || !broken(x, y)) continue;
     const i = ((y + oy) * 2 * strip.w + (x + ox) * 2) * 4, lead = strip.data[i] + strip.data[i + 1] + strip.data[i + 2] < 70;
     c.set(x, y, lead ? FRAME : NIGHT);
   }
-  // Two or three connected panes are left (a different group in each window), but broken: their outer edges are saw-toothed with sharp points of glass, and cracks run across them.
-  // cells are indexed column * rows + row; the groups are chosen to touch (a pane beside or above another).
-  const rows = bars.length - 1, GROUPS = [[5, 6, rows + 6], [rows + 2, rows + 3, 3], [4, 5, rows + 4]]   // one compact L of three panes in one spot per window: low left, upper right, middle left
-  , group = GROUPS[variant % GROUPS.length], inGroup = (col, row) => group.includes(col * rows + row);
-  group.forEach((idx, n) => {
-    const col = Math.floor(idx / rows), row = idx % rows, cell = cells[idx];
-    // The glass comes back: clear the night from this pane.
-    for (let y = cell.y0; y <= cell.y1; y++) for (let x = cell.x0; x <= cell.x1; x++) if (ok(x - ox, y - oy)) c.clear(x - ox, y - oy);
-    // Saw-toothed edge on every side that does not meet another kept pane: points of glass reaching into the empty frame.
-    const tooth = (t, id) => { const k = Math.floor(t / 4), u = (t % 4) / 4, h = kk => Math.pow(noise(kk, 70 + id + n * 5 + variant), 1.6), v = h(k) * (1 - u) + h(k + 1) * u; return Math.round(v * 8); };   // a saw: points every 4 px, uneven
-    const sides = [[0, !inGroup(col, row - 1)], [1, !inGroup(col, row + 1)], [2, col === 0 || !inGroup(0, row)], [3, col === 1 || !inGroup(1, row)]];   // top, bottom, left, right (the outer side of a column is the jamb)
-    for (let y = cell.y0; y <= cell.y1; y++) for (let x = cell.x0; x <= cell.x1; x++) {
-      if (!ok(x - ox, y - oy)) continue;
-      const gone = (sides[0][1] && y - cell.y0 < tooth(x - cell.x0, 0)) || (sides[1][1] && cell.y1 - y < tooth(x - cell.x0, 1)) || (sides[2][1] && x - cell.x0 < tooth(y - cell.y0, 2)) || (sides[3][1] && cell.x1 - x < tooth(y - cell.y0, 3));
-      if (gone) c.set(x - ox, y - oy, NIGHT);
-    }
-  });
-  // The kept panes are one piece: the lead between two of them is cleared too, so the glass runs on across the bar or the mullion.
-  for (const idx of group) { const col = Math.floor(idx / rows), row = idx % rows, cell = cells[idx];
-    if (inGroup(col, row + 1)) for (let y = cell.y1 + 1; y <= cells[idx + 1].y0 - 1; y++) for (let x = cell.x0; x <= cell.x1; x++) if (ok(x - ox, y - oy)) c.clear(x - ox, y - oy);
-    if (col === 0 && inGroup(1, row)) for (let x = cell.x1 + 1; x < cells[rows + row].x0; x++) for (let y = cell.y0; y <= cell.y1; y++) if (ok(x - ox, y - oy)) c.clear(x - ox, y - oy); }
-  // Cracks across the glass that is left (only where there is glass).
-  for (const idx of group) { const cell = cells[idx];
-    for (let i = 0; i < 3; i++) crack(c, cell.x0 - ox + 4 + Math.floor(noise(idx, i + variant) * (cell.x1 - cell.x0 - 8)), cell.y0 - oy + 4 + Math.floor(noise(i, idx + variant) * (cell.y1 - cell.y0 - 8)), noise(i, idx) * 6.28, 8 + Math.floor(noise(idx, i) * 12), idx * 3 + i + variant,
-      (x, y) => ok(x, y) && c.get(x, Math.round(y))[3] === 0, 0); }
+  // Cracks gather toward the front: more of them the nearer it is, running towards it, in the glass that is still whole.
+  for (let i = 0; i < 16; i++) {
+    const t = (noise(i, 81 + variant) - 0.5) * 150, near = 3 + Math.pow(noise(i, 82 + variant), 1.4) * 40, u = F.T + reach(t) - near;
+    const x = WIN.cx - ox + nx * u - ny * t, y = 190 - oy + ny * u + nx * t, a = Math.atan2(ny, nx) + (noise(i, 83 + variant) - 0.5) * 1.1;
+    if (ok(x, y) && !broken(x, y)) crack(c, x, y, a, 8 + Math.floor(noise(i, 84 + variant) * 16), i * 7 + variant, (px, py) => ok(px, py) && !broken(px, py) && c.get(px, Math.round(py))[3] === 0, 0);
+  }
   return c;
 }
+
 // A long crack in the wall and a damp stain under it, drawn over the masonry between a window and its pillar (the bay is 160 px wide, the pillars at x = 0): 22 x 150 at 1x.
 function wallCrack(variant) {
   const c = canvas(26, 160), ok = () => true;
