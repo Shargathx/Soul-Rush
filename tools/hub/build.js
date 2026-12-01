@@ -924,6 +924,7 @@ const lightsJs = [
   "  for (const name of DECAY.farObjects) for (const o of runtimeScene.getObjects(name)) o.setColor(DECAY.far[level].join(\";\"));",
   "  for (const o of runtimeScene.getObjects(\"Hub_Banner\")) o.hide(level >= DECAY.raggedFrom); // The banners tear from the 2nd brand on.",
   "  for (const o of runtimeScene.getObjects(\"Hub_Banner_Ragged\")) o.hide(level < DECAY.raggedFrom);",
+  "  for (const name in DECAY.showFrom) for (const o of runtimeScene.getObjects(name)) o.hide(level < DECAY.showFrom[name]); // Ruin props appear as the hall decays.",
   "  for (const name of DECAY.nearObjects) for (const o of runtimeScene.getObjects(name)) o.setColor(DECAY.near[level].join(\";\"));",
   "}",
   "// God rays: moonlight through the windows, additive and pale blue, slowly breathing.",

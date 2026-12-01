@@ -709,7 +709,7 @@ tests.push(["Decoy fools the Fire Knight, the Samurai and the Gunslinger: Player
     return [...new Set(bad)].slice(0, 10);
   }]);
 
-tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2) up to 3; each level tints the backdrop and furniture darker, shrinks the hearth, its glow and its embers, tears the banners (from the 2nd brand), puts more ordinary lights out (the same ones stay out), dims the moonbeams, thins the stray cats (none at the last level) and adds keeper lines", () => {
+tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2) up to 3; each level tints the backdrop and furniture darker, shrinks the hearth, its glow and its embers, tears the banners (from the 2nd brand), adds cobwebs and rubble (from the 4th), puts more ordinary lights out (the same ones stay out), dims the moonbeams, thins the stray cats (none at the last level) and adds keeper lines", () => {
   const bad = [], { Scene } = require("./sim"), HUB = require("../hub/hub.js"), D = HUB.decay, hub = load().scenes.find(x => x.name === "HUB_Area");
   const codeWith = text => { let c = null; walk(hub.events, e => { const t = codeOf(e); if (e.type === "BuiltinCommonInstructions::JsCode" && t.includes(text)) c = t; }); return c; };
   const lightsCode = codeWith("Hub lights. Generated"), straysCode = codeWith("tools/hub/strays.runtime.js"), talkCode = codeWith("progressLine");
@@ -730,7 +730,7 @@ tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2)
       for (const m of ["setBlendMode", "setColor", "setOpacity", "setLayer", "setZOrder", "setAnimationFrame", "hide", "setPosition", "setScale", "setWidth", "setHeight", "setX", "setY"]) { const orig = o[m]; o[m] = function (...a) { calls[m] = a; return orig ? orig.apply(this, a) : undefined; }; }
       for (const m of ["getLayer", "getAnimationFrameCount", "getWidth", "getHeight", "getX", "getY"]) if (!o[m]) o[m] = () => m === "getWidth" ? 80 : m === "getHeight" ? 100 : m === "getX" ? o.x : m === "getY" ? o.y : m === "getLayer" ? "" : 1;
       o.calls = calls; return o; };
-    const r = { sc, hearth: make("Hub_Hearth_Fire", 2216), torches: [0, 1, 2, 3, 4, 5, 6].map(k => make("Hub_Torch_Fire", k * 512)), ray: make("Hub_God_Ray", 100), far: make("Hub_Cathedral_Far", 0), pew: make("Hub_Pew", 1000), whole: make("Hub_Banner", 2000), ragged: make("Hub_Banner_Ragged", 2000) };
+    const r = { sc, hearth: make("Hub_Hearth_Fire", 2216), torches: [0, 1, 2, 3, 4, 5, 6].map(k => make("Hub_Torch_Fire", k * 512)), ray: make("Hub_God_Ray", 100), far: make("Hub_Cathedral_Far", 0), pew: make("Hub_Pew", 1000), whole: make("Hub_Banner", 2000), ragged: make("Hub_Banner_Ragged", 2000), props: Object.keys(D.showFrom).map(n => make(n, 1500)) };
     lf(sc, {}); return r;
   };
   try {
@@ -741,6 +741,7 @@ tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2)
       if (hs !== D.fire[level]) bad.push(b + " brands: the hearth flame should be x" + D.fire[level] + ", is x" + hs);
       if (far !== D.far[level][0]) bad.push(b + " brands: the backdrop tint should be " + D.far[level].join(";") + ", is " + r.far.calls.setColor[0]);
       if (!!r.whole.calls.hide[0] !== (level >= D.raggedFrom) || !!r.ragged.calls.hide[0] !== (level < D.raggedFrom)) bad.push(b + " brands: the banners should be " + (level >= D.raggedFrom ? "torn" : "whole"));
+      Object.keys(D.showFrom).forEach((n, i) => { if (!!r.props[i].calls.hide[0] !== (level < D.showFrom[n])) bad.push(b + " brands: " + n + " should be " + (level < D.showFrom[n] ? "hidden" : "there") + " (it appears at level " + D.showFrom[n] + ")"); });
       if (r.pew.calls.setColor[0] !== D.near[level].join(";")) bad.push(b + " brands: the furniture tint should be " + D.near[level].join(";"));
       if (Math.abs(ray - 255 * D.rays[level] * 0.11) > 255 * D.rays[level] * 0.09) bad.push(b + " brands: the moonbeams are not scaled by " + D.rays[level]);
       if (out.size < Math.floor(7 * D.out[level] - 1) || out.size > Math.ceil(7 * D.out[level] + 1)) bad.push(b + " brands: " + out.size + " of 7 torches out, expected about " + Math.round(7 * D.out[level]));
