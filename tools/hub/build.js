@@ -922,6 +922,8 @@ const lightsJs = [
   "if (st.tintLevel !== level) {",
   "  st.tintLevel = level;",
   "  for (const name of DECAY.farObjects) for (const o of runtimeScene.getObjects(name)) o.setColor(DECAY.far[level].join(\";\"));",
+  "  for (const o of runtimeScene.getObjects(\"Hub_Banner\")) o.hide(level >= DECAY.raggedFrom); // The banners tear from the 2nd brand on.",
+  "  for (const o of runtimeScene.getObjects(\"Hub_Banner_Ragged\")) o.hide(level < DECAY.raggedFrom);",
   "  for (const name of DECAY.nearObjects) for (const o of runtimeScene.getObjects(name)) o.setColor(DECAY.near[level].join(\";\"));",
   "}",
   "// God rays: moonlight through the windows, additive and pale blue, slowly breathing.",

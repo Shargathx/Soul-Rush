@@ -175,6 +175,10 @@
     // Moonlight falling through the windows, softly breathing (the lights event pulses them).
     { name: "Hub_God_Ray", img: H + "god_ray.png", layer: "Far", scale: 1, at: RAY_WINDOWS.map(x => [x - 40, 150]) },
     { name: "Hub_Cathedral_Mid", img: H + "cathedral_mid.png", layer: "Mid", tiled: true, at: [[-512, 0]], width: 4096 },
+    // A banner hangs at the crown of every arch (tools/hub/cathedral.js, BANNER): the arch crowns are at x = 256 + 512 k on the Mid layer, the banner is 68 px wide and hangs from y = 68.
+    // Hub_Banner shows while the hall is whole; from DECAY.raggedFrom (the 2nd brand) Hub_Banner_Ragged takes its place (the lights script swaps them).
+    { name: "Hub_Banner", img: H + "banner.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
+    { name: "Hub_Banner_Ragged", img: H + "banner_ragged.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
     { name: "Hub_Torch", img: H + "torch.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x - 14, 400]) },
     { name: "Hub_Torch_Fire", frames: [1, 2, 3, 4].map(k => H + "flame_torch_" + k + ".png"), frameTime: 0.09, layer: "Mid", scale: 1,
       at: TORCH_COLUMNS.map(x => [x - 10, 382]),
@@ -276,12 +280,12 @@
   // glow is every other ordinary light's brightness; out is the share of those lights that have gone out (the same ones stay out as it rises); rays are the moonbeams;
   // strays is the share of the stray cats that remain (the befriended Cat is not one of them). tintObjects: what gets the tint.
   const DECAY = {
-    perBrands: 2, max: 3,
+    perBrands: 2, max: 3, raggedFrom: 1,   // raggedFrom: the level from which the banners are torn
     far: [[255, 255, 255], [196, 200, 218], [148, 152, 182], [104, 108, 140]],
     near: [[255, 255, 255], [214, 216, 230], [172, 176, 202], [132, 136, 166]],
     fire: [1, 0.8, 0.55, 0.32], glow: [1, 0.85, 0.62, 0.4], out: [0, 0.25, 0.5, 0.75], rays: [1, 0.8, 0.55, 0.3], strays: [1, 0.66, 0.33, 0],
     farObjects: ["Hub_Cathedral_Far"],
-    nearObjects: ["Hub_Cathedral_Mid", "Ruins_Tiles", "Hub_Torch", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
+    nearObjects: ["Hub_Cathedral_Mid", "Hub_Banner", "Hub_Banner_Ragged", "Ruins_Tiles", "Hub_Torch", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
   };
 
   const HUB = {

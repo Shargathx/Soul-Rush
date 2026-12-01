@@ -87,7 +87,7 @@ function far() {
 
 // ---- Mid strip: the arcade between nave and aisle ---------------------------
 // Massive columns carrying pointed arches. The openings are see-through to the far strip.
-// A tattered banner hangs at the crown of every arch.
+// A banner hangs at the crown of every arch, as separate objects (banner() below).
 function mid() {
   const W = 256, c = canvas(W, H);
   const colW = 16, spring = 170, r = 0.62 * (W - 2 * colW);
@@ -117,34 +117,46 @@ function mid() {
   // Capitals and bases.
   c.rect(-colW - 4, spring - 2, colW + 4, spring + 4, P.arcadeLit); c.rect(-colW - 3, spring + 4, colW + 3, spring + 8, P.arcadeDark);
   c.rect(-colW - 5, FLOOR - 20, colW + 5, FLOOR - 14, P.arcadeLit); c.rect(-colW - 5, FLOOR - 14, colW + 5, FLOOR, P.arcade);
-  // Banner at the crown of the arch: dark crimson, gold trim, frayed hem.
-  const bx = W / 2, bTop = Math.ceil(apex) + 2, bw = 13, bh = 92;
+  // (The banner at the crown of each arch is its own object now: see banner() below.)
+  // Floor under the arcade.
+  masonry(c, 0, FLOOR, W, H, P.arcadeDark, { bw: 24, bh: 6 });
+  return c;
+}
+
+// ---- Banners: one at the crown of every arch, as its own object so the hub can swap it as the hall decays (tools/hub/hub.js, DECAY) ----
+// Hub_Banner is the frayed crimson banner; Hub_Banner_Ragged (from the 2nd brand on) is torn into uneven tails with loose threads, has three slits, a few holes and
+// chewed edges. Both are drawn on the Mid layer over the arch crown at BANNER.top (1x, in the arcade strip) and saved at 2x. Pure functions of the position.
+const BANNER = { bw: 13, bh: 92, top: 36 };
+function banner(ragged) {
+  const { bw, bh } = BANNER, W = 2 * bw + 8, c = canvas(W, bh + 26), bx = W / 2, bTop = 2;
   c.rect(bx - bw - 3, bTop - 2, bx + bw + 3, bTop, P.gold);
-  // Ragged (more so since 2026-12-02): the hem is torn into uneven tails with loose threads, three slits run up from it, a few holes are worn through
-  // and the side edges are chewed. Pure functions of the position, so the art is the same every run.
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-  const SLITS = [[-7, 34 + 0], [1, 46], [8, 28]], HOLES = [[-5, 58, 2.6], [6, 72, 2.1], [-8, 44, 1.6], [3, 30, 1.4]];
+  const SLITS = [[-7, 34], [1, 46], [8, 28]], HOLES = [[-5, 58, 2.6], [6, 72, 2.1], [-8, 44, 1.6], [3, 30, 1.4]];
   for (let y = bTop; y < bTop + bh + 20; y++) for (let x = bx - bw; x < bx + bw; x++) {
-    const dx = x - bx, row = y - bTop, seg = Math.floor((dx + bw) / 5);
-    const tail = bh - 16 + Math.round(hash(seg, 1) * 26 + (hash(x, 2) - 0.5) * 7 + Math.sin(dx * 0.6) * 2);   // each 5 px tail ends at its own length, with a jagged edge
+    const dx = x - bx, row = y - bTop, edge = dx === -bw || dx === bw - 1, fold = Math.sin(dx * 0.7) > 0.4 ? P.bannerDark : P.banner;
+    if (!ragged) {
+      const fray = bh + Math.round(Math.sin(x * 1.7) * 4 + Math.sin(x * 0.6) * 4 + (dx === 0 ? 8 : 0));
+      if (row > fray || row >= bh + 10) continue;
+      c.set(x, y, edge ? P.gold : fold); continue;
+    }
+    const seg = Math.floor((dx + bw) / 5);
+    const tail = bh - 16 + Math.round(hash(seg, 1) * 26 + (hash(x, 2) - 0.5) * 7 + Math.sin(dx * 0.6) * 2);   // each 5 px tail ends at its own length, jagged
     const loose = row > tail && row < tail + 2 + hash(x, 5) * 9 && hash(x, 6) > 0.82;                              // a loose thread below the hem
     if (row > tail && !loose) continue;
     if (SLITS.some(([sx, from]) => (dx === sx || dx === sx + 1 && hash(row, sx) > 0.5) && row > bh - from)) continue;
     if (HOLES.some(([hx, hy, hr]) => Math.hypot(dx - hx, row - hy) < hr)) continue;
-    const edge = dx === -bw || dx === bw - 1;
     if (edge && row > 14 && hash(row, 9) > 0.62) continue;                                                         // the side edge is chewed away in places
     if (!edge && Math.abs(dx) >= bw - 2 && row > 24 && hash(row, 11 + dx) > 0.86) continue;
-    const fold = Math.sin(dx * 0.7) > 0.4 ? P.bannerDark : P.banner;
     c.set(x, y, loose ? P.bannerDark : edge ? P.gold : fold);
   }
   // A simple emblem: a pale ring with a vertical bar.
   for (let a = 0; a < 360; a += 3) { const t = a * Math.PI / 180; c.set(bx + Math.cos(t) * 6, bTop + 30 + Math.sin(t) * 6, P.gold); }
   for (let y = bTop + 22; y < bTop + 46; y++) c.set(bx, y, P.gold);
-  // Floor under the arcade.
-  masonry(c, 0, FLOOR, W, H, P.arcadeDark, { bw: 24, bh: 6 });
   return c;
 }
 
 require("fs").mkdirSync(OUT, { recursive: true });
 savePng(far(), path.join(OUT, "cathedral_far.png"));
 savePng(mid(), path.join(OUT, "cathedral_mid.png"));
+savePng(banner(false), path.join(OUT, "banner.png"));
+savePng(banner(true), path.join(OUT, "banner_ragged.png"));
