@@ -383,8 +383,8 @@ tests.push(["Cat hind kick (swipe B): every kick hitbox is BEHIND the cat; with 
   return bad;
 }]);
 
-tests.push(["Cat strike zones: every zone drawn for a wind-up or a hitbox is removed again (all moves, all phases, and an interrupted move); the tell zones exist before the hitbox does", () => {
-  const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), code = bossScript("Cat_Boss");
+tests.push(["Cat strike zones (off in the game, on here): every zone drawn for a wind-up or a hitbox is removed again (all moves, all phases, and an interrupted move); the tell zones exist before the hitbox does", () => {
+  const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), code = bossScript("Cat_Boss").replace('"zones":false', '"zones":true');   // the Cat ships with zones off (cat.def.js); turned on here so the drawing code stays tested
   const saved = global.PIXI; let made = 0, destroyed = 0;
   global.PIXI = { Graphics: function () { this.alpha = 1; this.x = 0; this.y = 0; this.beginFill = () => {}; this.drawRect = () => {}; this.endFill = () => {}; made++; this.destroy = () => { destroyed++; }; } };
   try {
