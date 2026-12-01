@@ -102,13 +102,14 @@ function windowShattered(variant) {
   }
   // Two or three connected panes are left (a different group in each window), but broken: their outer edges are saw-toothed with sharp points of glass, and cracks run across them.
   // cells are indexed column * rows + row; the groups are chosen to touch (a pane beside or above another).
-  const rows = bars.length - 1, GROUPS = [[3, 4, rows + 4], [rows + 1, rows + 2, rows + 3], [5, 6, rows + 5]], group = GROUPS[variant % GROUPS.length], inGroup = (col, row) => group.includes(col * rows + row);
+  const rows = bars.length - 1, GROUPS = [[5, 6, rows + 6], [rows + 2, rows + 3, 3], [4, 5, rows + 4]]   // one compact L of three panes in one spot per window: low left, upper right, middle left
+  , group = GROUPS[variant % GROUPS.length], inGroup = (col, row) => group.includes(col * rows + row);
   group.forEach((idx, n) => {
     const col = Math.floor(idx / rows), row = idx % rows, cell = cells[idx];
     // The glass comes back: clear the night from this pane.
     for (let y = cell.y0; y <= cell.y1; y++) for (let x = cell.x0; x <= cell.x1; x++) if (ok(x - ox, y - oy)) c.clear(x - ox, y - oy);
     // Saw-toothed edge on every side that does not meet another kept pane: points of glass reaching into the empty frame.
-    const tooth = (t, id) => { const k = Math.floor(t / 4), u = (t % 4) / 4, h = kk => Math.pow(noise(kk, 70 + id + n * 5 + variant), 1.6), v = h(k) * (1 - u) + h(k + 1) * u; return Math.round(v * 12); };   // a saw: points every 4 px, uneven
+    const tooth = (t, id) => { const k = Math.floor(t / 4), u = (t % 4) / 4, h = kk => Math.pow(noise(kk, 70 + id + n * 5 + variant), 1.6), v = h(k) * (1 - u) + h(k + 1) * u; return Math.round(v * 8); };   // a saw: points every 4 px, uneven
     const sides = [[0, !inGroup(col, row - 1)], [1, !inGroup(col, row + 1)], [2, col === 0 || !inGroup(0, row)], [3, col === 1 || !inGroup(1, row)]];   // top, bottom, left, right (the outer side of a column is the jamb)
     for (let y = cell.y0; y <= cell.y1; y++) for (let x = cell.x0; x <= cell.x1; x++) {
       if (!ok(x - ox, y - oy)) continue;
@@ -116,6 +117,10 @@ function windowShattered(variant) {
       if (gone) c.set(x - ox, y - oy, NIGHT);
     }
   });
+  // The kept panes are one piece: the lead between two of them is cleared too, so the glass runs on across the bar or the mullion.
+  for (const idx of group) { const col = Math.floor(idx / rows), row = idx % rows, cell = cells[idx];
+    if (inGroup(col, row + 1)) for (let y = cell.y1 + 1; y <= cells[idx + 1].y0 - 1; y++) for (let x = cell.x0; x <= cell.x1; x++) if (ok(x - ox, y - oy)) c.clear(x - ox, y - oy);
+    if (col === 0 && inGroup(1, row)) for (let x = cell.x1 + 1; x < cells[rows + row].x0; x++) for (let y = cell.y0; y <= cell.y1; y++) if (ok(x - ox, y - oy)) c.clear(x - ox, y - oy); }
   // Cracks across the glass that is left (only where there is glass).
   for (const idx of group) { const cell = cells[idx];
     for (let i = 0; i < 3; i++) crack(c, cell.x0 - ox + 4 + Math.floor(noise(idx, i + variant) * (cell.x1 - cell.x0 - 8)), cell.y0 - oy + 4 + Math.floor(noise(i, idx + variant) * (cell.y1 - cell.y0 - 8)), noise(i, idx) * 6.28, 8 + Math.floor(noise(idx, i) * 12), idx * 3 + i + variant,
