@@ -108,6 +108,18 @@
   // God rays: one under each window of the far wall. The far wall repeats every 320 px (Far layer, instance at
   // x -320), with a window centred 160 px into each tile; the beam starts 40 px into its image.
   const RAY_WINDOWS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => -320 + 160 + 320 * k);
+  // Window damage: each window gets one of the variants (so neighbours differ). The cracked windows, the shattered ones and the wall cracks (on every other bay).
+  const WINDOW_DAMAGE = [
+    ...[0, 1, 2, 3].map(v => ({ name: "Hub_Window_Cracked_" + v, img: H + "window_cracked_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 4 === v).map(x => [x - 160 + 104, 148]) })),
+    ...[0, 1, 2].map(v => ({ name: "Hub_Window_Shattered_" + v, img: H + "window_shattered_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 3 === v).map(x => [x - 160 + 104, 148]) })),
+    ...[0, 1].map(v => ({ name: "Hub_Wall_Crack_" + v, img: H + "wall_crack_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 2 === 0 && (i / 2) % 2 === v).map(x => [x - 160 + 244, 0]) }))
+  ];
+  // Which decay level each look is there at: name -> [from, until] (DECAY.show). Banners: one look per level. Webs, rubble and wall cracks from level 2; cracked windows at level 2 only,
+  // shattered ones from level 3.
+  const SHOW = { Hub_Banner: [0, 0], Hub_Banner_Ragged: [1, 1], Hub_Banner_Worn: [2, 2], Hub_Banner_Ripped: [3, 3] };
+  for (const n of ["Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Wall_Crack_0", "Hub_Wall_Crack_1"]) SHOW[n] = [2, 99];
+  for (let v = 0; v < 4; v++) SHOW["Hub_Window_Cracked_" + v] = [2, 2];
+  for (let v = 0; v < 3; v++) SHOW["Hub_Window_Shattered_" + v] = [3, 99];
   // Furniture and trophies (props.js draws them).
   const BENCH = HEARTH - 112, KEEPER = HEARTH + 100, LECTERN = 1400, DUMMY = 760, ALTAR = HEARTH + 260; // The dummy stands where the Training Grounds gate was.
   const PEWS = [1190, 3212];
@@ -171,19 +183,19 @@
   const items = [
     // Cathedral backdrop: endless Tiled Sprites. width is the editor size; the game keeps them covering the view.
     { name: "Hub_Cathedral_Far", img: H + "cathedral_far.png", layer: "Far", tiled: true, at: [[-320, 0]], width: 2880 },
-    // Damage to the far wall (tools/hub/ruin.js), drawn over its windows: a cracked window from level 2 (4 brands), a shattered one from level 3 (6), and a long crack with a damp stain
-    // on the wall between some windows and their pillars. The windows are at x = -320 + 160 + 320 k (RAY_WINDOWS); the overlays are 112 px wide and hang from y = 148.
-    { name: "Hub_Window_Cracked", img: H + "window_cracked.png", layer: "Far", scale: 1, at: RAY_WINDOWS.map(x => [x - 160 + 104 - 0, 148 - 0]) },
-    { name: "Hub_Window_Shattered", img: H + "window_shattered.png", layer: "Far", scale: 1, at: RAY_WINDOWS.map(x => [x - 160 + 104, 148]) },
-    { name: "Hub_Wall_Crack", img: H + "wall_crack.png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 2 === 0).map(x => [x - 160 + 244, 0]) },
+    // Damage to the far wall (tools/hub/ruin.js), drawn over its windows (WINDOW_DAMAGE below): four different cracked windows from level 2 (4 brands), three different shattered ones
+    // from level 3 (6), and two long wall cracks with a damp stain between some windows and their pillars. The overlays are 112 px wide and hang from y = 148 (the cracks: x + 244, y 0).
+    ...WINDOW_DAMAGE,
     { name: "Hub_Fog_Back", img: H + "fog.png", layer: "Far", sx: 6, sy: 2, alpha: 0.08, at: xs(560, [0, 800, 1600]), anim: { type: "drift", speed: 8, wrap: 2700 } },
     // Moonlight falling through the windows, softly breathing (the lights event pulses them).
     { name: "Hub_God_Ray", img: H + "god_ray.png", layer: "Far", scale: 1, at: RAY_WINDOWS.map(x => [x - 40, 150]) },
     { name: "Hub_Cathedral_Mid", img: H + "cathedral_mid.png", layer: "Mid", tiled: true, at: [[-512, 0]], width: 4096 },
     // A banner hangs at the crown of every arch (tools/hub/cathedral.js, BANNER): the arch crowns are at x = 256 + 512 k on the Mid layer, the banner is 68 px wide and hangs from y = 68.
-    // Hub_Banner shows while the hall is whole; from DECAY.raggedFrom (the 2nd brand) Hub_Banner_Ragged takes its place (the lights script swaps them).
+    // One look per decay level, swapped by the lights script (DECAY.show): whole, ragged (2 brands), worn (4), ripped (6).
     { name: "Hub_Banner", img: H + "banner.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
     { name: "Hub_Banner_Ragged", img: H + "banner_ragged.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
+    { name: "Hub_Banner_Worn", img: H + "banner_worn.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
+    { name: "Hub_Banner_Ripped", img: H + "banner_ripped.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
     // Ruin props (tools/hub/ruin.js), shown from the level in DECAY.showFrom: cobwebs in the corners under the arcade capitals (x = column +/- 32, y = 356) and rubble heaps on the
     // floor, in the gaps between the furniture and the gates.
     { name: "Hub_Cobweb", img: H + "cobweb.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 32, 356]) },
@@ -291,13 +303,14 @@
   // glow is every other ordinary light's brightness; out is the share of those lights that have gone out (the same ones stay out as it rises); rays are the moonbeams;
   // strays is the share of the stray cats that remain (the befriended Cat is not one of them). tintObjects: what gets the tint.
   const DECAY = {
-    perBrands: 2, max: 3, raggedFrom: 1,   // raggedFrom: the level from which the banners are torn
-    showFrom: { Hub_Cobweb: 2, Hub_Cobweb_Left: 2, Hub_Rubble_A: 2, Hub_Rubble_B: 2, Hub_Window_Cracked: 2, Hub_Window_Shattered: 3, Hub_Wall_Crack: 2 }, showUntil: { Hub_Window_Cracked: 2 },   // the level from which each ruin prop is there (level 2 = 4 brands, the hall's third look)
+    perBrands: 2, max: 3,
+    show: SHOW,   // name -> [from level, until level]: the looks (banners, webs, rubble, cracks, windows) that are there at each level
     far: [[255, 255, 255], [196, 200, 218], [148, 152, 182], [104, 108, 140]],
     near: [[255, 255, 255], [214, 216, 230], [172, 176, 202], [132, 136, 166]],
-    fire: [1, 0.8, 0.55, 0.32], glow: [1, 0.85, 0.62, 0.4], out: [0, 0.25, 0.5, 0.75], rays: [1, 0.8, 0.55, 0.3], strays: [1, 0.66, 0.33, 0],
-    farObjects: ["Hub_Cathedral_Far", "Hub_Window_Cracked", "Hub_Window_Shattered", "Hub_Wall_Crack"],
-    nearObjects: ["Hub_Cathedral_Mid", "Hub_Banner", "Hub_Banner_Ragged", "Ruins_Tiles", "Hub_Torch", "Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
+    fire: [1, 0.8, 0.55, 0], hearthOut: [62, 60, 76],   // hearthOut: the colour of the cold logs once the fire is out (the coals go dark)
+    glow: [1, 0.85, 0.62, 0.4], out: [0, 0.25, 0.5, 0.75], rays: [1, 0.8, 0.55, 0.3], strays: [1, 0.66, 0.33, 0],
+    farObjects: ["Hub_Cathedral_Far"].concat(WINDOW_DAMAGE.map(i => i.name)),
+    nearObjects: ["Hub_Cathedral_Mid", "Hub_Banner", "Hub_Banner_Ragged", "Hub_Banner_Worn", "Hub_Banner_Ripped", "Ruins_Tiles", "Hub_Torch", "Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
   };
 
   const HUB = {
@@ -335,7 +348,7 @@
         [],
         ["The fire sits lower than it did. I have not touched it.", "Mind your shadow in here. It has begun to keep its own counsel."],
         ["The cats keep to the walls now. Soon, not even there.", "Something else listens when you walk these halls. Do not turn too quickly."],
-        ["The embers lean toward the door whenever you pass. I do not care for what they are pointing at.", "It is very quiet. The dark is not empty; it is waiting for its turn."]
+        ["The ashes lean toward the door whenever you pass. I do not care for what they are pointing at.", "It is very quiet. The dark is not empty; it is waiting for its turn."]
       ]
     },
     // The training dummy: F asks this yes/no question (A/D to choose, F to answer, Esc for no). Yes loads the scene;
