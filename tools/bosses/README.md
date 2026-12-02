@@ -1,4 +1,4 @@
-# Boss tools: the Cat and the Bladekeeper
+# Boss tools: the Cat, the Bladekeeper and the Shade
 
 Two fights built from a generator instead of by hand in the editor: `Cat_Fight` (The Cat, 3 lives, graveyard arena) and
 `Bladekeeper_Fight` (The Bladekeeper, 2 lives, ruins arena). Their scenes, event sheets and objects are **generated**: edit the
@@ -13,6 +13,8 @@ node tools/fx/cat_sounds.js              # the Cat's voice (then build cat, whic
 node tools/hub/gates_new.js              # the two hub gates' art (then node tools/hub/build.js)
 node tools/test/run.js boss              # their tests
 ```
+
+The **Shade** (`shade.def.js`, `shade.js`, `shade.scene.js`, `docs/design-shade.md`) is built the same way, but its scene is a copy of the hub (`HUB_Shade`) and `build.js` also patches `Combat_Shared` for it (`patches` in its def: no mercy, no automatic fade). `node tools/bosses/build.js shade`; `node tools/fx/gloom_bolt.js` draws its gloom bolt first.
 
 ## Files
 

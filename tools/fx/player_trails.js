@@ -23,7 +23,8 @@ const SRC = "assets/Enemies/Samurai/Dash/Trail/flashstep_trail_sheet_32x40.png";
 const OUT = "assets/Player/Dash";
 const LOOKS = [
   { name: "Flash", file: "dash_trail_flash.png", dark: [0xb0, 0x74, 0x1c], light: [0xff, 0xf6, 0xd2] },
-  { name: "Wraith", file: "dash_trail_wraith.png", dark: [0x0e, 0x5a, 0x36], light: [0x86, 0xff, 0xb8] }
+  { name: "Wraith", file: "dash_trail_wraith.png", dark: [0x0e, 0x5a, 0x36], light: [0x86, 0xff, 0xb8] },
+  { name: "Shade", file: "dash_trail_shade.png", dark: [0x3a, 0x12, 0x6e], light: [0xd2, 0x9c, 0xff] }   // the Shade's wraith dash: the same lines, violet
 ];
 
 function recolour(img, look) {

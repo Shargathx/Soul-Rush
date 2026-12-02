@@ -1,0 +1,482 @@
+// The Shade (docs/design-shade.md, tools/bosses/shade.js): what only this fight does. The shared boss checks (contract, moves, a whole fight,
+// debug keys, standing down) are in bosses.test.js, which lists the Shade with the others.
+const fs = require("fs"), path = require("path");
+const { load } = require("./lib");
+const { Scene, bossScript, arenaOffset } = require("./sim");
+const { walk, codeOf } = require("./lib");
+
+// The hub's interactions script (the altar, the trees, and now the Shade's arrival) run against stand-ins, as behaviour.test.js does for the altar.
+function hubRig(opt) {
+  const hub = load().scenes.find(x => x.name === "HUB_Area"); let code = null;
+  walk(hub.events, e => { if (!code && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("Hub interactions")) code = codeOf(e); });
+  const mk = init => { const m = {}; const make = v => ({ v, kids: {}, getAsNumber() { return Number(this.v) || 0; }, setNumber(x) { this.v = x; }, getAsString() { return String(this.v); }, setString(x) { this.v = x; }, getAsBoolean() { return !!this.v; }, setBoolean(x) { this.v = x; }, getAllChildren() { return this.kids; }, removeChild() {}, getChild(k) { return this.kids[k] || (this.kids[k] = make(0)); } }); for (const k in init) m[k] = make(init[k]); return { has: k => k in m, get: k => m[k] || (m[k] = make(0)) }; };
+  const o = (name, vars) => { const vs = mk(vars || {}); return { name, x: 0, y: 0, w: 36, h: 32, s: 1, hidden: false, text: "", anim: "", getX() { return this.x; }, getY() { return this.y; }, setX(v) { this.x = v; }, setY(v) { this.y = v; }, getWidth() { return this.w; }, getHeight() { return this.h; }, getCenterXInScene() { return this.x; }, setScale() {}, hide(h) { this.hidden = h; }, isHidden() { return this.hidden; }, setLayer() {}, getLayer() { return ""; }, getZOrder() { return 1; }, setZOrder() {}, setOpacity() {}, getOpacity() { return 255; }, getText() { return this.text; }, setText(t) { this.text = t; }, setCharacterSize() {}, setWrapping() {}, setWrappingWidth() {}, getBehavior() { return null; }, setAnimationFrame() {}, setAnimationName(n) { this.anim = n; }, hasAnimationEnded() { return false; }, getVariables() { return vs; } }; };
+  const texts = [], root = { children: [], addChild(c) { c.parent = this; this.children.push(c); }, removeChild(c) { this.children = this.children.filter(x => x !== c); } };
+  const Node = function () { this.children = []; this.alpha = 1; this.visible = true; this.addChild = c => { c.parent = this; this.children.push(c); }; this.removeChild = c => { this.children = this.children.filter(x => x !== c); }; for (const m of ["beginFill", "endFill", "drawRect", "drawCircle", "drawPolygon", "lineStyle", "moveTo", "lineTo", "clear"]) this[m] = () => this; this.destroy = () => { this.destroyed = true; }; };
+  const saved = global.PIXI; global.PIXI = Object.assign({}, saved, { Graphics: Node, Container: Node, Text: function (t) { this.text = t; this.x = 0; this.y = 0; this.alpha = 1; this.anchor = { set() {} }; this.destroy = () => { this.destroyed = true; }; texts.push(this); } });
+  const altar = o("Hub_Altar", { Action: "loadout" }), player = o("Player"), prompt = o("Hub_Prompt"), dialog = o("Hub_Dialog");
+  altar.x = 500; altar.w = 52; player.x = 500; prompt.hidden = true;
+  const g = mk({ PowersOwned: "", MercyCount: 0, BrandCount: opt.brands }), progress = Object.assign({ awakened: {}, beaten: {}, loadout: { slots: ["", "", ""], dodge: "roll" } }, opt.progress || {});
+  const store = {}; global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
+  const replaced = []; let pressed = new Set();
+  const scene = { __hubGates: { progress }, getName: () => "HUB_Area", getObjects: n => ({ Player: [player], Hub_Altar: [altar], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
+    getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }), getCameraX: () => 640 }),
+    getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => g }) };
+  const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene: (s, n) => replaced.push(n) } } };
+  const fn = new Function("runtimeScene", "gdjs", code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
+  const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean();
+  return { frame, progress, replaced, texts, locked, restore: () => { global.PIXI = saved; } };
+}
+
+function rig(setup, gd) {
+  const sceneJson = load().scenes.find(s => s.name === "HUB_Shade"); if (!sceneJson) return null;
+  const sc = new Scene(sceneJson, "HUB_Shade"), OX = arenaOffset(sceneJson);
+  const boss = sc.spawn("Shade", OX + 1000, 657), player = sc.spawn("Player", OX + 300, 457), fn = new Function("runtimeScene", "gdjs", bossScript("Shade_Boss"));
+  const g = sc.getGame().getVariables(), bv = boss.vars, pv = player.vars;
+  const frame = () => { sc.time += 1 / 60; fn(sc, gd || {}); };
+  if (setup) setup(g);
+  frame();   // the first frame builds the kit and starts the opening (which reads the loadout)
+  const clear = () => { for (const n of ["JustPostureBroken", "JustRecovered", "JustHitPlayer", "JustDodgedHit", "JustLostLife", "JustDied", "JustDeflected", "JustStaggered", "JustHitByPlayer"]) bv.get(n).setBoolean(false); };
+  return { sc, boss, player, g, bv, pv, frame, clear, OX };
+}
+
+module.exports = [
+  ["Shade: the scene is the hub's decor in a 1280 px window with nothing to talk to, and the real hub has none of the Shade", () => {
+    const bad = [], { scenes } = load(), sh = scenes.find(s => s.name === "HUB_Shade"), hub = scenes.find(s => s.name === "HUB_Area");
+    if (!sh) return ["HUB_Shade is not built (node tools/bosses/build.js shade)"];
+    for (const i of sh.instances) if (/^Hub_(Gate_|Keeper|Lectern|Altar|Dummy|Bench|Relic_|Plinth|Stray)/.test(i.name)) bad.push("HUB_Shade still has " + i.name);
+    const wall = sh.instances.filter(i => i.name === "Invisible_Wall" && i.height > i.width).sort((a, b) => a.x - b.x);
+    if (wall.length !== 2 || wall[1].x - (wall[0].x + wall[0].width) !== 1280) bad.push("the tall walls should stand 1280 px apart (the screen)");
+    if (!sh.instances.some(i => i.name === "Hub_Hearth")) bad.push("the hall's hearth is gone");
+    if (hub.instances.some(i => i.name === "Shade") || hub.objects.some(o => o.name === "Shade")) bad.push("the Shade leaked into the real hub");
+    return bad;
+  }],
+  ["Shade: it opens with three lines (the player is locked while it speaks, the bars stay hidden), then the fight starts and the player is free", () => {
+    const R = rig(); if (!R) return [];
+    const bad = [], lock = () => R.pv.get("ControlsLocked").getAsBoolean();
+    for (let i = 0; i < 10; i++) R.frame();
+    if (!lock()) bad.push("the player should be locked while it speaks");
+    if (R.bv.get("AIState").getAsString() !== "Bow") bad.push("while it speaks the state should be Bow (the fight UI hides the bars in it)");
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    if (R.sc.__bossKit.state !== "Neutral") bad.push("never started the fight");
+    if (lock()) bad.push("the player is still locked after the lines");
+    return bad;
+  }],
+  ["Shade: the second life is a fakeout: the bar empties under the card, it rises, takes every power and the brand's HP cost, and the third life starts as the shadow within", () => {
+    const R = rig(); if (!R) return [];
+    const bad = [];
+    R.g.get("LoadoutSlot1").setString("requiem"); R.g.get("LoadoutSlot2").setString("decoy"); R.g.get("LoadoutDodge").setString("flash_step");
+    const p = n => R.pv.get(n);
+    p("BaseMaxHealth").setNumber(100); p("HpFloorPercent").setNumber(10); p("BrandFraction").setNumber(0.4); p("CurseStacks").setNumber(1); p("CursePercent").setNumber(15); p("MaxHealth").setNumber(45); p("Health").setNumber(45);
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.bv.get("LifeHold").setNumber(1); R.bv.get("Lives").setNumber(1); R.bv.get("JustLostLife").setBoolean(true); R.frame();   // the player's deathblow took the second life (after the kit's hold: LifeHold 1)
+    const modes = [], cards = []; let hpBack = null, hitPose = false, moved = 0, glitchEnd = null, rose = null; const x0 = R.player.x;
+    for (let i = 0; i < 60 * 25 && R.bv.get("TrueForm").getAsNumber() !== 1; i++) {
+      R.clear(); R.frame();
+      const m = R.bv.get("BarMode").getAsNumber(), c = R.bv.get("CardState").getAsNumber();
+      if (modes[modes.length - 1] !== m) modes.push(m); if (cards[cards.length - 1] !== c) cards.push(c);
+      if (R.bv.get("Lives").getAsNumber() !== 1) bad.push("a life came back during the fakeout");
+      if (R.bv.get("TrueForm").getAsNumber() !== 1) { moved = Math.max(moved, Math.abs(R.player.x - x0)); if (R.player.anim === "Player_Hit") hitPose = true; }
+      if (c === 3 && glitchEnd === null) glitchEnd = i; if (R.boss.anim === "rise" && rose === null) rose = i;
+    }
+    if (R.bv.get("TrueForm").getAsNumber() !== 1) return ["never became the shadow within"];
+    let gap = null, hpFree = null; for (let i = 0; i < 60 * 3 && gap === null; i++) { R.clear(); R.frame(); if (!R.pv.get("ControlsLocked").getAsBoolean()) { gap = Math.abs(R.player.x - R.boss.x); hpFree = [R.bv.get("Health").getAsNumber(), R.bv.get("MaxHealth").getAsNumber()]; } }   // the player is free again: how far from the Shade the siphon left him
+    for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); }
+    if (gap === null || gap < 250) bad.push("the end of the siphon should knock the player away from the Shade to give room (he is " + (gap === null ? "never freed" : Math.round(gap) + " px from it") + ")");
+    if (modes.join() !== "1" ) bad.push("BarMode should go to 1 while the card shows, got " + modes.join());
+    if (moved > 1) bad.push("the player must stand still during the fakeout (moved " + Math.round(moved) + " px)");
+    if (!hitPose) bad.push("while it drains him the player is in his Player_Hit pose");
+    if (glitchEnd !== null && rose !== null && rose - glitchEnd < 45) bad.push("the Shade must stay down until the glitch has ended, then rise (rose " + (rose - glitchEnd) + " frames after the glitch began)");
+    if (cards.join() !== "0,1,3,0") bad.push("the card should show, be corrupted (CardState 3, not the Samurai's cut, 2) and go (0,1,3,0), got " + cards.join());
+    if (fs.readFileSync(path.join(__dirname, "..", "..", "externalEvents", "shade_boss.json"), "utf8").includes("judgement_cut")) bad.push("the Shade must not play the Samurai's judgement cut sound");
+    if (R.bv.get("BarMode").getAsNumber() !== 0) bad.push("the bar should come back (BarMode 0)");
+    for (const n of ["LoadoutSlot1", "LoadoutSlot2", "LoadoutSlot3"]) if (R.g.get(n).getAsString() !== "") bad.push(n + " should be emptied");
+    if (R.g.get("LoadoutDodge").getAsString() !== "roll") bad.push("the dodge should be the plain roll");
+    if (!R.sc.__powersStolen) bad.push("scene.__powersStolen should be set (the passives check it)");
+    if (p("BrandFraction").getAsNumber() !== 0) bad.push("the brands' HP cost should be given back");
+    if (p("MaxHealth").getAsNumber() !== 85 || p("Health").getAsNumber() !== 85) bad.push("max HP should be 85 (100 less one curse stack), is " + p("MaxHealth").getAsNumber() + " and HP " + p("Health").getAsNumber());
+    if (R.bv.get("Lives").getAsNumber() !== 1) bad.push("it should have its last life");
+    if (!hpFree || hpFree[0] !== hpFree[1]) bad.push("it starts the last life at full HP (" + (hpFree ? hpFree[0] + " of " + hpFree[1] : "never freed") + ")");   // (checked when the fight starts: its blood pact may cost HP later)
+    if (p("ControlsLocked").getAsBoolean()) bad.push("the player should be free again");
+    return bad;
+  }],
+  ["Shade: once it has drained the player, every brand passive (Riposte, Shadow echo, Projectile return, Roll deflect) reads as off", () => {
+    const cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events), n = (cs.match(/__powersStolen/g) || []).length;
+    return n >= 4 ? [] : ["the brand script should check runtimeScene.__powersStolen in its four places, found " + n];
+  }],
+  ["Shade: it borrows only the powers the player has equipped (nothing when none, every power as the shadow within)", () => {
+    const bad = [], BORROWED = { Cinder: "cinder_blade", Requiem: "requiem", Gloom: "poison_stab", Phantoms: "decoy", Berserk: "berserk" };
+    const seen = (slots, dodge, phase3) => {
+      const R = rig(g => { slots.forEach((id, i) => g.get("LoadoutSlot" + (i + 1)).setString(id)); g.get("LoadoutDodge").setString(dodge || "roll"); });
+      const states = new Set(); let mostOpaque = 255, minOpacity = 255; R.boss.setOpacity = o => { minOpacity = Math.min(minOpacity, o); };
+      for (let i = 0; i < 60 * 40 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      if (phase3) { R.bv.get("Lives").setNumber(1); R.bv.get("TrueForm").setNumber(1); }
+      for (let i = 0; i < 60 * 150; i++) { R.clear(); R.frame(); states.add(R.sc.__bossKit.state); R.bv.get("Health").setNumber(R.bv.get("MaxHealth").getAsNumber()); }
+      void mostOpaque; return { states, minOpacity };
+    };
+    const none = seen([], "roll").states; for (const s of Object.keys(BORROWED)) if (none.has(s)) bad.push("with nothing equipped it still used " + s);
+    const two = seen(["requiem", "poison_stab", ""], "roll").states;
+    for (const s of ["Requiem", "Gloom"]) if (!two.has(s)) bad.push("with Requiem and Poison stab equipped it never used " + s);
+    for (const s of ["Cinder", "Phantoms", "Berserk"]) if (two.has(s)) bad.push("it used " + s + " without the power");
+    const all = seen([], "roll", true).states; for (const s of Object.keys(BORROWED)) if (!all.has(s)) bad.push("as the shadow within it never used " + s);
+    return bad;
+  }],
+  ["Shade: a gloom bolt that lands locks the player's posture for PoisonLock seconds (it cannot recover), and only then", () => {
+    const R = rig(); if (!R) return [];
+    const bad = [], post = R.pv.get("Posture");
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.sc.__bossKit.force("gloom");
+    let landed = false;
+    for (let i = 0; i < 60 * 6 && !landed; i++) { R.clear(); R.frame(); const b = R.sc.list("Gloom_Bolt")[0]; if (b) { b.vars.get("HasHit").setBoolean(true); R.bv.get("JustHitPlayer").setBoolean(true); landed = true; } }
+    if (!landed) return ["no gloom bolt was ever shot"];
+    post.setNumber(40); R.frame();
+    post.setNumber(10); R.frame();
+    if (post.getAsNumber() < 40) bad.push("the player's posture recovered while it was locked (" + post.getAsNumber() + ") " + global.__d);
+    for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); }
+    post.setNumber(5); R.frame();
+    if (post.getAsNumber() !== 5) bad.push("the lock should end after PoisonLock seconds");
+    return bad;
+  }],
+  ["Shade, the call: at 6 slain, taking a tier VI power of the Brand tree holds the player, shows the two lines over his head, fades to black and loads HUB_Shade; below 6 nothing is taken; once it is beaten it does not come", () => {
+    const bad = [];
+    const take = opt => {
+      const H = hubRig(opt);
+      try {
+        H.frame(); H.frame(); H.frame("f"); H.frame("t");                 // the altar, then the trees
+        H.frame("d"); H.frame("w");                                        // the Brand tree, the tier VI row
+        H.frame("f");                                                      // F: take the power under the cursor (Reap)
+        const seen = []; for (let i = 0; i < 60 * 14 && !H.replaced.length; i++) { H.frame(); for (const t of H.texts) if (/Six souls|Finally/.test(t.text) && !seen.includes(t.text)) seen.push(t.text); }
+        return { H, seen };
+      } finally { H.restore(); }
+    };
+    let r = take({ brands: 6 });
+    if (r.H.progress.capstone !== "reap") bad.push("F on Reap should take it, got " + r.H.progress.capstone);
+    if (r.seen.join("|") !== "Six souls. Now I have a body.|Finally... I can manifest.") bad.push("the two lines should show in order, got " + r.seen.join("|"));
+    if (r.H.replaced.join() !== "HUB_Shade") bad.push("it should load HUB_Shade, loaded " + r.H.replaced.join());
+    r = take({ brands: 5 });
+    if (r.H.progress.capstone || r.H.replaced.length) bad.push("at 5 slain the tier VI power must not be takeable");
+    r = take({ brands: 6, progress: { shadeDefeated: true } });
+    if (r.H.progress.capstone !== "reap" || r.H.replaced.length) bad.push("once the Shade is beaten, taking a power must not call it again");
+    // Space skips the lines: the same call, with Space pressed every frame, is over in well under the 7 s of reading.
+    { const H = hubRig({ brands: 6 }); try { H.frame(); H.frame(); H.frame("f"); H.frame("t"); H.frame("d"); H.frame("w"); H.frame("f"); let n = 0; while (!H.replaced.length && n < 60 * 14) { H.frame("Space"); n++; } if (n > 60 * 4) bad.push("Space did not skip the arrival lines (" + (n / 60).toFixed(1) + " s)"); } finally { H.restore(); } }
+    // A hub load with the power taken and the Shade not beaten calls it again, with only the last line.
+    const H = hubRig({ brands: 6, progress: { capstone: "soul_rush", shadeSeen: true } }); const seen = [];
+    try { H.frame(); for (let i = 0; i < 60 * 10 && !H.replaced.length; i++) { H.frame(); for (const t of H.texts) if (!seen.includes(t.text)) seen.push(t.text); } } finally { H.restore(); }
+    if (H.replaced.join() !== "HUB_Shade") bad.push("a hub load after taking the power should call the Shade again");
+    if (seen.join("|") !== "Finally... I can manifest.") bad.push("the repeat should show only the last line, got " + seen.join("|"));
+    return bad;
+  }],
+  ["Shade, the ending: when it falls it speaks, takes the player, the card says YOU WON., and F saves it as beaten and goes back to the hub (no automatic fade)", () => {
+    const replaced = []; let key = null;
+    const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === key }, runtimeScene: { replaceScene: (s, n) => replaced.push(n) } } };
+    const R = rig(null, gd); if (!R) return [];
+    const bad = [], store = {}, said = [], saved = global.localStorage, savedPixi = global.PIXI;
+    global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
+    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; this.alpha = 1; this.anchor = { set() {} }; this.destroy = () => {}; said.push(t); } });
+    try {
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.bv.get("DeathHold").setNumber(1); R.bv.get("Lives").setNumber(0); R.bv.get("JustDied").setBoolean(true);   // (the deathblow of a kneeling shadow)
+      for (let i = 0; i < 60 * 60; i++) { R.frame(); R.bv.get("JustDied").setBoolean(false); }
+      for (const t of ["You did it.", "You won. Truly. I felt every blow.", "You only carried it. Thank you.", "YOU WON.", "The shadow walks on."]) if (!said.includes(t)) bad.push("the ending never showed " + JSON.stringify(t));
+      if (replaced.length) bad.push("it must wait for F before leaving");
+      if (!R.sc.__ending) bad.push("scene.__ending should be set");
+      key = "f"; R.frame(); key = null; R.frame();
+      if (replaced.join() !== "HUB_Area") bad.push("F should return to the hub, went to " + replaced.join());
+      const p = JSON.parse(store["SoulRush.progress"] || "{}"); if (!p.shadeDefeated || p.ending !== "shade") bad.push("the win should be saved (shadeDefeated, ending shade): " + JSON.stringify(p));
+    } finally { global.localStorage = saved; global.PIXI = savedPixi; }
+    return bad;
+  }],
+  ["Hub decay: the tints skip objects that cannot be tinted (a tile map or Tiled Sprite has no setColor: it once stopped the hub with a script error), in the hub and in HUB_Shade", () => {
+    const bad = [];
+    for (const name of ["HUB_Area", "HUB_Shade"]) {
+      const sc = load().scenes.find(x => x.name === name); let found = 0;
+      walk(sc.events, e => { if (e.type !== "BuiltinCommonInstructions::JsCode") return; for (const l of codeOf(e).split(String.fromCharCode(10))) if (/o\.setColor\(DECAY\.(far|near)/.test(l)) { found++; if (!/if \(o\.setColor\)/.test(l)) bad.push(name + ": an unguarded tint: " + l.trim().slice(0, 90)); } });
+      if (!found) bad.push(name + ": no decay tint found (the check is out of date)");
+    }
+    return bad;
+  }],
+  ["Debug keys B and O in the hub: they set an override the hub's gates script applies over the saved counts (so the decay and the unlocks follow at once), Start over clears it, and a BRAND / MERCY counter is drawn on the UI layer there", () => {
+    const bad = [], hub = JSON.stringify(load().scenes.find(x => x.name === "HUB_Area").events), cs = JSON.stringify(load().sheets.find(x => x.name === "Combat_Shared").events);
+    if (!/countOverride\.brand !== undefined\) brand = countOverride\.brand/.test(hub) || !/countOverride\.mercy !== undefined\) mercy = countOverride\.mercy/.test(hub)) bad.push("the hub's gates script does not apply the override to the counts");
+    if (!/__soulRushCountOverride = \{\}/.test(hub)) bad.push("Start over should clear the override");
+    if (!/o\[which\] = next/.test(cs)) bad.push("the B and O keys should set the override");
+    if (!cs.includes("BRAND ") || !cs.includes("MERCY ") || !cs.includes("__countReadout")) bad.push("the hub's counter is missing");
+    return bad;
+  }],
+  ["Shade: the gloom bolt is thrown from the spear in its hand (a Hand point on every throw frame, the bolt starts there, below the head), and its art is a thin spear (narrower than 16 px)", () => {
+    const bad = [], sc = load().scenes.find(x => x.name === "HUB_Shade"), o = sc.objects.find(x => x.name === "Shade"), throwAnim = o.animations.find(x => x.name === "throw");
+    if (!throwAnim) return ["no throw animation"];
+    throwAnim.directions[0].sprites.forEach((f, i) => { if (!f.points.some(p => p.name === "Hand")) bad.push("throw frame " + i + " has no Hand point"); });
+    if (o.animations.some(x => x.name === "cast")) bad.push("the pistol cast animation should be gone");
+    const bolt = sc.objects.find(x => x.name === "Gloom_Bolt"), m = bolt.animations[0].directions[0].sprites[0].customCollisionMask[0];
+    if (m[2].y - m[0].y > 16) bad.push("the gloom bolt's hit area is " + (m[2].y - m[0].y) + " px tall: it should be a thin spear");
+    const R = rig(); if (!R) return bad;
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.sc.__bossKit.force("gloom");
+    let y = null; for (let i = 0; i < 60 * 6 && y === null; i++) { R.clear(); R.frame(); const b = R.sc.list("Gloom_Bolt")[0]; if (b) y = b.y; }
+    if (y === null) bad.push("no bolt was thrown"); else if (!(R.boss.y - y > 10 && R.boss.y - y < 100)) bad.push("the bolt started " + Math.round(R.boss.y - y) + " px above the floor: it should leave the hand, not the head");
+    return bad;
+  }],
+  ["Shade: it never backs off to wind up a swing, chained swings follow within a beat, and a wraith dash or a lunge has a fixed length (never across the arena)", () => {
+    const bad = [];
+    const R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.boss.x = R.player.x + 130; R.sc.__bossKit.force("combo");          // in reach already: no approach, so the first thing it does is the swing
+    const x0 = R.boss.x; let maxBack = 0, maxFwd = 0, hits = [];
+    for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); maxBack = Math.max(maxBack, R.boss.x - x0); maxFwd = Math.max(maxFwd, x0 - R.boss.x); for (const h of R.sc.list("EnemyHitbox")) if (!hits.includes(h)) hits.push(h); if (hits.length >= 3 && !R.sc.list("EnemyHitbox").length) break; }
+    if (maxBack > 1) bad.push("the Shade backed off " + maxBack.toFixed(1) + " px during its combo");
+    if (maxFwd > 1) bad.push("the Shade slid " + maxFwd.toFixed(1) + " px toward the player during its combo (its swings stay on the spot)");
+    // How far one roll (or lunge) takes it, from far away: the arena is about 1000 px wide.
+    for (const move of ["wraith", "lunge"]) {
+      const Q = rig(); for (let i = 0; i < 60 * 30 && Q.sc.__bossKit.state !== "Neutral"; i++) Q.frame();
+      Q.boss.x = Q.OX + 1000; Q.player.x = Q.OX + 100; Q.sc.__bossKit.force(move);
+      const xs = []; for (let i = 0; i < 60 * 8; i++) { Q.clear(); Q.frame(); xs.push(Q.boss.x); }
+      let worst = 0; for (let i = 0; i + 24 < xs.length; i++) worst = Math.max(worst, Math.abs(xs[i + 24] - xs[i]));
+      if (worst > 470) bad.push("a " + move + " moved it " + Math.round(worst) + " px in 0.4 s: it should never cross the arena in one go");
+    }
+    return bad;
+  }],
+  ["Shade: the tell of a deflectable attack is the Cat's yellow eye glint (Shade_Glint, its pictures) at the Shade's eye (an Eye point on every frame, a glint shown while it winds up, and gone again), and a lunge stops in front of the player", () => {
+    const bad = [], sc = load().scenes.find(x => x.name === "HUB_Shade"), o = sc.objects.find(x => x.name === "Shade");
+    for (const a of o.animations) a.directions[0].sprites.forEach((f, i) => { if (!f.points.some(p => p.name === "Eye")) bad.push(a.name + " frame " + i + " has no Eye point"); });
+    const gobj = sc.objects.find(x => x.name === "Shade_Glint");
+    if (!gobj) bad.push("no Shade_Glint object");
+    else if (!/Cat_glint_yellow_1.png$/.test(gobj.animations[0].directions[0].sprites[0].image) || gobj.animations[0].name !== "Yellow") bad.push("Shade_Glint is not the Cat's Yellow glint");
+    const saved = global.PIXI; let made = 0, alive = 0;
+    const G = function () { this.children = []; this.destroyed = false; made++; alive++; this.destroy = () => { if (!this.destroyed) { this.destroyed = true; alive--; } }; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawPolygon", "drawRect", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      for (const move of ["combo", "lunge", "requiem", "gloom"]) {
+        made = 0; R.boss.x = R.player.x + 300; R.sc.__bossKit.force(move);
+        let glints = 0; for (let i = 0; i < 60 * 4; i++) { R.clear(); R.frame(); glints = Math.max(glints, R.sc.list("Shade_Glint").length); }
+        if (!glints) bad.push(move + " showed no glint");
+        R.sc.__bossKit.force("combo"); for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); }   // let anything finish
+      }
+      const Q = rig(); for (let i = 0; i < 60 * 30 && Q.sc.__bossKit.state !== "Neutral"; i++) Q.frame();
+      Q.boss.x = Q.player.x + 300; Q.sc.__bossKit.force("lunge"); let stop = null;
+      for (let i = 0; i < 60 * 5; i++) { Q.clear(); Q.frame(); if (Q.sc.list("EnemyHitbox").length) stop = Q.boss.x; }
+      if (stop !== null && stop - Q.player.x < 20) bad.push("the lunge ended at or behind the player (" + Math.round(stop - Q.player.x) + " px from him)");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+  ["Shade: Space skips a line of its speech (the opening, the fakeout, the ending)", () => {
+    let space = false; const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => space && k === "Space" }, runtimeScene: { replaceScene() {} } } };
+    const time = hold => { space = hold; const R = rig(null, gd); let n = 0; while (R.sc.__bossKit.state !== "Neutral" && n < 60 * 40) { R.frame(); n++; } return n / 60; };
+    const slow = time(false), fast = time(true), bad = [];
+    if (!(slow > 5)) bad.push("the opening should take a few seconds, took " + slow.toFixed(1));
+    if (!(fast < slow / 2)) bad.push("Space should skip the lines: " + fast.toFixed(1) + " s with it, " + slow.toFixed(1) + " s without");
+    return bad;
+  }],
+  ["Shade, the combo is two swings and two hits (the first swing one hit, the second sweep one hit, not two)", () => {
+    const R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.bv.get("Lives").setNumber(3); R.boss.x = R.player.x + 130; R.sc.__bossKit.force("combo"); const before = R.sc.created.Shade_Hitbox || 0;
+    for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); if (R.sc.__bossKit.state === "Neutral") break; }       // (the move only: the next one is not the combo's)
+    const n = (R.sc.created.Shade_Hitbox || 0) - before;
+    return n === 2 ? [] : ["the first-life combo made " + n + " hitboxes, the animation is 2 swings"];
+  }],
+  ["Shade, Requiem: the cut lands on the arc frame of its animation (frame 8 of the deathblow, not an earlier pose), the floor is marked while it winds up, and a crescent and sparks are drawn when it lands", () => {
+    const bad = [], saved = global.PIXI; let made = 0, polys = 0, rects = 0;
+    const G = function () { made++; this.destroy = () => {}; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawPolygon = function () { polys++; return this; }; G.prototype.drawRect = function () { rects++; return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.boss.x = R.player.x + 250; R.sc.__bossKit.force("requiem"); let frameAtHit = null, rectsBefore = 0;
+      for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); if (frameAtHit === null && R.sc.list("EnemyHitbox").length) { frameAtHit = R.boss.anim + ":" + R.boss.frame; rectsBefore = rects; } }
+      if (frameAtHit !== "special:8") bad.push("the cut landed on " + frameAtHit + ", it should be the arc frame special:8");
+      if (!rectsBefore) bad.push("nothing marked the floor before the cut");
+      if (!polys) bad.push("no crescent was drawn");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+  ["Shade: the fakeout fades it away and it re-forms near the player on the side away from his closest wall, and the siphon ends in a crescent shockwave that stays above the floor and knocks the player back", () => {
+    const bad = [], saved = global.PIXI; let maxY = -Infinity, polys = 0, capture = true;
+    const G = function () { this.destroy = () => {}; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawRect", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawPolygon = function (pts) { if (!capture || this.zIndex !== 930000) return this; polys++;   // (930000: the Shade's own effects layer; the hub's decor draws shapes too)
+      for (let i = 1; i < pts.length; i += 2) { if (pts[i] > maxY) maxY = pts[i] } return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); if (!R) return [];
+      let op = 255; R.boss.setOpacity = v => { op = v; };
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      const floor = R.sc.__bossKit.y;
+      R.player.x = 1900; R.boss.x = 2400;
+      for (const n of ["IsRolling", "IsLunging"]) if (R.pv.has(n)) R.pv.get(n).setBoolean(true); if (R.pv.has("LungeLeft")) R.pv.get("LungeLeft").setNumber(200);   // he was mid-action when the fakeout began                                    // the player is by the left wall, the Shade far from him
+      R.bv.get("LifeHold").setNumber(1); R.bv.get("Lives").setNumber(1); R.bv.get("JustLostLife").setBoolean(true); R.frame();
+      let fadedOut = false, reformed = null, gone = false;
+      for (let i = 0; i < 60 * 25 && R.bv.get("TrueForm").getAsNumber() !== 1; i++) {
+        R.clear(); R.frame();
+        if (op === 0) gone = true;
+        if (gone && reformed === null && op > 0) reformed = R.boss.x;
+      }
+      if (!gone) bad.push("the Shade never faded out");
+      if (reformed === null || !(reformed > 1900 + 150 && reformed < 1900 + 300)) bad.push("it should re-form about 220 px from the player, away from the closest (left) wall, got x " + reformed + " for a player at 1900");
+      for (let i = 0; i < 60 * 3 && R.pv.get("ControlsLocked").getAsBoolean(); i++) { R.clear(); R.frame(); }
+      for (const n of ["IsRolling", "IsLunging"]) if (R.pv.has(n) && R.pv.get(n).getAsBoolean()) bad.push(n + " is still on when the player is freed: he would keep drifting");
+      if (R.pv.has("LungeLeft") && R.pv.get("LungeLeft").getAsNumber() !== 0) bad.push("LungeLeft is still set when the player is freed");
+      if (R.player.flipped !== (R.boss.x < R.player.x)) bad.push("the player should face the Shade once it has formed (flipped " + R.player.flipped + ", shade at " + Math.round(R.boss.x) + ", player at " + Math.round(R.player.x) + ")");
+      capture = false;                                                      // (once the fight goes on, its other moves draw their own shapes)
+      if (!polys) bad.push("no shockwave was drawn");
+      if (maxY > floor) bad.push("something of the shockwave or the petals was drawn below the floor (y " + Math.round(maxY) + " against the floor at " + Math.round(floor)+ ") " + global.__d);
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+  ["Shade, Decoy: while a phantom strikes, the deflect's facing check reads the phantom's side (AimX), and it is back to the boss's own position afterwards", () => {
+    const R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.sc.__bossKit.force("phantoms"); const bad = []; let seen = 0, hitAim = [];
+    for (let i = 0; i < 60 * 8 && !(i > 30 && R.sc.__bossKit.state === "Neutral"); i++) { R.clear(); R.frame(); const hb = R.sc.list("EnemyHitbox")[0]; if (hb && !hb.__s) { hb.__s = 1; seen++; hitAim.push([R.bv.get("AimX").getAsNumber(), hb.x]); } }
+    if (seen < 2) bad.push("expected two phantom strikes, saw " + seen);
+    for (const [aim, x] of hitAim) if (!(aim > 0 && Math.abs(aim - x) < 260)) bad.push("a phantom's strike had AimX " + Math.round(aim) + " for a hitbox at " + Math.round(x));
+    if (R.bv.get("AimX").getAsNumber() !== -1) bad.push("AimX should go back to -1 (the boss's own position) after the move, is " + R.bv.get("AimX").getAsNumber());
+    return bad;
+  }],
+  ["Shade, Cinder blade: slash, flame, slash, flame, slash, flame: each flame starts at the Shade (so each can be deflected in turn), after its slash", () => {
+    const R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.player.x = 2300; R.boss.x = 2430; R.sc.__bossKit.force("cinder");
+    const bad = [], order = [], cuts = []; let worst = 0;
+    for (let i = 0; i < 60 * 8; i++) { R.clear(); R.frame(); for (const h of R.sc.list("EnemyHitbox")) if (h.name === "Shade_Hitbox" && !h.__seen) { h.__seen = true; const flame = !h.vars.get("IsMelee").getAsBoolean(); order.push(flame ? "F" : "S"); if (!flame) cuts.push(R.boss.anim + ":" + R.boss.frame); if (flame) worst = Math.max(worst, Math.min(Math.abs(h.x - R.boss.x), Math.abs(h.x + h.w - R.boss.x))); } }
+    if (order.slice(0, 6).join("") !== "SFSFSF") bad.push("expected slash, flame three times (SFSFSF), got " + order.join(""));   // (what follows is its next move)
+    if (cuts.slice(0, 3).join() !== "atk1:1,atk2:2,atk1:1") bad.push("each slash must land on its own cut frame (atk1 on 1, the long sweep atk2 on 2), or it can be deflected before the blade gets there: got " + cuts.slice(0, 3).join());
+    if (worst > 100) bad.push("a flame starts " + Math.round(worst) + " px from the Shade: it should start at him");
+    return bad;
+  }],
+  ["Shade, Cinder blade: each flame wave is SEEN and MOVES: the floor glows first, then a front of fire runs forward from the Shade carrying its hitbox, flames drawn along that path above the floor line", () => {
+    const bad = [], saved = global.PIXI; let rects = 0, polys = 0, maxY = -Infinity, minX = Infinity, maxX = -Infinity, capture = true;
+    const G = function () { this.destroy = () => {}; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawEllipse", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawRect = function () { if (capture && this.zIndex === 930000) rects++; return this; };
+    G.prototype.drawPolygon = function (pts) { if (!capture || this.zIndex !== 930000 || pts.length === 8) return this; polys++; for (let i = 0; i < pts.length; i += 2) { minX = Math.min(minX, pts[i]); maxX = Math.max(maxX, pts[i]); maxY = Math.max(maxY, pts[i + 1]); } return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); if (!R) return [];
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.player.x = 2300; R.boss.x = 2430; R.sc.__bossKit.force("cinder"); const floor = R.sc.__bossKit.y; let glowFirst = null, box = null;
+      for (let i = 0; i < 60 * 8; i++) {
+        R.clear(); R.frame();
+        const h = R.sc.list("EnemyHitbox").find(x => x.name === "Shade_Hitbox" && !x.vars.get("IsMelee").getAsBoolean());
+        if (h && !box) { box = { x: h.x, w: h.w, i: i, r: rects, p: polys, lo: h.x, hi: h.x + h.w, first: h.x }; glowFirst = rects >= 10 && polys <= 100; }
+        if (h && box && i < box.i + 40) { box.lo = Math.min(box.lo, h.x); box.hi = Math.max(box.hi, h.x + h.w); box.last = h.x; }   // (the first wave only)
+      }
+      if (!box) bad.push("no ember hitbox");
+      else {
+        if (!glowFirst) bad.push("the floor must glow for several frames before the hitbox, with the flames only starting as it appears: rects " + box.r + ", flame polygons " + box.p + ", frame " + box.i);
+        if (!polys) bad.push("no flames were drawn");
+        if (Math.abs(box.last - box.first) < 120) bad.push("the flame wave must run forward along the floor, its hitbox moved only " + Math.round(Math.abs(box.last - box.first)) + " px");
+        if (minX < box.lo - 60 || maxX > box.hi + 60) bad.push("the flames (x " + Math.round(minX) + " to " + Math.round(maxX) + ") are not along the path of the hitbox (" + Math.round(box.lo) + " to " + Math.round(box.hi) + ")");
+      }
+      if (maxY > floor) bad.push("a flame was drawn below the floor");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+  ["Player's Cinder blade and Flame attack: the embers and glow go where his blade is, and never to the sprite's origin (the top left of the player) on a frame with no Blade point", () => {
+    const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8");
+    if (!src.includes("const bladeAt = ")) bad.push("runtime.js has no bladeAt() helper");
+    if (src.split('getPointX("Blade")').length !== 2) bad.push("the Blade point must be read in one place only (bladeAt), which falls back when the frame has none");
+    if (!src.includes("Math.abs(bx - player.getX()) > 2")) bad.push("bladeAt does not tell a missing point (the sprite's origin) from a real one");
+    const cs = JSON.stringify(load().sheets.find(x => x.name === "Combat_Shared").events);
+    if (!cs.includes("const bladeAt")) bad.push("Combat_Shared does not have the built bladeAt (run node tools/powers/build.js)");
+    return bad;
+  }],
+  ["Shade: there is no roll move, a lunge is only started from range, and it never loses HP to its wraith dash", () => {
+    const bad = [], R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    if (R.sc.__bossKit.AI.moves.roll) bad.push("there should be no roll move any more");
+    const states = new Set(); let prev = "", closest = Infinity;
+    for (let i = 0; i < 60 * 200; i++) {
+      R.clear(); R.frame(); R.bv.get("Health").setNumber(R.bv.get("MaxHealth").getAsNumber());
+      const st = R.sc.__bossKit.state; states.add(st);
+      if (st === "Lunge" && prev !== "Lunge") closest = Math.min(closest, Math.abs(R.boss.x - R.player.x));
+      prev = st; if (i % 120 === 0) R.player.x = R.boss.x - (i % 240 === 0 ? 150 : 700);       // the player is sometimes close, sometimes far
+    }
+    if (states.has("Roll")) bad.push("it still has a Roll state");
+    if (closest < 300) bad.push("a lunge was started from " + Math.round(closest) + " px: it is only for range");
+    if (!states.has("Lunge")) bad.push("it never lunged from range in 200 s");
+    const W = rig(); for (let i = 0; i < 60 * 30 && W.sc.__bossKit.state !== "Neutral"; i++) W.frame();
+    let minOpacity = 255; W.boss.setOpacity = o => { minOpacity = Math.min(minOpacity, o); };
+    const hp0 = W.bv.get("Health").getAsNumber(); W.boss.x = W.player.x + 650; W.sc.__bossKit.force("wraith");
+    for (let i = 0; i < 60 * 2; i++) { W.clear(); W.frame(); }
+    if (minOpacity >= 255) bad.push("the wraith dash should be see-through");
+    if (W.bv.get("Health").getAsNumber() < hp0) bad.push("the Shade should not pay HP for its wraith dash");
+    if (Math.abs(W.boss.x - W.player.x) > 260) bad.push("the wraith dash should close the gap (it ended " + Math.round(Math.abs(W.boss.x - W.player.x)) + " px away)");
+    return bad;
+  }],
+  ["Shade: it parries a swing the player lands near it (the Sekiro way): a deflect, the player's posture goes up, and a counter follows at once; otherwise it wraith-dashes away", () => {
+    const bad = [], R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    let parries = 0, dashes = 0, counters = 0, postureUp = 0, hpLost = 0;
+    let minOpacity = 255; R.boss.setOpacity = o => { minOpacity = Math.min(minOpacity, o); };
+    const post = R.pv.get("Posture");
+    for (let n = 0; n < 24; n++) {
+      for (let i = 0; i < 60 * 12 && R.sc.__bossKit.state !== "Neutral"; i++) { R.clear(); R.frame(); }
+      R.boss.x = R.player.x + 130; R.sc.__bossKit.script = (function* () { while (true) yield; })();
+      minOpacity = 255; post.setNumber(0); const hp = R.bv.get("Health").getAsNumber();
+      R.clear(); R.bv.get("JustDodgedHit").setBoolean(true); R.frame();
+      let deflect = false, counter = false;
+      for (let i = 0; i < 60 * 1.4; i++) {
+        R.clear(); R.frame();
+        if (R.boss.anim === "deflect") deflect = true;
+        if (R.sc.list("EnemyHitbox").some(h => h.name === "Shade_Hitbox" && h.vars.get("IsMelee").getAsBoolean())) counter = true;
+      }
+      if (deflect) { parries++; if (counter) counters++; if (post.getAsNumber() > 0) postureUp++; } else if (minOpacity < 255) dashes++;
+      if (R.bv.get("Health").getAsNumber() < hp) hpLost++;
+      R.bv.get("Health").setNumber(R.bv.get("MaxHealth").getAsNumber());
+      for (let i = 0; i < 60 * 10 && R.sc.__bossKit.state !== "Neutral"; i++) { R.clear(); R.frame(); }
+    }
+    if (parries < 6) bad.push("it parried only " + parries + " of 24 reactions (about 70% expected)");
+    if (dashes < 1) bad.push("it never answered with a wraith dash in 24 reactions (about 30% expected)");
+    if (counters < parries) bad.push("only " + counters + " of " + parries + " parries were followed by a counter that makes a hitbox");
+    if (postureUp < parries) bad.push("a parry should cost the player some posture (" + postureUp + " of " + parries + ")");
+    if (hpLost) bad.push("the Shade lost HP in " + hpLost + " reactions");
+    return bad;
+  }],
+  ["Shade: its wraith dash draws the player's speed lines in violet (Player_Dash_Trail, animation Shade), see-through while it crosses, and the lines are gone after they fade; the phase change uses it too, not a roll", () => {
+    const bad = [], R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.boss.x = R.player.x + 650; R.sc.__bossKit.force("wraith");
+    let seen = null, widest = 0, hid = false; R.boss.setOpacity = o => { if (o === 0) hid = true; };
+    for (let i = 0; i < 60 * 1.2; i++) { R.clear(); R.frame(); for (const t of R.sc.list("Player_Dash_Trail")) { seen = t; widest = Math.max(widest, t.w || 0); } }
+    if (!seen) bad.push("no Player_Dash_Trail was made by the dash"); else if (seen.anim !== "Shade") bad.push("the trail should use the Shade animation, not " + seen.anim);
+    if (!hid) bad.push("it should be invisible while it crosses");
+    if (widest < 150) bad.push("the lines should grow along the dash (widest " + Math.round(widest) + " px)");
+    if (R.sc.list("Player_Dash_Trail").length) bad.push("the lines should be gone after they fade");
+    const src = fs.readFileSync(path.join(__dirname, "..", "bosses", "shade.js"), "utf8");
+    if (src.includes('show("roll"')) bad.push("shade.js still shows a roll frame somewhere");
+    return bad;
+  }],
+  ["Shade, Requiem: the cut hits harder (35, the top of the balance range) and the crescent itself runs out to the arena's wall (clearing that half of the room): a hitbox rides it, and it ends at the wall", () => {
+    const bad = [], saved = global.PIXI;
+    const G = function () { this.destroy = () => {}; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawEllipse", "drawRoundedRect", "lineStyle", "clear", "addChild", "drawRect", "drawPolygon"]) G.prototype[m] = function () { return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); if (!R) return [];
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      if (R.sc.__bossKit.num("RequiemDamage") < 32) bad.push("RequiemDamage is only " + R.sc.__bossKit.num("RequiemDamage"));
+      R.player.x = 2300; R.boss.x = 2430; R.sc.__bossKit.force("requiem");
+      const xs = [];
+      for (let i = 0; i < 60 * 8; i++) {
+        R.clear(); R.frame(); R.bv.get("Health").setNumber(R.bv.get("MaxHealth").getAsNumber());
+        const hb = R.sc.list("EnemyHitbox").filter(h => h.name === "Shade_Hitbox" && h.w <= 100);
+        if (hb.length) xs.push(hb[0].x);
+      }
+      if (xs.length < 5) bad.push("no wave hitbox was seen travelling (" + xs.length + " frames)");
+      else { const run = Math.abs(xs[xs.length - 1] - xs[0]); if (run < 300) bad.push("the wave only ran " + Math.round(run) + " px"); if (Math.min(...xs) < R.sc.__bossKit.CFG.minX - 80) bad.push("the wave went past the wall"); }
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+  ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
+    const bad = [], cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
+    if (!/NoMercy/.test(cs)) bad.push("Combat_Shared does not check NoMercy");
+    if (!/HUB_Shade/.test(cs)) bad.push("Combat_Shared's victory event does not leave HUB_Shade alone");
+    const v = load().project.objects.length ? load().scenes.find(s => s.name === "HUB_Shade").objects.find(o => o.name === "Shade").variables.find(x => x.name === "NoMercy") : null;
+    if (!v || v.value !== 1) bad.push("the Shade should start with NoMercy 1");
+    return bad;
+  }]
+];

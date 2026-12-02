@@ -70,6 +70,8 @@ The same keys in all the boss fights (Num Lock on). Shift with a numpad digit is
 
 The Cat and the Bladekeeper have one page only.
 
+**The Shade** (one page, `Shade_Boss`, the scene `HUB_Shade`): Numpad 1 Combo, 2 Lunge, 3 Roll through, 4 Cinder (ember combo), 5 Requiem (the wide cut), 6 Gloom bolts (Poison stab), 7 Phantoms (Decoy), 8 Berserk, 9 Blood pact (two lunges); Numpad + the dodge, Numpad 0 idle. To try the whole thing from the hub: **B** until the brand count is 6, F at the altar, T for the trees, D then W to the Brand tree's tier VI, F on Reap or Soul Rush. The scene can also be opened straight from the editor (`HUB_Shade`); then the globals are empty, so it borrows nothing.
+
 **Fire Knight** (one page, `Fire_Knight_Boss`): Numpad 1 Slash, 2 Combo (three hits), 3 Eruption (the combo, then the explosion in front of him), 4 Flame Wave, 5 Dash Strike, 6 fill his Heat to 100 (he Overheats next); Numpad + the backstep (his dodge); Numpad - takes a life as for every boss (his 0 HP kneel, then the Rekindle into phase 2). Each works from Intro, Neutral or a flinch and cancels what he is doing. Numpad 0 is debug idle, as for the other bosses: he starts nothing of his own, and a move key does that one move (6 Overheats at once; the backstep does not chain into the phase 2 dash), then he idles again.
 
 ### Moves, page 2 (Numpad Enter first)
@@ -91,7 +93,7 @@ Most Samurai moves are ignored while he is stunned, dead, in an intermission, in
 ## Where the keys are defined
 
 - The Samurai's and the Leaf Ranger's moves: their event sheets, each under a comment that starts with "Debug". `tools/debugkeys/build.js` moved them to this layout and holds the shared ones (Numpad Enter, F3, Numpad -) that it puts into `Combat_Shared`.
-- The Cat's and the Bladekeeper's: `debugKeys` in `tools/bosses/cat.def.js` and `bladekeeper.def.js` (then `node tools/bosses/build.js`).
+- The Cat's, the Bladekeeper's and the Shade's: `debugKeys` in `tools/bosses/cat.def.js`, `bladekeeper.def.js` and `shade.def.js` (then `node tools/bosses/build.js`).
 - The Fire Knight's: the end of `tools/fire_knight/build.js` (then `node tools/fire_knight/build.js`).
 
 When you add a key, keep it behind the `DEBUG_KEYS` switch (the gate in `Combat_Shared` covers F2 to F10, every Numpad key, every Num0-Num9 key, left Alt, Add, Subtract, Multiply and Divide, Home, End, Insert, Delete, PageUp and PageDown, and the letters L, M, P, O, B, X, C, G, Y and U). **Never use a control key** (A, D, J, K, Q, W, S, E, R, F, Space, Escape): a test checks it. Add the key here and to the README table.

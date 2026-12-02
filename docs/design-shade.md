@@ -1,0 +1,63 @@
+# The Shade: fight design (agreed 2026-12-02)
+
+**Built 2026-12-02 on the branch `shade-fight`, not played yet:** see "What is built" at the end. Context: `docs/design-brand-mercy.md` ("The Shade", phase 9).
+
+## Trigger and cutscene
+
+1. At 6 brands the player picks the last capstone (Reap or Soul Rush) in the hub's upgrade menu and closes it.
+2. The player is frozen. Big creepy text above them: "Six souls. Now I have a body." then "Finally... I can manifest."
+3. A short fade to black, then back to the hub. At 6 brands it is nearly empty; the Shade stands there.
+4. Short dialogue (placeholder, may change):
+   - Shade: "You carried me through every fight."
+   - Shade: "Every kill gave me more of you."
+   - Shade: "Now let me show you what you built."
+5. The fight starts in `HUB_Shade`.
+
+## The fight
+
+- Fought in its own scene, `HUB_Shade`, a copy of the hub at max decay; the real hub stays untouched. It has a posture bar like every boss.
+- **3 lives.** Lives 1 and 2 are the visible Shade; its attacks are borrowed from the player's equipped 3 actives (each becomes a telegraphed attack) on top of a fixed base moveset. The player's dodge slot decides how it moves (roll, Flash step crossings, Wraith dash).
+- **Life 3, "the shadow within":** after life 2 it transforms, steals all the player's brand powers and continues. This is meant to be near-impossible to win.
+  - The player loses every active, brand passive and dodge power at once; the Shade uses all of them.
+  - The brand HP cost is given back: max HP goes to its 0-brand value and the player is healed to it. Curse stacks stay.
+  - **Surprise:** the fight starts with only 2 life pips showing. The third pip appears only after the Shade consumes the powers.
+- Win condition is HP only: no mercy, no kneel.
+- The player fights with regular deflect, rolls and dashes; deflect is the intended answer.
+
+### Passives
+
+- **Uses:** Projectile return (its gloom bolts can be returned). Roll deflect is out: the Shade has nothing only a roll answers.
+- **Left out on purpose:** Shadow echo (loops, posture climbs too fast; may come back), Riposte, Shadow slash, Metal coat (a player safety net).
+
+## Ending (bleak, intended)
+
+If the player wins, the shadow congratulates them on "winning" but consumes them anyway, since most of their strength came from the shadow. A redeeming path may be added later.
+
+## Open
+
+- Numbers: HP per life, damage, telegraph times (first guesses, tune by play).
+
+## What is built (2026-12-02, not played)
+
+- **The call** (`tools/loadout/hubmenu.js`, `hubtree.js`, `tree.js`, put into the hub by `tools/hub/build.js`): at 6 slain the Brand tree's tier VI opens in the hub's trees screen (altar, T). F on Reap or Soul Rush takes it (`progress.capstone`; the two powers themselves are not built) and closes the menu; the player is held, "Six souls. Now I have a body." and "Finally... I can manifest." rise over his head, black, `HUB_Shade`. Until it is beaten (`progress.shadeDefeated`) the hub calls it again on every load, with the last line only.
+- **The fight** (`tools/bosses/shade.def.js`, `shade.js`, `shade.scene.js`; `node tools/bosses/build.js shade`): `HUB_Shade` is the hub's decor in a 1280 px window (no gates, keeper or altar), the Shade is the player's own frames recoloured (`tools/fx/shade_look.js`). Moves: combo, lunge (only from range, 320 px or more), a wraith dash (its own, whatever the player carries, no HP cost: from time to time it closes a gap with it, and it is one of its dodges), and the borrowed ones (cinder, requiem, gloom, phantoms, berserk, pact). There is no roll move (removed 2026-12-02). **Parry (2026-12-02):** every 1 to 3 swings the player makes near it, Combat_Shared cancels the swing and it reacts: 70% (`ParryChance`) a parry (deflect pose, clash, the player's posture up by `ParryPosture`, then a counter at once: a quick combo, or one time in three a special), 30% a wraith dash back. The Sekiro idea: a player who swings again right after is hit instead. Three lives, the fight UI's Samurai fakeout (`fake` and `trueName` in `Combat_Shared`'s table), no mercy (`NoMercy`).
+- **The fakeout** (`transform`): the second life ends under the ENEMY DEFEATED card (which is then corrupted, CardState 3: a mild glitch of about 0.75 s, no sound; the Samurai's is cut in half; the Shade rises when it has ended); the player is held still and reels in his Player_Hit pose while it drains him, then, when the siphon ends, a crescent shockwave runs out along the floor (it stays above the floor line) and knocks him about 420 px from it; it rises, speaks, drains the player (motes), takes the equipped powers (the globals), the passives (`scene.__powersStolen`, which `tools/brand/brand.js` checks) and gives the brands' HP cost back; the third life is "The Shadow Within" with every borrowed move.
+- **The ending** (`ending`): it speaks, drains the rest, stands where the player stood, black, "YOU WON." and "The shadow walks on."; F saves `shadeDefeated` and returns to the hub.
+
+### Open
+
+- **No grab, no Roll deflect (decided 2026-12-02):** the Shade has no grab (the player has none), so Roll deflect is not part of it.
+- **Music:** the hub's own theme, louder, as a placeholder.
+- **After the ending:** the game goes back to the hub with the Shade counted as beaten. Whether the game should end there is open.
+- **Numbers:** all first guesses (`shade.def.js`); Requiem's 35, the 5 s posture lock, the pact's 14 HP.
+- **Art:** all of it is the player's own frames, recoloured. The gloom bolt's throw is his sword-arm poses with a drawn spear (`tools/fx/shade_spear.js`), and berserk, the blood pact and the drain use his raised-blade deflect frames. It has no frames of its own for a grab or a cast.
+
+## To do
+
+- **Re-design the Shade (2026-12-02):** the fight as a whole needs a re-think (the user will say more); the notes below and the open playtest items are inputs to it.
+- **Get-hit animation reaction (2026-12-02):** the Shade should visibly react when the player lands a hit (a flinch or recoil), not only on a stagger.
+- **Tweak phase 1 (2026-12-02):** with the parry, phase 1 is too easy: the player can just hit, get deflected, and repeat (guaranteed hit-and-deflect fishing). The parry chance, timing and what follows need tuning. The user will think about it; nothing changed yet.
+- **Spear throw (postponed 2026-12-02):** needs a proper rework. It is a drawn spear on the player's sword-arm poses, which reads as jerky and sits low (the crouched stance puts the spear at about 65 px, below the shoulder). A real throw animation (an overhead arm swing, the body turning into it) would replace the 8 frames in `THROW` (`shade.def.js`) and the Hand point the bolt leaves from.
+- **Playtest the whole fight (2026-12-02, first round done, more to come):** nothing here has run in the engine except what the user played. Go through the problems one by one, then play it again. Confirmed working 2026-12-02: the camera in `HUB_Shade`, the hub decay error, B and O in the hub, fixed roll and lunge lengths, Space to skip text. Fixed, still to confirm in play: the swing tells (the Cat's own yellow eye glint, `Shade_Glint`, stretched over each wind-up; no sliding), the phantoms' fade and deflect side, the two-hit combo, Requiem's marked area and crescent. Open to check: the glint's timing (chained swings are about 0.15 s, so it is a quick flash there), the numbers in `shade.def.js`, Requiem's reach, the life-3 drain and the ending, the music, and the arena's look (the bars sit over the floor strip).
+
+**Wraith dash (2026-12-02):** the Shade's dash works like the player's: it vanishes, crosses at once and reappears, with the player's speed-line trail (`Player_Dash_Trail`, animation `Shade`, violet) growing along the way and fading over 0.3 s (violet speed lines). It is used to close a gap, as a dodge, for the phase 1 to 2 hop back, and to get room before Poison stab. No roll anywhere.

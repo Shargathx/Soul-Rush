@@ -1,7 +1,9 @@
 // Debug counts (docs/design-brand-mercy.md). Runs every frame in Combat_Shared.
 // 1. Keys O and B: one more mercy / brand count (the globals MercyCount and BrandCount, wrapping to 0 after every boss), to try the passives
 //    without beating the bosses. They are done here, in script, because the counts are GLOBAL variables, which this project's events do not use.
-//    The hub works the real counts out again every frame, so the keys do nothing in the hub and the numbers go back on the next visit.
+//    The hub works the real counts out again every frame, so the keys also set gdjs.__soulRushCountOverride, which the hub's gates script applies on top of the
+//    real counts (the hub's decay, the passives and the trees follow at once). The override lasts until the game is closed or Start over wipes it.
+//    In the hub a small "BRAND x / N   MERCY y / N" shows top right (the Debug_UI text sits in world space there, off screen).
 // 2. A readout: after all the events of a frame, two lines are added to the text of the Debug_UI object that the fight scenes already have
 //    (the Samurai's event writes his debug text into it every frame):
 //        Brand: x / N | Mercy: y / N
@@ -10,20 +12,30 @@
 //    The lines are cut off and put back each frame, so they never pile up. With DEBUG_KEYS off (the gate sets gdjs.__soulRushDebugGate) the
 //    Debug_UI text is hidden instead. The readout is registered once for the whole game.
 const gv = runtimeScene.getGame().getVariables();
-const bump = function (key, name) {
+const bump = function (key, name, which) {
   if (!gdjs.evtTools.input.wasKeyJustPressed(runtimeScene, key)) return;
   const v = gv.get(name), n = gv.get("BossCount").getAsNumber() || 5;   // 5 when no hub count has been worked out (a scene opened from the editor)
-  v.setNumber((v.getAsNumber() + 1) % (n + 1));
+  const next = (v.getAsNumber() + 1) % (n + 1);
+  v.setNumber(next);
+  const o = gdjs.__soulRushCountOverride || (gdjs.__soulRushCountOverride = {});
+  o[which] = next;
 };
-bump("o", "MercyCount");
-bump("b", "BrandCount");
+bump("o", "MercyCount", "mercy");
+bump("b", "BrandCount", "brand");
 if (!gdjs.__soulRushDebugCounts) {
   gdjs.__soulRushDebugCounts = true;
   gdjs.registerRuntimeScenePostEventsCallback(function (scene) {
-    const boxes = scene.getObjects("Debug_UI");
-    if (!boxes || !boxes.length) return;
     const g = scene.getGame().getVariables();
     const n = g.get("BossCount").getAsNumber();
+    // The hub's counter: on the UI layer, top right.
+    if (scene.getName && scene.getName() === "HUB_Area" && scene.hasLayer("UI") && typeof PIXI !== "undefined") {
+      let c = scene.__countReadout;
+      if (!c) { c = scene.__countReadout = new PIXI.Text("", { fontFamily: "Georgia, serif", fontSize: 17, fill: "#d8cdb0", stroke: "#000000", strokeThickness: 3, letterSpacing: 2 }); c.zIndex = 800000; scene.getLayer("UI").getRenderer().getRendererObject().addChild(c); }
+      c.text = "BRAND " + g.get("BrandCount").getAsNumber() + " / " + n + "    MERCY " + g.get("MercyCount").getAsNumber() + " / " + n;
+      c.visible = !gdjs.__soulRushDebugGate; c.x = scene.getGame().getGameResolutionWidth() - c.width - 18; c.y = 14;
+    }
+    const boxes = scene.getObjects("Debug_UI");
+    if (!boxes || !boxes.length) return;
     let text = "Brand: " + g.get("BrandCount").getAsNumber() + " / " + n + " | Mercy: " + g.get("MercyCount").getAsNumber() + " / " + n;
     const players = scene.getObjects("Player");
     if (players && players.length) {
