@@ -20,6 +20,15 @@ function shadeAI(k) {
   const bars = hide => { for (const n of ["Enemy_HP_Bar", "Enemy_Posture_Bar"]) for (const b of k.scene.getObjects(n)) b.hide(hide); };
   const clamp = x => Math.max(k.CFG.minX, Math.min(k.CFG.maxX, x));
   const G = () => k.scene.getGame().getVariables();
+  // Whatever the player was doing when the fakeout began (a roll, a lunge, a swing, a deathblow's run) must not carry on while he is held, or push him on when he is let go: every
+  // action flag and drift is cleared (the petal step's release does the same), and the platformer behaviour's own speed is zeroed.
+  function calm() {
+    const Q = k.player(); if (!Q) return;
+    const pv = Q.getVariables();
+    for (const n of ["IsAttacking", "IsRolling", "IsDeflecting", "IsLunging", "IsHurt", "AllowCombo", "RollQueued", "DeflectQueued"]) if (pv.has(n)) pv.get(n).setBoolean(false);
+    for (const n of ["ComboStep", "LungeLeft", "KnockLeft"]) if (pv.has(n)) pv.get(n).setNumber(0);
+    const pb = Q.getBehavior && Q.getBehavior("PlatformerObject"); if (pb && pb.setCurrentSpeed) pb.setCurrentSpeed(0);
+  }
   let held = null;                                          // the player held where he stands during the fakeout: { x, hit } (hit: in his Player_Hit pose), applied in tick()
   let dodgeCount = 0, dodgeEvery = 3, lastDodge = -99, wantDodge = 0, rot = 0;
 
@@ -430,7 +439,7 @@ function shadeAI(k) {
     const lock = b => { const v = k.pv("ControlsLocked"); if (v) v.setBoolean(b); };
     k.set("BarMode", 1); bars(false);                                         // the marks go: "Dead" for the card
     lock(true); k.set("Health", 0.01);
-    { const Q = k.player(); held = { x: Q ? Q.getX() : 0, hit: false }; }                // the player stands where he is until the drain is over
+    { const Q = k.player(); held = { x: Q ? Q.getX() : 0, hit: false, look: k.x }; calm(); }                // the player stands where he is until the drain is over
     // It falls. The card (Combat_Shared) says it is over.
     yield* k.play("death", { onEach: f => { if (f < 7) k.x = clamp(k.x - k.facing * 5); } });
     k.set("CardState", 1); k.sfx("assets/Sfx/posture_broken.mp3", 80);
@@ -450,7 +459,7 @@ function shadeAI(k) {
     for (let t = 0; t < 0.3; t += k.dt) { k.show("death", last); yield; }
     {
       const Q = k.player(), px = Q ? Q.getCenterXInScene() : k.x, wallLeft = px - k.CFG.minX < k.CFG.maxX - px;
-      k.x = clamp(px + (wallLeft ? GAP : -GAP)); k.facePlayer();                                                  // the player is between the wall and the Shade
+      k.x = clamp(px + (wallLeft ? GAP : -GAP)); k.facePlayer(); if (held) held.look = k.x;                  // the player turns to face it as it forms                                                  // the player is between the wall and the Shade
       for (let i = 0; i < 18; i++) { const a = k.rand(0, 6.28), d = k.rand(60, 120), x = k.x + Math.cos(a) * d, y = k.y - 8 - Math.abs(Math.sin(a)) * d * 0.7; bit(x, y, (k.x - x) / 0.35, (k.y - 45 - y) / 0.35, 0.35, k.rand(3, 6)); }   // rushing in from a half disc above the floor
     }
     for (let t = 0; t < 0.35; t += k.dt) { k.show("death", last); k.o.setOpacity(Math.round(255 * t / 0.35)); yield; }
@@ -482,7 +491,7 @@ function shadeAI(k) {
       }
       held.x = from + shift;
     }
-    held = null; { const Q = k.player(); if (Q && Q.setAnimationName) { Q.setAnimationName("Player_Idle"); Q.playAnimation(); } }
+    calm(); held = null; { const Q = k.player(); if (Q && Q.setAnimationName) { Q.setAnimationName("Player_Idle"); Q.playAnimation(); } }
     yield* k.wait(0.3);
     k.set("BarMode", 0); lock(false);                                         // the last mark comes up, under its true name
     k.facePlayer(); k.invuln(false); dodgeEvery = 3; dodgeCount = 0;
@@ -521,7 +530,7 @@ function shadeAI(k) {
     // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
       tickFx();
-      if (held) { const Q = k.player(); if (Q) { if (Q.setX) Q.setX(held.x); if (held.hit && Q.getAnimationName && Q.getAnimationName() !== "Player_Hit") { Q.setAnimationName("Player_Hit"); Q.playAnimation(); } } }
+      if (held) { const Q = k.player(); if (Q) { calm(); if (Q.setX) Q.setX(held.x); if (held.look !== undefined && Q.flipX) Q.flipX(held.look < Q.getCenterXInScene());   /* he faces the Shade */ if (held.hit && Q.getAnimationName && Q.getAnimationName() !== "Player_Hit") { Q.setAnimationName("Player_Hit"); Q.playAnimation(); } } }
       if (rageUntil > 0 && k.t >= rageUntil) { rageUntil = -1; k.tint(); } else if (raging() && ["Neutral", "Combo", "Lunge", "Roll"].indexOf(k.state) >= 0) k.tint("255;130;130");
       const P = k.player(), post = k.pv("Posture");
       if (lockLeft > 0 && P && post) {
