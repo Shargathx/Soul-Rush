@@ -450,7 +450,7 @@ module.exports = [
     if (src.includes('show("roll"')) bad.push("shade.js still shows a roll frame somewhere");
     return bad;
   }],
-  ["Shade, Requiem: the cut hits harder (35, the top of the balance range) and a wave of it runs on along the floor to the arena's wall: a hitbox rides it, and it ends at the wall", () => {
+  ["Shade, Requiem: the cut hits harder (35, the top of the balance range) and the crescent itself runs out to the arena's wall (clearing that half of the room): a hitbox rides it, and it ends at the wall", () => {
     const bad = [], saved = global.PIXI;
     const G = function () { this.destroy = () => {}; };
     for (const m of ["beginFill", "endFill", "drawCircle", "drawEllipse", "drawRoundedRect", "lineStyle", "clear", "addChild", "drawRect", "drawPolygon"]) G.prototype[m] = function () { return this; };
@@ -463,7 +463,7 @@ module.exports = [
       const xs = [];
       for (let i = 0; i < 60 * 8; i++) {
         R.clear(); R.frame(); R.bv.get("Health").setNumber(R.bv.get("MaxHealth").getAsNumber());
-        const hb = R.sc.list("EnemyHitbox").filter(h => h.name === "Shade_Hitbox" && h.w <= 70);
+        const hb = R.sc.list("EnemyHitbox").filter(h => h.name === "Shade_Hitbox" && h.w <= 100);
         if (hb.length) xs.push(hb[0].x);
       }
       if (xs.length < 5) bad.push("no wave hitbox was seen travelling (" + xs.length + " frames)");
