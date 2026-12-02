@@ -44,13 +44,22 @@ function shadeAI(k) {
   function* approach(stop, max) { yield* k.walkTo(k.px, k.num("RunSpeed") * byPhase(1, 1.1, 1.2), "run", stop, max); }
   // A hit box in front of its blade. dy is up from its feet; the sword swings at chest height.
   const blade = (damage, w, dy, h, life, extra) => Object.assign({ dmg: damage, dx: 15, w: w || 125, dy: dy === undefined ? -100 : dy, h: h || 85, life: life || 0.15 }, extra || {});
-  // One slash animation: hold the wind-up pose (the tell), then play it, a hitbox on each frame in `hits`.
-  function* slash(anim, windup, hits) {
-    const first = Math.min(...Object.keys(hits).map(Number));
+  // One slash animation, a hitbox on each frame in `hits`. The tell is a MOVING one: the wind-up pose is held while the Shade draws back a few pixels (eased, so it coils)
+  // and the blade-side glow rises, instead of standing frozen; then the swing carries it forward (`lunge` px over the strike frames). A frozen pose read as a stutter.
+  function* slash(anim, windup, hits, lunge) {
+    const first = Math.min(...Object.keys(hits).map(Number)), n = k.CFG.anims[anim].n - 1;
     k.telegraph(windup + (first > 1 ? k.duration(anim, 1, first - 1) : 0));
-    k.facePlayer(); yield* k.hold(anim, 0, windup); swish();
+    k.facePlayer();
+    yield* k.glide(clamp(k.x - k.facing * 16), windup, "inout", () => k.show(anim, 0));
+    swish();
     const on = {}; for (const f of Object.keys(hits)) on[f] = () => k.hitbox(hits[f]);
-    yield* k.play(anim, { from: 1, on });
+    const reach = lunge === undefined ? 30 : lunge;
+    yield* k.play(anim, { from: 1, on, onEach: () => { k.x = clamp(k.x + k.facing * reach / n); } });
+  }
+  // Close the distance to the player until his centre is within `reach` px (a dash that landed long, or a player who backed off), so the next swing can connect.
+  function* closeIn(reach) {
+    k.facePlayer(); const d = k.dist();
+    if (d > reach) yield* k.glide(clamp(k.x + k.dirToPlayer() * (d - reach)), Math.min(0.16, 0.05 + (d - reach) / 2400), "out", u => k.show("run", Math.floor(u * 4) % 10));
   }
   const ROLL_TIME = 0.4;
   const rollFrame = u => k.show("roll", Math.min(11, Math.floor(u * 12)));
@@ -61,12 +70,10 @@ function shadeAI(k) {
   function* combo() {
     k.setState("Combo");
     yield* approach(135, 1.8); if (k.dist() > 330) return;
-    const w = fast(byPhase(0.42, 0.32, 0.26)), D = dmg("SlashDamage");
-    yield* slash("atk1", w, { 1: blade(D) });
-    yield* k.wait(byPhase(0.16, 0.1, 0.08));                 // hold the end of the first slash a moment: the tell that a second is coming
-    yield* step(36);
-    yield* slash("atk2", w * 0.65, { 1: blade(D), 3: blade(D, 135) });
-    if (phase() >= 2) { yield* step(30); yield* slash("atk1", w * 0.6, { 1: blade(dmg("FinisherDamage"), 150, -110, 100) }); }
+    const w = fast(byPhase(0.34, 0.26, 0.2)), D = dmg("SlashDamage");
+    yield* slash("atk1", w, { 1: blade(D) });                       // each swing flows into the next coil: the draw-back IS the tell
+    yield* slash("atk2", w * 0.6, { 1: blade(D), 3: blade(D, 135) });
+    if (phase() >= 2) yield* slash("atk1", w * 0.55, { 1: blade(dmg("FinisherDamage"), 150, -110, 100) }, 44);
     yield* k.idleFor(byPhase(0.7, 0.45, 0.35));
   }
   // Lunge: a crouch and a glint (the tell), then a long dash through where the player stood, blade first. Deflect it, or roll out of its way.
@@ -74,7 +81,7 @@ function shadeAI(k) {
     k.setState(rush ? "Pact" : "Lunge"); k.facePlayer();
     const wind = fast(byPhase(0.55, 0.45, 0.38)), dir = k.dirToPlayer();
     k.tint("255;150;150"); k.telegraph(wind + 0.2);
-    yield* k.hold("lunge", 0, wind);
+    yield* k.glide(clamp(k.x - k.facing * 34), wind, "inout", () => k.show("lunge", 0));      // it sinks back into the crouch, tinted: a moving tell
     k.tint(); swish();
     const to = clamp(k.px() + dir * 60), dur = Math.max(0.2, Math.abs(to - k.x) / k.num("LungeSpeed"));
     const box = k.hitbox(Object.assign({ dmg: dmg("LungeDamage"), life: dur + 0.12 }, { dx: 0, w: 150, dy: -105, h: 90 }));
@@ -86,7 +93,7 @@ function shadeAI(k) {
   // Roll through the player and cut from behind. The roll has i-frames; the cut after it has the usual tell, just short.
   function* rollThrough() {
     k.setState("Roll"); k.facePlayer();
-    const dir = k.dirToPlayer(), to = clamp(k.px() + dir * (dash === "roll" ? 170 : 260));
+    const dir = k.dirToPlayer(), to = clamp(k.px() + dir * (dash === "roll" ? 95 : 120));    // it lands just behind him, close enough for the cut to reach
     k.invuln(true);
     if (dash === "roll") yield* k.glide(to, ROLL_TIME, "inout", rollFrame);
     else {                                                   // the Flash step or the Wraith dash: a fast streak THROUGH the player, half see-through (the wraith's costs it HP)
@@ -94,7 +101,8 @@ function shadeAI(k) {
       k.o.setOpacity(110); yield* k.glide(to, 0.2, "out", u => k.show("lunge", 1 + Math.min(8, Math.floor(u * 9)))); k.o.setOpacity(255);
     }
     k.invuln(false); k.facePlayer();
-    yield* slash("atk1", byPhase(0.3, 0.22, 0.18), { 1: blade(dmg("RollDamage")) });
+    yield* closeIn(105);
+    yield* slash("atk1", byPhase(0.24, 0.18, 0.14), { 1: blade(dmg("RollDamage")) });
     yield* k.idleFor(0.5);
   }
 
@@ -119,7 +127,7 @@ function shadeAI(k) {
   function* requiem() {
     k.setState("Requiem"); yield* approach(200, 1.6); k.facePlayer();
     k.tint("230;220;255"); k.telegraph(fast(1.1) + 0.3);
-    yield* k.hold("special", 0, fast(0.55)); yield* k.play("special", { to: 4, speed: 0.7 }); yield* k.wait(fast(0.25));
+    yield* k.glide(clamp(k.x - k.facing * 26), fast(0.55), "inout", () => k.show("special", 0)); yield* k.play("special", { to: 4, speed: 0.7 }); yield* k.wait(fast(0.25));
     k.tint(); swish(); clang();
     yield* k.play("special", { from: 5, on: { 5: () => k.hitbox({ dmg: dmg("RequiemDamage"), dx: -30, w: 400, dy: -135, h: 150, life: 0.3, directional: 0, shared: true }) } });
     yield* k.idleFor(byPhase(1.2, 1.0, 0.8));
@@ -132,10 +140,11 @@ function shadeAI(k) {
     const n = byPhase(1, 2, 3);
     for (let i = 0; i < n; i++) {
       k.facePlayer(); k.tint("160;255;180"); const aim = fast(0.4) / (i ? 1.3 : 1); k.telegraph(aim + 0.07);
-      yield* k.hold("cast", 1, aim);                           // the arm comes up and holds (the tell), then throws
-      yield* k.play("cast", { from: 2, on: { 2: () => {
+      yield* k.glide(clamp(k.x - k.facing * 12), aim, "inout", () => k.show("throw", 0));       // the spear is held back over the shoulder (the tell), then thrown
+      yield* k.play("throw", { from: 1, on: { 3: () => {
         k.tint();
-        k.shoot({ object: "Gloom_Bolt", x: k.x + k.facing * 70, y: k.y - 82, vx: k.facing * k.num("GloomSpeed"), vy: 0, dmg: dmg("GloomDamage"), anim: "Fly", scale: 2, flip: k.facing < 0, life: 3 });
+        const hand = k.point("Hand");                                // where the spear was in the hand
+        k.shoot({ object: "Gloom_Bolt", x: hand[0], y: hand[1], vx: k.facing * k.num("GloomSpeed"), vy: 0, dmg: dmg("GloomDamage"), anim: "Fly", scale: 2.2, flip: k.facing < 0, life: 3 });
         k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40);
       } } });
       if (i < n - 1) yield* k.wait(0.15);
@@ -202,7 +211,7 @@ function shadeAI(k) {
   function* died(held) {
     k.invuln(true); k.clearShots(); bars(true);
     k.sfx("assets/Sfx/body_fall_01.wav", 55);
-    yield* k.play("death", { from: held ? 4 : 0 });
+    yield* k.play("death", { onEach: f => { if (f < 7) k.x = clamp(k.x - k.facing * 6); } });     // the whole fall (a kneeling Shade too), and it is thrown back a little
     yield* ending();
   }
   // ---- The ending (bleak, on purpose; docs/design-shade.md) --------------------------------------------------------------
@@ -302,7 +311,7 @@ function shadeAI(k) {
         g.clear();
         for (const m of motes.slice()) {
           m.t += k.dt * m.sp; if (m.t >= 1) { motes.splice(motes.indexOf(m), 1); continue; }
-          const x0 = P.getCenterXInScene(), y0 = P.getCenterYInScene(), x1 = k.x, y1 = k.y - 100, u = m.t, bend = Math.sin(u * Math.PI) * m.r;
+          const x0 = P.getCenterXInScene(), y0 = P.getY() + P.getHeight() - 70, x1 = k.x, y1 = k.y - 70, u = m.t, bend = Math.sin(u * Math.PI) * m.r;
           g.beginFill(0x9a5aff, 1 - u * 0.4); g.drawCircle(x0 + (x1 - x0) * u + Math.cos(m.a) * bend, y0 + (y1 - y0) * u - Math.abs(Math.sin(m.a)) * bend, 3 - u * 1.5); g.endFill();
         }
       }
@@ -317,11 +326,12 @@ function shadeAI(k) {
     k.set("BarMode", 1); bars(false);                                         // the marks go: "Dead" for the card
     lock(true); k.set("Health", 0.01);
     // It falls. The card (Combat_Shared) says it is over.
-    yield* k.play("death", { from: wasDown ? 3 : 0, to: 7 });
+    yield* k.play("death", { onEach: f => { if (f < 7) k.x = clamp(k.x - k.facing * 5); } });
     k.set("CardState", 1); k.sfx("assets/Sfx/posture_broken.mp3", 80);
     yield* k.wait(2.4);
     // Then it rises, the card is cut in half, and the lights go.
     k.set("CardState", 2); k.sfx("assets/Sfx/judgement_cut.wav", 60);
+    for (let f = k.CFG.anims.death.n - 1; f >= 3; f--) yield* k.hold("death", f, 0.07);          // up off the floor: the fall played backwards
     yield* k.play("rise"); k.facePlayer();
     yield* k.wait(0.5);
     yield* speak("The Shade", "Did you think it was your strength?");
