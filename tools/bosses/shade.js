@@ -48,27 +48,26 @@ function shadeAI(k) {
     hush();
     for (let t = 0; t < 0.25 && !skip; t += k.dt) { if (during) during(); yield; skip = skipped(); }
   }
-  // The tell of an attack that can be deflected: a YELLOW glint at the Shade's eye (the Eye point of its frame), swelling over `secs` while the wind-up pose is held,
-  // then a last bright flash as the strike starts. No sliding, no tint: the glint is the only warning.
-  let glint = null;                                           // the glint being drawn (cleanup() removes it if the move is cut off)
-  // opt: show() holds the pose (default: this frame of the Shade), eye() where the glint is (default: the Shade's Eye point), extra(g, u) draws more (u is 0 to 1).
+  // The tell of an attack that can be deflected: a YELLOW glint at the Shade's eye (the Eye point of its frame) while the wind-up pose is held. No sliding, no tint: the glint is the only warning.
+  // The glint is the Cat's pixel-art Yellow one (object Shade_Glint, tools/fx/cat_glint.js), played once over the wind-up (its speed is stretched to `secs`, so it peaks
+  // midway and has shrunk away as the swing starts). The kit removes it with the other fx when the fight ends; cleanup() drops it if the move is cut off.
+  let glint = null, marks = null;                             // the glint being shown, and the Graphics of a move's floor marking (cleanup() removes both if the move is cut off)
+  // opt: show() holds the pose (default: this frame of the Shade), eye() where the glint is (default: the Shade's Eye point), extra(g, u) draws more (Requiem's floor strip; u is 0 to 1).
   function* tell(secs, anim, frame, opt) {
     opt = opt || {};
-    let root = null; try { root = typeof PIXI !== "undefined" ? k.scene.getLayer("").getRenderer().getRendererObject() : null; } catch (e) { root = null; }
-    const g = root ? new PIXI.Graphics() : null; if (g) { g.zIndex = 940000; root.addChild(g); glint = g; }
+    const e0 = opt.eye ? opt.eye() : k.point("Eye");
+    glint = k.fxOnce("Shade_Glint", "Yellow", e0[0], e0[1]);
+    if (glint) glint.once.dt = Math.max(0.01, secs / glint.once.n);
+    let root = null; if (opt.extra) { try { root = typeof PIXI !== "undefined" ? k.scene.getLayer("").getRenderer().getRendererObject() : null; } catch (e) { root = null; } }
+    const g = root ? new PIXI.Graphics() : null; if (g) { g.zIndex = 940000; root.addChild(g); marks = g; }
     for (let t = 0; t < secs; t += k.dt) {
       if (opt.show) opt.show(); else k.show(anim, frame);
-      if (g) {
-        const u = Math.min(1, t / secs), r = 3 + 9 * u * u + (secs - t < 0.06 ? 5 : 0), e = opt.eye ? opt.eye() : k.point("Eye");
-        g.clear();
-        if (opt.extra) opt.extra(g, u);
-        g.beginFill(0xffd21f, 0.35 + 0.4 * u); g.drawCircle(e[0], e[1], r * 1.5); g.endFill();
-        g.beginFill(0xfff3a0, 1); g.drawPolygon([e[0], e[1] - r * 2.6, e[0] + r * 0.45, e[1] - r * 0.45, e[0] + r * 2.6, e[1], e[0] + r * 0.45, e[1] + r * 0.45, e[0], e[1] + r * 2.6, e[0] - r * 0.45, e[1] + r * 0.45, e[0] - r * 2.6, e[1], e[0] - r * 0.45, e[1] - r * 0.45]); g.endFill();
-        g.beginFill(0xffffff, 1); g.drawCircle(e[0], e[1], Math.max(1.5, r * 0.4)); g.endFill();
-      }
+      if (glint) { const e = opt.eye ? opt.eye() : k.point("Eye"); glint.o.setPosition(e[0], e[1]); }
+      if (g) { g.clear(); opt.extra(g, Math.min(1, t / secs)); }
       yield;
     }
-    if (g) { g.destroy(); glint = null; }
+    if (g) { g.destroy(); marks = null; }
+    if (glint) { k.dropFx(glint); glint = null; }
   }
 
   // ---- Pieces ---------------------------------------------------------------------------------------------------------
@@ -459,7 +458,7 @@ function shadeAI(k) {
   return {
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
     canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact"].indexOf(s) >= 0,
-    cleanup() { if (glint) { glint.destroy(); glint = null; } k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
+    cleanup() { if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
     // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
       tickFx();
