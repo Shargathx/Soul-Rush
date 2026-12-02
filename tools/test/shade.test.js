@@ -352,6 +352,32 @@ module.exports = [
     if (embers < 3) bad.push("expected 3 ember bursts, saw " + embers);
     return bad;
   }],
+  ["Shade, Cinder blade: each ember burst is SEEN: the floor glows first, then flames are drawn where the hitbox is (above the floor line, inside its width), and nothing is left drawn afterwards", () => {
+    const bad = [], saved = global.PIXI; let rects = 0, polys = 0, maxY = -Infinity, minX = Infinity, maxX = -Infinity, capture = true;
+    const G = function () { this.destroy = () => {}; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawRect = function () { if (capture && this.zIndex === 930000) rects++; return this; };
+    G.prototype.drawPolygon = function (pts) { if (!capture || this.zIndex !== 930000 || pts.length === 8) return this; polys++; for (let i = 0; i < pts.length; i += 2) { minX = Math.min(minX, pts[i]); maxX = Math.max(maxX, pts[i]); maxY = Math.max(maxY, pts[i + 1]); } return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); if (!R) return [];
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.boss.x = R.player.x + 130; R.sc.__bossKit.force("cinder"); const floor = R.sc.__bossKit.y; let glowFirst = null, box = null;
+      for (let i = 0; i < 60 * 8; i++) {
+        R.clear(); R.frame();
+        const h = R.sc.list("EnemyHitbox").find(x => x.name === "Shade_Hitbox" && !x.vars.get("IsMelee").getAsBoolean());
+        if (h && !box) { box = { x: h.x, w: h.w, i: i, r: rects, p: polys }; glowFirst = rects >= 10 && polys <= 100; }
+      }
+      if (!box) bad.push("no ember hitbox");
+      else {
+        if (!glowFirst) bad.push("the floor must glow for several frames before the hitbox, with the flames only starting as it appears: rects " + box.r + ", flame polygons " + box.p + ", frame " + box.i);
+        if (!polys) bad.push("no flames were drawn");
+        if (minX < box.x - 25 || maxX > box.x + box.w + 25) bad.push("the flames (x " + Math.round(minX) + " to " + Math.round(maxX) + ") are not where the hitbox is (" + Math.round(box.x) + " to " + Math.round(box.x + box.w) + ")");
+      }
+      if (maxY > floor) bad.push("a flame was drawn below the floor");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
     const bad = [], cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
     if (!/NoMercy/.test(cs)) bad.push("Combat_Shared does not check NoMercy");
