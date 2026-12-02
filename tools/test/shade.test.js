@@ -208,20 +208,36 @@ module.exports = [
     if (y === null) bad.push("no bolt was thrown"); else if (!(R.boss.y - y > 10 && R.boss.y - y < 100)) bad.push("the bolt started " + Math.round(R.boss.y - y) + " px above the floor: it should leave the hand, not the head");
     return bad;
   }],
-  ["Shade: its swings are not frozen poses (during the wind-up it draws back, eased), and a roll through lands where the cut that follows still reaches the player", () => {
+  ["Shade: it never backs off to wind up a swing, chained swings follow within a beat, a roll or a dash has a fixed length (never across the arena), and the cut after a roll reaches the player", () => {
     const bad = [], { runMove } = require("./sim");
     const R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
-    R.boss.x = R.player.x + 130; R.sc.__bossKit.force("combo");          // in reach already: no approach, so the first thing it does is the coil
-    const x0 = R.boss.x; let maxBack = 0, still = 0, prev = x0;
-    for (let i = 0; i < 60 * 0.4; i++) { R.clear(); R.frame(); maxBack = Math.max(maxBack, R.boss.x - x0); if (Math.abs(R.boss.x - prev) < 0.01) still++; prev = R.boss.x; }
-    if (maxBack < 8) bad.push("the wind-up should draw the Shade back (at least 8 px), it moved " + maxBack.toFixed(1));
-    if (still > 6) bad.push("it stood frozen for " + still + " of the first 24 frames of its swing");
-    for (const [dash, from] of [["roll", 900], ["roll", 1300]]) {
+    R.boss.x = R.player.x + 130; R.sc.__bossKit.force("combo");          // in reach already: no approach, so the first thing it does is the swing
+    const x0 = R.boss.x; let maxBack = 0, hits = [];
+    for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); maxBack = Math.max(maxBack, R.boss.x - x0); for (const h of R.sc.list("EnemyHitbox")) if (!hits.includes(h)) hits.push(h); if (hits.length >= 3 && !R.sc.list("EnemyHitbox").length) break; }
+    if (maxBack > 1) bad.push("the Shade backed off " + maxBack.toFixed(1) + " px during its combo");
+    // How far one roll (or lunge) takes it, from far away: the arena is about 1000 px wide.
+    for (const move of ["roll", "lunge"]) {
+      const Q = rig(); for (let i = 0; i < 60 * 30 && Q.sc.__bossKit.state !== "Neutral"; i++) Q.frame();
+      Q.boss.x = Q.OX + 1000; Q.player.x = Q.OX + 100; Q.sc.__bossKit.force(move);
+      const xs = []; for (let i = 0; i < 60 * 8; i++) { Q.clear(); Q.frame(); xs.push(Q.boss.x); }
+      let worst = 0; for (let i = 0; i + 24 < xs.length; i++) worst = Math.max(worst, Math.abs(xs[i + 24] - xs[i]));
+      if (worst > 470) bad.push("a " + move + " moved it " + Math.round(worst) + " px in 0.4 s: it should never cross the arena in one go");
+    }
+    for (const from of [900, 1300]) {
       const roll = runMove("HUB_Shade", "Shade", "Shade_Boss", "roll", 3, 600, { bossX: from });
       if (roll.errors.length) return roll.errors;
-      if (!roll.touched) bad.push("the cut after the " + dash + " from " + from + " did not reach a player standing still");
+      if (!roll.touched) bad.push("the cut after the roll from " + from + " did not reach a player standing still");
     }
+    return bad;
+  }],
+  ["Shade, Cinder blade: the embers burst beyond the blade's reach, so a player in reach takes the cut or the embers, not both", () => {
+    const R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.boss.x = R.player.x + 130; R.sc.__bossKit.force("cinder");
+    const bad = []; let embers = 0;
+    for (let i = 0; i < 60 * 8; i++) { R.clear(); R.frame(); for (const h of R.sc.list("EnemyHitbox")) if (h.name === "Shade_Hitbox" && !h.vars.get("IsMelee").getAsBoolean() && !h.__seen) { h.__seen = true; embers++; const nearest = Math.min(Math.abs(h.x - R.boss.x), Math.abs(h.x + h.w - R.boss.x)); if (nearest < 175) bad.push("an ember burst starts " + Math.round(nearest) + " px from the Shade, inside the blade's reach"); } }
+    if (embers < 3) bad.push("expected 3 ember bursts, saw " + embers);
     return bad;
   }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {

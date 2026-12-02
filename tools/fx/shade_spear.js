@@ -82,7 +82,10 @@ function spearify(src, opt) {
     const guard = opt.draw === false && sAlong >= -2.5 && sAlong < 3 && across <= 6.5;   // a spear that has been thrown leaves no crossguard in the hand
     if ((sAlong >= 2 && sAlong <= bladeLen + 9 && across <= 3.6) || guard) d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0;
   }
-  const a = [hilt[0] - dir * ux * 7, hilt[1] - dir * uy * 7], b = [hilt[0] + dir * ux * (LEN - 7), hilt[1] + dir * uy * (LEN - 7)];
+  // opt.angle (radians, 0 = straight right, up is negative) points the spear another way than the blade pointed, still from the same hand.
+  const gx = opt.angle === undefined ? dir * ux : Math.cos(opt.angle), gy = opt.angle === undefined ? dir * uy : Math.sin(opt.angle);
+  const lift = opt.lift || 0;      // opt.lift raises the whole spear (picture pixels), to carry it at the shoulder instead of the hand
+  const a = [hilt[0] - gx * 7, hilt[1] - gy * 7 - lift], b = [hilt[0] + gx * (LEN - 7), hilt[1] + gy * (LEN - 7) - lift];
   if (opt.draw !== false) drawSpear(img, a, b);
   return { img, hilt, tip: b, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
 }

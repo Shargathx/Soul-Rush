@@ -13883,7 +13883,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "29d93532-9d7c-43fc-ab8f-1f883650127a",
+      "persistentUuid": "ee4c0011-5d20-47c2-8663-c28722ade418",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -16821,7 +16821,7 @@
             {
               "looping": false,
               "metadata": "{\"pskl\":{}}",
-              "timeBetweenFrames": 0.074,
+              "timeBetweenFrames": 0.08,
               "sprites": [
                 {
                   "hasCustomCollisionMask": true,
@@ -16834,8 +16834,8 @@
                     },
                     {
                       "name": "Hand",
-                      "x": 105,
-                      "y": 67
+                      "x": 87,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -16876,13 +16876,13 @@
                   "points": [
                     {
                       "name": "BloodPoint",
-                      "x": 70,
+                      "x": 81,
                       "y": 58
                     },
                     {
                       "name": "Hand",
-                      "x": 105,
-                      "y": 67
+                      "x": 87,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -16899,19 +16899,19 @@
                   "customCollisionMask": [
                     [
                       {
-                        "x": 60,
-                        "y": 43.5
+                        "x": 69,
+                        "y": 44
                       },
                       {
-                        "x": 79,
-                        "y": 43.5
+                        "x": 93,
+                        "y": 44
                       },
                       {
-                        "x": 79,
+                        "x": 93,
                         "y": 80
                       },
                       {
-                        "x": 60,
+                        "x": 69,
                         "y": 80
                       }
                     ]
@@ -16923,13 +16923,13 @@
                   "points": [
                     {
                       "name": "BloodPoint",
-                      "x": 70,
+                      "x": 81,
                       "y": 58
                     },
                     {
                       "name": "Hand",
-                      "x": 105,
-                      "y": 67
+                      "x": 87,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -16946,19 +16946,19 @@
                   "customCollisionMask": [
                     [
                       {
-                        "x": 60,
-                        "y": 43.5
+                        "x": 68,
+                        "y": 44
                       },
                       {
-                        "x": 79,
-                        "y": 43.5
+                        "x": 93,
+                        "y": 44
                       },
                       {
-                        "x": 79,
+                        "x": 93,
                         "y": 80
                       },
                       {
-                        "x": 60,
+                        "x": 68,
                         "y": 80
                       }
                     ]
@@ -16970,13 +16970,13 @@
                   "points": [
                     {
                       "name": "BloodPoint",
-                      "x": 70,
+                      "x": 81,
                       "y": 58
                     },
                     {
                       "name": "Hand",
-                      "x": 105,
-                      "y": 67
+                      "x": 87,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -16993,19 +16993,19 @@
                   "customCollisionMask": [
                     [
                       {
-                        "x": 60,
-                        "y": 43.5
+                        "x": 68,
+                        "y": 44
                       },
                       {
-                        "x": 79,
-                        "y": 43.5
+                        "x": 93,
+                        "y": 44
                       },
                       {
-                        "x": 79,
+                        "x": 93,
                         "y": 80
                       },
                       {
-                        "x": 60,
+                        "x": 68,
                         "y": 80
                       }
                     ]
@@ -17017,13 +17017,13 @@
                   "points": [
                     {
                       "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
+                      "x": 83,
+                      "y": 59
                     },
                     {
                       "name": "Hand",
-                      "x": 105,
-                      "y": 67
+                      "x": 87,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -17040,19 +17040,19 @@
                   "customCollisionMask": [
                     [
                       {
-                        "x": 60,
-                        "y": 43.5
+                        "x": 70,
+                        "y": 45
                       },
                       {
-                        "x": 79,
-                        "y": 43.5
+                        "x": 96,
+                        "y": 45
                       },
                       {
-                        "x": 79,
+                        "x": 96,
                         "y": 80
                       },
                       {
-                        "x": 60,
+                        "x": 70,
                         "y": 80
                       }
                     ]

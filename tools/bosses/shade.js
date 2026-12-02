@@ -44,13 +44,13 @@ function shadeAI(k) {
   function* approach(stop, max) { yield* k.walkTo(k.px, k.num("RunSpeed") * byPhase(1, 1.1, 1.2), "run", stop, max); }
   // A hit box in front of its blade. dy is up from its feet; the sword swings at chest height.
   const blade = (damage, w, dy, h, life, extra) => Object.assign({ dmg: damage, dx: 15, w: w || 125, dy: dy === undefined ? -100 : dy, h: h || 85, life: life || 0.15 }, extra || {});
-  // One slash animation, a hitbox on each frame in `hits`. The tell is a MOVING one: the wind-up pose is held while the Shade draws back a few pixels (eased, so it coils)
-  // and the blade-side glow rises, instead of standing frozen; then the swing carries it forward (`lunge` px over the strike frames). A frozen pose read as a stutter.
+  // One slash animation, a hitbox on each frame in `hits`: the wind-up pose is held for `windup` s (the tell, with a faint glow), then the swing carries the Shade forward
+  // (`lunge` px over the strike frames). Chained swings use short wind-ups, so the combo flows.
   function* slash(anim, windup, hits, lunge) {
     const first = Math.min(...Object.keys(hits).map(Number)), n = k.CFG.anims[anim].n - 1;
     k.telegraph(windup + (first > 1 ? k.duration(anim, 1, first - 1) : 0));
     k.facePlayer();
-    yield* k.glide(clamp(k.x - k.facing * 16), windup, "inout", () => k.show(anim, 0));
+    k.tint("255;225;225"); yield* k.hold(anim, 0, windup); k.tint();
     swish();
     const on = {}; for (const f of Object.keys(hits)) on[f] = () => k.hitbox(hits[f]);
     const reach = lunge === undefined ? 30 : lunge;
@@ -61,7 +61,7 @@ function shadeAI(k) {
     k.facePlayer(); const d = k.dist();
     if (d > reach) yield* k.glide(clamp(k.x + k.dirToPlayer() * (d - reach)), Math.min(0.16, 0.05 + (d - reach) / 2400), "out", u => k.show("run", Math.floor(u * 4) % 10));
   }
-  const ROLL_TIME = 0.4;
+  const ROLL_TIME = 0.4, ROLL_LEN = 300, DASH_LEN = 340, LUNGE_MAX = 440;      // how far a roll, a flash or wraith dash and a lunge can go: fixed lengths, never across the arena
   const rollFrame = u => k.show("roll", Math.min(11, Math.floor(u * 12)));
   const step = px => k.glide(clamp(k.x + k.facing * px), 0.1, "out", u => k.show("run", Math.floor(u * 4)));
 
@@ -70,20 +70,22 @@ function shadeAI(k) {
   function* combo() {
     k.setState("Combo");
     yield* approach(135, 1.8); if (k.dist() > 330) return;
-    const w = fast(byPhase(0.34, 0.26, 0.2)), D = dmg("SlashDamage");
-    yield* slash("atk1", w, { 1: blade(D) });                       // each swing flows into the next coil: the draw-back IS the tell
-    yield* slash("atk2", w * 0.6, { 1: blade(D), 3: blade(D, 135) });
-    if (phase() >= 2) yield* slash("atk1", w * 0.55, { 1: blade(dmg("FinisherDamage"), 150, -110, 100) }, 44);
+    const w = fast(byPhase(0.3, 0.22, 0.17)), D = dmg("SlashDamage");
+    yield* slash("atk1", w, { 1: blade(D) });
+    yield* slash("atk2", w * 0.5, { 1: blade(D), 3: blade(D, 135) });                // chained: a short beat, then the next swing
+    if (phase() >= 2) yield* slash("atk1", w * 0.5, { 1: blade(dmg("FinisherDamage"), 150, -110, 100) }, 44);
     yield* k.idleFor(byPhase(0.7, 0.45, 0.35));
   }
   // Lunge: a crouch and a glint (the tell), then a long dash through where the player stood, blade first. Deflect it, or roll out of its way.
   function* lunge(rush) {
     k.setState(rush ? "Pact" : "Lunge"); k.facePlayer();
-    const wind = fast(byPhase(0.55, 0.45, 0.38)), dir = k.dirToPlayer();
+    if (k.dist() > LUNGE_MAX - 60) yield* approach(LUNGE_MAX - 140, 1.4);     // too far for one lunge: it runs in first (a lunge is never longer than LUNGE_MAX)
+    k.facePlayer();
+    const wind = fast(byPhase(0.5, 0.4, 0.34)), dir = k.dirToPlayer();
     k.tint("255;150;150"); k.telegraph(wind + 0.2);
-    yield* k.glide(clamp(k.x - k.facing * 34), wind, "inout", () => k.show("lunge", 0));      // it sinks back into the crouch, tinted: a moving tell
+    yield* k.hold("lunge", 0, wind);
     k.tint(); swish();
-    const to = clamp(k.px() + dir * 60), dur = Math.max(0.2, Math.abs(to - k.x) / k.num("LungeSpeed"));
+    const to = clamp(k.x + dir * Math.min(LUNGE_MAX, Math.abs(k.px() - k.x) + 60)), dur = Math.max(0.2, Math.abs(to - k.x) / k.num("LungeSpeed"));
     const box = k.hitbox(Object.assign({ dmg: dmg("LungeDamage"), life: dur + 0.12 }, { dx: 0, w: 150, dy: -105, h: 90 }));
     yield* k.glide(to, dur, "out", u => k.show("lunge", 1 + Math.min(8, Math.floor(u * 9))));
     yield* k.play("lunge", { from: 10 });
@@ -93,7 +95,9 @@ function shadeAI(k) {
   // Roll through the player and cut from behind. The roll has i-frames; the cut after it has the usual tell, just short.
   function* rollThrough() {
     k.setState("Roll"); k.facePlayer();
-    const dir = k.dirToPlayer(), to = clamp(k.px() + dir * (dash === "roll" ? 95 : 120));    // it lands just behind him, close enough for the cut to reach
+    if (k.dist() > 230) yield* approach(190, 1.4);                    // a roll is a fixed length: too far, and it runs in first
+    k.facePlayer();
+    const dir = k.dirToPlayer(), to = clamp(k.x + dir * (dash === "roll" ? ROLL_LEN : DASH_LEN));     // through him from about 190 px, landing a little behind
     k.invuln(true);
     if (dash === "roll") yield* k.glide(to, ROLL_TIME, "inout", rollFrame);
     else {                                                   // the Flash step or the Wraith dash: a fast streak THROUGH the player, half see-through (the wraith's costs it HP)
@@ -115,10 +119,12 @@ function shadeAI(k) {
     k.tint("255;170;90");
     for (let i = 0; i < 3; i++) {
       yield* slash(i === 1 ? "atk2" : "atk1", fast(byPhase(0.5, 0.4, 0.3)) * (i ? 0.7 : 1), { 1: blade(D, 150, -105, 100) });
-      const x = k.x + k.facing * 190;
-      k.hitbox({ dmg: D, dx: 0, w: 140, dy: -70, h: 70, life: 0.35, follow: false, x: x - 70, directional: 0, shared: true, melee: false });   // the embers
+      // The embers burst on the floor beyond the blade's reach (the blade reaches about 165 px: a player in reach takes the cut, not the cut AND the embers), a beat after it.
+      yield* k.wait(0.14);
+      const x = k.x + k.facing * 270;
+      k.hitbox({ dmg: D, dx: 0, w: 130, dy: -70, h: 70, life: 0.35, follow: false, x: x - 65, directional: 0, shared: true, melee: false });
       k.sfx("assets/Sfx/slash_flesh_01.wav", 35);
-      yield* k.wait(0.12); if (i < 2) yield* step(40);
+      yield* k.wait(0.1); if (i < 2) yield* step(40);
     }
     k.tint(); yield* k.idleFor(byPhase(0.9, 0.7, 0.5));
   }
@@ -127,7 +133,7 @@ function shadeAI(k) {
   function* requiem() {
     k.setState("Requiem"); yield* approach(200, 1.6); k.facePlayer();
     k.tint("230;220;255"); k.telegraph(fast(1.1) + 0.3);
-    yield* k.glide(clamp(k.x - k.facing * 26), fast(0.55), "inout", () => k.show("special", 0)); yield* k.play("special", { to: 4, speed: 0.7 }); yield* k.wait(fast(0.25));
+    yield* k.hold("special", 0, fast(0.55)); yield* k.play("special", { to: 4, speed: 0.7 }); yield* k.wait(fast(0.25));
     k.tint(); swish(); clang();
     yield* k.play("special", { from: 5, on: { 5: () => k.hitbox({ dmg: dmg("RequiemDamage"), dx: -30, w: 400, dy: -135, h: 150, life: 0.3, directional: 0, shared: true }) } });
     yield* k.idleFor(byPhase(1.2, 1.0, 0.8));
@@ -140,7 +146,7 @@ function shadeAI(k) {
     const n = byPhase(1, 2, 3);
     for (let i = 0; i < n; i++) {
       k.facePlayer(); k.tint("160;255;180"); const aim = fast(0.4) / (i ? 1.3 : 1); k.telegraph(aim + 0.07);
-      yield* k.glide(clamp(k.x - k.facing * 12), aim, "inout", () => k.show("throw", 0));       // the spear is held back over the shoulder (the tell), then thrown
+      yield* k.hold("throw", 0, aim);                                  // the spear is held back over the shoulder (the tell), then thrown
       yield* k.play("throw", { from: 1, on: { 3: () => {
         k.tint();
         const hand = k.point("Hand");                                // where the spear was in the hand
@@ -165,13 +171,18 @@ function shadeAI(k) {
   }
   function* phantomsMove() {
     k.setState("Phantoms"); k.facePlayer(); k.invuln(true);
-    const x0 = k.x;
-    for (const gap of [0, 1]) { const f = k.spawnFx("Shade_Image", x0, k.y); if (!f) continue; f.o.setScale(2.2); f.o.setAnimationName("idle"); f.o.setAnimationFrame(0); f.o.pauseAnimation(); f.o.setOpacity(150); phantoms.push(f); f.o.setX(x0 - (gap ? k.facing * 140 : 0)); }
-    yield* k.glide(clamp(k.x - k.facing * 280), 0.3, "inout", rollFrame);
-    k.o.hide(true); k.invuln(false); k.telegraph(0.8);
-    const starts = phantoms.map(f => f.o.getX());
-    for (let i = 0; i < phantoms.length; i++) yield* phantomStrike(phantoms[i], starts[i], i ? 0.2 : 0.6);
-    k.x = clamp(k.realX() + (k.realX() > (k.CFG.minX + k.CFG.maxX) / 2 ? -1 : 1) * 160); k.facePlayer(); dropPhantoms();
+    // It dissolves where it stands (no roll), and two phantoms of it take shape, one each side of the player, a fixed stretch away from him.
+    const px = k.realX(), spots = [clamp(px - 260), clamp(px + 260)];
+    for (const x of spots) { const f = k.spawnFx("Shade_Image", x, k.y); if (!f) continue; f.o.setScale(2.2); f.o.setAnimationName("idle"); f.o.setAnimationFrame(0); f.o.pauseAnimation(); f.o.setOpacity(0); f.o.flipX(x > px); phantoms.push(f); }
+    const FADE = 0.35;
+    for (let t = 0; t < FADE; t += k.dt) { k.o.setOpacity(Math.round(255 * (1 - t / FADE))); for (const f of phantoms) f.o.setOpacity(Math.round(150 * t / FADE)); k.show("idle", 0); yield; }
+    k.o.hide(true); k.o.setOpacity(255); k.invuln(false); k.telegraph(0.7);
+    for (let i = 0; i < phantoms.length; i++) yield* phantomStrike(phantoms[i], spots[i], i ? 0.15 : 0.45);
+    // It forms again behind the player, on the side with room.
+    const back = k.realX() > (k.CFG.minX + k.CFG.maxX) / 2 ? -1 : 1;
+    k.x = clamp(k.realX() + back * 150); k.facePlayer(); k.o.hide(false); k.o.setOpacity(0); dropPhantoms();
+    for (let t = 0; t < 0.25; t += k.dt) { k.o.setOpacity(Math.round(255 * t / 0.25)); k.show("idle", 0); yield; }
+    k.o.setOpacity(255);
     yield* k.idleFor(byPhase(0.8, 0.6, 0.4));
   }
   // Berserk: it roars (the arms go up) and for BerserkTime seconds every wind-up is shorter and every hit harder. Open to be hit while it roars.
@@ -191,7 +202,7 @@ function shadeAI(k) {
   // ---- Reactions ------------------------------------------------------------------------------------------------------
   function* dodge() {
     k.invuln(true); k.setFlag("WillDodgeHit", false); lastDodge = k.t; k.facePlayer();
-    const to = clamp(k.x - k.facing * 330);
+    const to = clamp(k.x - k.facing * ROLL_LEN);
     yield* k.glide(to, ROLL_TIME, "inout", rollFrame);
     k.invuln(false); yield* k.idleFor(0.2);
   }
@@ -203,8 +214,8 @@ function shadeAI(k) {
     k.invuln(true); k.clearShots(); k.set("Posture", 0); k.setFlag("IsPostureBroken", false);
     if (lives() <= 1) { yield* transform(wasDown); return; }
     if (wasDown) yield* k.play("rise"); else yield* k.play("hit");
-    const to = k.px() < (k.CFG.minX + k.CFG.maxX) / 2 ? k.CFG.maxX - 120 : k.CFG.minX + 120;
-    yield* k.glide(to, 0.5, "inout", u => k.show("roll", Math.min(11, Math.floor(u * 12))));
+    const away = k.dirToPlayer() * -1, room = away > 0 ? k.CFG.maxX - k.x : k.x - k.CFG.minX, to = clamp(k.x + (room >= 300 ? away : -away) * 300);   // a fixed hop back (the other way if a wall is behind it)
+    yield* k.glide(to, 0.45, "inout", u => k.show("roll", Math.min(11, Math.floor(u * 12))));
     k.facePlayer(); yield* k.idleFor(0.5);
     k.invuln(false); dodgeEvery = 3; dodgeCount = 0;
   }
