@@ -13883,7 +13883,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "667c45b6-524a-4b43-9d89-ea288bfb35e5",
+      "persistentUuid": "af1d4ac5-5f9a-44f7-be68-84ca460c5cf1",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -14122,16 +14122,22 @@
           "value": 18
         },
         {
-          "name": "RollDamage",
-          "persistentUuid": "f92b7203-0f49-4650-aa74-a9953e116a79",
-          "type": "number",
-          "value": 12
-        },
-        {
           "name": "CounterDamage",
           "persistentUuid": "d462e532-2eb6-45cb-a9c6-c068881f096e",
           "type": "number",
           "value": 14
+        },
+        {
+          "name": "ParryChance",
+          "persistentUuid": "b47a8311-7f7a-49bd-baf3-80d0284add31",
+          "type": "number",
+          "value": 0.7
+        },
+        {
+          "name": "ParryPosture",
+          "persistentUuid": "eab7c1a5-a4ef-40ab-9a24-75d9e5fd7043",
+          "type": "number",
+          "value": 10
         },
         {
           "name": "CinderDamage",
@@ -14195,9 +14201,9 @@
         },
         {
           "name": "DodgeCooldown",
-          "persistentUuid": "7ad8868a-655c-4719-98ec-1d8549d8f3f4",
+          "persistentUuid": "86ab8bb6-738c-4aec-9a0a-76c6f6847ad1",
           "type": "number",
-          "value": 3
+          "value": 1.6
         }
       ],
       "effects": [],

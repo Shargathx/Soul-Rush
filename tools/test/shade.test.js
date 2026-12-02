@@ -104,7 +104,7 @@ module.exports = [
     const cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events), n = (cs.match(/__powersStolen/g) || []).length;
     return n >= 4 ? [] : ["the brand script should check runtimeScene.__powersStolen in its four places, found " + n];
   }],
-  ["Shade: it borrows only the powers the player has equipped (nothing when none, every power as the shadow within), and the dodge slot sets how its roll goes", () => {
+  ["Shade: it borrows only the powers the player has equipped (nothing when none, every power as the shadow within)", () => {
     const bad = [], BORROWED = { Cinder: "cinder_blade", Requiem: "requiem", Gloom: "poison_stab", Phantoms: "decoy", Berserk: "berserk" };
     const seen = (slots, dodge, phase3) => {
       const R = rig(g => { slots.forEach((id, i) => g.get("LoadoutSlot" + (i + 1)).setString(id)); g.get("LoadoutDodge").setString(dodge || "roll"); });
@@ -119,8 +119,6 @@ module.exports = [
     for (const s of ["Requiem", "Gloom"]) if (!two.has(s)) bad.push("with Requiem and Poison stab equipped it never used " + s);
     for (const s of ["Cinder", "Phantoms", "Berserk"]) if (two.has(s)) bad.push("it used " + s + " without the power");
     const all = seen([], "roll", true).states; for (const s of Object.keys(BORROWED)) if (!all.has(s)) bad.push("as the shadow within it never used " + s);
-    if (seen([], "roll").minOpacity < 255) bad.push("the plain roll should not turn it see-through");
-    if (seen([], "flash_step").minOpacity >= 255) bad.push("with the Flash step its roll should be a see-through streak");
     return bad;
   }],
   ["Shade: a gloom bolt that lands locks the player's posture for PoisonLock seconds (it cannot recover), and only then", () => {
@@ -219,8 +217,8 @@ module.exports = [
     if (y === null) bad.push("no bolt was thrown"); else if (!(R.boss.y - y > 10 && R.boss.y - y < 100)) bad.push("the bolt started " + Math.round(R.boss.y - y) + " px above the floor: it should leave the hand, not the head");
     return bad;
   }],
-  ["Shade: it never backs off to wind up a swing, chained swings follow within a beat, a roll or a dash has a fixed length (never across the arena), and the cut after a roll reaches the player", () => {
-    const bad = [], { runMove } = require("./sim");
+  ["Shade: it never backs off to wind up a swing, chained swings follow within a beat, and a wraith dash or a lunge has a fixed length (never across the arena)", () => {
+    const bad = [];
     const R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
     R.boss.x = R.player.x + 130; R.sc.__bossKit.force("combo");          // in reach already: no approach, so the first thing it does is the swing
@@ -229,17 +227,12 @@ module.exports = [
     if (maxBack > 1) bad.push("the Shade backed off " + maxBack.toFixed(1) + " px during its combo");
     if (maxFwd > 1) bad.push("the Shade slid " + maxFwd.toFixed(1) + " px toward the player during its combo (its swings stay on the spot)");
     // How far one roll (or lunge) takes it, from far away: the arena is about 1000 px wide.
-    for (const move of ["roll", "lunge"]) {
+    for (const move of ["wraith", "lunge"]) {
       const Q = rig(); for (let i = 0; i < 60 * 30 && Q.sc.__bossKit.state !== "Neutral"; i++) Q.frame();
       Q.boss.x = Q.OX + 1000; Q.player.x = Q.OX + 100; Q.sc.__bossKit.force(move);
       const xs = []; for (let i = 0; i < 60 * 8; i++) { Q.clear(); Q.frame(); xs.push(Q.boss.x); }
       let worst = 0; for (let i = 0; i + 24 < xs.length; i++) worst = Math.max(worst, Math.abs(xs[i + 24] - xs[i]));
       if (worst > 470) bad.push("a " + move + " moved it " + Math.round(worst) + " px in 0.4 s: it should never cross the arena in one go");
-    }
-    for (const from of [900, 1300]) {
-      const roll = runMove("HUB_Shade", "Shade", "Shade_Boss", "roll", 3, 600, { bossX: from });
-      if (roll.errors.length) return roll.errors;
-      if (!roll.touched) bad.push("the cut after the roll from " + from + " did not reach a player standing still");
     }
     return bad;
   }],
@@ -389,6 +382,58 @@ module.exports = [
     if (!src.includes("Math.abs(bx - player.getX()) > 2")) bad.push("bladeAt does not tell a missing point (the sprite's origin) from a real one");
     const cs = JSON.stringify(load().sheets.find(x => x.name === "Combat_Shared").events);
     if (!cs.includes("const bladeAt")) bad.push("Combat_Shared does not have the built bladeAt (run node tools/powers/build.js)");
+    return bad;
+  }],
+  ["Shade: there is no roll move, a lunge is only started from range, and it never loses HP to its wraith dash", () => {
+    const bad = [], R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    if (R.sc.__bossKit.AI.moves.roll) bad.push("there should be no roll move any more");
+    const states = new Set(); let prev = "", closest = Infinity;
+    for (let i = 0; i < 60 * 200; i++) {
+      R.clear(); R.frame(); R.bv.get("Health").setNumber(R.bv.get("MaxHealth").getAsNumber());
+      const st = R.sc.__bossKit.state; states.add(st);
+      if (st === "Lunge" && prev !== "Lunge") closest = Math.min(closest, Math.abs(R.boss.x - R.player.x));
+      prev = st; if (i % 120 === 0) R.player.x = R.boss.x - (i % 240 === 0 ? 150 : 700);       // the player is sometimes close, sometimes far
+    }
+    if (states.has("Roll")) bad.push("it still has a Roll state");
+    if (closest < 300) bad.push("a lunge was started from " + Math.round(closest) + " px: it is only for range");
+    if (!states.has("Lunge")) bad.push("it never lunged from range in 200 s");
+    const W = rig(); for (let i = 0; i < 60 * 30 && W.sc.__bossKit.state !== "Neutral"; i++) W.frame();
+    let minOpacity = 255; W.boss.setOpacity = o => { minOpacity = Math.min(minOpacity, o); };
+    const hp0 = W.bv.get("Health").getAsNumber(); W.boss.x = W.player.x + 650; W.sc.__bossKit.force("wraith");
+    for (let i = 0; i < 60 * 2; i++) { W.clear(); W.frame(); }
+    if (minOpacity >= 255) bad.push("the wraith dash should be see-through");
+    if (W.bv.get("Health").getAsNumber() < hp0) bad.push("the Shade should not pay HP for its wraith dash");
+    if (Math.abs(W.boss.x - W.player.x) > 260) bad.push("the wraith dash should close the gap (it ended " + Math.round(Math.abs(W.boss.x - W.player.x)) + " px away)");
+    return bad;
+  }],
+  ["Shade: it parries a swing the player lands near it (the Sekiro way): a deflect, the player's posture goes up, and a counter follows at once; otherwise it wraith-dashes away", () => {
+    const bad = [], R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    let parries = 0, dashes = 0, counters = 0, postureUp = 0, hpLost = 0;
+    let minOpacity = 255; R.boss.setOpacity = o => { minOpacity = Math.min(minOpacity, o); };
+    const post = R.pv.get("Posture");
+    for (let n = 0; n < 24; n++) {
+      for (let i = 0; i < 60 * 12 && R.sc.__bossKit.state !== "Neutral"; i++) { R.clear(); R.frame(); }
+      R.boss.x = R.player.x + 130; R.sc.__bossKit.script = (function* () { while (true) yield; })();
+      minOpacity = 255; post.setNumber(0); const hp = R.bv.get("Health").getAsNumber();
+      R.clear(); R.bv.get("JustDodgedHit").setBoolean(true); R.frame();
+      let deflect = false, counter = false;
+      for (let i = 0; i < 60 * 1.4; i++) {
+        R.clear(); R.frame();
+        if (R.boss.anim === "deflect") deflect = true;
+        if (R.sc.list("EnemyHitbox").some(h => h.name === "Shade_Hitbox" && h.vars.get("IsMelee").getAsBoolean())) counter = true;
+      }
+      if (deflect) { parries++; if (counter) counters++; if (post.getAsNumber() > 0) postureUp++; } else if (minOpacity < 255) dashes++;
+      if (R.bv.get("Health").getAsNumber() < hp) hpLost++;
+      R.bv.get("Health").setNumber(R.bv.get("MaxHealth").getAsNumber());
+      for (let i = 0; i < 60 * 10 && R.sc.__bossKit.state !== "Neutral"; i++) { R.clear(); R.frame(); }
+    }
+    if (parries < 6) bad.push("it parried only " + parries + " of 24 reactions (about 70% expected)");
+    if (dashes < 1) bad.push("it never answered with a wraith dash in 24 reactions (about 30% expected)");
+    if (counters < parries) bad.push("only " + counters + " of " + parries + " parries were followed by a counter that makes a hitbox");
+    if (postureUp < parries) bad.push("a parry should cost the player some posture (" + postureUp + " of " + parries + ")");
+    if (hpLost) bad.push("the Shade lost HP in " + hpLost + " reactions");
     return bad;
   }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
