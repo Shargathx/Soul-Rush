@@ -46,7 +46,7 @@ If the player wins, the shadow congratulates them on "winning" but consumes them
 
 ### Open
 
-- **Roll deflect on the Shade:** it needs an attack that only a roll or a perfect deflect answers (the Cat's grab). Not built; the Shade has needles (returnable, so Projectile return works on them) but no grab.
+- **No grab (decided 2026-12-02):** the Shade has no grab, since the player has none. Roll deflect simply has nothing to answer in this fight; Projectile return does (the needles).
 - **Music:** the hub's own theme, louder, as a placeholder.
 - **After the ending:** the game goes back to the hub with the Shade counted as beaten. Whether the game should end there is open.
 - **Numbers:** all first guesses (`shade.def.js`); Requiem's 30, the 5 s posture lock, the pact's 14 HP.
