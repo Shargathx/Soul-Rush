@@ -218,23 +218,23 @@ function shadeAI(k) {
     if (!sweeps.length && !sparks.length && !bits.length && !waves.length && !flames.length && !cutWaves.length) { if (fxG) fxG.clear(); return; }
     const g = fxLayer(); if (!g) { sweeps = []; sparks = []; bits = []; waves = []; flames = []; cutWaves.length = 0; return; }
     g.clear();
-    for (const c of cutWaves.slice()) {                               // Requiem's wave: runs from the end of the cut to the wall, then ends
+    for (const c of cutWaves.slice()) {                               // Requiem's crescent: the big one of the cut, growing out from the Shade until it is past the wall (it clears that half of the room)
       c.t += k.dt; if (c.t < 0) continue;
       if (c.x0 === undefined) c.x0 = c.x;
-      const run = c.t * CUT_SPEED, left = Math.abs(c.end - c.x0), go = Math.min(run, left), fx = c.x0 + c.dir * go;
-      if (!c.box) { c.box = k.hitbox({ dmg: dmg("RequiemDamage"), dx: 0, w: CUT_W, dy: -135, h: 150, life: left / CUT_SPEED + 0.2, follow: false, x: fx - CUT_W / 2, directional: 0, shared: true }); }
-      if (c.box && k.hits.indexOf(c.box) >= 0) { c.box.fixedX = fx - CUT_W / 2; k.placeHit(c.box); }
-      if (run >= left + 40) { if (c.box && k.hits.indexOf(c.box) >= 0) k.dropHit(c.box); cutWaves.splice(cutWaves.indexOf(c), 1); continue; }
-      const fade = Math.max(0, Math.min(1, (left + 40 - run) / 120)), cy = c.y - 75, R = 85, th = 20, pts = [], inner = [], core = [], core2 = [];
-      for (let a = -1.2; a <= 1.2; a += 0.15) {
-        const x = Math.cos(a) * c.dir, y = Math.sin(a);
-        pts.push(fx - c.dir * 70 + x * R, cy + y * R * 0.95); inner.unshift(fx - c.dir * 70 + x * (R - th), cy + y * (R - th) * 0.95);
-        core.push(fx - c.dir * 70 + x * (R - th * 0.25), cy + y * (R - th * 0.25) * 0.95); core2.unshift(fx - c.dir * 70 + x * (R - th * 0.6), cy + y * (R - th * 0.6) * 0.95);
+      const R = 90 + c.t * CUT_SPEED, reach = Math.abs(c.end - c.x0) + 160, fx = c.x0 + c.dir * R, bx = c.x0 + c.dir * Math.min(R, Math.abs(c.end - c.x0));
+      if (!c.box) { c.box = k.hitbox({ dmg: dmg("RequiemDamage"), dx: 0, w: CUT_W, dy: -135, h: 150, life: reach / CUT_SPEED + 0.3, follow: false, x: bx - CUT_W / 2, directional: 0, shared: true }); }
+      if (c.box && k.hits.indexOf(c.box) >= 0) { c.box.fixedX = bx - CUT_W / 2; k.placeHit(c.box); }
+      if (R >= reach) { if (c.box && k.hits.indexOf(c.box) >= 0) k.dropHit(c.box); cutWaves.splice(cutWaves.indexOf(c), 1); continue; }
+      const fade = Math.max(0, Math.min(1, (reach - R) / 120)), cy = c.y - 75, ry = Math.min(R, 340) * 0.8, th = 38, pts = [], inner = [], core = [], core2 = [];
+      for (let a = -1.35; a <= 1.35; a += 0.15) {                       // as wide as the first sweep was, tall enough to fill the room, and growing along it
+        const x = Math.cos(a) * c.dir, y = Math.sin(a), o = (R - th) / R, q = (R - th * 0.25) / R, q2 = (R - th * 0.6) / R;
+        pts.push(c.x0 + x * R, cy + y * ry); inner.unshift(c.x0 + x * (R - th), cy + y * ry * o);
+        core.push(c.x0 + x * (R - th * 0.25), cy + y * ry * q); core2.unshift(c.x0 + x * (R - th * 0.6), cy + y * ry * q2);
       }
       g.beginFill(0xb26bff, 0.85 * fade); g.drawPolygon(pts.concat(inner)); g.endFill();
       g.beginFill(0xffffff, 0.9 * fade); g.drawPolygon(core.concat(core2)); g.endFill();
-      g.beginFill(0x9a5aff, 0.3 * fade); g.drawRect(Math.min(c.x0, fx), c.y - 6, Math.abs(fx - c.x0), 6); g.endFill();     // a glow left along the floor
-      if (Math.random() < 0.6) bit(fx + k.rand(-10, 10), c.y - k.rand(5, 120), k.rand(-30, 30) - c.dir * 40, -k.rand(20, 90), k.rand(0.25, 0.5), k.rand(2, 4));
+      g.beginFill(0x9a5aff, 0.3 * fade); g.drawRect(Math.min(c.x0, bx), c.y - 6, Math.abs(bx - c.x0), 6); g.endFill();     // a glow left along the floor
+      if (Math.random() < 0.6) bit(bx + k.rand(-10, 10), c.y - k.rand(5, 200), k.rand(-30, 30) - c.dir * 40, -k.rand(20, 90), k.rand(0.25, 0.5), k.rand(2, 4));
     }
     for (const s of sweeps.slice()) {
       s.t += k.dt; const u = s.t / 0.3; if (u >= 1) { sweeps.splice(sweeps.indexOf(s), 1); continue; }
