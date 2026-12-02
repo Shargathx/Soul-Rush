@@ -25,8 +25,13 @@ const add = L.variables({
   PistolRange: 840, PistolWindow: 0.35, PistolPostureFrac: 0.3,                            // Its reach, how long before a strike the shot still counts as timed, and the part of the posture bar a timed shot adds.
   ZoomiesFire: 0, ZoomiesDamageMult: 1.5, ZoomiesPostureFrac: 0.2,
   BleedLeft: 0, BleedTime: 6, BleedDPS: 1,                                                 // Bleeding (from a Zoomies hit): seconds left, how long, and the boss HP it takes per second (minor, placeholders).
+  CinderLeft: 0, CinderTime: 6, CinderCost: 0.08, CinderFloor: 0.2,                       // Cinder blade: seconds left (0 when off), how long, its price in max HP, and the HP it must leave.
+  BurnLeft: 0, BurnTime: 3, BurnDPS: 4,                                                    // Burning (Cinder blade's hits, the Flame attack): seconds left, how long a hit sets, boss HP per second (placeholders).
+  FlameFire: 0, FlameRange: 230, FlameDamageMult: 2, FlamePostureFrac: 0.2,                // Flame attack: the hit (a request for the events), its reach, HP (times AttackDamage) and the part of the posture bar.
                                                                                            // Zoomies: the cat passes through the boss (a request for the events), its HP hit and the part of the posture bar it adds (placeholders).
   PetalFire: 0, PetalGap: 90, PlayerHits: 0,                                              // Petal step: its stagger request and how far past the boss he lands; PlayerHits counts the hits he takes (the Samurai's trial).
+  DecoyTime: 2,                                                                            // Decoy: how long the afterimage stands.
+  SeenX: 0, SeenY: 0,                                                                       // Where the Leaf Ranger (rangerlure.js) and the event-sheet bosses (bosslure.js) believe the player is.
   PetalGuardLeft: 0, PetalGuardTime: 0.5, PetalSoak: 0, PetalShield: 0,                    // Petal counter: how long it stands, a caught hit (for the script), and 1 while nothing may touch him.
   DodgeSpeed: 400, DodgeMoveTime: 99, DodgeIframe: 0.32, DodgeIframeActive: 0.32, DodgeStamina: 30,                // What the next roll uses (written every frame).
   DodgeSpeedBase: 400, DodgeMoveTimeBase: 99, DodgeIframeBase: 0.32, DodgeStaminaBase: 30, // The plain roll (it moves for its whole length).
@@ -113,6 +118,11 @@ let saves = 0;
 } })(cs.events);
 if (saves !== 1) throw new Error("the Boss beaten script was not found once (" + saves + ")");
 
+// 3b2. Cinder blade's part of the player's hit: a hit that counts while Player.CinderLeft runs sets the boss burning, as a child event of the hit event.
+const CINDER_HIT = "Cinder blade, the hit: while Player.CinderLeft runs, a sword or lunge hit that counts sets the boss burning for BurnTime s (Player.BurnLeft; the burn event after this one takes the HP).";
+for (let i = hit.events.length - 1; i >= 0; i--) if (isComment(hit.events[i], "Cinder blade,")) hit.events.splice(i, 2);
+hit.events.push(L.comment(CINDER_HIT), L.standard([L.cond("NumberObjectVariable", ["Player", "CinderLeft", ">", "0"])], [set("Player", "BurnLeft", "=", "Player.Variable(BurnTime)")], []));
+
 // 3c2. Pistol parry: the bang, then the hit on the boss (after the player's hit, for the same reason as Petal step's flinch). Posture stops 1 short of the
 // maximum: it never breaks him. Its recovery timer is reset, so what the shot adds stays for a moment.
 const BANG = "Pistol parry, the bang: the shot has fired (Player.PistolFire).";
@@ -161,6 +171,30 @@ cs.events.splice(cs.events.indexOf(hit) + 1, 0,
     set("Enemy", "Health", "=", "max(Enemy.Variable(Health) - Player.Variable(BleedDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))")], []),
   L.comment(ZOOM_BLEED_TIME), L.standard([L.cond("NumberObjectVariable", ["Player", "BleedLeft", ">", "0"])], [set("Player", "BleedLeft", "-", "TimeDelta()")], []));
 
+// 3c4. The Flame attack's hit (Player.FlameFire: the eruption reached a boss that can be hurt) and burning (from it and from Cinder blade's hits). Posture stops 1
+// short of the maximum: the flames never break him. Burning, like bleeding, never takes the last point.
+const FLAME_HIT = "Flame attack, the hit: the eruption has reached a boss that can be hurt (Player.FlameFire): FlameDamageMult times AttackDamage of HP, and it burns for BurnTime s, with a hit sound, a spark and a shake.";
+const FLAME_POSTURE = "Flame attack, the posture and the flinch: a boss that is not on its knees gains FlamePostureFrac of its posture bar, never to the maximum, and flinches (JustStaggered).";
+const FLAME_CLEAR = "Flame attack: clear the request.";
+const BURN = "Burning: while Player.BurnLeft runs, a boss that can be hurt and is not on its knees loses BurnDPS HP a second. It never takes the last point: burning cannot end a life.";
+const BURN_TIME = "Burning: its time runs out.";
+for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Flame attack") || isComment(cs.events[i], "Burning")) cs.events.splice(i, 2);
+cs.events.splice(cs.events.indexOf(hit) + 1, 0,
+  L.comment(FLAME_HIT), L.standard([flagged("FlameFire"), L.cond("BooleanObjectVariable", ["Enemy", "Invulnerable", "False", ""])], [
+    set("Enemy", "Health", "-", "Player.Variable(AttackDamage) * Player.Variable(FlameDamageMult)"), set("Player", "BurnLeft", "=", "Player.Variable(BurnTime)"),
+    L.act("PlaySound", ["", "assets/Sfx/hits/hit_3.mp3", "", "85", ""]),
+    set("Player", "ShakeLeft", "=", "Player.Variable(ShakeTime)"), set("Player", "ShakeStrength", "=", "max(Player.Variable(ShakeStrength), Player.Variable(ShakeHit))"),
+    L.act("Create", ["", "Deflect_Spark", "Player.Variable(BossX)", "Player.Variable(BossY)", ""]),
+    L.act("AnimatableCapability::AnimatableBehavior::SetIndex", ["Deflect_Spark", "Animation", "=", "RandomInRange(0, 2)"])],
+    [L.jsEvent("// The new spark is drawn additively, as in Combat_Shared's deflect.\nfor (const s of runtimeScene.getObjects(\"Deflect_Spark\")) if (!s.__lit) { s.__lit = true; s.setBlendMode(1); }")]),
+  L.comment(FLAME_POSTURE), L.standard([flagged("FlameFire"), ...hurtable()], [
+    set("Enemy", "Posture", "=", "max(" + posture + ", min(" + posture + " + " + most + " * Player.Variable(FlamePostureFrac), " + most + " - 1))"),
+    L.act("ResetObjectTimer", ["Enemy", "\"PostureRegenTimer\""]), L.act("SetBooleanObjectVariable", ["Enemy", "JustStaggered", "True", ""])], []),
+  L.comment(FLAME_CLEAR), L.standard([flagged("FlameFire")], [set("Player", "FlameFire", "=", "0")], []),
+  L.comment(BURN), L.standard([L.cond("NumberObjectVariable", ["Player", "BurnLeft", ">", "0"]), ...hurtable()], [
+    set("Enemy", "Health", "=", "max(Enemy.Variable(Health) - Player.Variable(BurnDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))")], []),
+  L.comment(BURN_TIME), L.standard([L.cond("NumberObjectVariable", ["Player", "BurnLeft", ">", "0"])], [set("Player", "BurnLeft", "-", "TimeDelta()")], []));
+
 // 3d. Petal counter: in front of each event that hurts the player, one that catches the hit while the counter stands (PetalGuardLeft). It uses up the attack,
 // and sets PetalSoak (the script starts the vanish) and PetalShield. (The Samurai's grab is in tools/brand, which orders it behind the sword's block.)
 const CATCH = "Petal counter, ";
@@ -202,7 +236,73 @@ for (const [what, action, spend] of [
     list.splice(i - 1, 0, L.comment(CATCH + what + ": caught, the roots close on nothing."), soak);
     return 2; });
 }
+// 3e. Decoy and the Leaf Ranger: a script at the top of his sheet writes Player.SeenX (rangerlure.js), and every event that AIMS reads it instead of
+// the player's own place. These keep the real player, because they are about touching him: what a hit leaves on him, the thorn wall's snare (his own
+// swing into the vines) and the debug cloud at his feet. (The swing he may dodge uses a Distance condition, and the bramble and snare use collisions.)
+const SEEN_COMMENT = "Decoy: where the Leaf Ranger believes the player is (Player.SeenX), which his aiming reads. Source: tools/powers/rangerlure.js.";
+const REAL = ["It hit: an entangle arrow", "It hit: a poison arrow", "Thorn wall trap", "Debug, page 2, Numpad 6"];
+for (let i = ranger.events.length - 1; i >= 0; i--) if (isComment(ranger.events[i], "Decoy:")) ranger.events.splice(i, 2);
+let aimed = 0;
+(function aim(list) {
+  let note = "";
+  for (const e of list) {
+    if (e.type === "BuiltinCommonInstructions::Comment") { note = String(e.comment); continue; }
+    if (!REAL.some(start => note.startsWith(start))) (function swap(items) {
+      for (const it of items || []) {
+        it.parameters = it.parameters.map(p => { if (!p.includes("Player.CenterX()")) return p; aimed++; return p.split("Player.CenterX()").join("Player.Variable(SeenX)"); });
+        swap(it.subInstructions);
+      }
+    })([...(e.conditions || []), ...(e.actions || [])]);
+    if (e.events) aim(e.events);
+  }
+})(ranger.events);
+const seenCode = fs.readFileSync(path.join(__dirname, "rangerlure.js"), "utf8").replace(/\r\n/g, "\n").split("\n").filter(l => !/^\/\//.test(l)).join("\n");
+ranger.events.unshift(L.comment(SEEN_COMMENT), L.jsEvent("// Generated by tools/powers/build.js from tools/powers/rangerlure.js. Edit that and rebuild.\n" + seenCode));
 L.writeJson("externalEvents/leaf_ranger_boss.json", ranger);
+// 3f. Decoy and the other event-sheet bosses (the Fire Knight, the Samurai, the Gunslinger): tools/powers/bosslure.js is put near the top of their event list
+// (after the links, in the Gunslinger's scene), behind a line that says which boss it is. It writes Player.SeenX and SeenY, and the events that AIM read
+// those instead of the player. What really touches the player keeps the real one: an event whose comment starts with an entry of real (and the events inside it).
+// The Samurai's grabs, back stab, ultimate and metal coat are such; so are the debug keys (they are for testing, not for a fooled boss). The decoy does not
+// fool a boss while it is in a state of its cfg.unlurable (a protected sequence, a flinch, the intro). Rerunning this converts new aiming events too.
+const LURE_COMMENT = "Decoy (lure): where this boss believes the player is (Player.SeenX and SeenY), which his aiming reads. Source: tools/powers/bosslure.js.";
+const LURES = [
+  { file: "externalEvents/fire_knight_boss.json", real: [], y: false, cfg: { boss: "Fire_Knight", state: "AIState", hitbox: "FK_Hitbox", flags: [],
+    unlurable: ["Intro", "Dead", "Idle", "Stunned", "Rekindle", "Stagger", "DebugIdle"] } },
+  { file: "externalEvents/samurai_boss.json", y: false, cfg: { boss: "Samurai_NPC", state: "AIState", hitbox: "Samurai_Hitbox", flags: [],
+    unlurable: ["Intro", "Inactive", "Idle", "Waiting", "Dead", "Stagger", "Stunned", "Intermission", "Ultimate", "GrabTell", "GrabReach", "GrabHold", "GrabWhiff", "GrabRecover"] },
+    real: ["Metal coat", "Debug", "Grab", "Back stab", "Every second grab", "Roll deflect", "Petal counter", "Turn the player", "Ultimate", "Intermission", "Boss: at 75%"] },
+  { file: "layouts/gunslinger.json", y: true, cfg: { boss: "Gunslinger_NPC", state: "", hitbox: "", flags: ["AIPaused", "IsPostureBroken", "Invulnerable"], unlurable: [] }, real: [] }
+];
+const lureSource = fs.readFileSync(path.join(__dirname, "bosslure.js"), "utf8").replace(/\r\n/g, "\n").split("\n").filter(l => !/^\/\//.test(l)).join("\n");
+for (const spec of LURES) {
+  const sheet = L.readJson(spec.file), list = sheet.events;
+  for (let i = list.length - 1; i >= 0; i--) if (isComment(list[i], "Decoy (lure):")) list.splice(i, 2);
+  let aimed = 0;
+  const swap = items => { for (const it of items || []) {
+    it.parameters = it.parameters.map(p => {
+      let q = p.split("Player.CenterX()").join("Player.Variable(SeenX)");
+      if (spec.y) q = q.split("Player.CenterY()").join("Player.Variable(SeenY)").split("Player.X()").join("(Player.Variable(SeenX) - Player.Width() / 2)");
+      if (q !== p) aimed++;
+      return q;
+    });
+    swap(it.subInstructions);
+  } };
+  (function aim(events, realParent) {
+    let note = "";
+    for (const e of events) {
+      if (e.type === "BuiltinCommonInstructions::Comment") { note = String(e.comment); continue; }
+      const real = realParent || spec.real.some(start => note.startsWith(start));
+      if (!real) { swap(e.conditions); swap(e.actions); }
+      if (e.events) aim(e.events, real);
+    }
+  })(list, false);
+  // The Gunslinger's scene starts with links to Player_Movement and Combat_Shared (which write the decoy it reads) and comments: the script goes after them.
+  let at = 0;
+  if (spec.cfg.boss === "Gunslinger_NPC") while (at < list.length && (list[at].type === "BuiltinCommonInstructions::Link" || list[at].type === "BuiltinCommonInstructions::Comment")) at++;
+  list.splice(at, 0, L.comment(LURE_COMMENT), L.jsEvent("// Generated by tools/powers/build.js from tools/powers/bosslure.js. Edit that and rebuild.\nconst LURE = " + JSON.stringify(spec.cfg) + ";\n" + lureSource));
+  L.writeJson(spec.file, sheet);
+  console.log(spec.file + ": " + aimed + " aiming reads now go through the decoy");
+}
 
 // 4. The debug keys behind the gate.
 const gate = cs.events.find(e => e.type === "BuiltinCommonInstructions::JsCode" && (e.inlineCode || []).some(l => /const DEBUG_KEYS/.test(l)));

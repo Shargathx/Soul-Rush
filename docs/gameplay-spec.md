@@ -55,7 +55,7 @@ Hold E at a boss's last kneel (7 s window) to spare it instead of the deathblow.
 
 - Samurai: he stands, bows, the player nods, and he bursts into petals.
 - Gunslinger: a text exchange in binary ("friend?", "...", "friend!").
-- Bladekeeper: a duel salute, one clink of the blades, she lowers her guard.
+- Bladekeeper: she hops back, the two walk up to each other, wind up and lunge into a fist bump, shown as a comic panel that covers the two of them, with her line ("You son of a wonderful mother, I'm in."), then 1.5 s later a fade to the hub.
 - Leaf Ranger: a volley of three arrows that bloom, then he dissolves into leaves.
 
 Sparing sets a per-boss flag. The number of flags is a hidden mercy counter. The Cat has a hidden ending of its own:
@@ -84,7 +84,7 @@ an ability is planned).
 | **Gunslinger** (moonlit desert) | 600 HP | Bullets, shotgun and grenades. A fight by another team member, tuned on its own numbers. |
 | **Cat** | 3 lives, 120 HP | A fast, reading-heavy fight in short strings: swipes, pounce, zoomies, burrow, claw flurry, maul. |
 | **Bladekeeper** | 2 lives, 200 HP | A close duelist: combos, a guard that punishes mashing, then traps and a blade garden. |
-| **Fire Knight** | not built yet | The gate is locked. |
+| **Fire Knight** (Moonlit Ruins) | 2 lives, 200 HP | An aggressive close-range swordsman: a slash, a three-hit combo, the combo with an explosion, a flame wave and a dash strike that closes the gap. He guards every third swing and counters, and blasts or backsteps away when crowded. His fire attacks fill his Heat: at full Heat he overheats in a blast, then vents, open to extra posture damage. After his first life he kneels (free hits come off his phase 2 HP) and rekindles into a faster phase 2. Spared, he salutes and a card shows the two of them clasping forearms. |
 | **Keeper** | NPC in the hub | Talks, and offers the training fight. |
 
 ## 5. Unlockable abilities
@@ -175,7 +175,7 @@ new, and the hub opens one gate at a time.
 | 3 | **Gunslinger** | A moonlit desert duel. | Bullets, shotgun blasts, and grenades. (Order set by the team; numbers are the team's own.) |
 | 4 | **Bladekeeper** | A close duelist. | A guard that punishes mashing, traps and the blade garden in the second life. |
 | 5 | **Cat** | A fast creature in short strings. | Reading short wind-ups, burrow and claw flurries, a hidden mercy ending. |
-| 6 | **Fire Knight** | Planned, locked. | Not built yet. |
+| 6 | **Fire Knight** | A fire-wielding duelist in the ruins. | Reading a melee rotation and managing distance (too close and he blasts you off, too far and he dashes in), and the Heat rhythm: survive the overheat, punish the vent. |
 
 Across the whole game:
 
@@ -189,5 +189,5 @@ Across the whole game:
 ### Known gaps (be honest in the hand-in)
 
 - No end screen, no ending, and no tools yet.
-- The Bladekeeper, Cat and mercy numbers have not been playtested. The Fire Knight does not exist yet.
+- The Bladekeeper, Cat and mercy numbers have not been playtested. The Fire Knight has not been playtested since the new balance.
 - Debug keys are still on (one switch, `DEBUG_KEYS`, turns them all off for a release).

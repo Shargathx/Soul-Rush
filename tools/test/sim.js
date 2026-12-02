@@ -30,7 +30,7 @@ class Obj {
     this.deleted = false; this.timers = {}; this.scale = 1; this.angle = 0; this.paused = false; this.animLog = new Set();
   }
   getX() { return this.x; } getY() { return this.y; } setX(v) { this.x = v; } setY(v) { this.y = v; } setPosition(x, y) { this.x = x; this.y = y; }
-  getWidth() { return this.w; } getHeight() { return this.h; } setWidth(v) { this.w = v; } setHeight(v) { this.h = v; } setScale(v) { this.scale = v; } setAngle(v) { this.angle = v; }
+  getScaleX() { return this.scale; } getWidth() { return this.w; } getHeight() { return this.h; } setWidth(v) { this.w = v; } setHeight(v) { this.h = v; } setScale(v) { this.scale = v; } setAngle(v) { this.angle = v; }
   setZOrder(z) { this.z = z; } getZOrder() { return this.z || 0; } hide(h) { this.hidden = h !== false; } isHidden() { return this.hidden; } flipX(f) { this.flipped = !!f; } isFlippedX() { return this.flipped; }
   getVariables() { return this.vars; } getCenterXInScene() { return this.x; } getCenterYInScene() { return this.y; } getAABBLeft() { return this.x - this.w / 2; } getAABBRight() { return this.x + this.w / 2; } getAABBTop() { return this.y - this.h / 2; } getAABBBottom() { return this.y + this.h / 2; } activateBehavior() {} setOpacity() {} setLayer() {} getLayer() { return ""; }
   setAnimationName(n) {
@@ -56,7 +56,7 @@ class Obj {
 class Scene {
   constructor(sceneJson, name) {
     this.json = sceneJson; this.sceneName = name; this.objs = []; this.time = 0; this.sounds = []; this.created = {}; this.maxLive = {};
-    const node = () => { const n = { v: 0, kids: {}, getChild(k) { return this.kids[k] || (this.kids[k] = node()); }, get(k) { return this.getChild(k); }, setBoolean(b) { this.v = !!b; }, setString(s) { this.v = String(s); }, setNumber(x) { this.v = x; }, getAsBoolean() { return !!this.v; }, getAsString() { return String(this.v); } }; return n; };
+    const node = () => { const n = { v: 0, kids: {}, getChild(k) { return this.kids[k] || (this.kids[k] = node()); }, get(k) { return this.getChild(k); }, setBoolean(b) { this.v = !!b; }, setString(s) { this.v = String(s); }, setNumber(x) { this.v = x; }, getAsBoolean() { return !!this.v; }, getAsString() { return String(this.v); }, getAsNumber() { return Number(this.v) || 0; } }; return n; };
     this.globals = node();
     this.groups = {}; for (const g of sceneJson.objectsGroups || []) this.groups[g.name] = g.objects.map(o => o.name);
   }

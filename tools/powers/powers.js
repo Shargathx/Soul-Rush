@@ -23,18 +23,18 @@ const POWERS = [
   { id: "steady_hand", name: "Steady hand", kind: "passive", source: { mercy: 3 }, built: true },
   { id: "light_step", name: "Light step", kind: "passive", source: { mercy: 4 }, built: true },
   { id: "grace", name: "Grace", kind: "passive", source: { mercy: 5 }, built: true },
-  // The bosses: a kill power and a mercy gift each (the Cat gives only a life, and a brand; the Fire Knight's scene is not in the game yet).
+  // The bosses: a kill power and a mercy gift each (the Cat gives only a life, and a brand).
   { id: "wraith_dash", name: "Wraith dash", kind: "dodge", source: { kill: "Samurai_Fight" }, built: true },
   { id: "flash_step", name: "Flash step", kind: "dodge", source: { spare: "Samurai_Fight" }, built: true },
   { id: "poison_stab", name: "Poison stab", kind: "active", source: { kill: "Leaf_Ranger_Fight" }, built: true },
-  { id: "decoy", name: "Decoy", kind: "active", source: { kill: "Leaf_Ranger_Fight" }, built: false },
+  { id: "decoy", name: "Decoy", kind: "active", source: { kill: "Leaf_Ranger_Fight" }, built: true },
   { id: "bloom", name: "Bloom", kind: "active", source: { spare: "Leaf_Ranger_Fight" }, built: true },
   { id: "blood_pact", name: "Blood pact", kind: "active", source: { kill: "Gunslinger" }, built: true },
   { id: "pistol_parry", name: "Pistol parry", kind: "active", source: { spare: "Gunslinger" }, built: true },
   { id: "berserk", name: "Berserk", kind: "active", source: { kill: "Bladekeeper_Fight" }, built: true },
   { id: "metal_coat", name: "Metal coat", kind: "passive", source: { spare: "Bladekeeper_Fight" }, built: true },
-  { id: "cinder_blade", name: "Cinder blade", kind: "active", source: { kill: "Fire_Knight_Fight" }, built: false },
-  { id: "flame_attack", name: "Flame attack", kind: "active", source: { spare: "Fire_Knight_Fight" }, built: false },
+  { id: "cinder_blade", name: "Cinder blade", kind: "active", source: { kill: "Fire_Knight_Fight" }, built: true },
+  { id: "flame_attack", name: "Flame attack", kind: "active", source: { spare: "Fire_Knight_Fight" }, built: true },
   // Bonus powers.
   { id: "zoomies", name: "Zoomies", kind: "active", source: { bonus: "Cat_Friend" }, built: true },   // The Cat's pet ending.
   { id: "petal_step", name: "Petal step", kind: "active", source: { bonus: "Samurai_Petal" }, built: true },

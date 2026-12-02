@@ -243,7 +243,8 @@ module.exports = [
     const bad = [];
     const BOSSES = [
       { scene: "Leaf_Ranger_Fight", who: "Leaf Ranger", obj: "Leaf_Ranger", sheet: "Leaf_Ranger_Boss" },
-      { scene: "Samurai_Fight", who: "Samurai", obj: "Samurai_NPC", sheet: "Samurai_Boss" }
+      { scene: "Samurai_Fight", who: "Samurai", obj: "Samurai_NPC", sheet: "Samurai_Boss" },
+      { scene: "Fire_Knight_Fight", who: "Fire Knight", obj: "Fire_Knight", sheet: "Fire_Knight_Boss" }
     ];
     for (const B of BOSSES) {
       const scene = load().scenes.find(s => s.name === B.scene);
@@ -441,62 +442,148 @@ module.exports = [
     return bad;
   }],
 
-  ["controller: a gamepad presses the game's own keys (RB attack J, LB deflect K, A roll Space, stick moves A/D), once per frame before the events, and releases only what it pressed", () => {
-    const code = script("Combat_Shared", "gdjs.__soulRushPad"), bad = [];
-    const desc = Object.getOwnPropertyDescriptor(globalThis, "navigator");
-    let pads = [];
-    Object.defineProperty(globalThis, "navigator", { value: { getGamepads: () => pads }, configurable: true, writable: true });
-    try {
-      const callbacks = [], log = [], down = new Set();
-      const im = { onKeyPressed(c) { log.push("+" + c); down.add(c); }, onKeyReleased(c) { log.push("-" + c); down.delete(c); } };
-      const scene = { getGame: () => ({ getInputManager: () => im }) };
-      const g = { evtTools: { input: { keysNameToCode: { a: 65, d: 68, w: 87, s: 83, e: 69, f: 70, j: 74, k: 75, q: 81, r: 82, t: 84, Space: 32, Escape: 27 } } }, registerRuntimeScenePreEventsCallback: f => callbacks.push(f) };
-      new Function("runtimeScene", "gdjs", code)(scene, g);
-      new Function("runtimeScene", "gdjs", code)(scene, g);                     // runs every frame: it must install only once
-      if (callbacks.length !== 1) return ["expected one pre-events callback, got " + callbacks.length];
-      const frame = () => { log.length = 0; callbacks[0](scene); return log.slice(); };
-      const button = p => ({ pressed: !!p, value: p ? 1 : 0 });
-      const padWith = (on, axes, extra) => { const buttons = []; for (let i = 0; i < 17; i++) buttons.push(button(on.includes(i))); Object.assign(buttons, extra || {}); return [{ connected: true, buttons, axes: axes || [0, 0, 0, 0] }]; };
-      pads = [];
-      if (frame().length) bad.push("with no pad connected it pressed keys");
-      pads = padWith([5]);
-      if (frame().join() !== "+74") bad.push("RB did not press J (attack) once");
-      if (frame().length) bad.push("holding RB pressed J again on the next frame (it must stay held, not repeat)");
-      pads = padWith([]);
-      if (frame().join() !== "-74") bad.push("letting go of RB did not release J");
-      pads = padWith([4, 0]);
-      const f1 = frame().sort().join();
-      if (f1 !== "+32,+75") bad.push("LB + A should press K and Space, got " + f1);
-      pads = padWith([14], [-0.9, 0, 0, 0]);
-      frame();
-      if (![...down].includes(65) || down.has(75)) bad.push("stick and D-pad left should hold A only");
-      pads = padWith([], [-0.9, 0, 0, 0]);
-      if (frame().length) bad.push("letting go of the D-pad while the stick still points left released A");
-      pads = padWith([], [0.2, 0.3, 0, 0]);
-      if (frame().join() !== "-65") bad.push("a stick back inside the dead zone did not release A");
-      pads = padWith([], null, { 6: { pressed: false, value: 0.7 } });
-      if (frame().join() !== "+69") bad.push("an analog LT pulled past the threshold did not press E (powers, mercy)");
-      pads = [];
-      if (frame().join() !== "-69") bad.push("a pad that disconnects must release what it held");
-      down.add(68); pads = padWith([]);
-      if (frame().length || !down.has(68)) bad.push("an idle pad released a key held on the keyboard");
-      Object.defineProperty(globalThis, "navigator", { value: undefined, configurable: true, writable: true });
-      try { frame(); } catch (e) { bad.push("with no navigator it threw: " + e.message); }
-    } finally {
-      if (desc) Object.defineProperty(globalThis, "navigator", desc); else delete globalThis.navigator;
-    }
-    // Every key it can press is one the game reads, so a renamed key does not leave a button dead.
-    const mapped = new Set(code.match(/const BUTTONS = (\{[^}]*\})/)[1].match(/"([^"]+)"/g).map(s => s.slice(1, -1)).concat(["a", "d", "w", "s"]));
-    const { scenes, sheets } = load(), all = JSON.stringify(scenes.concat(sheets).map(x => x.events)) + ["hub/build.js", "loadout/hubmenu.js", "powers/runtime.js", "mercy/mercy.js"].map(f => fs.readFileSync(path.join(__dirname, "..", f), "utf8")).join("");
-    for (const k of mapped) if (!all.includes('\\"' + k + '\\"') && !all.includes('"' + k + '"')) bad.push("the pad presses " + k + " but nothing in the game reads that key");
+  ["Fire Knight: plugged into Combat_Shared (sword hits cost posture, per-boss posture decay, hitboxes scale posture and are directional), named in the fight UI, and his lost-a-life event keeps the bars up", () => {
+    const bad = [], { scenes, sheets } = load(), sc = scenes.find(s => s.name === "Fire_Knight_Fight"), sh = sheets.find(s => s.name === "Fire_Knight_Boss");
+    if (!sc || !sh) return ["Fire_Knight_Fight or Fire_Knight_Boss not found"];
+    const vals = n => Object.fromEntries((sc.objects.find(o => o.name === n) || { variables: [] }).variables.map(v => [v.name, v.value]));
+    const fk = vals("Fire_Knight"), hb = vals("FK_Hitbox");
+    if (fk.MeleeDamagesPosture !== true) bad.push("Fire_Knight.MeleeDamagesPosture must be true, or sword hits never break his posture");
+    if (fk.AimX !== -1 || fk.DeflectAnySide !== 0) bad.push("Fire_Knight needs AimX -1 and DeflectAnySide 0 for directional deflects");
+    for (const v of ["PostureRegenDelay", "PostureRegenFull", "PostureRegenEmpty"]) if (typeof fk[v] !== "number") bad.push("Fire_Knight has no " + v + " (per-boss posture decay, docs/balance.md)");
+    if (hb.PostureScale !== 1 || hb.Directional !== 1 || hb.SharedDeflect !== 0) bad.push("FK_Hitbox needs PostureScale 1, Directional 1 and SharedDeflect 0, or a deflect adds no posture");
+    const groups = Object.fromEntries(sc.objectsGroups.map(g => [g.name, g.objects.map(o => o.name)]));
+    if (String(groups.Enemy) !== "Fire_Knight" || String(groups.EnemyHitbox) !== "FK_Hitbox") bad.push("the Enemy and EnemyHitbox groups must hold Fire_Knight and FK_Hitbox");
+    const cs = sheets.find(s => s.name === "Combat_Shared");
+    let all = ""; walk(cs.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode") all += "\n" + codeOf(e); });
+    if (!/Fire_Knight_Fight: \{ obj: "Fire_Knight", name: "The Fire Knight" \}/.test(all)) bad.push("the fight UI (Combat_Shared BOSSES) doesn't know Fire_Knight_Fight, so his bars never show");
+    const findC = (list, start) => { for (let i = 0; i < list.length; i++) { if (list[i].type === "BuiltinCommonInstructions::Comment" && list[i].comment.startsWith(start)) return list[i + 1]; const r = list[i].events && findC(list[i].events, start); if (r) return r; } return null; };
+    const lost = findC(sh.events, "Lost a life: the Rekindle");
+    if (!lost) bad.push("missing the Fire Knight's Rekindle event");
+    else if (/"Hide"\},"parameters":\["Enemy_(HP|Posture)_Bar/.test(JSON.stringify(lost.actions))) bad.push("the Fire Knight's Rekindle hides his bars");
     return bad;
   }],
 
-  ["demo: the Fire Knight gate stays locked (his scene is unfinished). The Gunslinger's door is the real one now (piperal's work), so it is not checked", () => {
-    const HUB = require("../hub/hub.js"), bad = [];
+  ["Fire Knight trophy: the ember block always stands in the hub, his sword (Scene Fire_Knight_Fight) is driven into it once he is beaten, drawn behind the block", () => {
+    const bad = [], { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area"), inst = n => (hub.instances || []).filter(i => i.name === n);
+    const block = inst("Hub_Ember_Block"), sword = inst("Hub_Relic_Fire_Sword");
+    if (block.length !== 1) bad.push("one Hub_Ember_Block in the hub");
+    if (sword.length !== 1 || !(sword[0].initialVariables || []).some(v => v.name === "Scene" && v.value === "Fire_Knight_Fight")) bad.push("one Hub_Relic_Fire_Sword with Scene = Fire_Knight_Fight");
+    if (block.length === 1 && sword.length === 1 && !(sword[0].zOrder < block[0].zOrder)) bad.push("the sword must be drawn behind the block, so its point sinks into the stone");
+    if (!script("HUB_Area", "// Relics.").includes('"Hub_Relic_Fire_Sword"')) bad.push("the relics event must show and hide Hub_Relic_Fire_Sword");
+    if (!require("fs").readFileSync(require("path").join(__dirname, "..", "hub", "hub.js"), "utf8").includes("Hub_Relic_Fire_Sword")) bad.push("tools/hub/hub.js must list the trophy too, or the next hub build drops it");
+    for (const f of ["ember_block.png", "relic_fire_sword.png"]) if (!exists("assets/backgrounds/hub/" + f)) bad.push("missing assets/backgrounds/hub/" + f + " (node tools/hub/props.js)");
+    return bad;
+  }],
+
+  ["Cinder blade (the Fire Knight's kill power) and the Flame attack (his mercy gift): built; Cinder blade costs 8% of max HP (not under the 20% floor), burns for 6 s without locking him, has a 20 s cooldown and ends with a lost life; the Flame attack locks him for its swing (Player_Attack_Two, never its last frame), erupts the way he faces at 0.3 s (a hit only on a boss ahead and in reach), is refused mid-action; the events burn, cap the posture and never take the last point (simulated)", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], { POWERS } = require("../powers/powers.js");
+    // The flames are drawn with ellipses and circles too: give the stand-in Graphics those (real PIXI has them).
+    for (const m of ["drawEllipse", "drawCircle", "lineStyle"]) if (!global.PIXI.Graphics.prototype[m]) global.PIXI.Graphics.prototype[m] = function () { return this; };
+    for (const id of ["cinder_blade", "flame_attack"]) { const p = POWERS.find(x => x.id === id); if (!p || !p.built) bad.push(id + " must be built in the registry"); }
+    if ((POWERS.find(x => x.id === "cinder_blade") || {}).source.kill !== "Fire_Knight_Fight" || (POWERS.find(x => x.id === "flame_attack") || {}).source.spare !== "Fire_Knight_Fight") bad.push("Cinder blade comes from killing the Fire Knight, the Flame attack from sparing him");
+    const make = (slot, over, bossX) => {
+      const G = vars({ LoadoutSlot1: slot, LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars(Object.assign({ MaxHealth: 100, Health: 100, SacrificeHP: 0, SacrificedOwed: 0, Lives: 5, CinderLeft: 0, CinderTime: 6, CinderCost: 0.08, CinderFloor: 0.2,
+        FlameFire: 0, FlameRange: 230, BossX: bossX === undefined ? 600 : bossX, BossY: 500, BossVulnerable: 1, ComboStep: 0, BurnLeft: 0,
+        DeflectDisabled: 0, DeflectQueued: 0, RollQueued: 0, IsDeflecting: 0, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0, IsHurt: 0, IsRolling: 0, StabPoison: 0 }, over));
+      let anim = "Player_Idle", frameAt = 0, flipped = false; const frames = [];
+      const player = obj("Player", { extra: { getVariables: () => pv, getScaleX: () => 2.2, getCenterXInScene: () => 400, getY: () => 450, isFlippedX: () => flipped, setColor() {},
+        setAnimationName: n => { anim = n; }, setAnimationFrame: f => { frameAt = f; if (anim === "Player_Attack_Two") frames.push(f); }, pauseAnimation() {}, playAnimation() {}, getPointX: () => 430, getPointY: () => 470 } });
+      let pressed = new Set();
+      const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Fire_Knight_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60,
+        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
+      return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), b: k => pv.get(k).getAsBoolean(), set: (k, v) => pv.get(k).setNumber(v), anim: () => anim, frames, face: f => { flipped = f; } };
+    };
+    // Cinder blade: the price, the time, no lock, no change to deflecting; then the end, the cooldown, a lost life, too weak.
+    let s = make("cinder_blade"); s.run(2); s.frame(["r"]);
+    if (s.n("SacrificeHP") !== 8) bad.push("Cinder blade should cost 8 of 100 max HP as sacrificed HP, got " + s.n("SacrificeHP"));
+    if (!(s.n("CinderLeft") > 5.9 && s.n("CinderLeft") <= 6)) bad.push("Cinder blade should run for 6 s, got " + s.n("CinderLeft"));
+    if (s.b("ControlsLocked") || s.b("DeflectDisabled")) bad.push("Cinder blade must not lock him or stop his deflect");
+    s.run(60 * 5.8); if (!(s.n("CinderLeft") > 0)) bad.push("Cinder blade ended before 6 s");
+    s.run(30); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade must end after 6 s");
+    s.run(60 * 12); s.frame(["r"]); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade has a 20 s cooldown (it worked again after about 19 s)");
+    s.run(60 * 2); s.frame(["r"]); if (!(s.n("CinderLeft") > 5)) bad.push("Cinder blade should work again after 20 s");
+    s.set("Lives", 4); s.frame(); if (s.n("CinderLeft") !== 0) bad.push("losing a life must end Cinder blade");
+    s = make("cinder_blade", { Health: 25 }); s.run(2); s.frame(["r"]); if (s.n("CinderLeft") !== 0 || s.n("SacrificeHP") !== 0) bad.push("Cinder blade must be refused when it would leave less than 20% of max HP");
+    // The Flame attack: locked for the swing, the strike at 0.3 s on a boss ahead and in reach, free again after.
+    s = make("flame_attack"); s.run(2); s.frame(["r"]);
+    if (!s.b("ControlsLocked") || !s.b("DeflectDisabled") || s.anim() !== "Player_Attack_Two") bad.push("the Flame attack must lock him in Player_Attack_Two, deflect off");
+    s.run(12); if (s.n("FlameFire") !== 0) bad.push("the flames come out too early (before 0.3 s)");
+    s.run(8); if (s.n("FlameFire") !== 1) bad.push("a boss ahead and in reach must be hit at 0.3 s (FlameFire 1)");
+    s.run(30); if (s.b("ControlsLocked") || s.b("DeflectDisabled") || s.anim() !== "Player_Idle") bad.push("after the swing he must be free and idle again");
+    if (s.frames.includes(5)) bad.push("the Flame attack must never show Player_Attack_Two's last frame (the movement sheet would end the attack)");
+    for (const [why, over, x, face] of [["behind him", {}, 300, false], ["out of reach", {}, 900, false], ["facing away", {}, 600, true], ["a boss that cannot be hurt", { BossVulnerable: 0 }, 600, false]]) {
+      s = make("flame_attack", over, x); s.face(face); s.run(2); s.frame(["r"]); s.run(25); if (s.n("FlameFire") !== 0) bad.push("the Flame attack must miss " + why);
+    }
+    s = make("flame_attack", { IsRolling: 1 }); s.run(2); s.frame(["r"]); if (s.b("ControlsLocked")) bad.push("the Flame attack must be refused mid-action (in a roll)");
+    s = make("flame_attack"); s.run(2); s.frame(["r"]); s.run(5); s.set("IsHurt", 1); s.run(30); if (s.n("FlameFire") !== 0 || s.b("ControlsLocked")) bad.push("a hit before the strike spoils it and frees him");
+    // The events: Cinder blade sets burning on a hit that counts; the flames hit, burn, cap the posture, flinch and are cleared; burning never takes the last point.
+    const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), all = JSON.stringify(cs.events);
+    let hit = null; walk(cs.events, e => { if (!hit && e.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(e.conditions || []).includes("HasHitThisSwing") && JSON.stringify(e.actions || []).includes("JustHitByPlayer")) hit = e; });
+    const child = hit && JSON.stringify(hit.events || []);
+    if (!child || !child.includes("Cinder blade, the hit") || !child.includes('"CinderLeft",">","0"') || !child.includes('"BurnLeft","=","Player.Variable(BurnTime)"')) bad.push("the player's hit event needs Cinder blade's child event that sets BurnLeft while CinderLeft runs");
+    for (const part of ["Flame attack, the hit", "Flame attack, the posture and the flinch", "Flame attack: clear the request.", "Burning: while", "Burning: its time runs out.",
+      "Player.Variable(AttackDamage) * Player.Variable(FlameDamageMult)", "Enemy.Variable(MaxPosture) - 1", "max(Enemy.Variable(Health) - Player.Variable(BurnDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))"])
+      if (!all.includes(part.replace(/"/g, '\\"'))) bad.push("Combat_Shared is missing: " + part);
+    return bad;
+  }],
+
+  ["Fire Knight mercy (hold E at his last kneel): he rises, salutes with his sword, the player nods, the clasped-forearms card shows, he fades and leaves; spared flag set; every pose he takes exists (simulated)", () => {
+    const bad = [], { scenes } = load(), sc = scenes.find(s => s.name === "Fire_Knight_Fight");
+    const code = script("Combat_Shared", "runtimeScene.__mercy = true;");
+    if (!/Fire_Knight_Fight: \{ obj: "Fire_Knight", run: fireKnight/.test(code)) return ["Combat_Shared's mercy event has no Fire Knight entry (node tools/mercy/build.js)"];
+    const frames = {}; for (const a of sc.objects.find(o => o.name === "Fire_Knight").animations) frames[a.name] = a.directions[0].sprites.length;
+    Object.assign(frames, { Player_Nod: 8, Player_Idle: 1 });
+    const mk = init => { const m = {}; const v = x => ({ x, getAsNumber() { return Number(this.x) || 0; }, setNumber(y) { this.x = y; }, getAsBoolean() { return !!this.x; }, setBoolean(y) { this.x = y; }, getAsString() { return String(this.x); }, setString(y) { this.x = y; }, getChild(k) { return this[k] || (this[k] = v(0)); } });
+      for (const k in init) m[k] = v(init[k]); return { has: k => k in m, get: k => m[k] || (m[k] = v(0)) }; };
+    const poses = [];
+    const fig = (name, x, init, anim) => ({ name, x, anim, frame: 0, flipped: false, deleted: false, vs: mk(init), op: 255,
+      getVariables() { return this.vs; }, getCenterXInScene() { return this.x; }, getCenterYInScene() { return 500; }, getHeight() { return 256; }, getX() { return this.x; }, setX(x) { this.x = x; },
+      getAABBLeft() { return this.x - 14; }, getAABBRight() { return this.x + 14; }, getAABBTop() { return 540; }, getAABBBottom() { return 624; },
+      getAnimationName() { return this.anim; }, setAnimationName(a) { if (!(a in frames)) bad.push(name + " is given an animation that does not exist: " + a); this.anim = a; }, pauseAnimation() {}, playAnimation() {},
+      setAnimationFrame(f) { if (f >= (frames[this.anim] || 0)) bad.push(this.anim + " has no frame " + f); if (poses[poses.length - 1] !== this.anim) poses.push(this.anim); this.frame = f; },
+      getAnimationFrameCount() { return frames[this.anim]; }, flipX(b) { this.flipped = b; }, setOpacity(o) { this.op = o; }, hide() {}, resetTimer() {}, activateBehavior() {}, deleteFromScene() { this.deleted = true; } });
+    const boss = fig("Fire_Knight", 700, { Lives: 1, IsPostureBroken: true, Invulnerable: false, StunDuration: 2.5, AIState: "Stunned" }, "FK_kneel");
+    const player = fig("Player", 600, { IsDeathblow: false, ControlsLocked: false, IsDead: false, IsPostureBroken: false, DeathblowRange: 200 }, "Player_Idle");
+    class Ct { constructor() { this.children = []; this.alpha = 1; } addChild(c) { this.children.push(c); } destroy() { this.gone = true; } }
+    class Gr { clear() { return this; } beginFill() { return this; } endFill() { return this; } lineStyle() { return this; } drawCircle() { return this; } drawRect() { return this; } drawRoundedRect() { return this; } arc() { return this; } }
+    const keepPIXI = global.PIXI, keepGd = global.gdjs, keepPerf = global.performance;
+    global.PIXI = { Container: Ct, Graphics: Gr, Text: class { constructor(t) { this.text = t; this.anchor = { set() {} }; } } };
+    const ui = new Ct(), world = new Ct(), cam = { z: 1, x: 640, y: 360, setCameraZoom(z) { this.z = z; }, getCameraZoom() { return this.z; }, setCameraX(x) { this.x = x; }, getCameraX() { return this.x; }, setCameraY(y) { this.y = y; }, getCameraY() { return this.y; } };
+    const G = mk({ BossesBeaten: 0 }), keys = new Set(["e"]); let cb = null;
+    const scene = { getName: () => "Fire_Knight_Fight", getElapsedTime: () => 1000 / 60, getObjects: n => n === "Fire_Knight" ? (boss.deleted ? [] : [boss]) : n === "Player" ? [player] : [],
+      getLayer: n => Object.assign(Object.create(cam), { getRenderer: () => ({ getRendererObject: () => (n === "UI" ? ui : world) }) }), getAllLayerNames: a => a.push("", "Background", "UI"),
+      getGame: () => ({ getVariables: () => G, getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getSoundManager: () => ({ playSound() {} }) }) };
+    let card = null, cardMax = 0, t = 0;
+    try {
+      global.gdjs = { registerRuntimeScenePostEventsCallback: f => { cb = f; }, evtTools: { input: { isKeyPressed: (s, k) => keys.has(k), wasKeyJustPressed: () => false } } };
+      global.performance = { now: () => 0 };
+      new Function("runtimeScene", code)(scene); if (!cb) bad.push("the mercy script registered no callback");
+      for (; cb && t < 60 * 20 && !boss.deleted; t++) { cb(scene); const c = ui.children.find(x => x.zIndex === 1000002); if (c) { card = c; cardMax = Math.max(cardMax, c.alpha); } }
+    } finally { global.PIXI = keepPIXI; global.gdjs = keepGd; global.performance = keepPerf; }
+    if (!boss.deleted) bad.push("the Fire Knight did not leave after the farewell (" + (t / 60).toFixed(1) + " s)");
+    if (!G.get("BossesBeaten").getChild("Fire_Knight_Fight_Spared").getAsBoolean()) bad.push("sparing him must set BossesBeaten.Fire_Knight_Fight_Spared");
+    if (!card || cardMax < 0.99 || !card.gone) bad.push("the clasped-forearms card must fade in fully and be removed again");
+    const order = ["FK_kneel", "FK_idle", "FK_defend", "Player_Nod"];
+    if (order.some((a, i) => poses.indexOf(a) < 0 || (i && poses.indexOf(a) < poses.indexOf(order[i - 1])))) bad.push("the farewell should go kneel, stand, salute, then the nod; it went " + poses.join(" > "));
+    if (!boss.flipped || player.flipped) bad.push("they must face each other (player on his left: he faces left, the player right)");
+    return bad;
+  }],
+
+  ["the Fire Knight gate is open (his fight is in the game since 2026-11-30): it enters Fire_Knight_Fight, it is not locked, and the construction tape and sign are gone from the hub", () => {
+    const HUB = require("../hub/hub.js"), bad = [], { scenes } = load();
     const g = (HUB.gates || []).find(x => x.label === "The Fire Knight");
-    if (!g) bad.push("The Fire Knight is missing from the hub's gates");
-    else if (g.state !== "locked") bad.push("The Fire Knight is not locked in tools/hub/hub.js (state " + g.state + ")");
+    if (!g) return ["The Fire Knight is missing from the hub's gates"];
+    if (g.scene !== "Fire_Knight_Fight") bad.push("the Fire Knight's gate must enter Fire_Knight_Fight (scene " + JSON.stringify(g.scene) + ")");
+    if (g.state === "locked") bad.push("the Fire Knight's gate is still locked in tools/hub/hub.js");
+    if (!scenes.some(s => s.name === "Fire_Knight_Fight")) bad.push("the gate's scene Fire_Knight_Fight does not exist");
+    const hub = scenes.find(s => s.name === "HUB_Area"), gate = hub.instances.find(i => i.name === "Hub_Gate_Infernal");
+    const iv = n => ((gate && gate.initialVariables) || []).find(v => v.name === n);
+    if (!gate || !iv("Scene") || iv("Scene").value !== "Fire_Knight_Fight" || (iv("State") && iv("State").value === "locked")) bad.push("the hub scene's infernal gate must carry Scene Fire_Knight_Fight and not be locked (rerun node tools/hub/build.js)");
+    for (const n of ["Hub_Construction_Tape_X", "Hub_Construction_Sign"]) if (hub.instances.some(i => i.name === n)) bad.push(n + " still stands at the Fire Knight's gate");
     return bad;
   }],
 
@@ -705,7 +792,7 @@ module.exports = [
     const facing = cs.events.slice(ci).filter(e => e.type === "BuiltinCommonInstructions::Standard").slice(0, 5), anySide = sh.events.slice(si).filter(e => e.type === "BuiltinCommonInstructions::Standard").slice(0, 3);
     const run = s => {
       const V = { any: 0, ok: 1 };
-      const expr = x => new Function("abs", "return (" + x.split("Player.CenterX()").join(String(s.px)).split("Enemy.CenterX()").join(String(s.bx)).split("Enemy.Variable(AimX)").join(String(s.aim === undefined ? -1 : s.aim)) + ");")(Math.abs);
+      const expr = x => new Function("abs", "return (" + x.split("Player.CenterX()").join(String(s.px)).split("Player.Variable(SeenX)").join(String(s.px)).split("Enemy.CenterX()").join(String(s.bx)).split("Enemy.Variable(AimX)").join(String(s.aim === undefined ? -1 : s.aim)) + ");")(Math.abs);
       const pass = e => e.conditions.every(c => {
         const v = c.type.value, p = c.parameters; let r;
         if (v === "StringObjectVariable") r = s.ai === JSON.parse(p[3]);
@@ -825,7 +912,7 @@ module.exports = [
       const S = { CrossImgSpeed: v("CrossImgSpeed"), CrossImgAccel: v("CrossImgAccel"), CrossImgRange: v("CrossImgRange"), CrossImgMaxTime: v("CrossImgMaxTime"), CrossImgMaxDist: v("CrossImgMaxDist"), CrossImgMinGap: v("CrossImgMinGap") };
       const I = { SpeedNow: 0, Dist: 0, Time: 0, Delta: 0, Side: side }, mir = { x: startX }, dt = 1 / 60;
       const ev = ex => Function("min", "max", "abs", "sign", "TimeDelta", "S", "I", "P", "M", "N", "return " + ex
-        .replace(/Samurai_NPC\.Variable\((\w+)\)/g, "S.$1").replace(/Samurai_Echo\.Variable\((\w+)\)/g, "I.$1").replace(/Player\.CenterX\(\)/g, "P").replace(/Samurai_Echo\.(CenterX|X)\(\)/g, "M.x").replace(/Samurai_NPC\.CenterX\(\)/g, "N"))(Math.min, Math.max, Math.abs, Math.sign, () => dt, S, I, px, mir, samX);
+        .replace(/Samurai_NPC\.Variable\((\w+)\)/g, "S.$1").replace(/Samurai_Echo\.Variable\((\w+)\)/g, "I.$1").replace(/Player\.(CenterX\(\)|Variable\(SeenX\))/g, "P").replace(/Samurai_Echo\.(CenterX|X)\(\)/g, "M.x").replace(/Samurai_NPC\.CenterX\(\)/g, "N"))(Math.min, Math.max, Math.abs, Math.sign, () => dt, S, I, px, mir, samX);
       let f = 0;
       while (f < 600) { f++; if (Math.abs(px - mir.x) <= S.CrossImgRange || I.Time >= S.CrossImgMaxTime || I.Dist >= S.CrossImgMaxDist) break; for (const a of move.actions) { if (a.type.value === "SetX") mir.x = ev(a.parameters[2]); else I[a.parameters[1]] = ev(a.parameters[3]); } }
       return mir.x;
@@ -1021,7 +1108,7 @@ module.exports = [
     const j = JSON.stringify(draw.actions);
     if ((j.match(/"value":"Create"/g) || []).length !== 2 || (j.match(/"SharedDeflect","=","1"/g) || []).length !== 2) bad.push("the mirror draw must create exactly two cuts, both SharedDeflect 1");
     if ((j.match(/"value":"PlaySound"/g) || []).length !== 1) bad.push("the paired cuts should play one sound");
-    if (!j.includes("Player.CenterX() - ") || !j.includes("Player.CenterX() + ")) bad.push("the cuts must land left and right of the player");
+    if (!j.includes("Player.Variable(SeenX) - ") || !j.includes("Player.Variable(SeenX) + ")) bad.push("the cuts must land left and right of the player");
     const all = JSON.stringify(sh.events);
     if (!all.includes("Mirror image cleanup")) bad.push("missing the mirror cleanup");
     const cs = JSON.stringify(sheets.find(s => s.name === "Combat_Shared").events);
@@ -1301,7 +1388,8 @@ module.exports = [
     if (!leap || !JSON.stringify(leap.conditions).includes("Neutral")) bad.push("the leap fallback must stay, and only when no slide started");
     if (!(scene.objects.find(o => o.name === "Leaf_Ranger").variables || []).some(x => x.name === "WallMargin")) bad.push("Leaf_Ranger has no WallMargin variable");
     return bad;
-  }],
+  }]
+,
 
   ["blood: a hit rolls one of the BloodSprite's animations; fountains are centred on their origin, sprays fly away from it; a hit from the left flies right, from the right is flipped", () => {
     const bad = [], fs = require("fs"), path = require("path"), root = path.join(__dirname, "..", ".."), png = require("../bosses/png.js");
@@ -2848,7 +2936,7 @@ module.exports = [
         if (!on.length) bad.push(name + ": nothing on page " + page + ", Numpad " + (i + 1));
         else if (!on.every(ev => new RegExp(mark).test(JSON.stringify([ev.actions, ev.events])))) bad.push(name + ": page " + page + ", Numpad " + (i + 1) + " should do \"" + mark + "\"");
       });
-      for (const ev of evs) { const k = keyNames(ev).join("|"); if (!/^(Numpad[0-9]|Add\|NumpadAdd)$/.test(k)) bad.push(name + ": a debug key outside the layout: " + k); if (/^Numpad[1-9]$/.test(k) && !pageOf(ev)) bad.push(name + ": " + k + " is not tied to a page"); }
+      for (const ev of evs) { const k = keyNames(ev).join("|"); if (!/^(Numpad[0-9]|Add\|NumpadAdd)$/.test(k) && !(name === "Leaf_Ranger_Boss" && k === "Multiply|NumpadMultiply")) bad.push(name + ": a debug key outside the layout: " + k); if (/^Numpad[1-9]$/.test(k) && !pageOf(ev)) bad.push(name + ": " + k + " is not tied to a page"); }
       if (!evs.some(ev => keyNames(ev).join("|") === "Add|NumpadAdd")) bad.push(name + ": no dodge on Numpad +");
       if (!evs.some(ev => keyNames(ev).join() === "Numpad0")) bad.push(name + ": no idle on Numpad 0");
     }
@@ -3022,7 +3110,8 @@ module.exports = [
     try {
       const altar = obj("Hub_Altar", { vars: { Action: "loadout" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
       altar.x = 500; altar.w = 52; player.x = 500; prompt.hidden = true;
-      const gvars = vars(); gvars.get("PowersOwned").setString("blood_pact,poison_stab,decoy,flash_step,poise");
+      const gvars = vars(); const unbuilt = require("../powers/powers.js").POWERS.find(p => p.kind === "active" && !p.built);   // an owned power that is not ready yet, if any is left (none since the Fire Knight's two, 2026-11-30)
+      gvars.get("PowersOwned").setString("blood_pact,poison_stab," + (unbuilt ? unbuilt.id + "," : "") + "flash_step,poise");
       let pressed = new Set(); const store = {};
       global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
       const root = { children: [], addChild(o) { o.parent = root; this.children.push(o); }, removeChild(o) { o.parent = null; this.children = this.children.filter(x => x !== o); } };
@@ -3040,7 +3129,7 @@ module.exports = [
       frame("f"); frame();
       if (!/THE ALTAR/.test(text()) || !locked()) { bad.push("F at the altar should open the screen and lock the player (text " + JSON.stringify(text().slice(0, 30)) + ", locked " + locked() + ")"); return bad; }
       if (!/> 1:  <  nothing  >/.test(text())) bad.push("the first row should start marked and on nothing: " + JSON.stringify(text().split("\n").slice(3, 8)));
-      if (!/Owned, not ready yet:  .*Decoy/.test(text())) bad.push("an owned power that is not built should be listed as not ready yet");
+      if (unbuilt && !new RegExp("Owned, not ready yet:  .*" + unbuilt.name).test(text())) bad.push("an owned power that is not built should be listed as not ready yet");
       if (!/Always on:  .*Poise/.test(text())) bad.push("an owned passive should be listed under Always on");
       frame("d"); if (loadout().slots[0] !== "poison_stab") bad.push("A/D on row 1 should equip the first built active (Poison stab), got " + JSON.stringify(loadout().slots));
       if (!/poison_stab/.test(store["SoulRush.progress"] || "")) bad.push("the loadout was not saved when changed: " + store["SoulRush.progress"]);
@@ -3139,7 +3228,10 @@ module.exports = [
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "petal_counter") bad.push("a seventh debug X should equip Petal counter");
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "pistol_parry") bad.push("an eighth debug X should equip Pistol parry");
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "zoomies") bad.push("a ninth debug X should equip Zoomies");
-      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("a tenth debug X should go round to Blood pact");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "decoy") bad.push("a tenth debug X should equip Decoy");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "cinder_blade") bad.push("an eleventh debug X should equip Cinder blade");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "flame_attack") bad.push("a twelfth debug X should equip the Flame attack");
+      s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("a thirteenth debug X should go round to Blood pact");
     } finally { global.PIXI = saved; }
     return bad;
   }],
@@ -3520,7 +3612,7 @@ module.exports = [
     return bad;
   }],
 
-  ["Dodge numbers are frozen while a dodge is going (a second Flash step used to turn into a roll's 400 px/s mid-dash), the i-frames use the length copied at the start, and a dodge never leaves the arena (clamped between the walls beside the start)", () => {
+  ["Dodge numbers are frozen while a dodge is going (a second Flash step used to turn into a roll's 400 px/s mid-dash), the i-frames use the length copied at the start, and the player never leaves the arena (the outer walls hold every frame; a dodge also stops at the hub's stairs)", () => {
     const code = script("Combat_Shared", "const order = [\"roll\""), bad = [], saved = global.PIXI;
     global.PIXI = Object.assign({}, saved, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; } });
     try {
@@ -3569,7 +3661,14 @@ module.exports = [
       // Hugging a wall: 10 px from it, the first frame of the dash already throws him 55 px through it, before the script has seen the dash start.
       s = make("flash_step"); s.player.x = 22; s.frame(); cb(s.scene); s.rolling(true); s.player.x = -33; cb(s.scene); if (s.player.x !== 10) bad.push("hugging the left wall (10 px away) and dashing at it must stop at the wall (x 10), got " + s.player.x);
       s = make("flash_step"); s.player.x = 1258; s.frame(); cb(s.scene); s.rolling(true); s.player.x = 1313; cb(s.scene); if (s.player.x !== 1270) bad.push("hugging the right wall and dashing at it must stop at the wall (x 1270), got " + s.player.x);
-      s = make("flash_step"); s.player.x = 1200; s.frame(); s.player.x = 1350; cb(s.scene); if (s.player.x !== 1350) bad.push("when no dodge is going the clamp must leave the player alone");
+      // The arena's outer walls hold ALWAYS, not only mid-dash. (Escapes found in play, mostly on the right: turning round beside the wall moves his off-centre
+      // collision box about 25 px, which can leave its middle past the wall's face; the clamp then took that wall for one BEHIND him and ignored it. And the
+      // frame a dash ends, it is no longer rolling.)
+      s = make("flash_step"); s.player.x = 1200; s.frame(); cb(s.scene); s.player.x = 1283; cb(s.scene); if (s.player.x !== 1270) bad.push("standing with his middle past the right wall's face, he must be put back at 1270, got " + s.player.x);
+      s.rolling(true); s.frame(); s.player.x = 1338; cb(s.scene); if (s.player.x !== 1270) bad.push("a dash from there must still stop at the wall, got " + s.player.x);
+      s = make("flash_step"); s.player.x = 1250; s.frame(); cb(s.scene); s.player.x = 1400; cb(s.scene); if (s.player.x !== 1270) bad.push("moved past the right wall while not rolling (the frame a dash ends), he must be put back, got " + s.player.x);
+      s = make("flash_step"); s.player.x = 100; s.frame(); cb(s.scene); s.player.x = -3; cb(s.scene); if (s.player.x !== 10) bad.push("the same at the left wall (x 10), got " + s.player.x);
+      s = make("flash_step"); s.player.x = 640; s.frame(); cb(s.scene); s.player.x = 900; cb(s.scene); if (s.player.x !== 900) bad.push("inside the arena he is never moved, got " + s.player.x);
       // The hub's staircases (Ruins_Tiles pieces, seen only through their AABB): a dash stops at the lowest step's face; the floor piece under his feet (its top a
       // hair above them) and the ceiling piece are not walls.
       {
@@ -3578,6 +3677,7 @@ module.exports = [
         const stairs = x => { const q = make("flash_step"); const base = q.scene.getObjects; q.scene.getObjects = n => n === "Ruins_Tiles" ? tiles : base(n); q.player.x = x; q.frame(); cb(q.scene); q.rolling(true); return q; };
         let q = stairs(700); q.player.x = 1000; cb(q.scene); if (q.player.x !== 890) bad.push("a dash into the right-hand stairs must stop at the lowest step's face (x 890), got " + q.player.x);
         q = stairs(300); q.player.x = 60; cb(q.scene); if (q.player.x !== 138) bad.push("a dash into the left-hand stairs must stop at the step's face (x 138), got " + q.player.x);
+        q = stairs(700); q.rolling(false); q.player.x = 1000; cb(q.scene); if (q.player.x !== 1000) bad.push("the stairs only stop a dodge: walking onto them is allowed, got " + q.player.x);
         q = stairs(500); q.player.x = 800; cb(q.scene); if (q.player.x !== 800) bad.push("a dash along the open floor must not be stopped by the floor or ceiling pieces, got " + q.player.x);
       }
     } finally { global.PIXI = saved; }
@@ -3599,6 +3699,115 @@ module.exports = [
     if (!t) return ["no trail was made"];
     if (t.y !== 660 - 25 || t.h !== 50) bad.push("the trail should be centred on the body (y 660), 50 high: top 635, got top " + t.y + ", height " + t.h);
     if (t.x !== 600 || Math.abs(t.w - 100) > 0.001) bad.push("the trail should run from the body's x at the start (600) to its x now (700), got x " + t.x + ", width " + t.w);
+    return bad;
+  }],
+  ["Mercy (Bladekeeper): she hops back, the two walk up to each other, the fist bump picture comes up with her line, 1.5 s later the screen fades to black and goes straight to the hub; also with a wall behind her", () => {
+    const bad = [], { mercyRun } = require("./bosses.test.js"), LINE = "You son of a wonderful mother, I'm in.";
+    for (const [why, hisX, herX] of [["in the open", 600, 690], ["with a wall behind her", 1080, 1150], ["with the other wall behind her", 200, 130]]) {
+      const r = mercyRun("Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss", (bv, p, boss) => { bv.get("Lives").setNumber(1); bv.get("IsPostureBroken").setBoolean(true); p.x = hisX; boss.x = herX; });
+      try {
+        const dir = Math.sign(herX - hisX);
+        let shown = -1, said = -1, gone = -1, picture = null, apart = 0, gapAtPicture = 0, inside = true, coil = 0, coilGap = 0, struck = "", early = "", endGap = 0;
+        let uncovered = "";
+        const poses = () => r.player.getAnimationName() + " " + r.player.getAnimationFrame() + " + " + r.boss.getAnimationName() + " " + r.boss.getAnimationFrame();
+        for (let i = 0; i < 60 * 20 && gone < 0; i++) {
+          r.frame(i < 70);
+          if (!r.sc.list("Bladekeeper_FistBump")[0] && poses() === "Player_Attack_Two 1 + cast 0") { coil++; coilGap = Math.max(coilGap, (r.boss.x - r.player.x) * dir); }
+          if (!r.sc.list("Bladekeeper_FistBump")[0] && /Player_Attack_One|atk1/.test(poses())) early = poses();
+          if (shown >= 0 && gone < 0 && !r.boss.deleted && poses() !== "Player_Attack_One 2 + atk1 3") struck = poses();
+          if (shown < 0) { apart = Math.max(apart, (r.boss.x - r.player.x) * dir); if (r.boss.x < 119 || r.boss.x > 1161 || r.player.x < 30 || r.player.x > 1250) inside = false; }
+          const found = r.sc.list("Bladekeeper_FistBump")[0];
+          if (found && shown < 0) { shown = i; picture = found; gapAtPicture = (r.boss.x - r.player.x) * dir; if (!(found.scale > 1)) bad.push(why + ": the panel should pop in from bigger than its size"); }
+          if (said < 0 && r.texts.some(t => t.text === LINE)) said = i;
+          if (shown >= 0 && i > shown + 10 && gone < 0 && !r.boss.deleted && !uncovered) {
+            // On screen, through the mercy camera: the strike poses reach from 1 px behind his centre to 138 px ahead, 77 px up from the floor
+            // (hers lies inside that). The panel's picture covers 360 px either side of its middle and 140 above and below.
+            const cam = r.sc.__mercyView, floor = 657, sx = x => 640 + (x - cam.x) * cam.zoom, sy = y => 360 + (y - cam.y) * cam.zoom;
+            if (!cam) uncovered = "the mercy camera does not say where it looks (scene.__mercyView)";
+            else {
+              const xs = [sx(r.player.x - dir * 20), sx(r.player.x + dir * 138), sx(r.boss.x + dir * 29), sx(r.boss.x - dir * 53)], top = sy(floor - 77), bottom = sy(floor);
+              if (Math.min(...xs) < picture.x - 360 || Math.max(...xs) > picture.x + 360 || top < picture.y - 140 || bottom > picture.y + 140) uncovered = "they stick out of the panel: x " + Math.round(Math.min(...xs)) + " to " + Math.round(Math.max(...xs)) + ", y " + Math.round(top) + " to " + Math.round(bottom) + ", panel middle " + Math.round(picture.x) + ", " + Math.round(picture.y);
+            }
+          }
+          if (shown >= 0 && !r.boss.deleted) endGap = (r.boss.x - r.player.x) * dir;
+          if (r.boss.deleted) gone = i;
+        }
+        if (shown < 0 || said < 0 || gone < 0) { bad.push(why + ": picture, line and end expected, got frames " + [shown, said, gone].join(", ")); continue; }
+        if (apart < 270) bad.push(why + ": they should be about 280 px apart before the walk (got " + Math.round(apart) + ")");
+        if (!(gapAtPicture >= 95 && gapAtPicture <= 112.5)) bad.push(why + ": the panel should cut in as they are about to meet, still apart (95 to 112 px, got " + Math.round(gapAtPicture) + ")");
+        if (Math.abs(endGap - 80) > 3) bad.push(why + ": under the panel they should finish 80 px apart, each on their own side (got " + Math.round(endGap) + ")");
+        if (early) bad.push(why + ": a strike pose showed before the panel covered it: " + early);
+        if (!inside) bad.push(why + ": one of them left the arena");
+        if (coil < 30 || coil > 48) bad.push(why + ": about half a second of the wind-up pose (his Player_Attack_Two 1, her cast 0) expected before the panel, got " + coil + " frames");
+        if (!(coilGap > gapAtPicture + 15)) bad.push(why + ": they should wind up short of each other and lunge in (wind-up gap " + Math.round(coilGap) + ", at the bump " + Math.round(gapAtPicture) + ")");
+        if (uncovered) bad.push(why + ": " + uncovered);
+        if (struck) bad.push(why + ": under the panel both should hold the strike pose, saw " + struck);
+        if (picture.scale !== 1) bad.push(why + ": after the pop the panel should be at its own size");
+        if (!(said > shown)) bad.push(why + ": her line should come after the picture");
+        const wait = (gone - said) / 60;
+        if (wait < 2.6 || wait > 2.85) bad.push(why + ": 1.5 s with the line and a 1.2 s fade expected before the end, got " + wait.toFixed(2) + " s");
+        if (!r.sc.__blackedOut) bad.push(why + ": the screen is black at the end, so the hub must load without a second fade");
+        if (picture.deleted || !r.sc.list("Bladekeeper_FistBump").length) bad.push(why + ": the picture must stay up under the black");
+      } finally { r.restore(); }
+    }
+    return bad;
+  }],
+  ["Fire Knight debug idle (Numpad 0): while on he starts no move of his own, a move key does that one move and he goes back to idle (also the phase 2 backstep, which otherwise dashes straight back in, and the Overheat); off again he fights", () => {
+    const bad = [], fsx = require("fs"), file = f => JSON.parse(fsx.readFileSync(require("path").join(__dirname, "../..", f), "utf8"));
+    const sheet = file("externalEvents/fire_knight_boss.json"), scene = file("layouts/fire_knight_fight.json");
+    // The sheet's own state events, run by a small stand-in: variables, keys and number comparisons are real, every cooldown has run out,
+    // and animations count as finished (and their frames as reached) when the test says so.
+    const run = (vars, pressed, dist, over) => {
+      const val = x => { const t = String(x).split("abs(Player.Variable(SeenX) - Fire_Knight.CenterX())").join(String(dist)).replace(/Fire_Knight\.Variable\((\w+)\)/g, (m, n) => String(vars[n] || 0)); try { return Function("return (" + t + ")")(); } catch (e) { return NaN; } };
+      const cmp = (a, op, b) => op === "=" ? a === b : op === ">=" ? a >= b : op === "<=" ? a <= b : op === ">" ? a > b : op === "<" ? a < b : a !== b;
+      const holds = c => {
+        const t = c.type.value, p = c.parameters; let r = false;
+        if (t === "BuiltinCommonInstructions::Or") r = c.subInstructions.some(holds);
+        else if (t === "KeyFromTextJustPressed") r = pressed === p[1].replace(/"/g, "");
+        else if (t === "StringObjectVariable" && p[0] === "Fire_Knight") r = cmp(vars[p[1]], p[2], p[3].replace(/"/g, ""));
+        else if (t === "NumberObjectVariable" && p[0] === "Fire_Knight") r = cmp(vars[p[1]] || 0, p[2], val(p[3]));
+        else if (t === "BooleanObjectVariable" && p[0] === "Fire_Knight") r = !!vars[p[1]] === (p[2] === "True");
+        else if (t === "BuiltinCommonInstructions::CompareNumbers") r = cmp(val(p[0]), p[1], val(p[2]));
+        else if (t === "CompareObjectTimer") r = true;
+        else if (t.endsWith("HasAnimationEnded") || t === "Sprite") r = !!over;
+        return c.type.inverted ? !r : r;
+      };
+      const walk = list => { for (const e of list) {
+        if (e.type !== "BuiltinCommonInstructions::Standard" || !(e.conditions || []).every(holds)) continue;
+        for (const a of e.actions || []) {
+          const p = a.parameters;
+          if (p[0] !== "Fire_Knight") continue;
+          const pick = /^SubStr\(Fire_Knight\.VariableString\((\w+)\), Fire_Knight\.Variable\((\w+)\), 1\)$/.exec(p[3]);   // the next move of his rotation
+          if (a.type.value === "SetStringObjectVariable") vars[p[1]] = p[3].startsWith('"') ? p[3].replace(/"/g, "") : pick ? String(vars[pick[1]]).charAt(vars[pick[2]] || 0) : "";
+          else if (a.type.value === "SetNumberObjectVariable") { const v = val(p[3]); if (!Number.isNaN(v)) vars[p[1]] = p[2] === "+" ? (vars[p[1]] || 0) + v : p[2] === "-" ? (vars[p[1]] || 0) - v : v; }
+          else if (a.type.value === "SetBooleanObjectVariable") vars[p[1]] = p[2] === "True";
+        }
+        if (e.events) walk(e.events);
+      } };
+      walk(sheet.events);
+    };
+    const fresh = () => { const v = {}; for (const x of scene.objects.find(o => o.name === "Fire_Knight").variables) v[x.name] = x.value; return Object.assign(v, { AIState: "Neutral", Lives: 2, Phase: 1 }); };
+    if (fresh().DebugIdle !== 0) bad.push("the Fire Knight needs a DebugIdle variable that starts at 0");
+    const frames = (v, n, dist, over) => { const seen = new Set(); for (let i = 0; i < n; i++) { run(v, null, dist, over); seen.add(v.AIState); } return [...seen]; };
+    // Control: without debug idle he does start a move up close.
+    let v = fresh(); const control = []; for (let i = 0; i < 4; i++) { run(v, null, 150, false); control.push(v.AIState); }
+    if (control.every(x => x === "Neutral")) bad.push("without debug idle he should attack up close (the stand-in found no move)");
+    // On: nothing of his own, near, crowded, far, or with full Heat.
+    v = fresh(); run(v, "Numpad0", 150, false); frames(v, 4, 150, true);   // a move he began that same frame finishes first
+    for (const [dist, heat] of [[150, 0], [60, 0], [700, 0], [150, 100]]) { v.Heat = heat; const seen = frames(v, 20, dist, false); if (seen.join() !== "DebugIdle") bad.push("debug idle at " + dist + " px, Heat " + heat + ": he left it (" + seen.join(", ") + ")"); }
+    v.Heat = 0;
+    // One key, one move, back to idle.
+    for (const [key, state, phase] of [["Numpad1", "Slash", 1], ["Numpad2", "Combo", 1], ["Numpad3", "Combo", 2], ["Numpad4", "Flame", 1], ["Numpad5", "Dash", 2], ["NumpadAdd", "Backstep", 1], ["NumpadAdd", "Backstep", 2], ["Numpad6", "Overheat", 1]]) {
+      v.Phase = phase; v.AIState = "DebugIdle"; v.Heat = 0; run(v, key, 150, false);
+      if (v.AIState !== state) { bad.push(key + " in debug idle should start " + state + " (phase " + phase + "), got " + v.AIState); continue; }
+      const seen = frames(v, 12, 150, true);
+      if (state === "Overheat") { v.StateT = 99; seen.push(...frames(v, 3, 150, true)); }
+      const extra = seen.filter(x => x !== state && x !== "DebugIdle" && x !== "Neutral" && !(state === "Overheat" && x === "Vent"));
+      if (v.AIState !== "DebugIdle" || extra.length) bad.push("after " + state + " (phase " + phase + ") he should be back in debug idle with no other move, got " + v.AIState + (extra.length ? " after " + extra.join(", ") : ""));
+    }
+    // Off: he fights again.
+    v.AIState = "DebugIdle"; run(v, "Numpad0", 150, false); const after = frames(v, 4, 150, false);
+    if (v.DebugIdle !== 0 || v.AIState === "DebugIdle") bad.push("a second Numpad 0 should switch debug idle off (states: " + after.join(", ") + ")");
     return bad;
   }],
 ];

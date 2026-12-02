@@ -8,8 +8,9 @@
 // which is saved with the rest of the progress); the number of those flags is the hidden mercy counter.
 //   - Samurai: he kneels, stands, bows, and vanishes into petals (his Hidden_Ending frames).
 //   - Gunslinger: a text exchange in binary: "friend?", "...", "friend!".
-//   - Bladekeeper: a duel salute; the generated boss kit plays her side (tools/bosses/bladekeeper.js, spared()).
+//   - Bladekeeper: the two walk up and bump fists; the generated boss kit plays her side (tools/bosses/bladekeeper.js, spared()).
 //   - Cat: the knight kneels and pets it, the same scene as its pet ending (tools/bosses/cat.js, spared()).
+//   - Fire Knight: he rises from his kneel, salutes with his sword raised, the player nods, and a card shows their forearms clasped.
 // It runs after all the events each frame (a post-events callback), so what it sets on the boss wins over the boss's own sheet.
 runtimeScene.__mercy = true;
 if (!gdjs.__soulRushMercy) {
@@ -45,6 +46,7 @@ if (!gdjs.__soulRushMercy) {
     const hx = c.vw / 2 * (1 - 1 / ZOOM), hy = c.vh / 2 * (1 - 1 / ZOOM);          // how far the centre may move from the start without showing past the screen
     const tx = clamp(aimX, c.x0 - hx, c.x0 + hx), ty = clamp(aimBottom - CAM_LIFT, c.y0 - hy, c.y0 + hy);
     const z = c.z0 + (ZOOM - c.z0) * e, cx = c.x0 + (tx - c.x0) * e, cy = c.y0 + (ty - c.y0) * e;
+    scene.__mercyView = { x: cx, y: cy, zoom: z };                                 // for a farewell that puts something over the two of them
     // The ground and the sky are on the Background layer: every layer but the UI gets the same camera, or the characters would float off the floor.
     const names = []; try { scene.getAllLayerNames(names); } catch (err) { /* older runtime */ }
     if (!names.length) names.push("", "Background");
@@ -189,6 +191,80 @@ if (!gdjs.__soulRushMercy) {
     for (let t = 0; t < 1; t += c.dt) { b.setOpacity(Math.round(255 * (1 - t))); yield; }   // he fades out where he sits
     c.leave();
   }
+  // The Fire Knight's card: a pixel-art picture of two armoured forearms clasped (the player's steel, his red armour with embers rising
+  // off it), on a dark card with a gold rim, like the hub's HIDDEN SKILL OBTAINED card. Drawn in code, one rectangle per pixel.
+  function claspPixels() {
+    const W = 64, H = 34, px = new Map();
+    const put = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) px.set(x + ',' + y, c); };
+    // Walks every cell, with its position along (t) and across (d) a segment from (x0, y0) to (x1, y1).
+    const along = (x0, y0, x1, y1, fn) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) fn(x, y, (x - x0) * ux + (y - y0) * uy, (x - x0) * -uy + (y - y0) * ux, L); };
+    // A forearm: a thick band, armour plates across it, a lit top edge and a dark underside.
+    const arm = (x0, y0, x1, y1, r, col) => along(x0, y0, x1, y1, (x, y, t, d, L) => {
+      if (t < 0 || t > L || Math.abs(d) > r) return;
+      const seam = t % 7 < 1;
+      put(x, y, Math.abs(d) > r - 1 ? col.out : d < -r + 2.2 ? col.lit : d > r - 2.2 ? col.dark : seam ? col.dark : col.base);
+    });
+    // A gauntlet from the wrist (x0, y0) to the fingertips (x1, y1), bent down at the wrist so it closes over the other forearm:
+    // a cuff, the back of the hand, and the fingers (dark lines between them) curling round.
+    const hand = (x0, y0, x1, y1, col) => along(x0, y0, x1, y1, (x, y, t, d, L) => {
+      if (t < -2 || t > L) return;
+      const w = t < 0 ? 4.5 : t < L - 3 ? 5 : 5 - (t - (L - 3)) * 1.2;
+      if (Math.abs(d) > w) return;
+      const out = Math.abs(d) > w - 1;
+      put(x, y, out ? col.out : t < 0 ? col.trim : (t > L * 0.45 && Math.round(d + 10) % 3 === 0) ? col.dark : d < -w + 2 ? col.lit : col.base);
+    });
+    const knight = { out: '#16141a', dark: '#4a5060', base: '#7e8696', lit: '#c8ced9', trim: '#5a6070' };     // the player's steel
+    const fire = { out: '#1a0c0c', dark: '#6e1c14', base: '#b0361e', lit: '#f08a3a', trim: '#c9a24a' };       // the Fire Knight's red armour, gold cuff
+    arm(2, 33, 29, 13, 4.5, knight); arm(62, 33, 35, 13, 4.5, fire);
+    hand(35, 13, 26, 22, fire);                          // his hand closes over the player's forearm...
+    hand(29, 13, 38, 22, knight);                        // ...and the player's over his, on top
+    // Embers rising off his arm.
+    for (const [x, y, c] of [[46, 9, '#ffb04a'], [51, 6, '#ff6a1c'], [43, 4, '#ffb04a'], [56, 11, '#ffb04a'], [49, 2, '#ffd27a'], [54, 4, '#ff6a1c']]) put(x, y, c);
+    return { W, H, list: [...px].map(([k, c]) => { const [x, y] = k.split(',').map(Number); return [x, y, c]; }) };
+  }
+  function claspCard(scene) {
+    let layer = null; try { layer = scene.getLayer("UI").getRenderer().getRendererObject(); } catch (e) { layer = root(scene); }
+    if (!layer || typeof PIXI === "undefined") return null;
+    const g0 = scene.getGame(), W = g0.getGameResolutionWidth ? g0.getGameResolutionWidth() : 1280, H = g0.getGameResolutionHeight ? g0.getGameResolutionHeight() : 720;
+    const art = claspPixels(), P = 6, pad = 26, cw = art.W * P + pad * 2, ch = art.H * P + pad * 2 + 40;
+    const box = new PIXI.Container(), g = new PIXI.Graphics();
+    g.beginFill(0x0c0a10, 0.92); g.lineStyle(2, 0xc9a24a, 1); g.drawRoundedRect(-cw / 2, -ch / 2, cw, ch, 10); g.endFill(); g.lineStyle(0);
+    for (const [x, y, c] of art.list) { g.beginFill(parseInt(c.slice(1), 16), 1); g.drawRect(-art.W * P / 2 + x * P, -ch / 2 + pad + y * P, P, P); g.endFill(); }
+    const t = new PIXI.Text("AN HONOURABLE END", { fontFamily: "Georgia, serif", fontSize: 22, fill: 0xf2d27a, letterSpacing: 4 });
+    if (t.anchor) t.anchor.set(0.5, 0); t.x = 0; t.y = ch / 2 - 46;
+    box.addChild(g); box.addChild(t); box.x = W / 2; box.y = H / 2 - 40; box.alpha = 0; box.zIndex = 1000002; layer.addChild(box);
+    return { box, destroy() { if (box.destroy) box.destroy({ children: true }); } };
+  }
+  function* fireKnight(c) {
+    // He is in his kneel, sword planted (FK_kneel ends there: his posture-break stun, or the 0 HP death hold). He rises (the kneel's frames
+    // backwards), faces the player and raises his sword upright before his face in a salute (FK_defend), the player nods, and the card of
+    // their clasped forearms comes up. Then he lowers the sword and fades away.
+    const b = c.boss, p = c.player, pins = new Map();
+    const show = (o, anim, f) => { if (o.getAnimationName() !== anim) o.setAnimationName(anim); o.pauseAnimation(); o.setAnimationFrame(Math.max(0, Math.min(f, (o.getAnimationFrameCount ? o.getAnimationFrameCount() : f + 1) - 1))); };
+    const pin = (o, anim, f) => { pins.set(o, [anim, f]); show(o, anim, f); };            // held every frame, so his own sheet cannot change the pose
+    const wait = function* (s) { while (s > 0) { for (const [o, [an, f]] of pins) show(o, an, f); yield; s -= c.dt; } };
+    pin(b, "FK_kneel", 4); yield* wait(0.9);
+    for (const f of [3, 2, 1, 0]) { pin(b, "FK_kneel", f); yield* wait(0.12); }             // he rises
+    pin(b, "FK_idle", 0);
+    b.flipX(p.getCenterXInScene() < b.getCenterXInScene());                               // his sprites face right: face the player
+    p.flipX(b.getCenterXInScene() < p.getCenterXInScene());                               // and the player faces him
+    yield* wait(0.4);
+    for (let f = 0; f <= 4; f++) { pin(b, "FK_defend", f); yield* wait(0.1); }              // the salute: the blade comes up before his face
+    for (let f = 0; f < 8; f++) { pin(p, "Player_Nod", f); yield* wait(0.15); }             // the player nods back
+    pins.delete(p); p.setAnimationName("Player_Idle"); p.playAnimation();
+    const card = claspCard(c.scene);
+    if (card) {
+      for (let t = 0; t < 0.4; t += c.dt) { card.box.alpha = t / 0.4; yield* wait(c.dt); }
+      card.box.alpha = 1; yield* wait(2.6);
+      for (let t = 0; t < 0.4; t += c.dt) { card.box.alpha = 1 - t / 0.4; yield* wait(c.dt); }
+      card.destroy();
+    } else yield* wait(3);
+    for (let f = 5; f <= 9; f++) { pin(b, "FK_defend", f); yield* wait(0.08); }             // he lowers the sword
+    pin(b, "FK_idle", 0);
+    for (let t = 0; t < 1; t += c.dt) { b.setOpacity(Math.round(255 * (1 - t))); yield* wait(c.dt); }   // and fades away where he stands
+    c.leave();
+  }
   const SPARE = {
     // ok: when the prompt may show. hold: kept up every frame of the farewell so the boss's own death script stays out of it.
     // prep: puts the boss into its kneel for the debug key.
@@ -196,7 +272,8 @@ if (!gdjs.__soulRushMercy) {
     Gunslinger: { obj: "Gunslinger_NPC", run: gunslinger },
     Leaf_Ranger_Fight: { obj: "Leaf_Ranger", run: ranger, prep: (o, v) => { if (v.has("AIState")) v.get("AIState").setString("Stunned"); o.setAnimationName("Ranger_kneel"); } },
     Bladekeeper_Fight: { obj: "Bladekeeper", kit: true },
-    Cat_Fight: { obj: "Cat", kit: true }
+    Cat_Fight: { obj: "Cat", kit: true },
+    Fire_Knight_Fight: { obj: "Fire_Knight", run: fireKnight, prep: (o, v) => { if (v.has("AIState")) v.get("AIState").setString("Stunned"); o.setAnimationName("FK_kneel"); } }
   };
 
   gdjs.registerRuntimeScenePostEventsCallback(function (scene) {
