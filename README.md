@@ -46,14 +46,16 @@ The checks don't run GDevelop itself, so game feel and engine behaviour still ne
 - Generated content has a source: the hub is built by `tools/hub/build.js` from `tools/hub/hub.js` (see
   `tools/hub/README.md`), and arena backdrops come from `tools/arenas/`. Edit the source and rerun the script; hand
   edits to generated parts get lost on the next build.
+- The Fire Knight fight (his object, the `Fire_Knight_Fight` scene on the Moonlit Ruins arena, and the
+  `Fire_Knight_Boss` sheet) is built by `tools/fire_knight/build.js`. Rerunning it rebuilds the scene and sheet from
+  scratch, so tune his numbers in its `FK_VARS` list. His mercy farewell is in `tools/mercy/mercy.js`.
 - `tools/fx/` makes effects and sounds: deflect sparks and clash sounds, bow and volley sounds, the crow caws, HUD
   icons, and the attack hitbox's debug view. `gunslinger_hat.js` puts the cowboy hat on every Gunslinger frame and
   (with `gunslinger_revolver.js` and `gunslinger_shotgun.js`) swaps his pistol for a revolver and repaints his
   shotgun as a wooden pump-action, and `gunslinger_night.js` redraws the Gunslinger scene's backdrop at 256x128
   (from 128x64) with a cratered moon and moonlit cacti. Both work from clean copies in `assets (raw)` (`gunslinger-no-hat` and
   `gunslinger-night-original`), so they can be rerun.
-- `tools/mercy/` is the mercy mechanic (hold E at a kneeling boss's last stun to spare it instead of the deathblow): `mercy.js` is the script, `build.js` puts it into Combat_Shared. Samurai (bow, petals), Gunslinger (a text exchange in binary) Bladekeeper (a duel salute, `spared()` in `tools/bosses/bladekeeper.js`) and the Cat (the kneel and pet of its hidden ending, `spared()` in `tools/bosses/cat.js`). Debug key M spares the boss at once (see `DEBUG_KEYS.md`). See `docs/ideas.md`. `tools/fx/ranger_sprout.js` draws the Leaf Ranger's mercy arrow and `tools/fx/ranger_dissolve.js` his dissolve into leaves and `tools/fx/ranger_grab.js` his reach for the bow (`--install` registers them). `tools/fx/player_bow.js` makes the player's nod (`--install-nod` registers Player_Nod) and a backup full bow.
-- `tools/controller/` is controller support: `pad.js` reads any connected gamepad every frame and presses the keys the game already uses (the button layout is at its top), `build.js` puts it into Combat_Shared. Edit the layout there and rerun `node tools/controller/build.js`.
+- `tools/mercy/` is the mercy mechanic (hold E at a kneeling boss's last stun to spare it instead of the deathblow): `mercy.js` is the script, `build.js` puts it into Combat_Shared. Samurai (bow, petals), Gunslinger (a text exchange in binary) Bladekeeper (the two walk up and bump fists: a wind-up and lunge, a comic panel of the fist bump drawn by `tools/fx/fist_bump.js` over the two of them, her line above it, then the fade; `spared()` in `tools/bosses/bladekeeper.js`) and the Cat (the kneel and pet of its hidden ending, `spared()` in `tools/bosses/cat.js`). Debug key M spares the boss at once (see `DEBUG_KEYS.md`). See `docs/ideas.md`. `tools/fx/ranger_sprout.js` draws the Leaf Ranger's mercy arrow and `tools/fx/ranger_dissolve.js` his dissolve into leaves and `tools/fx/ranger_grab.js` his reach for the bow (`--install` registers them). `tools/fx/player_bow.js` makes the player's nod (`--install-nod` registers Player_Nod) and a backup full bow.
 - `tools/bosses/` builds the Cat and Bladekeeper fights (scene, event sheet and objects are generated from the scripts and definitions there; see its README). `tools/fx/blood.js` cuts the nine blood splashes and wires the random pick into `Combat_Shared`; `tools/fx/cat_sounds.js` synthesizes the Cat's voice; `tools/hub/gates_new.js` draws their two hub gates.
 - `assets/new TBA/` is a drop folder for new material. It's kept empty: files are moved into place, or into
   `assets (raw)` if unused.
@@ -74,7 +76,7 @@ Every key, with each boss's moves, is in [DEBUG_KEYS.md](DEBUG_KEYS.md).
 
 - Set `DEBUG_KEYS` to `false` (above).
 - The Bladekeeper and Cat gates are open (orders 5 and 6, after the Gunslinger): decide whether the demo includes them. Their numbers have not been playtested.
-- Keep the Fire Knight gate `locked` in `tools/hub/hub.js` (a test checks it). The Gunslinger's door is open now (piperal's work, after the Leaf Ranger): decide whether the demo should lock it again.
+- Every boss gate is open now: the Fire Knight's since 2026-11-30 (his fight is in `development`), the Gunslinger's since 2026-11-12. To keep one shut for a demo, give it `state: "locked"` in `tools/hub/hub.js` and rebuild the hub.
 - Music is OGG now. The hub plays `assets/Music/cathedral_full.ogg` (about 4 min) as one looping sound. The old mp3 and wav files are no longer used or in the repository.
 - If the music is a free-plan Suno track, it is non-commercial only: generate the final version on a paid plan before a paid release.
 

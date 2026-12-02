@@ -16,7 +16,7 @@ Keys are named as GDevelop names them. "Numpad" means the number pad (Num Lock o
 | P                                             | Toggle forced perfect deflects: while on, every deflect that lands counts as a perfect one (PERFECT mark above the player), whatever the timing, to test the powers that read it |
 | O                                             | One more mercy for the passives: the global MercyCount goes up by one and wraps to 0 after every boss, to test the Composure passives without beating the bosses. Use it in a fight: the hub works the real count out again every frame, so it does nothing there |
 | B                                             | One more brand: the global BrandCount goes up by one and wraps to 0 after every boss, for the brand passives. The brands' HP loss is applied when a fight starts, so this does not change max HP |
-| X | Put the next built active in power slot 1 for this fight: Blood pact, Requiem, Poison stab, Bloom, Berserk, Petal step, Petal counter, Pistol parry, Zoomies, then round again (the hub sets the real loadout again on the next visit). R uses it |
+| X | Put the next built active in power slot 1 for this fight: Blood pact, Requiem, Poison stab, Bloom, Berserk, Petal step, Petal counter, Pistol parry, Zoomies, Decoy, Cinder blade, Flame attack, then round again (the hub sets the real loadout again on the next visit). R uses it |
 | C                                             | Cycle the dodge for this fight: roll, Flash step, Wraith dash (in the hub too, where the choice is kept until you change the loadout at the altar). The dash and its charges show bottom left |
 | U | Toggle UNLIMITED actives: Requiem can be used as often as you like and on a boss at any HP, Bloom can be planted at full HP, and no power has a cooldown (Poison stab, Blood pact, Bloom, Berserk, Petal step, Petal counter; Berserk still costs HP and still cannot be ended early). Range and vulnerability still count. A message shows bottom left |
 | Y | Own Metal coat for this fight and give one use back (the saved count of spent uses goes down by one, never below 0), to try it without sparing the Bladekeeper. The steel shield with its pips shows right of the HP bar while the coat is ready |
@@ -26,13 +26,13 @@ Keys are named as GDevelop names them. "Numpad" means the number pad (Num Lock o
 
 | Key | What it does |
 | --- | --- |
-| G | Open every gate that has a scene (each one awake, as if awakened with F), without touching the saved progress. Press again to undo. The locked Fire Knight gate stays locked |
+| G | Open every gate that has a scene (each one awake, as if awakened with F), without touching the saved progress. Press again to undo. A gate whose state is locked stays locked |
 
 ## The debug text
 
 The `Debug_UI` text object (top left in most scenes; the Samurai's event fills it with his state) also shows two lines after the scene's own text, `Brand: x / N | Mercy: y / N` and `Perfect: n (forced) | Composure: on`, in every scene that has the object (`tools/debugcounts/`). With `DEBUG_KEYS` off the text is hidden.
 
-## Mercy (every fight that has one: Samurai, Gunslinger, Bladekeeper, Leaf Ranger; tools/mercy/mercy.js)
+## Mercy (every fight that has one: Samurai, Gunslinger, Bladekeeper, Leaf Ranger, Fire Knight; tools/mercy/mercy.js)
 
 | Key | What it does                                                                                                                                                                                  |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -40,7 +40,7 @@ The `Debug_UI` text object (top left in most scenes; the Samurai's event fills i
 
 ## The bosses: one numpad layout
 
-The same keys in all four boss fights (Num Lock on). Shift with a numpad digit is not used: Windows turns it into an arrow or Home key.
+The same keys in all the boss fights (Num Lock on). Shift with a numpad digit is not used: Windows turns it into an arrow or Home key.
 
 | Key | What it does |
 | --- | --- |
@@ -52,7 +52,7 @@ The same keys in all four boss fights (Num Lock on). Shift with a numpad digit i
 | F3 | Hitboxes (see above) |
 | F5 | Restart the scene |
 
-`*` and `/` on the numpad are free.
+`/` on the numpad is free. `*` is the Leaf Ranger's **illusion** (her own decoys): it starts the one for the phase she is in, from Neutral, idle or between the phases (`tools/ranger/`).
 
 ### Moves, page 1
 
@@ -69,6 +69,8 @@ The same keys in all four boss fights (Num Lock on). Shift with a numpad digit i
 | 9 | Hiss feint | | Front, behind, back (no images) | Beam |
 
 The Cat and the Bladekeeper have one page only.
+
+**Fire Knight** (one page, `Fire_Knight_Boss`): Numpad 1 Slash, 2 Combo (three hits), 3 Eruption (the combo, then the explosion in front of him), 4 Flame Wave, 5 Dash Strike, 6 fill his Heat to 100 (he Overheats next); Numpad + the backstep (his dodge); Numpad - takes a life as for every boss (his 0 HP kneel, then the Rekindle into phase 2). Each works from Intro, Neutral or a flinch and cancels what he is doing. Numpad 0 is debug idle, as for the other bosses: he starts nothing of his own, and a move key does that one move (6 Overheats at once; the backstep does not chain into the phase 2 dash), then he idles again.
 
 ### Moves, page 2 (Numpad Enter first)
 
@@ -90,5 +92,6 @@ Most Samurai moves are ignored while he is stunned, dead, in an intermission, in
 
 - The Samurai's and the Leaf Ranger's moves: their event sheets, each under a comment that starts with "Debug". `tools/debugkeys/build.js` moved them to this layout and holds the shared ones (Numpad Enter, F3, Numpad -) that it puts into `Combat_Shared`.
 - The Cat's and the Bladekeeper's: `debugKeys` in `tools/bosses/cat.def.js` and `bladekeeper.def.js` (then `node tools/bosses/build.js`).
+- The Fire Knight's: the end of `tools/fire_knight/build.js` (then `node tools/fire_knight/build.js`).
 
 When you add a key, keep it behind the `DEBUG_KEYS` switch (the gate in `Combat_Shared` covers F2 to F10, every Numpad key, every Num0-Num9 key, left Alt, Add, Subtract, Multiply and Divide, Home, End, Insert, Delete, PageUp and PageDown, and the letters L, M, P, O, B, X, C, G, Y and U). **Never use a control key** (A, D, J, K, Q, W, S, E, R, F, Space, Escape): a test checks it. Add the key here and to the README table.

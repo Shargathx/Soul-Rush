@@ -23,13 +23,13 @@
   //   Without art, a gate is a soft glow in its colour, always open.
   // order: the art gates open one at a time, in this order. All start inert. The lowest unbeaten one can be awakened
   //   (F, with a short camera move); beating its boss opens the next. state "locked" keeps a gate sealed whatever the
-  //   order (the Fire Knight, until its scene exists). A sealed gate (locked, or no scene) doesn't hold up the order:
+  //   order. A sealed gate (locked, or no scene) doesn't hold up the order:
   //   the next gate after it can still open. Progress is saved in the browser's local storage.
   // size: the art's drawn size, when it isn't the pack's 256x256; without ground, it stands on the floor.
   const gates = [
     { label: "The Samurai", scene: "Samurai_Fight", art: "torii", ground: 121, order: 1, cx: 1850 },
     { label: "The Leaf Ranger", scene: "Leaf_Ranger_Fight", art: "eclipse", ground: 119, order: 2, cx: 2950 },
-    { label: "The Fire Knight", scene: "", art: "infernal", ground: 123, order: 3, cx: 3475, state: "locked", note: "under construction" }, // WIP: no scene yet.
+    { label: "The Fire Knight", scene: "Fire_Knight_Fight", art: "infernal", ground: 123, order: 3, cx: 3475 },
     { label: "The Gunslinger", scene: "Gunslinger", art: "desert", order: 4, cx: 3987.5, size: [223, 181] },
     // The two newest gates stand in the left wing, past the training dummy (tools/hub/gates_new.js draws their art, in assets/backgrounds/hub/blade_gate and cat_gate).
     // testOpen: TESTING, remove for release: the gate is awake from the start, whatever the order and the saved progress (F enters).
@@ -45,10 +45,8 @@
   const artAt = name => artGates(name).map(g => [g.cx - artSize(g)[0] / 2, g.ground === undefined ? FLOOR - artSize(g)[1] : FLOOR - (g.ground + 1) * 2]);
   const ART_Z = 1100; // In front of the floor tiles (1000), behind the light glows (1500).
   const gateVars = list => list.map(g => ({ Scene: g.scene, Label: g.label, State: g.state || "active", Order: String(g.order || ""), Note: g.note || "", Open: g.testOpen ? "1" : "" }));
-  // The construction gag at the unfinished boss's gate (props.js): tape in an X across the Fire Knight's doorway and an
-  // UNDER CONSTRUCTION sign beside it. (The Gunslinger's KEEP OUT cones and sign went when its gate opened, 2026-11-12.)
-  const gateX = label => gates.find(g => g.label === label).cx;
-  const GAG_Z = 1150; // In front of the gate art (1100), behind the light glows.
+  // The construction gag (props.js: tape in an X and an UNDER CONSTRUCTION sign) is no longer shown: the Gunslinger's KEEP OUT
+  // cones went when its gate opened (2026-11-12), and the Fire Knight's tape and sign when his did (2026-11-30).
   // Glow gates: the soft oval (260x196 at 2x) hovering where a doorway would be.
   const glowGates = gates.filter(g => !g.art);
   const glowAt = glowGates.map(g => [g.cx - 130, 397]);
@@ -110,6 +108,20 @@
   // God rays: one under each window of the far wall. The far wall repeats every 320 px (Far layer, instance at
   // x -320), with a window centred 160 px into each tile; the beam starts 40 px into its image.
   const RAY_WINDOWS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => -320 + 160 + 320 * k);
+  // Window damage: each window gets one of the variants (so neighbours differ). The cracked windows, the shattered ones and the wall cracks (on every other bay).
+  const WINDOW_DAMAGE = [
+    ...[0, 1, 2].map(v => ({ name: "Hub_Window_Dirt_" + v, img: H + "window_dirt_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 3 === v).map(x => [x - 160 + 104, 148]) })),   // dirt on every window's glass, under the damage (so broken glass hides it); its opacity follows DECAY.dirt
+    ...[0, 1, 2, 3].map(v => ({ name: "Hub_Window_Cracked_" + v, img: H + "window_cracked_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 4 === v).map(x => [x - 160 + 104, 148]) })),
+    ...[0, 1, 2, 3, 4].map(v => ({ name: "Hub_Window_Shattered_" + v, img: H + "window_shattered_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 5 === v).map(x => [x - 160 + 104, 148]) })),
+    ...[0, 1].map(v => ({ name: "Hub_Wall_Crack_" + v, img: H + "wall_crack_" + v + ".png", layer: "Far", scale: 1, at: RAY_WINDOWS.filter((x, i) => i % 2 === 0 && (i / 2) % 2 === v).map(x => [x - 160 + 244, 0]) }))
+  ];
+  // Which decay level each look is there at: name -> [from, until] (DECAY.show). Banners: one look per level. Webs, rubble and wall cracks from level 2; cracked windows at level 2 only,
+  // shattered ones from level 3.
+  const SHOW = { Hub_Banner: [0, 0], Hub_Banner_Ragged: [1, 1], Hub_Banner_Worn: [2, 2], Hub_Banner_Ripped: [3, 3] };
+  for (const n of ["Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Wall_Crack_0", "Hub_Wall_Crack_1"]) SHOW[n] = [2, 99];
+  for (let v = 0; v < 4; v++) SHOW["Hub_Window_Cracked_" + v] = [2, 2];
+  for (let v = 0; v < 5; v++) SHOW["Hub_Window_Shattered_" + v] = [3, 99];
+  for (let v = 0; v < 3; v++) SHOW["Hub_Window_Dirt_" + v] = [1, 99];
   // Furniture and trophies (props.js draws them).
   const BENCH = HEARTH - 112, KEEPER = HEARTH + 100, LECTERN = 1400, DUMMY = 760, ALTAR = HEARTH + 260; // The dummy stands where the Training Grounds gate was.
   const PEWS = [1190, 3212];
@@ -119,6 +131,8 @@
   // his bow leaning against its side and his quiver beside it.
   // The relic appears on its stand once that boss is beaten.
   const KATANA_STAND = 2040, BOW_PLINTH = 2730;
+  // The Fire Knight's ember block, east of his gate, with his sword driven into it once he is beaten.
+  const EMBER_BLOCK = 3700;
 
   // Where the befriended Cat can be, each time the hub loads: x, y is where its feet go; anim is its pose (sit, rest, dream, idle); flip faces it left.
   const catGate = gates.find(g => g.label === "Ferocious Beast");
@@ -171,10 +185,25 @@
   const items = [
     // Cathedral backdrop: endless Tiled Sprites. width is the editor size; the game keeps them covering the view.
     { name: "Hub_Cathedral_Far", img: H + "cathedral_far.png", layer: "Far", tiled: true, at: [[-320, 0]], width: 2880 },
+    // Damage to the far wall (tools/hub/ruin.js), drawn over its windows (WINDOW_DAMAGE below): four different cracked windows from level 2 (4 brands), three different shattered ones
+    // from level 3 (6), and two long wall cracks with a damp stain between some windows and their pillars. The overlays are 112 px wide and hang from y = 148 (the cracks: x + 244, y 0).
+    ...WINDOW_DAMAGE,
     { name: "Hub_Fog_Back", img: H + "fog.png", layer: "Far", sx: 6, sy: 2, alpha: 0.08, at: xs(560, [0, 800, 1600]), anim: { type: "drift", speed: 8, wrap: 2700 } },
     // Moonlight falling through the windows, softly breathing (the lights event pulses them).
     { name: "Hub_God_Ray", img: H + "god_ray.png", layer: "Far", scale: 1, at: RAY_WINDOWS.map(x => [x - 40, 150]) },
     { name: "Hub_Cathedral_Mid", img: H + "cathedral_mid.png", layer: "Mid", tiled: true, at: [[-512, 0]], width: 4096 },
+    // A banner hangs at the crown of every arch (tools/hub/cathedral.js, BANNER): the arch crowns are at x = 256 + 512 k on the Mid layer, the banner is 68 px wide and hangs from y = 68.
+    // One look per decay level, swapped by the lights script (DECAY.show): whole, ragged (2 brands), worn (4), ripped (6).
+    { name: "Hub_Banner", img: H + "banner.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
+    { name: "Hub_Banner_Ragged", img: H + "banner_ragged.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
+    { name: "Hub_Banner_Worn", img: H + "banner_worn.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
+    { name: "Hub_Banner_Ripped", img: H + "banner_ripped.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
+    // Ruin props (tools/hub/ruin.js), shown from the level in DECAY.showFrom: cobwebs in the corners under the arcade capitals (x = column +/- 32, y = 356) and rubble heaps on the
+    // floor, in the gaps between the furniture and the gates.
+    { name: "Hub_Cobweb", img: H + "cobweb.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 32, 356]) },
+    { name: "Hub_Cobweb_Left", img: H + "cobweb_left.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x - 32 - 52, 356]) },
+    { name: "Hub_Rubble_A", img: H + "rubble_a.png", scale: 1, z: 1060, at: [1560, 2760].map(x => [x - 66, FLOOR - 50]) },
+    { name: "Hub_Rubble_B", img: H + "rubble_b.png", scale: 1, z: 1060, at: [560, 3700].map(x => [x - 46, FLOOR - 30]) },
     { name: "Hub_Torch", img: H + "torch.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x - 14, 400]) },
     { name: "Hub_Torch_Fire", frames: [1, 2, 3, 4].map(k => H + "flame_torch_" + k + ".png"), frameTime: 0.09, layer: "Mid", scale: 1,
       at: TORCH_COLUMNS.map(x => [x - 10, 382]),
@@ -217,9 +246,6 @@
     ...STRAYS.coats.map(coat => ({ name: "Hub_Stray_" + coat, at: [], animations: Object.entries(STRAY_ANIMS).map(([n, [frames, time]]) => ({ name: n, time, loop: true,
       origin: [25, 32], frames: Array.from({ length: frames }, (_, k) => "assets/hub_cats/cat" + coat + "/" + n + "_" + (k + 1) + ".png") })) })),
     { name: "Hub_Meow", at: [], animations: [{ name: "puff", frames: [1, 2, 3].map(k => "assets/hub_cats/meow_" + k + ".png"), time: 0.15, loop: false, origin: [8, 8] }] },
-    { name: "Hub_Construction_Tape_X", img: H + "construction_tape_x.png", scale: 1, z: GAG_Z, at: [[gateX("The Fire Knight") - 56, 500]] },
-    { name: "Hub_Construction_Sign", img: H + "construction_sign.png", scale: 1, z: GAG_Z + 1,
-      at: [[gateX("The Fire Knight") + 30, FLOOR - 72]] },
     // Made at runtime for each torii (no instances): its front layer (spirits, petals) and the crow, which goes between.
     { name: "Hub_Gate_Torii_Front", animations: [{ name: "active", frames: seq("torii", "front", 48), time: 0.1, loop: true }], at: [] },
     { name: "Hub_Crow", animations: CROW.animations, at: [] },
@@ -251,6 +277,10 @@
     { name: "Hub_Relic_Katana", img: H + "relic_katana.png", scale: 1, at: [[KATANA_STAND - 56, FLOOR - 38 + 4]], vars: [{ Scene: "Samurai_Fight" }] },
     { name: "Hub_Plinth", img: H + "plinth.png", scale: 1, at: [[BOW_PLINTH - 26, FLOOR - 62]] },
     { name: "Hub_Relic_Bow", img: H + "relic_bow.png", scale: 1, at: [[BOW_PLINTH - 26 - 66, FLOOR - 94]], vars: [{ Scene: "Leaf_Ranger_Fight" }] },
+    // The sword is listed before its block, so the block is drawn over it and the point sinks into the stone.
+    { name: "Hub_Relic_Fire_Sword", img: H + "relic_fire_sword.png", scale: 1, at: [[EMBER_BLOCK - 14, FLOOR - 108]], vars: [{ Scene: "Fire_Knight_Fight" }] },
+    { name: "Hub_Ember_Block", img: H + "ember_block.png", scale: 1, at: [[EMBER_BLOCK - 26, FLOOR - 32]],
+      light: [{ x: 26, y: 4, r: 110, color: [255, 120, 50], strength: 0.35 }] },
     // The rug lies on the floor, so it is drawn over the floor tiles' top edge.
     { name: "Hub_Rug", img: H + "rug.png", scale: 1, z: 1050, at: [[HEARTH - 140, FLOOR - 5]] },
     { name: "Hub_Fog_Front", img: H + "fog.png", sx: 5, sy: 1.5, alpha: 0.12, at: xs(604, [0, 1000, 2000, 3000, 4000]), anim: { type: "drift", speed: -14, wrap: 5200 } }
@@ -270,8 +300,24 @@
     { what: "steps at the far right, upper", x: 4352, y: FLOOR - 128, rows: [blockRow(TOP, 6), blockRow(BOTTOM, 6)] }
   ];
 
+  // The hall decays with the player's brands (brands only; they never go down, so neither does this). Level = floor(BrandCount / perBrands), at most 3.
+  // Each list is indexed by level. tint multiplies the colour of the backdrop and furniture (RGB 0-255; far is the back wall); fire is the hearth's flame and glow;
+  // glow is every other ordinary light's brightness; out is the share of those lights that have gone out (the same ones stay out as it rises); rays are the moonbeams;
+  // strays is the share of the stray cats that remain (the befriended Cat is not one of them). tintObjects: what gets the tint.
+  const DECAY = {
+    perBrands: 2, max: 3,
+    show: SHOW,   // name -> [from level, until level]: the looks (banners, webs, rubble, cracks, windows) that are there at each level
+    far: [[255, 255, 255], [196, 200, 218], [148, 152, 182], [104, 108, 140]],
+    near: [[255, 255, 255], [214, 216, 230], [172, 176, 202], [132, 136, 166]],
+    fire: [1, 0.8, 0.55, 0], dirt: [0, 0.4, 0.7, 1],   // dirt: how strongly the window dirt shows (its opacity) at each level
+     hearthOut: [62, 60, 76],   // hearthOut: the colour of the cold logs once the fire is out (the coals go dark)
+    glow: [1, 0.85, 0.62, 0.4], out: [0, 0.25, 0.5, 0.75], rays: [1, 0.8, 0.55, 0.3], strays: [1, 0.66, 0.33, 0],
+    farObjects: ["Hub_Cathedral_Far"].concat(WINDOW_DAMAGE.map(i => i.name)),
+    nearObjects: ["Hub_Cathedral_Mid", "Hub_Banner", "Hub_Banner_Ragged", "Hub_Banner_Worn", "Hub_Banner_Ripped", "Ruins_Tiles", "Hub_Torch", "Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
+  };
+
   const HUB = {
-    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT, strays: STRAYS,
+    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT, strays: STRAYS, decay: DECAY,
     // handmade: animations made in the editor (Piskel and the like) that a rebuild must keep: { objectName: [animation names] }. build.js copies them from the existing
     // scene before it regenerates the hub objects and puts them back, with the object's id. The desert door's completed loop (20 frames) is one.
     handmade: { Hub_Gate_Desert: ["completed"] },
@@ -299,7 +345,14 @@
       leafBeaten: ["Two have fallen. The forge-gate sleeps still; even I cannot wake it.", "Rest. The fire will keep."],
       bladeBeaten: ["The steel has gone quiet in the left wing. Listen: something small is still moving there.", "A keeper of blades, and now what? Rest. The fire will keep."],
       catFriend: ["The cat has made the hall its own. Do not ask me who feeds it.", "It sits where it pleases, and it chose to sit with you. Rest."],
-      catBeaten: ["Nine lives, and you took every one. I would not mention it to the mice.", "Rest. The fire will keep."]
+      catBeaten: ["Nine lives, and you took every one. I would not mention it to the mice.", "Rest. The fire will keep."],
+      // Added to the line list of the player's stage once the hall has decayed (by level; none at level 0). Cryptic on purpose.
+      decay: [
+        [],
+        ["The fire sits lower than it did. I have not touched it.", "Mind your shadow in here. It has begun to keep its own counsel."],
+        ["The cats keep to the walls now. Soon, not even there.", "Something else listens when you walk these halls. Do not turn too quickly."],
+        ["The ashes lean toward the door whenever you pass. I do not care for what they are pointing at.", "It is very quiet. The dark is not empty; it is waiting for its turn."]
+      ]
     },
     // The training dummy: F asks this yes/no question (A/D to choose, F to answer, Esc for no). Yes loads the scene;
     // no shows the declined line over the dummy.

@@ -24,6 +24,7 @@ node tools/test/run.js boss              # their tests
 | `build.js`, `lib.js` | Cuts the frames, builds the objects, clones the arena template into a scene, writes the sheet, registers images and sounds, adds the boss to the fight UI's name table. Safe to run again. |
 | `../fx/cat_slash.js` | The Cat's red claw slashes (`Cat_Slash` object, one animation per kind: Horizontal, Vertical, Diagonal), drawn in code; `node tools/fx/cat_slash.js` writes a preview GIF. `kit.fxOnce` plays one over a swipe. |
 | `../fx/cat_glint.js`, `../fx/cat_dust.js` | The Cat's eye glint (`Cat_Glint`, Yellow and Red; flashes at the `Eye` point of its frame before an attack) and its landing dust (`Cat_Dust`). The `Point` (behind), `Point2` (in front) and `Eye` points on every Cat frame are kept from the saved scene when the build reruns, so they can be moved in the editor. |
+| `../fx/fist_bump.js` | The comic panel of the Bladekeeper's mercy (`Bladekeeper_FistBump`), drawn in code; run it, then `build.js bladekeeper`. |
 | `png.js` | A small PNG reader and writer (no dependencies). |
 
 Sources: the Cat's frames are cut from `assets (raw)/Cat 50+ Animations` (a sheet with one animation per row; its aseprite file names them), the Bladekeeper's from `assets (raw)/Elementals_metal_bladekeeper_FREE_v1.1_extracted` (the pack's PNG animations). Both are git-ignored: the cut frames are in `assets/Enemies/Cat` and `assets/Enemies/Bladekeeper`.
@@ -53,6 +54,8 @@ Three lives are its phases. It fights close and fast; every strike has a held wi
 | Claw flurry (life 2+) | Rears up and scratches three times on both sides; one deflect stops all three | Deflect once |
 | Maul (life 1) | Rises high on its hind legs, slowly, then slams down in front of it | Deflect or roll |
 | Hiss feint (life 2+) | Fur up, a random pause, then the next move | Don't deflect early |
+
+**Decoy** (the player's power; both bosses of this kit): the boss's aim is `k.px()` / `k.dist()` / `k.facePlayer()`, which point at the afterimage while it is fooled. In a new move, use those to AIM, and `k.realX()` / `k.realDist()` for anything that touches the player. A hitbox (or `k.fool()`, for a strike with none) that reaches the afterimage confuses the boss at once (its `stagger` cuts the move off); `k.shoot` projectiles never do, and a hitbox that should not either (a planted trap, the Bladekeeper's dive) says `passDecoy: true`.
 
 **Bleed.** Claws that hurt you fill a meter (top left, under your bars): a swipe or kick 30, the spinning sweep 35, each flurry claw 15, the maul 50. Deflected claws and body hits (the pounce, the dash, the eruption) add nothing. It drains 4 a second and nothing changes that. At 100 you bleed: 20 flat HP that rally cannot win back (it can kill; Metal coat still saves), and the meter starts over. A grab bleeds at once. A lost life empties it. The numbers are the `Bleed*` variables on the Cat object.
 
@@ -93,7 +96,7 @@ Copy `cat.def.js` and `cat.js`, add the name to `NAMES` in `build.js`, give it a
 ### Feedback round 2 (2026-11-16)
 
 - **Idle plays between moves** (`k.idleFor` in `kit.js`): holds on idle frame 0 looked like a stuck animation; the director's pauses and the recoveries now loop the idle. The Bladekeeper's steps between slashes show run frames.
-- **Strike zones** (`zones: true` in `cat.def.js`, `k.zoneOn` in `kit.js`): the area of an attack pulses on the floor during the wind-up (the boss also flushes red) and flashes while the hitbox is live. Red = claws and kicks (deflect), orange = body or ground (roll). Pass `zone` to a hitbox spec to adopt a tell zone. Zones are removed with their hitbox, on interruption and at the end.
+- **Strike zones** (OFF since 2026-12-01: `zones: false` in `cat.def.js`, `k.zoneOn` in `kit.js`): the area of an attack pulses on the floor during the wind-up (the boss also flushes red) and flashes while the hitbox is live. Red = claws and kicks (deflect), orange = body or ground (roll). Pass `zone` to a hitbox spec to adopt a tell zone. Zones are removed with their hitbox, on interruption and at the end.
 - **Cat hind kick** (the B swipes): the cat can only kick behind itself. With the player in front it crouches, leaps over him and lands facing away, then kicks (one or two). Its kick hitboxes are behind it.
 - **Cat opening:** 1.5 s of standing still, a hiss, then it runs over (to bait an attack) and skids; the hidden ending is unchanged.
 - **Bladekeeper guard (armor):** out of the rotation. After a connected hit she may guard: 10% after the 1st, 25% after the 2nd, 55% after the 3rd, 85% after the 4th or later (`GUARD_CHANCE` in `bladekeeper.js`; the count restarts after a guard or 5 s without a hit).

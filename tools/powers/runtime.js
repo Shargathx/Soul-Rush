@@ -3,7 +3,7 @@
 //   R        uses the SELECTED power (the first filled slot at the start of a fight).
 //   E (tap)  selects the next filled slot. A tap is a press shorter than a quarter of a second, so the mercy hold (one second) never counts.
 //   U        (debug; it must not be J or K: those are the player's attack and deflect) toggles UNLIMITED actives: Requiem with no once-per-fight limit and at any boss HP, Bloom even at full HP, and no cooldowns at all (Poison stab, Blood pact, Bloom, Berserk, Petal step, Petal counter, Pistol parry, Zoomies); range and vulnerability still count.
-//   X        (debug) puts the next built active in slot 1 for this fight (Blood pact, Requiem, Poison stab, Bloom, Berserk, Petal step, Petal counter, Pistol parry, Zoomies, then round again), to try them without earning them.
+//   X        (debug) puts the next built active in slot 1 for this fight (Blood pact, Requiem, Poison stab, Bloom, Berserk, Petal step, Petal counter, Pistol parry, Zoomies, Decoy, Cinder blade, Flame attack, then round again), to try them without earning them.
 // The tutorial and the hub are exempt: no powers there. The selected power and a message show bottom left. Each power below says what it
 // needs and does; paying in HP goes through Player.SacrificeHP (an event in this sheet takes it off, never kills, and rally cannot win it back).
 const EXEMPT = ["Tutorial_Level", "HUB_Area"];
@@ -20,6 +20,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // Worked out from each boss's own state, step, animation frame and timers; the Cat and the Bladekeeper say it themselves (their kit sets __strikeIn).
   // What no parry can answer is left out: grabs, the protected sequences (they are invulnerable anyway), the Ranger's perch.
   const bossOf = n => (runtimeScene.getObjects(n) || [])[0];
+  const illusion = () => { const r = bossOf("Leaf_Ranger"); return !!r && !!r.getVariables && r.getVariables().get("AIState").getAsString() === "Illusion"; };   // her own decoys (tools/ranger)
   const strikeIn = function () {
     const read = o => { const v = o.getVariables(); return { n: k => v.get(k).getAsNumber(), s: k => v.get(k).getAsString(), b: k => v.get(k).getAsBoolean(),
       f: () => o.getAnimationFrame(), t: name => (o.getTimerElapsedTimeInSeconds ? o.getTimerElapsedTimeInSeconds(name) || 0 : 0) }; };
@@ -152,6 +153,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       name: "Petal step", cooldown: 18,
       use: function () {
         if (st.petal) return "Too soon";
+        if (illusion()) return "The petals cannot tell which one is her";
         if (pn("BerserkLeft") > 0) return "Too wild: no Petal step in Berserk";
         if (midAction()) return "Too busy to step";
         st.petal = { age: 0, started: false, moved: false, mark: null };
@@ -168,6 +170,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     petal_counter: {
       name: "Petal counter", cooldown: 12,
       use: function () {
+        if (illusion()) return "The petals cannot tell which one is her";
         if (st.petal && !st.petal.done) return "Too soon";
         if (pn("PetalGuardLeft") > 0) return "Too soon";
         if (pn("BerserkLeft") > 0) return "Too wild: no Petal counter in Berserk";
@@ -215,6 +218,46 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
         return "Zoomies";
       }
     },
+    // Decoy (the Leaf Ranger's second kill power): it is not used with R. While it is in a slot, a dodge (the roll, the Flash step or the Wraith dash) leaves
+    // a leaf-green afterimage where the dodge BEGAN, for DecoyTime s, and the boss aims at it instead of the player. Only with the cooldown ready (12 s; a
+    // dodge during it leaves nothing, so dashes cannot spam decoys). No HP cost. A MELEE strike on it puffs it into leaves and confuses the boss at once (it flinches under a
+    // "?"); projectiles pass through it (tools/bosses/kit.js and rangerlure.js, which read runtimeScene.__decoy and mark it hit). Every boss is fooled: the Cat and the Bladekeeper through their kit, the Leaf Ranger through tools/powers/rangerlure.js, the Fire Knight, the Samurai and the Gunslinger through tools/powers/bosslure.js;
+    // in the intro, a flinch, a stun or a protected sequence nothing is spawned and no cooldown spent. The block below spawns and draws it.
+    decoy: {
+      name: "Decoy", cooldown: 12,
+      use: function () { st.msg = "Decoy comes with your dodge"; st.msgLeft = 1.4; return ""; }
+    },
+    // Cinder blade (the Fire Knight's kill power): his blade burns for CinderTime s. It costs CinderCost of max HP as sacrificed HP (not if that would
+    // leave less than CinderFloor of max HP). While Player.CinderLeft runs, every sword or lunge hit that counts sets the boss BURNING (Player.BurnLeft =
+    // BurnTime: an event in the hit event of Combat_Shared), and a burning boss loses BurnDPS HP a second, never the last point (another event). Nothing
+    // else changes: he can still deflect and dash. It ends when its time is up, when he dies or when he loses a life. Its flames are deep red and smoky,
+    // on the blade, so it does not look like the Flame attack's bright eruption. Cooldown 20 s from the press.
+    cinder_blade: {
+      name: "Cinder blade", cooldown: 20,
+      use: function () {
+        if (st.cinder) return "Too soon";
+        const max = pn("MaxHealth"), cost = Math.round(max * pn("CinderCost"));
+        if (pn("Health") - cost < max * pn("CinderFloor")) return "Too weak for that";
+        pv.get("SacrificeHP").setNumber(pn("SacrificeHP") + cost);
+        pv.get("CinderLeft").setNumber(pn("CinderTime"));
+        st.cinder = { age: 0, lives: pn("Lives"), acc: 0, gfx: null, text: null };
+        return "Cinder blade  -" + cost + " HP";
+      }
+    },
+    // Flame attack (the Fire Knight's mercy gift): a HEAVY swing like his own Flame Wave. THE WAY HE IS FACING (like Pistol parry), he winds up his second
+    // combo swing slowly (Player_Attack_Two, stepped by hand: locked, no deflect) and on the strike, FLAME_STRIKE s in, the ground in front of him erupts
+    // in a wave of fire FlameRange px long. A boss that can be hurt and stands in it (Player.FlameFire, events in Combat_Shared): FlameDamageMult times
+    // AttackDamage of HP, FlamePostureFrac of its posture bar (never to the maximum: it cannot break him), a flinch unless it is on its knees, and it
+    // BURNS (BurnLeft, as Cinder blade). It never cuts another action short; a hit before the strike spoils it. Cooldown 16 s.
+    flame_attack: {
+      name: "Flame attack", cooldown: 16,
+      use: function () {
+        if (st.flame) return "Too soon";
+        if (midAction()) return "Too busy for that";
+        st.flame = { age: 0, started: false, struck: false, free: false, dir: player.isFlippedX && player.isFlippedX() ? -1 : 1, gfx: null, tongues: [] };
+        return "Flame attack";
+      }
+    },
     blood_pact: {
       name: "Blood pact", cooldown: 1.5,
       // Pay a part of max HP (BloodPactCost) and get all the stamina back at once. Not if it would leave less than BloodPactFloor of max HP.
@@ -228,7 +271,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     }
   };
   if (input.wasKeyJustPressed(runtimeScene, "x")) {                                                          // Debug: the next built active in slot 1.
-    const ids = ["blood_pact", "requiem", "poison_stab", "bloom", "berserk", "petal_step", "petal_counter", "pistol_parry", "zoomies"].filter(i => POWER[i]), now = ids.indexOf(g.get("LoadoutSlot1").getAsString());   // (add each new built active here)
+    const ids = ["blood_pact", "requiem", "poison_stab", "bloom", "berserk", "petal_step", "petal_counter", "pistol_parry", "zoomies", "decoy", "cinder_blade", "flame_attack"].filter(i => POWER[i]), now = ids.indexOf(g.get("LoadoutSlot1").getAsString());   // (add each new built active here)
     g.get("LoadoutSlot1").setString(ids[(now + 1) % ids.length]);
   }
   if (input.wasKeyJustPressed(runtimeScene, "u")) { st.requiemDebug = !st.requiemDebug; st.msg = "Debug: unlimited powers " + (st.requiemDebug ? "ON (Requiem at any HP, no cooldowns)" : "OFF"); st.msgLeft = 2.5; }
@@ -350,6 +393,72 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       g.beginFill(0x10240c, alpha); g.drawCircle(x, top + 5.5 * size, 2.2 * size); g.drawRect(x - size, top + 5.5 * size, 2 * size, 4 * size); g.endFill();
     }
   }
+  // The "?" over a confused boss (Petal step, Petal counter, Decoy).
+  function confusedMark() {
+    const t = new PIXI.Text("?", { fontFamily: "Georgia, serif", fontSize: 40, fill: 0xffe3ee, stroke: 0x3a0a1c, strokeThickness: 5 });
+    if (t.anchor) t.anchor.set(0.5); t.zIndex = 1000004; runtimeScene.getLayer("").getRenderer().getRendererObject().addChild(t);
+    return t;
+  }
+  // Decoy (see its entry above). Where he stood is remembered every frame he is not rolling: on a dodge's first frame he has already moved.
+  {
+    const rolling = pb("IsRolling");
+    if (rolling && !st.wasRolling && st.stoodAt && slots.indexOf("decoy") >= 0 && !pb("IsDead") && ((st.cool.decoy || 0) <= 0 || st.requiemDebug)) {
+      const boss = ["Cat", "Bladekeeper", "Leaf_Ranger", "Fire_Knight", "Samurai_NPC", "Gunslinger_NPC"].map(bossOf).find(o => o);
+      const state = boss && boss.getVariables && boss.getVariables().has("AIState") ? boss.getVariables().get("AIState").getAsString() : "";   // (the Gunslinger has no AIState: "")
+      // Not before the fight, nor while the boss is down, gone or in its farewell: it would be wasted.
+      if (boss && ["Intro", "Befriend", "Curious", "Petting", "Dead", "Spared", "Idle", "Stunned", "LifeLost",
+        "Inactive", "InactiveNow", "PerchStun", "PerchFall", "Rally", "Overgrowth", "OverOpen", "Illusion",   // (the second line: the Leaf Ranger's)
+        "Rekindle", "Stagger", "DebugIdle", "Waiting", "Intermission", "Ultimate", "GrabTell", "GrabReach", "GrabHold", "GrabWhiff", "GrabRecover"].indexOf(state) < 0) {   // (the third: the Fire Knight's and the Samurai's)
+        if (st.decoy && st.decoy.o) st.decoy.o.deleteFromScene(runtimeScene);
+        if (st.decoy && st.decoy.mark && st.decoy.mark.text && st.decoy.mark.text.destroy) st.decoy.mark.text.destroy();
+        const at = st.stoodAt, o = runtimeScene.createObject("Player_Decoy");
+        if (o) { o.setAnimationName("Idle"); o.setScale(player.getScaleX()); o.flipX(at.flip); o.setPosition(at.x, at.y); o.setZOrder(player.getZOrder() - 1); if (o.setColor) o.setColor("140;255;170"); o.setOpacity(170); }
+        runtimeScene.__decoy = { x: at.cx, cy: at.cy, left: pn("DecoyTime"), hit: false };   // cy: the height of his centre then (the Gunslinger aims at it too)
+        st.decoy = { o: o, d: runtimeScene.__decoy, age: 0, at: at, leaves: st.decoy ? st.decoy.leaves : [], gfx: st.decoy ? st.decoy.gfx : null };
+        st.cool.decoy = st.requiemDebug ? 0 : POWER.decoy.cooldown;
+      }
+    }
+    st.wasRolling = rolling;
+    if (!rolling) st.stoodAt = { x: player.getX(), y: player.getY(), cx: player.getCenterXInScene(), cy: player.getCenterYInScene ? player.getCenterYInScene() : player.getY(), flip: !!(player.isFlippedX && player.isFlippedX()) };
+    const q = st.decoy;
+    if (q) {
+      q.age += dt; q.d.left -= dt;
+      if (pb("IsDead")) q.d.left = 0;
+      if (q.d.hit && !q.confused) {                                    // A melee strike (only that marks it hit): the boss is confused.
+        q.confused = true;
+        const sheetBoss = ["Leaf_Ranger", "Fire_Knight", "Samurai_NPC", "Gunslinger_NPC"].some(bossOf);
+        if (pn("BossVulnerable") === 1 && !pb("IsGrabbed")) {
+          if (sheetBoss) pv.get("PetalFire").setNumber(1);               // His flinch: the event of Petal step. (The Cat and the Bladekeeper flinch in their kit.)
+          q.mark = { age: 0, text: null };
+          if (typeof PIXI !== "undefined" && PIXI.Text) { try { q.mark.text = confusedMark(); } catch (e) { q.mark.text = null; } }
+        }
+      }
+      if (q.mark) {
+        q.mark.age += dt;
+        const t = q.mark.text;
+        if (t) { t.x = pn("BossX") + 6 * Math.sin(q.mark.age * 11); t.y = pn("BossY") - 105; t.alpha = Math.max(0, Math.min(1, (0.9 - q.mark.age) / 0.3)); }
+        if (q.mark.age >= 0.9) { if (t && t.destroy) t.destroy(); q.mark = null; }
+      }
+      if (q.o) {                                                       // It shimmers, and thins as its time runs out.
+        q.o.setOpacity((150 + 40 * Math.sin(q.age * 14)) * Math.min(1, 0.35 + q.d.left / 0.5));
+        if (q.d.hit || q.d.left <= 0) {                                 // Struck, or out of time: it puffs into leaves.
+          q.o.deleteFromScene(runtimeScene); q.o = null;
+          const feet = q.at.y + 80 * player.getScaleX();
+          for (let i = 0; i < 26; i++) q.leaves.push({ x: q.at.cx + rnd(-20, 20), y: feet - rnd(5, 90), vx: rnd(-130, 130), vy: rnd(-150, 20), age: 0, life: rnd(0.5, 1), size: rnd(3, 6), spin: rnd(0, 6.28) });
+          try { runtimeScene.getGame().getSoundManager().playSound("assets/Sfx/dashswoosh.mp3", false, 45, 1.35); } catch (e) { /* no sound */ }
+        }
+      }
+      if (q.leaves.length && !q.gfx && typeof PIXI !== "undefined" && PIXI.Graphics) { try { q.gfx = new PIXI.Graphics(); q.gfx.zIndex = 1000002; runtimeScene.getLayer("").getRenderer().getRendererObject().addChild(q.gfx); } catch (e) { q.gfx = null; } }
+      if (q.gfx && q.gfx.clear) q.gfx.clear();
+      for (let i = q.leaves.length - 1; i >= 0; i--) {
+        const l = q.leaves[i]; l.age += dt;
+        if (l.age >= l.life) { q.leaves.splice(i, 1); continue; }
+        l.vy += 220 * dt; l.vx *= Math.pow(0.15, dt); l.x += (l.vx + Math.sin(l.age * 9 + l.spin) * 30) * dt; l.y += l.vy * dt;
+        if (q.gfx) { const a = l.spin + l.age * 7, cx = Math.cos(a) * l.size, cy = Math.sin(a) * l.size * 0.6; q.gfx.beginFill(i % 3 ? 0x6fd16a : 0xb9ee8a, 1 - l.age / l.life); q.gfx.drawPolygon([l.x - cx, l.y - cy, l.x - cy * 0.5, l.y + cx * 0.3, l.x + cx, l.y + cy, l.x + cy * 0.5, l.y - cx * 0.3]); q.gfx.endFill(); }
+      }
+      if (!q.o && !q.leaves.length && !q.mark) { if (q.gfx && q.gfx.destroy) q.gfx.destroy(); st.decoy = null; }
+    }
+  }
   // Zoomies' sequence (see its entry above). The cat's frames are stepped by hand. THE ENTRANCE: embers spiral in to a spot behind him over a darkening ring
   // (GATHER s), it bursts (a flash, a pillar of light, rays and rings) and the cat POPS out of it, over-sized then settling, and bows. In the sprint it
   // leaves streaks behind. THE HIT: a short stun, the boss flinches (an event) and what a flinch cannot stop is cut off (as a timed Pistol parry does),
@@ -426,7 +535,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // boss's death, the openings, the Samurai's intermission and Thousand Cuts, its bar being hidden, a protected stretch longer than SHIELD_CUT s, the player's
   // death or a mercy. (A short dodge only pauses the damage.)
   {
-    const SHIELD_CUT = 0.8, boss = ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Cat", "Bladekeeper"].map(bossOf).find(o => o);
+    const SHIELD_CUT = 0.8, boss = ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Cat", "Bladekeeper", "Fire_Knight"].map(bossOf).find(o => o);
     const bar = (runtimeScene.getObjects("Enemy_HP_Bar") || [])[0], bv = boss && boss.getVariables ? boss.getVariables() : null;
     const has = n => !!bv && (!bv.has || bv.has(n));
     const lives = has("Lives") ? bv.get("Lives").getAsNumber() : null;
@@ -527,6 +636,59 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     if (q.age >= END && !q.free) { free(); player.setAnimationName("Player_Idle"); if (player.playAnimation) player.playAnimation(); }
     if (pb("IsDead") || (q.age >= END && (q.firedAt === undefined || q.age >= q.firedAt + TRACE))) { free(); if (q.gfx && q.gfx.destroy) q.gfx.destroy(); st.pistol = null; }
   }
+  // Flame attack's sequence (see its entry above). Like Pistol parry's, it stands before Berserk's block, which shuts deflecting again after this one has opened it.
+  if (st.flame) {
+    const q = st.flame, STRIKE = 0.3, END = 0.62, WAVE = 0.5, TONGUES = 9, scale = player.getScaleX();
+    // Player_Attack_Two stepped by hand: a slow wind-up (frames 0 to 2), the strike on frame 3 at STRIKE s, the follow-through on 4. Its last frame is never
+    // shown, so the movement sheet's "Player_Attack_Two finished" event stays out of it.
+    const FRAME_AT = [0, 0.12, 0.24, STRIKE, 0.44];
+    const free = function () {
+      if (q.free) return;
+      q.free = true;
+      pv.get("DeflectDisabled").setBoolean(false); pv.get("DeflectQueued").setBoolean(false); pv.get("RollQueued").setBoolean(false);
+      if (!pb("IsDead") && !pb("IsGrabbed") && !thousandCuts()) pv.get("ControlsLocked").setBoolean(false);
+    };
+    if (!q.started) {
+      q.started = true;
+      pv.get("ControlsLocked").setBoolean(true); pv.get("DeflectDisabled").setBoolean(true);
+      for (const n of ["RollQueued", "DeflectQueued"]) pv.get(n).setBoolean(false);
+      pv.get("ComboStep").setNumber(0);
+      player.setAnimationName("Player_Attack_Two"); if (player.setAnimationFrame) player.setAnimationFrame(0); if (player.pauseAnimation) player.pauseAnimation();
+    }
+    q.age += dt;
+    if (!q.free && player.setAnimationFrame) { let f = 0; while (f < FRAME_AT.length - 1 && q.age >= FRAME_AT[f + 1]) f++; player.setAnimationFrame(f); }
+    if (!q.free && (pb("IsDead") || pb("IsHurt") || pb("IsGrabbed") || pb("IsPostureBroken") || thousandCuts())) {
+      free();
+      if (!q.struck) { q.struck = true; st.msg = "The flame attack is spoiled"; st.msgLeft = 1.2; }
+    }
+    const floor = player.getY() + 80 * scale;
+    // The wind-up: embers gather on the blade.
+    if (!q.struck) { let bx = player.getCenterXInScene(), by = floor - 70; try { bx = player.getPointX("Blade"); by = player.getPointY("Blade"); } catch (e) { /* no point */ } for (let i = 0; i < 2; i++) addSpore(bx + rnd(-14, 14), by + rnd(-10, 10), rnd(-20, 20), -rnd(20, 70), rnd(0.25, 0.45), rnd(1.6, 3), [0xffb04a, 0xff6a1c, 0xffe08a][Math.floor(rnd(0, 3))]); }
+    if (!q.struck && q.age >= STRIKE) {
+      q.struck = true; q.at = q.age;
+      const ahead = (pn("BossX") - player.getCenterXInScene()) * q.dir;
+      q.hit = pn("BossVulnerable") === 1 && ahead >= -20 && ahead <= pn("FlameRange") + 40;
+      if (q.hit) pv.get("FlameFire").setNumber(1); else { st.msg = "The flames miss"; st.msgLeft = 1.2; }
+      const x0 = player.getCenterXInScene() + q.dir * 24, step = pn("FlameRange") / TONGUES;
+      for (let i = 0; i < TONGUES; i++) q.tongues.push({ x: x0 + q.dir * (i + 0.5) * step, delay: i * 0.03, h: rnd(80, 120) * (1 - i * 0.03), w: rnd(15, 20) });
+      if (typeof PIXI !== "undefined" && PIXI.Graphics) { try { q.gfx = new PIXI.Graphics(); q.gfx.zIndex = 1000003; runtimeScene.getLayer("").getRenderer().getRendererObject().addChild(q.gfx); } catch (e) { q.gfx = null; } }
+    }
+    if (q.gfx) {                                                                    // The wave: tongues of fire leap up one after another away from him, and fall.
+      const g = q.gfx; g.clear();
+      for (const t of q.tongues) {
+        const u = (q.age - q.at - t.delay) / 0.34; if (u <= 0 || u >= 1) continue;
+        const h = t.h * Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u * 0.35), flick = Math.sin((q.age + t.x) * 40) * 3, fade = u < 0.7 ? 1 : (1 - u) / 0.3;
+        for (const [k, col, al] of [[1, 0xb01e0e, 0.75], [0.7, 0xff6a1c, 0.9], [0.4, 0xffd25a, 0.95]]) {
+          g.beginFill(col, al * fade); g.drawPolygon([t.x - t.w * k, floor, t.x + t.w * k, floor, t.x + flick * k, floor - h * (0.55 + 0.45 * k)]); g.endFill();
+        }
+        if (Math.random() < 0.35) addSpore(t.x + rnd(-8, 8), floor - h * rnd(0.5, 0.9), rnd(-20, 20), -rnd(60, 130), rnd(0.3, 0.6), rnd(1.4, 2.6), [0xffb04a, 0xff6a1c][Math.floor(rnd(0, 2))]);
+      }
+      const glow = Math.max(0, 1 - (q.age - q.at) / WAVE);                          // A scorch glow along the ground under it.
+      g.beginFill(0xff6a1c, 0.25 * glow); g.drawEllipse(player.getCenterXInScene() + q.dir * (24 + pn("FlameRange") / 2), floor, pn("FlameRange") / 2 + 10, 8); g.endFill();
+    }
+    if (q.age >= END && !q.free) { free(); player.setAnimationName("Player_Idle"); if (player.playAnimation) player.playAnimation(); }
+    if (pb("IsDead") || (q.age >= END && (q.at === undefined || q.age >= q.at + WAVE))) { free(); if (q.gfx && q.gfx.destroy) q.gfx.destroy(); st.flame = null; }
+  }
   // Berserk's stance (see its entry above): the time runs, deflecting stays shut, and he burns red: a pulsing tint and aura, rising embers, a ring that bursts
   // out as it starts, and a countdown.
   if (st.berserk) {
@@ -565,6 +727,48 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       }
     }
   }
+  // Cinder blade's time (see its entry above): it runs down, and his blade smoulders: deep red flame and dark smoke off the Blade point, a dull glow round
+  // it, and a countdown. Not the Flame attack's bright yellow-orange.
+  if (st.cinder) {
+    const q = st.cinder, left = Math.max(0, pn("CinderLeft") - dt);
+    q.age += dt; pv.get("CinderLeft").setNumber(left);
+    if (left <= 0 || pb("IsDead") || pn("Lives") < q.lives) {
+      pv.get("CinderLeft").setNumber(0);
+      for (const o of [q.gfx, q.text]) if (o && o.destroy) o.destroy();
+      st.cinder = null;
+    } else {
+      let bx = player.getCenterXInScene(), by = player.getY() + 40 * player.getScaleX();
+      try { bx = player.getPointX("Blade"); by = player.getPointY("Blade"); } catch (e) { /* no point */ }
+      const ending = Math.min(1, left / 1.5), beat = 0.5 + 0.5 * Math.sin(q.age * 11);   // It dims over the last second and a half.
+      q.acc += dt * 26 * ending; while (q.acc >= 1) { q.acc -= 1; addSpore(bx + rnd(-8, 8), by + rnd(-8, 8), rnd(-12, 12), -rnd(30, 80), rnd(0.3, 0.7), rnd(1.4, 3), [0x9a1a0c, 0xd8401a, 0x3a2c2c, 0x4a3a38][Math.floor(rnd(0, 4))]); }
+      if (!q.gfx && typeof PIXI !== "undefined" && PIXI.Graphics && PIXI.Text) {
+        try {
+          q.gfx = new PIXI.Graphics(); q.gfx.zIndex = 1000001; runtimeScene.getLayer("").getRenderer().getRendererObject().addChild(q.gfx);
+          q.text = new PIXI.Text("", { fontFamily: "Georgia, serif", fontSize: 19, fill: 0xe0603a, stroke: 0x000000, strokeThickness: 3 });
+          if (q.text.anchor) q.text.anchor.set(0.5); q.text.x = (runtimeScene.getGame().getGameResolutionWidth ? runtimeScene.getGame().getGameResolutionWidth() : 1280) / 2; q.text.y = 562; q.text.zIndex = 800000;
+          runtimeScene.getLayer("UI").getRenderer().getRendererObject().addChild(q.text);
+        } catch (e) { q.gfx = q.text = null; }
+      }
+      if (q.text) q.text.text = "CINDER BLADE  " + left.toFixed(1) + " s";
+      if (q.gfx) { const g = q.gfx; g.clear(); for (const [r, al] of [[22, 0.08], [14, 0.12], [7, 0.2]]) { g.beginFill(0xc0301a, al * (0.6 + 0.4 * beat) * ending); g.drawCircle(bx, by, r + 2 * beat); g.endFill(); } }
+    }
+  }
+  // Burning (Cinder blade's hits, the Flame attack): the damage is in the events of Combat_Shared; this is its look, for any boss: flames licking up from
+  // its wound (Player.BossX, BossY). Like bleeding it is CUT AT ONCE by anything that changes the fight: a posture break, a lost life, a deathblow, its
+  // bar being hidden, the player's death or a mercy.
+  if (pn("BurnLeft") > 0) {
+    const boss = ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Cat", "Bladekeeper", "Fire_Knight"].map(bossOf).find(o => o), bv = boss && boss.getVariables ? boss.getVariables() : null;
+    const has = n => !!bv && (!bv.has || bv.has(n)), lives = has("Lives") ? bv.get("Lives").getAsNumber() : null;
+    if (st.burnLives === undefined) st.burnLives = lives;
+    const bar = (runtimeScene.getObjects("Enemy_HP_Bar") || [])[0];
+    const cut = pb("IsDead") || pb("IsDeathblow") || !!runtimeScene.__hideBars || !boss || lives !== st.burnLives
+      || (has("IsPostureBroken") && bv.get("IsPostureBroken").getAsBoolean()) || !!(bar && bar.isHidden && bar.isHidden());
+    if (cut) pv.get("BurnLeft").setNumber(0);
+    else if (!(boss.isHidden && boss.isHidden())) {
+      st.burnAcc = (st.burnAcc || 0) + dt * 18;
+      while (st.burnAcc >= 1) { st.burnAcc -= 1; addSpore(pn("BossX") + rnd(-16, 16), pn("BossY") + rnd(-24, 22), rnd(-10, 10), -rnd(50, 110), rnd(0.3, 0.6), rnd(1.8, 3.4), [0xff8a2a, 0xffc04a, 0xd8401a][Math.floor(rnd(0, 3))]); }
+    }
+  } else st.burnLives = undefined;
   // The Samurai's trial for Petal step (he must also WIN: the Boss beaten script saves BossesBeaten.Samurai_Petal when earned is true): EITHER not hit once in
   // the whole fight, OR all three Thousand Cuts of his last life passed without a hit (every slash deflected). Player.PlayerHits is counted by the two events
   // that hurt him there (an attack, the grab's stab); HP he pays for a power is not a hit.
@@ -701,8 +905,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       // Its confusion: a question mark over it for a moment (only on a boss that can be staggered now; the Gunslinger has no flinch).
       if (pn("BossVulnerable") === 1 && runtimeScene.getName() !== "Gunslinger" && typeof PIXI !== "undefined" && PIXI.Text) {
         try {
-          q.mark = new PIXI.Text("?", { fontFamily: "Georgia, serif", fontSize: 40, fill: 0xffe3ee, stroke: 0x3a0a1c, strokeThickness: 5 });
-          if (q.mark.anchor) q.mark.anchor.set(0.5); q.mark.zIndex = 1000004; runtimeScene.getLayer("").getRenderer().getRendererObject().addChild(q.mark);
+          q.mark = confusedMark();
         } catch (e) { q.mark = null; }
       }
     }

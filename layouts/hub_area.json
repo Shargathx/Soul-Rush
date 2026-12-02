@@ -523,14 +523,526 @@
       "angle": 0,
       "customSize": true,
       "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Dirt_0",
+      "persistentUuid": "eb0fd78c-ef47-465e-9371-7c28854b8ac7",
+      "width": 112,
+      "x": -216,
+      "y": 148,
+      "zOrder": 102,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Dirt_0",
+      "persistentUuid": "13cc1e3b-7fb3-4552-8cc1-97e13fc3f4a2",
+      "width": 112,
+      "x": 744,
+      "y": 148,
+      "zOrder": 102,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Dirt_0",
+      "persistentUuid": "c159cb00-1acf-486d-8d33-9cf3723612a7",
+      "width": 112,
+      "x": 1704,
+      "y": 148,
+      "zOrder": 102,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Dirt_1",
+      "persistentUuid": "e424771f-476f-4866-a6e3-5e7af724ffdc",
+      "width": 112,
+      "x": 104,
+      "y": 148,
+      "zOrder": 103,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Dirt_1",
+      "persistentUuid": "2ed1cfe2-21b0-4793-bdb4-8d9333a19955",
+      "width": 112,
+      "x": 1064,
+      "y": 148,
+      "zOrder": 103,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Dirt_1",
+      "persistentUuid": "376768cf-43b0-46d8-963f-66d140f9a11b",
+      "width": 112,
+      "x": 2024,
+      "y": 148,
+      "zOrder": 103,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Dirt_2",
+      "persistentUuid": "0f8d16e4-14bd-406f-90c7-21b318b5c179",
+      "width": 112,
+      "x": 424,
+      "y": 148,
+      "zOrder": 104,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Dirt_2",
+      "persistentUuid": "f4dfbf5e-b50d-4756-ac96-6560ac7e9568",
+      "width": 112,
+      "x": 1384,
+      "y": 148,
+      "zOrder": 104,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Dirt_2",
+      "persistentUuid": "45b31429-0a6e-49cf-b0f7-43c67e85fc64",
+      "width": 112,
+      "x": 2344,
+      "y": 148,
+      "zOrder": 104,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Cracked_0",
+      "persistentUuid": "14771669-5138-4555-bc20-de8fb5f0342e",
+      "width": 112,
+      "x": -216,
+      "y": 148,
+      "zOrder": 105,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Cracked_0",
+      "persistentUuid": "3ff044f0-c604-4617-8f4b-bc7a5acf7b9b",
+      "width": 112,
+      "x": 1064,
+      "y": 148,
+      "zOrder": 105,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Cracked_0",
+      "persistentUuid": "ecc73c3b-5508-4b84-bde7-39471d8a8d89",
+      "width": 112,
+      "x": 2344,
+      "y": 148,
+      "zOrder": 105,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Cracked_1",
+      "persistentUuid": "fe0cdce6-2b35-418c-ab49-5c77f007ef7f",
+      "width": 112,
+      "x": 104,
+      "y": 148,
+      "zOrder": 106,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Cracked_1",
+      "persistentUuid": "02f8d280-5c0d-43a5-a4d2-2c555bdea6b3",
+      "width": 112,
+      "x": 1384,
+      "y": 148,
+      "zOrder": 106,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Cracked_2",
+      "persistentUuid": "18fbf8c8-1f25-40da-a150-23a23a66f8ac",
+      "width": 112,
+      "x": 424,
+      "y": 148,
+      "zOrder": 107,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Cracked_2",
+      "persistentUuid": "ad33dce9-e54a-4e38-ac3a-e6e2e8bc0077",
+      "width": 112,
+      "x": 1704,
+      "y": 148,
+      "zOrder": 107,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Cracked_3",
+      "persistentUuid": "cbd57d5a-bd1d-4dcc-9a22-4527c25d4faa",
+      "width": 112,
+      "x": 744,
+      "y": 148,
+      "zOrder": 108,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Cracked_3",
+      "persistentUuid": "f47bfa44-e268-4841-ad72-51404e8ee679",
+      "width": 112,
+      "x": 2024,
+      "y": 148,
+      "zOrder": 108,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Shattered_0",
+      "persistentUuid": "4ddd9ccf-9dcc-4f61-8ad4-cf4643935f0b",
+      "width": 112,
+      "x": -216,
+      "y": 148,
+      "zOrder": 109,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Shattered_0",
+      "persistentUuid": "6fd382d1-c71b-457f-8285-468b60642d3c",
+      "width": 112,
+      "x": 1384,
+      "y": 148,
+      "zOrder": 109,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Shattered_1",
+      "persistentUuid": "ff52051b-b4a8-46ea-96fd-c63e596d9770",
+      "width": 112,
+      "x": 104,
+      "y": 148,
+      "zOrder": 110,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Shattered_1",
+      "persistentUuid": "134f3e67-6a87-4e4c-9125-6a2a7093c413",
+      "width": 112,
+      "x": 1704,
+      "y": 148,
+      "zOrder": 110,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Shattered_2",
+      "persistentUuid": "d8e1772e-aefe-4747-9bb4-f8bdccbb6613",
+      "width": 112,
+      "x": 424,
+      "y": 148,
+      "zOrder": 111,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Shattered_2",
+      "persistentUuid": "988ef002-885f-457c-b280-33338b4245a8",
+      "width": 112,
+      "x": 2024,
+      "y": 148,
+      "zOrder": 111,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Shattered_3",
+      "persistentUuid": "3e35a440-de83-430d-834f-7f13a8a1a049",
+      "width": 112,
+      "x": 744,
+      "y": 148,
+      "zOrder": 112,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Shattered_3",
+      "persistentUuid": "3ba9c54b-ce04-44a6-80a1-3c923012f6c4",
+      "width": 112,
+      "x": 2344,
+      "y": 148,
+      "zOrder": 112,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 428,
+      "layer": "Far",
+      "name": "Hub_Window_Shattered_4",
+      "persistentUuid": "b5ba4320-9c01-4d8c-8c6b-45f5fb2516c5",
+      "width": 112,
+      "x": 1064,
+      "y": 148,
+      "zOrder": 113,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 320,
+      "layer": "Far",
+      "name": "Hub_Wall_Crack_0",
+      "persistentUuid": "a16e5b40-9cc5-4a21-975d-53dc23c82eb7",
+      "width": 52,
+      "x": -76,
+      "y": 0,
+      "zOrder": 114,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 320,
+      "layer": "Far",
+      "name": "Hub_Wall_Crack_0",
+      "persistentUuid": "90492526-7eda-4493-a011-6107dc6f1e2d",
+      "width": 52,
+      "x": 1204,
+      "y": 0,
+      "zOrder": 114,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 320,
+      "layer": "Far",
+      "name": "Hub_Wall_Crack_0",
+      "persistentUuid": "67f030ca-019c-43a0-add7-c8f5f662fd4c",
+      "width": 52,
+      "x": 2484,
+      "y": 0,
+      "zOrder": 114,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 320,
+      "layer": "Far",
+      "name": "Hub_Wall_Crack_1",
+      "persistentUuid": "27ecb1eb-d559-4b99-8fc2-3a692ee30340",
+      "width": 52,
+      "x": 564,
+      "y": 0,
+      "zOrder": 115,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 320,
+      "layer": "Far",
+      "name": "Hub_Wall_Crack_1",
+      "persistentUuid": "3494479b-9c5d-4926-8d65-2c67d8c778a9",
+      "width": 52,
+      "x": 1844,
+      "y": 0,
+      "zOrder": 115,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
       "height": 96,
       "layer": "Far",
       "name": "Hub_Fog_Back",
-      "persistentUuid": "57cf435e-5b6e-401c-a996-0c13db5d0034",
+      "persistentUuid": "ab18c868-0353-4d2b-bb43-f4e178af7812",
       "width": 1536,
       "x": 0,
       "y": 560,
-      "zOrder": 102,
+      "zOrder": 116,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -542,11 +1054,11 @@
       "height": 96,
       "layer": "Far",
       "name": "Hub_Fog_Back",
-      "persistentUuid": "b09ac4a5-2a33-4070-8d9b-26e5cd5ee6b1",
+      "persistentUuid": "60177620-fac5-489c-a7cb-22ab58467b56",
       "width": 1536,
       "x": 800,
       "y": 560,
-      "zOrder": 102,
+      "zOrder": 116,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -558,11 +1070,11 @@
       "height": 96,
       "layer": "Far",
       "name": "Hub_Fog_Back",
-      "persistentUuid": "ba637edc-af19-4759-bfa5-c4137068596b",
+      "persistentUuid": "7dac2e45-a9c4-4f62-9f35-e7f6e8fc7563",
       "width": 1536,
       "x": 1600,
       "y": 560,
-      "zOrder": 102,
+      "zOrder": 116,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -574,11 +1086,11 @@
       "height": 560,
       "layer": "Far",
       "name": "Hub_God_Ray",
-      "persistentUuid": "e9d345cb-2d6d-4288-b016-bfb41bb43a48",
+      "persistentUuid": "741e12b9-129d-4b36-9392-40e301684bb2",
       "width": 160,
       "x": -200,
       "y": 150,
-      "zOrder": 103,
+      "zOrder": 117,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -590,11 +1102,11 @@
       "height": 560,
       "layer": "Far",
       "name": "Hub_God_Ray",
-      "persistentUuid": "274efe51-8cec-4c6d-b863-4851fdd11d05",
+      "persistentUuid": "310f60eb-c1b4-4d1c-b005-9b97bb8ef8c5",
       "width": 160,
       "x": 120,
       "y": 150,
-      "zOrder": 103,
+      "zOrder": 117,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -606,11 +1118,11 @@
       "height": 560,
       "layer": "Far",
       "name": "Hub_God_Ray",
-      "persistentUuid": "c55cff3b-570f-4820-b353-0d537da751cc",
+      "persistentUuid": "2a61c768-96d4-41b3-9f6d-f75618282112",
       "width": 160,
       "x": 440,
       "y": 150,
-      "zOrder": 103,
+      "zOrder": 117,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -622,11 +1134,11 @@
       "height": 560,
       "layer": "Far",
       "name": "Hub_God_Ray",
-      "persistentUuid": "cf0fc17c-ee3b-4ea5-88b2-5038770a74fb",
+      "persistentUuid": "861be75a-bfea-4df6-8749-3330892abe40",
       "width": 160,
       "x": 760,
       "y": 150,
-      "zOrder": 103,
+      "zOrder": 117,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -638,11 +1150,11 @@
       "height": 560,
       "layer": "Far",
       "name": "Hub_God_Ray",
-      "persistentUuid": "e5dc44fa-d2a4-46c5-a647-cadd526ca29d",
+      "persistentUuid": "0e98b429-be7a-48dd-88d6-d308eea3f083",
       "width": 160,
       "x": 1080,
       "y": 150,
-      "zOrder": 103,
+      "zOrder": 117,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -654,11 +1166,11 @@
       "height": 560,
       "layer": "Far",
       "name": "Hub_God_Ray",
-      "persistentUuid": "d624a56f-130d-4016-8450-9176d0259ea3",
+      "persistentUuid": "28c481ae-7358-4445-95e9-eac987040968",
       "width": 160,
       "x": 1400,
       "y": 150,
-      "zOrder": 103,
+      "zOrder": 117,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -670,11 +1182,11 @@
       "height": 560,
       "layer": "Far",
       "name": "Hub_God_Ray",
-      "persistentUuid": "32fbbe79-2247-4983-94a3-54fbf03f5c15",
+      "persistentUuid": "114f01cc-3d3a-490a-8aa1-e7c16c52dc34",
       "width": 160,
       "x": 1720,
       "y": 150,
-      "zOrder": 103,
+      "zOrder": 117,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -686,11 +1198,11 @@
       "height": 560,
       "layer": "Far",
       "name": "Hub_God_Ray",
-      "persistentUuid": "33aa1287-63b3-4277-8e5b-daa1875fb285",
+      "persistentUuid": "ce5a1b21-654f-4bd7-88e6-86c351f2d123",
       "width": 160,
       "x": 2040,
       "y": 150,
-      "zOrder": 103,
+      "zOrder": 117,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -702,11 +1214,11 @@
       "height": 560,
       "layer": "Far",
       "name": "Hub_God_Ray",
-      "persistentUuid": "7441ec4a-047f-431c-a295-05b8f858512b",
+      "persistentUuid": "9a12ee4e-9c4e-4fb2-9a1b-8275f2faf656",
       "width": 160,
       "x": 2360,
       "y": 150,
-      "zOrder": 103,
+      "zOrder": 117,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -718,11 +1230,747 @@
       "height": 720,
       "layer": "Mid",
       "name": "Hub_Cathedral_Mid",
-      "persistentUuid": "c207ebac-ace3-4be6-b0ab-c078c32cec17",
+      "persistentUuid": "78543ac5-431d-4f61-9256-2b77dd02cd95",
       "width": 4096,
       "x": -512,
       "y": 0,
-      "zOrder": 104,
+      "zOrder": 118,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner",
+      "persistentUuid": "7bd9d158-422c-49bb-81c4-76b7a589537e",
+      "width": 68,
+      "x": 222,
+      "y": 68,
+      "zOrder": 119,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner",
+      "persistentUuid": "99b8ed00-a159-43ac-899a-7bdc7492ae30",
+      "width": 68,
+      "x": 734,
+      "y": 68,
+      "zOrder": 119,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner",
+      "persistentUuid": "c268b424-86f5-4a69-997f-60b535d3d5b6",
+      "width": 68,
+      "x": 1246,
+      "y": 68,
+      "zOrder": 119,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner",
+      "persistentUuid": "00aa0626-e9e1-4b57-9aac-fd6333de9b0b",
+      "width": 68,
+      "x": 1758,
+      "y": 68,
+      "zOrder": 119,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner",
+      "persistentUuid": "8cf01cb3-e3ec-4360-8fe8-a12bbb97cfeb",
+      "width": 68,
+      "x": 2270,
+      "y": 68,
+      "zOrder": 119,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner",
+      "persistentUuid": "72cf0495-b6b7-40ce-a154-b3702e002f17",
+      "width": 68,
+      "x": 2782,
+      "y": 68,
+      "zOrder": 119,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner",
+      "persistentUuid": "50919add-72d6-47f4-b10d-fa00259f5791",
+      "width": 68,
+      "x": 3294,
+      "y": 68,
+      "zOrder": 119,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ragged",
+      "persistentUuid": "f93e980a-c507-403e-85e1-eafbf3880058",
+      "width": 68,
+      "x": 222,
+      "y": 68,
+      "zOrder": 120,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ragged",
+      "persistentUuid": "96ea2f2b-1dec-4392-abeb-aa4ae15944f0",
+      "width": 68,
+      "x": 734,
+      "y": 68,
+      "zOrder": 120,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ragged",
+      "persistentUuid": "4089c98a-883a-44fe-bb83-93e02f0218d4",
+      "width": 68,
+      "x": 1246,
+      "y": 68,
+      "zOrder": 120,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ragged",
+      "persistentUuid": "45ae8e23-cea0-4f19-8a36-2eff3e178aea",
+      "width": 68,
+      "x": 1758,
+      "y": 68,
+      "zOrder": 120,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ragged",
+      "persistentUuid": "967cb01d-4b87-4702-a795-431e83bdbecf",
+      "width": 68,
+      "x": 2270,
+      "y": 68,
+      "zOrder": 120,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ragged",
+      "persistentUuid": "c7bb8742-b599-47f0-be1f-707ca124affa",
+      "width": 68,
+      "x": 2782,
+      "y": 68,
+      "zOrder": 120,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ragged",
+      "persistentUuid": "770813e1-e3e1-43db-b873-edeefdd4718f",
+      "width": 68,
+      "x": 3294,
+      "y": 68,
+      "zOrder": 120,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Worn",
+      "persistentUuid": "cd98a8c4-0d31-4790-8c63-c93f6eda4deb",
+      "width": 68,
+      "x": 222,
+      "y": 68,
+      "zOrder": 121,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Worn",
+      "persistentUuid": "205ac231-e159-4628-b9c8-f58f5cce6fa1",
+      "width": 68,
+      "x": 734,
+      "y": 68,
+      "zOrder": 121,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Worn",
+      "persistentUuid": "6bb161ac-1f48-4779-8ba8-bb2e2b7131ad",
+      "width": 68,
+      "x": 1246,
+      "y": 68,
+      "zOrder": 121,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Worn",
+      "persistentUuid": "dfacb8e2-a8bf-49a3-9ff3-88a89d469ce1",
+      "width": 68,
+      "x": 1758,
+      "y": 68,
+      "zOrder": 121,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Worn",
+      "persistentUuid": "110ef881-1bff-4c76-aac6-7cdcad686cfa",
+      "width": 68,
+      "x": 2270,
+      "y": 68,
+      "zOrder": 121,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Worn",
+      "persistentUuid": "4494ace8-7f21-480e-9774-83cc9e06e5f0",
+      "width": 68,
+      "x": 2782,
+      "y": 68,
+      "zOrder": 121,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Worn",
+      "persistentUuid": "eb2821c6-6a71-4c96-a36c-a6d06c56fc4e",
+      "width": 68,
+      "x": 3294,
+      "y": 68,
+      "zOrder": 121,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ripped",
+      "persistentUuid": "4f1ce87f-0521-4ad1-a754-08cf651a9e20",
+      "width": 68,
+      "x": 222,
+      "y": 68,
+      "zOrder": 122,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ripped",
+      "persistentUuid": "d7ccff80-64f8-4e98-88c4-3e8a66524888",
+      "width": 68,
+      "x": 734,
+      "y": 68,
+      "zOrder": 122,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ripped",
+      "persistentUuid": "6c1bfc01-9cb0-4c0e-a968-aa262caaa181",
+      "width": 68,
+      "x": 1246,
+      "y": 68,
+      "zOrder": 122,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ripped",
+      "persistentUuid": "9a4025d5-0433-48bf-9a32-dbe573c1953a",
+      "width": 68,
+      "x": 1758,
+      "y": 68,
+      "zOrder": 122,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ripped",
+      "persistentUuid": "3a0f769e-f592-41cd-bc05-b553ae533044",
+      "width": 68,
+      "x": 2270,
+      "y": 68,
+      "zOrder": 122,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ripped",
+      "persistentUuid": "04cbb3a3-958f-4b34-b89b-80675d216ffa",
+      "width": 68,
+      "x": 2782,
+      "y": 68,
+      "zOrder": 122,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 236,
+      "layer": "Mid",
+      "name": "Hub_Banner_Ripped",
+      "persistentUuid": "cf8593d9-26fe-412f-89a2-8facb39d77d4",
+      "width": 68,
+      "x": 3294,
+      "y": 68,
+      "zOrder": 122,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb",
+      "persistentUuid": "d6aed689-58f6-46d7-8fa1-db514373b3c4",
+      "width": 52,
+      "x": 32,
+      "y": 356,
+      "zOrder": 123,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb",
+      "persistentUuid": "f4576ad2-058b-4e1a-83c3-cbedb0c6d0bd",
+      "width": 52,
+      "x": 544,
+      "y": 356,
+      "zOrder": 123,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb",
+      "persistentUuid": "3db100c6-b654-4740-aa87-429a9da8f7c6",
+      "width": 52,
+      "x": 1056,
+      "y": 356,
+      "zOrder": 123,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb",
+      "persistentUuid": "cd2805dc-0813-45cb-885e-891acd64860f",
+      "width": 52,
+      "x": 1568,
+      "y": 356,
+      "zOrder": 123,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb",
+      "persistentUuid": "24e0e240-29c9-4442-b2e7-6a27cd6a4174",
+      "width": 52,
+      "x": 2080,
+      "y": 356,
+      "zOrder": 123,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb",
+      "persistentUuid": "6d6d47cf-58d8-4a50-a0c1-f602bd00709f",
+      "width": 52,
+      "x": 2592,
+      "y": 356,
+      "zOrder": 123,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb",
+      "persistentUuid": "e4ebd539-c1fa-4958-8ede-6072ffe5deec",
+      "width": 52,
+      "x": 3104,
+      "y": 356,
+      "zOrder": 123,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb_Left",
+      "persistentUuid": "9d0dbe87-83b3-41ab-835b-51f30c8003ef",
+      "width": 52,
+      "x": -84,
+      "y": 356,
+      "zOrder": 124,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb_Left",
+      "persistentUuid": "443b4928-bca5-4351-9635-3a9350c7726b",
+      "width": 52,
+      "x": 428,
+      "y": 356,
+      "zOrder": 124,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb_Left",
+      "persistentUuid": "4ff2a879-2770-4998-a81c-44296d7edc50",
+      "width": 52,
+      "x": 940,
+      "y": 356,
+      "zOrder": 124,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb_Left",
+      "persistentUuid": "be7b5c59-cc2f-4603-b40e-6da6b062b7fd",
+      "width": 52,
+      "x": 1452,
+      "y": 356,
+      "zOrder": 124,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb_Left",
+      "persistentUuid": "0caf2cd2-0337-4758-b75e-3d8e668a711a",
+      "width": 52,
+      "x": 1964,
+      "y": 356,
+      "zOrder": 124,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb_Left",
+      "persistentUuid": "c666db0d-8cbe-4673-928b-aeb8e898b398",
+      "width": 52,
+      "x": 2476,
+      "y": 356,
+      "zOrder": 124,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Mid",
+      "name": "Hub_Cobweb_Left",
+      "persistentUuid": "18dc85a2-254d-4ee8-a2be-37a33aeb3354",
+      "width": 52,
+      "x": 2988,
+      "y": 356,
+      "zOrder": 124,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Background",
+      "name": "Hub_Rubble_A",
+      "persistentUuid": "e8d962eb-4d46-45a6-851f-058a83833c51",
+      "width": 132,
+      "x": 1494,
+      "y": 607,
+      "zOrder": 1060,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 52,
+      "layer": "Background",
+      "name": "Hub_Rubble_A",
+      "persistentUuid": "f7288d06-fdbb-4643-9a8a-43c2905441a4",
+      "width": 132,
+      "x": 2694,
+      "y": 607,
+      "zOrder": 1060,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 32,
+      "layer": "Background",
+      "name": "Hub_Rubble_B",
+      "persistentUuid": "e4f8555c-3bff-4956-ba1b-cbabc2726a0f",
+      "width": 92,
+      "x": 514,
+      "y": 627,
+      "zOrder": 1060,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 32,
+      "layer": "Background",
+      "name": "Hub_Rubble_B",
+      "persistentUuid": "2ea051de-8a68-45f4-adf9-ed0028a061ae",
+      "width": 92,
+      "x": 3654,
+      "y": 627,
+      "zOrder": 1060,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -734,11 +1982,11 @@
       "height": 60,
       "layer": "Mid",
       "name": "Hub_Torch",
-      "persistentUuid": "b039c01f-037d-4545-9156-8b8eca711ee2",
+      "persistentUuid": "c6c5b0ac-fe3a-4b4b-a72d-380160f76c0b",
       "width": 28,
       "x": -14,
       "y": 400,
-      "zOrder": 105,
+      "zOrder": 127,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -750,11 +1998,11 @@
       "height": 60,
       "layer": "Mid",
       "name": "Hub_Torch",
-      "persistentUuid": "562f75cc-7009-49f0-a4c0-dbeeb68a7444",
+      "persistentUuid": "d6e4e0b0-672a-4515-a2f5-7e0e6f508c5b",
       "width": 28,
       "x": 498,
       "y": 400,
-      "zOrder": 105,
+      "zOrder": 127,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -766,11 +2014,11 @@
       "height": 60,
       "layer": "Mid",
       "name": "Hub_Torch",
-      "persistentUuid": "f9bf1c1d-74e9-4aa8-a753-69efa56a2c9a",
+      "persistentUuid": "144fdb71-06b1-42a4-97a1-1e892c791c86",
       "width": 28,
       "x": 1010,
       "y": 400,
-      "zOrder": 105,
+      "zOrder": 127,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -782,11 +2030,11 @@
       "height": 60,
       "layer": "Mid",
       "name": "Hub_Torch",
-      "persistentUuid": "c0f827fb-a2b7-49ca-b04d-3a0e0a32edf1",
+      "persistentUuid": "5f9e7aa1-421d-4771-a84c-12c443bc6db3",
       "width": 28,
       "x": 1522,
       "y": 400,
-      "zOrder": 105,
+      "zOrder": 127,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -798,11 +2046,11 @@
       "height": 60,
       "layer": "Mid",
       "name": "Hub_Torch",
-      "persistentUuid": "2088233b-94a9-4404-a20e-1b529b729ef5",
+      "persistentUuid": "be2a2bd0-b17f-4905-aa64-fc4351ab84aa",
       "width": 28,
       "x": 2034,
       "y": 400,
-      "zOrder": 105,
+      "zOrder": 127,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -814,11 +2062,11 @@
       "height": 60,
       "layer": "Mid",
       "name": "Hub_Torch",
-      "persistentUuid": "ccada8b9-42a3-4ac2-8ab4-f4a9c4644986",
+      "persistentUuid": "a4706edf-dcb1-481b-87b9-e10c135eeb24",
       "width": 28,
       "x": 2546,
       "y": 400,
-      "zOrder": 105,
+      "zOrder": 127,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -830,11 +2078,11 @@
       "height": 60,
       "layer": "Mid",
       "name": "Hub_Torch",
-      "persistentUuid": "c42371ae-9c1a-40b5-8c40-7b8a29565c4d",
+      "persistentUuid": "f8fe53aa-e5d6-4bda-988c-7bc6688d165a",
       "width": 28,
       "x": 3058,
       "y": 400,
-      "zOrder": 105,
+      "zOrder": 127,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -846,11 +2094,11 @@
       "height": 32,
       "layer": "Mid",
       "name": "Hub_Torch_Fire",
-      "persistentUuid": "6a2eda9f-891d-40d4-ac85-54cb603d0940",
+      "persistentUuid": "18a234de-a0ba-4e0b-a1ff-10717a8a91e0",
       "width": 20,
       "x": -10,
       "y": 382,
-      "zOrder": 106,
+      "zOrder": 128,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -862,11 +2110,11 @@
       "height": 32,
       "layer": "Mid",
       "name": "Hub_Torch_Fire",
-      "persistentUuid": "fd2c2cd5-02fb-4829-af06-ff75a1c1e473",
+      "persistentUuid": "5fb77c21-3761-4b3b-8ac8-80c1c6766a1b",
       "width": 20,
       "x": 502,
       "y": 382,
-      "zOrder": 106,
+      "zOrder": 128,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -878,11 +2126,11 @@
       "height": 32,
       "layer": "Mid",
       "name": "Hub_Torch_Fire",
-      "persistentUuid": "0358dad8-66eb-4932-bf0e-c2efdaa66a3a",
+      "persistentUuid": "3d9b814c-4497-41f4-a1eb-eb40393dd0b8",
       "width": 20,
       "x": 1014,
       "y": 382,
-      "zOrder": 106,
+      "zOrder": 128,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -894,11 +2142,11 @@
       "height": 32,
       "layer": "Mid",
       "name": "Hub_Torch_Fire",
-      "persistentUuid": "2e973a8d-ab0a-43d3-9ce2-849d98bb4b1c",
+      "persistentUuid": "77b878c0-5690-42c5-a6c5-1271dc5e130c",
       "width": 20,
       "x": 1526,
       "y": 382,
-      "zOrder": 106,
+      "zOrder": 128,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -910,11 +2158,11 @@
       "height": 32,
       "layer": "Mid",
       "name": "Hub_Torch_Fire",
-      "persistentUuid": "a61d8399-0d2b-4a42-8ccf-92561dc40c58",
+      "persistentUuid": "4b701360-8569-4776-984c-21b9ca8e532d",
       "width": 20,
       "x": 2038,
       "y": 382,
-      "zOrder": 106,
+      "zOrder": 128,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -926,11 +2174,11 @@
       "height": 32,
       "layer": "Mid",
       "name": "Hub_Torch_Fire",
-      "persistentUuid": "2e025f6c-089e-49e4-a3cb-a41da3ca5a33",
+      "persistentUuid": "eae4311b-2413-4fb1-bebc-02d01c1d3210",
       "width": 20,
       "x": 2550,
       "y": 382,
-      "zOrder": 106,
+      "zOrder": 128,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -942,11 +2190,11 @@
       "height": 32,
       "layer": "Mid",
       "name": "Hub_Torch_Fire",
-      "persistentUuid": "68a9ed02-70ce-4053-b72a-3f71eeba0615",
+      "persistentUuid": "195efe43-bef6-4615-a395-fa60c713e475",
       "width": 20,
       "x": 3062,
       "y": 382,
-      "zOrder": 106,
+      "zOrder": 128,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1064,7 +2312,7 @@
       "height": 256,
       "layer": "Background",
       "name": "Hub_Gate_Infernal",
-      "persistentUuid": "29d6ef22-c7dd-42bb-9738-c5511667c50b",
+      "persistentUuid": "459e0fd0-ee86-4f6a-b0e1-90d7c90333ae",
       "width": 256,
       "x": 3347,
       "y": 409,
@@ -1074,9 +2322,9 @@
       "initialVariables": [
         {
           "name": "Scene",
-          "persistentUuid": "1500e515-9a8f-47bb-9543-6f9bd27cacd4",
+          "persistentUuid": "159f9a70-1366-4c4e-881a-90309d9a2a94",
           "type": "string",
-          "value": ""
+          "value": "Fire_Knight_Fight"
         },
         {
           "name": "Label",
@@ -1086,9 +2334,9 @@
         },
         {
           "name": "State",
-          "persistentUuid": "1d8fb495-fce2-4930-b57a-83ebbc93253b",
+          "persistentUuid": "8d99cede-25e9-4c07-82b6-a3e69c5f4a60",
           "type": "string",
-          "value": "locked"
+          "value": "active"
         },
         {
           "name": "Order",
@@ -1098,9 +2346,9 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "39f5290a-147f-4f7f-80a4-eaa8573470bb",
+          "persistentUuid": "c5cc3d6a-a663-4c30-80fb-c9d4d9d4aea1",
           "type": "string",
-          "value": "under construction"
+          "value": ""
         },
         {
           "name": "Open",
@@ -1139,7 +2387,7 @@
         },
         {
           "name": "State",
-          "persistentUuid": "8d99cede-25e9-4c07-82b6-a3e69c5f4a60",
+          "persistentUuid": "1d7c2a39-53b2-4e12-87b4-bca6d7e30cfc",
           "type": "string",
           "value": "active"
         },
@@ -1151,7 +2399,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "c5cc3d6a-a663-4c30-80fb-c9d4d9d4aea1",
+          "persistentUuid": "8c6bf5bf-ba94-4fe0-b1a6-f48806223fc3",
           "type": "string",
           "value": ""
         },
@@ -1192,7 +2440,7 @@
         },
         {
           "name": "State",
-          "persistentUuid": "1d7c2a39-53b2-4e12-87b4-bca6d7e30cfc",
+          "persistentUuid": "78a8f417-0ea8-4d38-b614-1af07d992aed",
           "type": "string",
           "value": "active"
         },
@@ -1204,7 +2452,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "8c6bf5bf-ba94-4fe0-b1a6-f48806223fc3",
+          "persistentUuid": "72522965-8b35-4281-b67b-14755dfda7c8",
           "type": "string",
           "value": ""
         },
@@ -1245,7 +2493,7 @@
         },
         {
           "name": "State",
-          "persistentUuid": "78a8f417-0ea8-4d38-b614-1af07d992aed",
+          "persistentUuid": "7f3665f0-6082-452b-996f-e85f08f54fcd",
           "type": "string",
           "value": "active"
         },
@@ -1257,7 +2505,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "72522965-8b35-4281-b67b-14755dfda7c8",
+          "persistentUuid": "0f4a41d3-fb27-4105-b32b-6f27e3f5e1f3",
           "type": "string",
           "value": ""
         },
@@ -1273,46 +2521,14 @@
       "angle": 0,
       "customSize": true,
       "depth": 1,
-      "height": 148,
-      "layer": "Background",
-      "name": "Hub_Construction_Tape_X",
-      "persistentUuid": "3935d0ca-861c-40ce-a09b-abf8d1ae59e3",
-      "width": 112,
-      "x": 3419,
-      "y": 500,
-      "zOrder": 1150,
-      "numberProperties": [],
-      "stringProperties": [],
-      "initialVariables": []
-    },
-    {
-      "angle": 0,
-      "customSize": true,
-      "depth": 1,
-      "height": 74,
-      "layer": "Background",
-      "name": "Hub_Construction_Sign",
-      "persistentUuid": "4f460774-3035-43c7-a50c-f5025f15bc30",
-      "width": 110,
-      "x": 3505,
-      "y": 585,
-      "zOrder": 1151,
-      "numberProperties": [],
-      "stringProperties": [],
-      "initialVariables": []
-    },
-    {
-      "angle": 0,
-      "customSize": true,
-      "depth": 1,
       "height": 220,
       "layer": "Background",
       "name": "Hub_Chandelier",
-      "persistentUuid": "54120758-6a9d-4a08-b41e-28cf87deac01",
+      "persistentUuid": "3093c54e-b935-4ea8-b07a-e44e02d8a131",
       "width": 120,
       "x": 1245,
       "y": 86,
-      "zOrder": 126,
+      "zOrder": 146,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1324,11 +2540,11 @@
       "height": 220,
       "layer": "Background",
       "name": "Hub_Chandelier",
-      "persistentUuid": "3f071cef-4986-440b-b29e-217afe54abae",
+      "persistentUuid": "d023132e-9eaa-466e-a7b6-9f01683a9bd1",
       "width": 120,
       "x": 2196,
       "y": 86,
-      "zOrder": 126,
+      "zOrder": 146,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1340,11 +2556,11 @@
       "height": 220,
       "layer": "Background",
       "name": "Hub_Chandelier",
-      "persistentUuid": "453bfb9f-4ad7-4fe4-b9d9-3e1e7d3ad247",
+      "persistentUuid": "870bb771-576a-44c4-bdfb-77c465e3fb2b",
       "width": 120,
       "x": 3152,
       "y": 86,
-      "zOrder": 126,
+      "zOrder": 146,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1356,11 +2572,11 @@
       "height": 152,
       "layer": "Background",
       "name": "Hub_Candelabra",
-      "persistentUuid": "7c9df1e1-a949-4cc6-8cd2-4377537a4720",
+      "persistentUuid": "a9975608-d151-4743-a5b2-b13cf60bef74",
       "width": 44,
       "x": 1283,
       "y": 507,
-      "zOrder": 127,
+      "zOrder": 147,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1372,11 +2588,11 @@
       "height": 152,
       "layer": "Background",
       "name": "Hub_Candelabra",
-      "persistentUuid": "83498510-9031-410c-a34c-0c8c6b520e94",
+      "persistentUuid": "1f883610-cfdc-466e-8bcb-a71b358b1cad",
       "width": 44,
       "x": 2581,
       "y": 507,
-      "zOrder": 127,
+      "zOrder": 147,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1388,11 +2604,11 @@
       "height": 88,
       "layer": "Background",
       "name": "Hub_Hearth_Fire",
-      "persistentUuid": "3316c676-1413-497d-9fb3-7e7d3fa009af",
+      "persistentUuid": "3b0ed13a-7ad6-4a6e-89ef-f2702b6ccf36",
       "width": 80,
       "x": 2216,
       "y": 529,
-      "zOrder": 128,
+      "zOrder": 148,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1404,11 +2620,11 @@
       "height": 60,
       "layer": "Background",
       "name": "Hub_Hearth",
-      "persistentUuid": "ecae4068-793f-434c-9b0d-4967dc462bd1",
+      "persistentUuid": "b0e72685-3f83-45c9-bac2-c7d8df56ac4b",
       "width": 112,
       "x": 2200,
       "y": 601,
-      "zOrder": 129,
+      "zOrder": 149,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1420,11 +2636,11 @@
       "height": 48,
       "layer": "Background",
       "name": "Hub_Pew",
-      "persistentUuid": "babeb2c1-2329-4f0f-8694-f590f7a5205a",
+      "persistentUuid": "6675ee86-0914-44f4-a487-9996b0191254",
       "width": 184,
       "x": 1098,
       "y": 611,
-      "zOrder": 130,
+      "zOrder": 150,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1436,11 +2652,11 @@
       "height": 48,
       "layer": "Background",
       "name": "Hub_Pew",
-      "persistentUuid": "dcb84214-b497-49b2-ab66-99d83c105f88",
+      "persistentUuid": "e19b0d8c-8d70-4bc3-997a-96149b9aa8b6",
       "width": 184,
       "x": 3120,
       "y": 611,
-      "zOrder": 130,
+      "zOrder": 150,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1452,11 +2668,11 @@
       "height": 28,
       "layer": "Background",
       "name": "Hub_Bench",
-      "persistentUuid": "e6d91ae2-b708-46ef-be0f-062a7d07724e",
+      "persistentUuid": "5509855a-d4ca-4c65-85cf-f09162f0daa5",
       "width": 80,
       "x": 2104,
       "y": 631,
-      "zOrder": 131,
+      "zOrder": 151,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -1475,11 +2691,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Keeper",
-      "persistentUuid": "a1a6b137-6bdf-4d18-8191-98e62c8a0fb4",
+      "persistentUuid": "e26dd642-684f-4b58-a523-36374d259ea3",
       "width": 52,
       "x": 2330,
       "y": 587,
-      "zOrder": 132,
+      "zOrder": 152,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -1498,11 +2714,11 @@
       "height": 68,
       "layer": "Background",
       "name": "Hub_Lectern",
-      "persistentUuid": "fda22c67-f773-4f9f-97f4-8f1625a84d00",
+      "persistentUuid": "f14c1273-99fd-4cd0-a43e-000300102241",
       "width": 44,
       "x": 1378,
       "y": 591,
-      "zOrder": 133,
+      "zOrder": 153,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -1521,11 +2737,11 @@
       "height": 64,
       "layer": "Background",
       "name": "Hub_Altar",
-      "persistentUuid": "d900160a-94b8-4d24-94c1-3aec8222a50a",
+      "persistentUuid": "59c918ed-cd12-479d-88f8-7a9f970987cb",
       "width": 52,
       "x": 2490,
       "y": 595,
-      "zOrder": 134,
+      "zOrder": 154,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -1544,11 +2760,11 @@
       "height": 92,
       "layer": "Background",
       "name": "Hub_Dummy",
-      "persistentUuid": "4940bd66-2b29-4f91-8d04-48d3154ba44f",
+      "persistentUuid": "2414f099-03f4-417b-b4b4-76660a257f91",
       "width": 60,
       "x": 730,
       "y": 565,
-      "zOrder": 135,
+      "zOrder": 155,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -1567,11 +2783,11 @@
       "height": 32,
       "layer": "Background",
       "name": "Hub_Candles",
-      "persistentUuid": "986d61d5-4a2d-4615-93d2-df0f441fd163",
+      "persistentUuid": "c30d83ce-0e70-44e0-a2d3-8bac205a9774",
       "width": 48,
       "x": 3776,
       "y": 627,
-      "zOrder": 136,
+      "zOrder": 156,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1583,11 +2799,11 @@
       "height": 32,
       "layer": "Background",
       "name": "Hub_Candles",
-      "persistentUuid": "d8f1d6b3-c325-492e-8667-42fa5f721525",
+      "persistentUuid": "64f8f9e5-64a5-4989-b9ac-94a33220b4c9",
       "width": 48,
       "x": 4126,
       "y": 627,
-      "zOrder": 136,
+      "zOrder": 156,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1599,11 +2815,11 @@
       "height": 40,
       "layer": "Background",
       "name": "Hub_Sword_Stand",
-      "persistentUuid": "a771c811-d359-4cae-93d4-8434d1c86a21",
+      "persistentUuid": "5ea06c03-56d3-4342-825f-160e75c33c91",
       "width": 112,
       "x": 1984,
       "y": 619,
-      "zOrder": 137,
+      "zOrder": 157,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1615,11 +2831,11 @@
       "height": 12,
       "layer": "Background",
       "name": "Hub_Relic_Katana",
-      "persistentUuid": "f058d133-f08f-4ec1-ae64-19284e51ee51",
+      "persistentUuid": "c024e1df-2570-440f-b307-6d70a14f6667",
       "width": 112,
       "x": 1984,
       "y": 623,
-      "zOrder": 138,
+      "zOrder": 158,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -1638,11 +2854,11 @@
       "height": 64,
       "layer": "Background",
       "name": "Hub_Plinth",
-      "persistentUuid": "4850b182-521d-4ab8-b5d8-356278acf29e",
+      "persistentUuid": "2b59d266-fa94-414a-9529-9da4e0ce5363",
       "width": 52,
       "x": 2704,
       "y": 595,
-      "zOrder": 139,
+      "zOrder": 159,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1654,11 +2870,11 @@
       "height": 96,
       "layer": "Background",
       "name": "Hub_Relic_Bow",
-      "persistentUuid": "aad429db-cbf3-4080-a27f-6afd42415223",
+      "persistentUuid": "69c3b40b-347c-4bd8-ace1-965e4e236f9c",
       "width": 80,
       "x": 2638,
       "y": 563,
-      "zOrder": 140,
+      "zOrder": 160,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -1669,6 +2885,45 @@
           "value": "Leaf_Ranger_Fight"
         }
       ]
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 92,
+      "layer": "Background",
+      "name": "Hub_Relic_Fire_Sword",
+      "persistentUuid": "0774e547-f8c9-4349-982d-be8c1c12339f",
+      "width": 28,
+      "x": 3686,
+      "y": 549,
+      "zOrder": 161,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": [
+        {
+          "name": "Scene",
+          "persistentUuid": "69973387-abee-4d47-b7a9-14b172bda2cf",
+          "type": "string",
+          "value": "Fire_Knight_Fight"
+        }
+      ]
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 32,
+      "layer": "Background",
+      "name": "Hub_Ember_Block",
+      "persistentUuid": "c41b60d4-fe91-46c4-a464-2e246cbabad0",
+      "width": 52,
+      "x": 3674,
+      "y": 625,
+      "zOrder": 162,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
     },
     {
       "angle": 0,
@@ -1693,11 +2948,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Fog_Front",
-      "persistentUuid": "da829e7a-3795-4105-ac6f-dd6b6d98ffca",
+      "persistentUuid": "26618aa6-2903-44bf-ac6b-510a3115dc32",
       "width": 1280,
       "x": 0,
       "y": 604,
-      "zOrder": 142,
+      "zOrder": 164,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1709,11 +2964,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Fog_Front",
-      "persistentUuid": "d4638e22-1107-4269-adcb-484fc1cf94b5",
+      "persistentUuid": "de5e341c-bfe6-4ac1-8f19-e2c190e577ab",
       "width": 1280,
       "x": 1000,
       "y": 604,
-      "zOrder": 142,
+      "zOrder": 164,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1725,11 +2980,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Fog_Front",
-      "persistentUuid": "699ecc44-6fdc-4562-95f4-db0ece34d46c",
+      "persistentUuid": "e8293c2b-d4c4-42cc-aafb-106bd67dcf8b",
       "width": 1280,
       "x": 2000,
       "y": 604,
-      "zOrder": 142,
+      "zOrder": 164,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1741,11 +2996,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Fog_Front",
-      "persistentUuid": "47875e61-1be2-4182-a1fc-ae693709ee6d",
+      "persistentUuid": "fb8fa852-aa4a-44b6-abeb-742a55b9f99e",
       "width": 1280,
       "x": 3000,
       "y": 604,
-      "zOrder": 142,
+      "zOrder": 164,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1757,11 +3012,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Fog_Front",
-      "persistentUuid": "0e55037f-d0a6-443e-94de-61785569c8e9",
+      "persistentUuid": "047fda76-c87f-4b63-b9a1-5121155e3212",
       "width": 1280,
       "x": 4000,
       "y": 604,
-      "zOrder": 142,
+      "zOrder": 164,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -1954,6 +3209,594 @@
     {
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
+      "name": "Hub_Window_Dirt_0",
+      "persistentUuid": "44577415-f49a-4d1a-a891-327617383f9a",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_dirt_0.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Dirt_1",
+      "persistentUuid": "b77c7e52-db90-43af-b4a9-caa4c3e759f0",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_dirt_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Dirt_2",
+      "persistentUuid": "6f1dc239-755d-41cd-96bc-aed037943e0a",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_dirt_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Cracked_0",
+      "persistentUuid": "868241b5-9318-4521-9219-5b8995d89bb0",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_cracked_0.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Cracked_1",
+      "persistentUuid": "bda8353c-900d-4ba8-b9e2-1ee0a31bad88",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_cracked_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Cracked_2",
+      "persistentUuid": "7c1852c6-6cb0-445d-832a-0a2bf857a663",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_cracked_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Cracked_3",
+      "persistentUuid": "a9aa36ab-1b9a-4d29-8c44-bcc338420828",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_cracked_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Shattered_0",
+      "persistentUuid": "ac9867c7-6b2b-41e9-a47b-8db900d43750",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_shattered_0.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Shattered_1",
+      "persistentUuid": "9f585c71-0363-4d48-b72f-e3bfd5f9b249",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_shattered_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Shattered_2",
+      "persistentUuid": "82fd2c55-4921-4cfe-a136-bf7c5983d095",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_shattered_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Shattered_3",
+      "persistentUuid": "d915acb5-af14-4921-94a7-10b764d405f2",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_shattered_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Window_Shattered_4",
+      "persistentUuid": "c9ca3998-3a3f-4315-a863-6ad0c92fef87",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/window_shattered_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Wall_Crack_0",
+      "persistentUuid": "fbf0d604-ed40-42cd-ab19-f69e382a9bfe",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/wall_crack_0.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Wall_Crack_1",
+      "persistentUuid": "76746fc1-a198-42e0-9a4e-cc212fe36118",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/wall_crack_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
       "name": "Hub_Fog_Back",
       "persistentUuid": "1d0b07d3-ff43-4178-b84b-eaa9b74ad77b",
       "type": "Sprite",
@@ -2046,6 +3889,342 @@
       "variables": [],
       "effects": [],
       "behaviors": []
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Banner",
+      "persistentUuid": "2d05ae1c-2014-419b-824c-a69dc55a3afb",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/banner.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Banner_Ragged",
+      "persistentUuid": "e69d5089-5df3-445b-93ae-61f33e95271d",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/banner_ragged.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Banner_Worn",
+      "persistentUuid": "71437854-2dcb-434d-9c51-2362c42de8be",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/banner_worn.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Banner_Ripped",
+      "persistentUuid": "e2d19d7a-c199-4d0b-b957-a22dd3f81672",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/banner_ripped.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Cobweb",
+      "persistentUuid": "194b79fb-b693-490f-b218-74f487e8583e",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cobweb.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Cobweb_Left",
+      "persistentUuid": "d5507fd7-e5f5-4a0b-871e-3d3e655f5de7",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/cobweb_left.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Rubble_A",
+      "persistentUuid": "0d6f5550-d943-49a8-ad79-b916561fe89d",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/rubble_a.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Rubble_B",
+      "persistentUuid": "202241fc-f642-4f29-88dc-9d10d3d235cf",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/rubble_b.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "adaptCollisionMaskAutomatically": false,
@@ -2234,7 +4413,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "3bbc44e1-8f87-42ad-8d60-d3deb6992077",
+          "persistentUuid": "1500e515-9a8f-47bb-9543-6f9bd27cacd4",
           "type": "string",
           "value": ""
         },
@@ -2258,7 +4437,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "0f4a41d3-fb27-4105-b32b-6f27e3f5e1f3",
+          "persistentUuid": "f7331d40-bdb8-4b0d-a8a6-d4a75209bb5e",
           "type": "string",
           "value": ""
         },
@@ -3170,7 +5349,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "26a38a18-a7dd-43d3-a063-d117539cc5d5",
+          "persistentUuid": "3bbc44e1-8f87-42ad-8d60-d3deb6992077",
           "type": "string",
           "value": ""
         },
@@ -3194,7 +5373,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "f7331d40-bdb8-4b0d-a8a6-d4a75209bb5e",
+          "persistentUuid": "26d0e3a1-7c93-4908-b37c-178f02afb646",
           "type": "string",
           "value": ""
         },
@@ -4106,7 +6285,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "3931595a-ad69-4d48-a236-e51ad2dcd623",
+          "persistentUuid": "26a38a18-a7dd-43d3-a063-d117539cc5d5",
           "type": "string",
           "value": ""
         },
@@ -4130,7 +6309,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "26d0e3a1-7c93-4908-b37c-178f02afb646",
+          "persistentUuid": "9c8a08ae-39b1-4a90-8119-dffde27ef578",
           "type": "string",
           "value": ""
         },
@@ -5841,7 +8020,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "1459fa24-cbe5-4cb6-ad83-a2008abed3bf",
+          "persistentUuid": "3931595a-ad69-4d48-a236-e51ad2dcd623",
           "type": "string",
           "value": ""
         },
@@ -5865,7 +8044,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "9c8a08ae-39b1-4a90-8119-dffde27ef578",
+          "persistentUuid": "397b8469-1f4d-4d01-9f36-238938a3a9eb",
           "type": "string",
           "value": ""
         },
@@ -6336,7 +8515,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "97719254-6f8f-4772-b0a0-9725bf244fbc",
+          "persistentUuid": "1459fa24-cbe5-4cb6-ad83-a2008abed3bf",
           "type": "string",
           "value": ""
         },
@@ -6360,7 +8539,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "397b8469-1f4d-4d01-9f36-238938a3a9eb",
+          "persistentUuid": "f77ae456-5ae4-4c4d-8362-7753d41a0d9d",
           "type": "string",
           "value": ""
         },
@@ -6660,7 +8839,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "57e08b0d-013b-4124-95f5-866c9837598c",
+          "persistentUuid": "97719254-6f8f-4772-b0a0-9725bf244fbc",
           "type": "string",
           "value": ""
         },
@@ -6684,7 +8863,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "f77ae456-5ae4-4c4d-8362-7753d41a0d9d",
+          "persistentUuid": "c2315d28-5ab6-4765-9ecc-f4fca5eae215",
           "type": "string",
           "value": ""
         },
@@ -15548,90 +17727,6 @@
     {
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
-      "name": "Hub_Construction_Tape_X",
-      "persistentUuid": "f5a1daf4-934a-44ab-b5fe-6c1f891ae4d7",
-      "type": "Sprite",
-      "updateIfNotVisible": false,
-      "variables": [],
-      "effects": [],
-      "behaviors": [],
-      "animations": [
-        {
-          "name": "",
-          "useMultipleDirections": false,
-          "directions": [
-            {
-              "looping": false,
-              "timeBetweenFrames": 0.08,
-              "sprites": [
-                {
-                  "hasCustomCollisionMask": false,
-                  "image": "assets/backgrounds/hub/construction_tape_x.png",
-                  "points": [],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": []
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "adaptCollisionMaskAutomatically": false,
-      "assetStoreId": "",
-      "name": "Hub_Construction_Sign",
-      "persistentUuid": "9b9434c4-4fd4-4b73-a415-ff57d150ce2f",
-      "type": "Sprite",
-      "updateIfNotVisible": false,
-      "variables": [],
-      "effects": [],
-      "behaviors": [],
-      "animations": [
-        {
-          "name": "",
-          "useMultipleDirections": false,
-          "directions": [
-            {
-              "looping": false,
-              "timeBetweenFrames": 0.08,
-              "sprites": [
-                {
-                  "hasCustomCollisionMask": false,
-                  "image": "assets/backgrounds/hub/construction_sign.png",
-                  "points": [],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": []
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "adaptCollisionMaskAutomatically": false,
-      "assetStoreId": "",
       "name": "Hub_Gate_Torii_Front",
       "persistentUuid": "1b47f42c-473e-4114-9a1c-8c9f5ad963f7",
       "type": "Sprite",
@@ -20212,7 +22307,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "b4f927fb-436b-40ab-b2f6-a1b8bc2fac6a",
+          "persistentUuid": "57e08b0d-013b-4124-95f5-866c9837598c",
           "type": "string",
           "value": ""
         }
@@ -20303,7 +22398,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "b008df35-cebc-4f95-bd14-c74b3f709f6a",
+          "persistentUuid": "b4f927fb-436b-40ab-b2f6-a1b8bc2fac6a",
           "type": "string",
           "value": ""
         }
@@ -20322,6 +22417,97 @@
                 {
                   "hasCustomCollisionMask": false,
                   "image": "assets/backgrounds/hub/relic_bow.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Relic_Fire_Sword",
+      "persistentUuid": "530c8c6a-c871-44cd-9a84-a3fc907d10c4",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [
+        {
+          "name": "Scene",
+          "persistentUuid": "b008df35-cebc-4f95-bd14-c74b3f709f6a",
+          "type": "string",
+          "value": ""
+        }
+      ],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/relic_fire_sword.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Ember_Block",
+      "persistentUuid": "9942e3a2-6cad-40bd-975f-502412a87974",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/ember_block.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -20576,6 +22762,48 @@
                 "objectName": "Hub_Cathedral_Far"
               },
               {
+                "objectName": "Hub_Window_Dirt_0"
+              },
+              {
+                "objectName": "Hub_Window_Dirt_1"
+              },
+              {
+                "objectName": "Hub_Window_Dirt_2"
+              },
+              {
+                "objectName": "Hub_Window_Cracked_0"
+              },
+              {
+                "objectName": "Hub_Window_Cracked_1"
+              },
+              {
+                "objectName": "Hub_Window_Cracked_2"
+              },
+              {
+                "objectName": "Hub_Window_Cracked_3"
+              },
+              {
+                "objectName": "Hub_Window_Shattered_0"
+              },
+              {
+                "objectName": "Hub_Window_Shattered_1"
+              },
+              {
+                "objectName": "Hub_Window_Shattered_2"
+              },
+              {
+                "objectName": "Hub_Window_Shattered_3"
+              },
+              {
+                "objectName": "Hub_Window_Shattered_4"
+              },
+              {
+                "objectName": "Hub_Wall_Crack_0"
+              },
+              {
+                "objectName": "Hub_Wall_Crack_1"
+              },
+              {
                 "objectName": "Hub_Fog_Back"
               },
               {
@@ -20583,6 +22811,30 @@
               },
               {
                 "objectName": "Hub_Cathedral_Mid"
+              },
+              {
+                "objectName": "Hub_Banner"
+              },
+              {
+                "objectName": "Hub_Banner_Ragged"
+              },
+              {
+                "objectName": "Hub_Banner_Worn"
+              },
+              {
+                "objectName": "Hub_Banner_Ripped"
+              },
+              {
+                "objectName": "Hub_Cobweb"
+              },
+              {
+                "objectName": "Hub_Cobweb_Left"
+              },
+              {
+                "objectName": "Hub_Rubble_A"
+              },
+              {
+                "objectName": "Hub_Rubble_B"
               },
               {
                 "objectName": "Hub_Torch"
@@ -20636,12 +22888,6 @@
                 "objectName": "Hub_Meow"
               },
               {
-                "objectName": "Hub_Construction_Tape_X"
-              },
-              {
-                "objectName": "Hub_Construction_Sign"
-              },
-              {
                 "objectName": "Hub_Gate_Torii_Front"
               },
               {
@@ -20691,6 +22937,12 @@
               },
               {
                 "objectName": "Hub_Relic_Bow"
+              },
+              {
+                "objectName": "Hub_Relic_Fire_Sword"
+              },
+              {
+                "objectName": "Hub_Ember_Block"
               },
               {
                 "objectName": "Hub_Rug"
@@ -21080,7 +23332,7 @@
         "// Brand and Mercy counts (docs/design-brand-mercy.md, phase 1), worked out from the saved progress every frame and written into",
         "// the globals the fights read. A beaten boss with <scene>_Spared is a mercy; a beaten boss with neither that nor its NEUTRAL flag",
         "// (the Cat's pet ending) was killed, so it is a brand. BOSSES is every gate with a scene that is not sealed: N, the boss count.",
-        "const BOSSES = [\"Samurai_Fight\",\"Leaf_Ranger_Fight\",\"Gunslinger\",\"Bladekeeper_Fight\",\"Cat_Fight\"];",
+        "const BOSSES = [\"Samurai_Fight\",\"Leaf_Ranger_Fight\",\"Fire_Knight_Fight\",\"Gunslinger\",\"Bladekeeper_Fight\",\"Cat_Fight\"];",
         "const NEUTRAL = {\"Cat_Fight\":\"Cat_Friend\"};",
         "const MERCY_LIVES = {\"Cat_Fight\":1};",
         "let brand = 0, mercy = 0, bonusLives = 0;",
@@ -21092,7 +23344,7 @@
         "const counts = game.getVariables();",
         "// Powers (tools/powers/powers.js): the ones the player owns, and the saved loadout with anything not owned (or not built) taken out. Written into globals for the fights:",
         "// PowersOwned (ids, comma separated), LoadoutSlot1 to LoadoutSlot3 (the actives on R) and LoadoutDodge (roll, flash_step or wraith_dash).",
-        "const POWERS = [{\"id\":\"shadow_echo\",\"name\":\"Shadow echo\",\"kind\":\"passive\",\"source\":{\"brand\":1},\"built\":true},{\"id\":\"riposte\",\"name\":\"Riposte\",\"kind\":\"passive\",\"source\":{\"brand\":2},\"built\":true},{\"id\":\"requiem\",\"name\":\"Requiem\",\"kind\":\"active\",\"source\":{\"brand\":3},\"built\":true},{\"id\":\"projectile_return\",\"name\":\"Projectile return\",\"kind\":\"passive\",\"source\":{\"brand\":4},\"built\":true},{\"id\":\"roll_deflect\",\"name\":\"Roll deflect\",\"kind\":\"passive\",\"source\":{\"brand\":5},\"built\":true},{\"id\":\"poise\",\"name\":\"Poise\",\"kind\":\"passive\",\"source\":{\"mercy\":1},\"built\":true},{\"id\":\"respite\",\"name\":\"Respite\",\"kind\":\"passive\",\"source\":{\"mercy\":2},\"built\":true},{\"id\":\"steady_hand\",\"name\":\"Steady hand\",\"kind\":\"passive\",\"source\":{\"mercy\":3},\"built\":true},{\"id\":\"light_step\",\"name\":\"Light step\",\"kind\":\"passive\",\"source\":{\"mercy\":4},\"built\":true},{\"id\":\"grace\",\"name\":\"Grace\",\"kind\":\"passive\",\"source\":{\"mercy\":5},\"built\":true},{\"id\":\"wraith_dash\",\"name\":\"Wraith dash\",\"kind\":\"dodge\",\"source\":{\"kill\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"flash_step\",\"name\":\"Flash step\",\"kind\":\"dodge\",\"source\":{\"spare\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"poison_stab\",\"name\":\"Poison stab\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"decoy\",\"name\":\"Decoy\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":false},{\"id\":\"bloom\",\"name\":\"Bloom\",\"kind\":\"active\",\"source\":{\"spare\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"blood_pact\",\"name\":\"Blood pact\",\"kind\":\"active\",\"source\":{\"kill\":\"Gunslinger\"},\"built\":true},{\"id\":\"pistol_parry\",\"name\":\"Pistol parry\",\"kind\":\"active\",\"source\":{\"spare\":\"Gunslinger\"},\"built\":true},{\"id\":\"berserk\",\"name\":\"Berserk\",\"kind\":\"active\",\"source\":{\"kill\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"metal_coat\",\"name\":\"Metal coat\",\"kind\":\"passive\",\"source\":{\"spare\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"cinder_blade\",\"name\":\"Cinder blade\",\"kind\":\"active\",\"source\":{\"kill\":\"Fire_Knight_Fight\"},\"built\":false},{\"id\":\"flame_attack\",\"name\":\"Flame attack\",\"kind\":\"active\",\"source\":{\"spare\":\"Fire_Knight_Fight\"},\"built\":false},{\"id\":\"zoomies\",\"name\":\"Zoomies\",\"kind\":\"active\",\"source\":{\"bonus\":\"Cat_Friend\"},\"built\":true},{\"id\":\"petal_step\",\"name\":\"Petal step\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true},{\"id\":\"petal_counter\",\"name\":\"Petal counter\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true}];",
+        "const POWERS = [{\"id\":\"shadow_echo\",\"name\":\"Shadow echo\",\"kind\":\"passive\",\"source\":{\"brand\":1},\"built\":true},{\"id\":\"riposte\",\"name\":\"Riposte\",\"kind\":\"passive\",\"source\":{\"brand\":2},\"built\":true},{\"id\":\"requiem\",\"name\":\"Requiem\",\"kind\":\"active\",\"source\":{\"brand\":3},\"built\":true},{\"id\":\"projectile_return\",\"name\":\"Projectile return\",\"kind\":\"passive\",\"source\":{\"brand\":4},\"built\":true},{\"id\":\"roll_deflect\",\"name\":\"Roll deflect\",\"kind\":\"passive\",\"source\":{\"brand\":5},\"built\":true},{\"id\":\"poise\",\"name\":\"Poise\",\"kind\":\"passive\",\"source\":{\"mercy\":1},\"built\":true},{\"id\":\"respite\",\"name\":\"Respite\",\"kind\":\"passive\",\"source\":{\"mercy\":2},\"built\":true},{\"id\":\"steady_hand\",\"name\":\"Steady hand\",\"kind\":\"passive\",\"source\":{\"mercy\":3},\"built\":true},{\"id\":\"light_step\",\"name\":\"Light step\",\"kind\":\"passive\",\"source\":{\"mercy\":4},\"built\":true},{\"id\":\"grace\",\"name\":\"Grace\",\"kind\":\"passive\",\"source\":{\"mercy\":5},\"built\":true},{\"id\":\"wraith_dash\",\"name\":\"Wraith dash\",\"kind\":\"dodge\",\"source\":{\"kill\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"flash_step\",\"name\":\"Flash step\",\"kind\":\"dodge\",\"source\":{\"spare\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"poison_stab\",\"name\":\"Poison stab\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"decoy\",\"name\":\"Decoy\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"bloom\",\"name\":\"Bloom\",\"kind\":\"active\",\"source\":{\"spare\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"blood_pact\",\"name\":\"Blood pact\",\"kind\":\"active\",\"source\":{\"kill\":\"Gunslinger\"},\"built\":true},{\"id\":\"pistol_parry\",\"name\":\"Pistol parry\",\"kind\":\"active\",\"source\":{\"spare\":\"Gunslinger\"},\"built\":true},{\"id\":\"berserk\",\"name\":\"Berserk\",\"kind\":\"active\",\"source\":{\"kill\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"metal_coat\",\"name\":\"Metal coat\",\"kind\":\"passive\",\"source\":{\"spare\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"cinder_blade\",\"name\":\"Cinder blade\",\"kind\":\"active\",\"source\":{\"kill\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"flame_attack\",\"name\":\"Flame attack\",\"kind\":\"active\",\"source\":{\"spare\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"zoomies\",\"name\":\"Zoomies\",\"kind\":\"active\",\"source\":{\"bonus\":\"Cat_Friend\"},\"built\":true},{\"id\":\"petal_step\",\"name\":\"Petal step\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true},{\"id\":\"petal_counter\",\"name\":\"Petal counter\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true}];",
         "const ownedPowers = function (powers, beaten, counts) {\n  const out = [];\n  for (const p of powers) {\n    const s = p.source;\n    let has = false;\n    if (s.kill) has = !!beaten[s.kill] && !beaten[s.kill + \"_Spared\"];\n    else if (s.spare) has = !!beaten[s.spare] && !!beaten[s.spare + \"_Spared\"];\n    else if (s.brand) has = counts.brand >= s.brand;\n    else if (s.mercy) has = counts.mercy >= s.mercy;\n    else if (s.bonus) has = !!beaten[s.bonus];\n    if (has) out.push(p.id);\n  }\n  return out;\n};",
         "const tidyLoadout = function (powers, loadout, ownedIds) {\n  const by = {};\n  for (const p of powers) by[p.id] = p;\n  const ok = (id, kind) => !!id && by[id] && by[id].kind === kind && by[id].built && ownedIds.indexOf(id) >= 0;\n  const slots = [];\n  for (let i = 0; i < 3; i++) {\n    const id = loadout && loadout.slots ? loadout.slots[i] : \"\";\n    slots.push(ok(id, \"active\") && slots.indexOf(id) < 0 ? id : \"\");\n  }\n  const dodge = loadout && ok(loadout.dodge, \"dodge\") ? loadout.dodge : \"roll\";\n  return { slots: slots, dodge: dodge };\n};",
         "const ownedIds = ownedPowers(POWERS, st.progress.beaten, { brand: brand, mercy: mercy });",
@@ -21530,14 +23782,20 @@
         "// Hub lights. Generated by tools/hub/build.js from the light entries in tools/hub/hub.js: edit there and rebuild.",
         "// At scene start every light source instance gets its glows (Hub_Light_Glow, additive, tinted). Each frame the glows",
         "// follow their source and flicker, and embers rise from the fires. Moving or copying a light in the editor moves its glow.",
-        "const LIGHTS = {\"Hub_Torch_Fire\":[{\"x\":10,\"y\":22,\"r\":170,\"color\":[255,160,80],\"strength\":0.42}],\"Hub_Gate_Torii\":[{\"x\":128,\"y\":150,\"r\":210,\"color\":[150,110,230],\"strength\":0.35,\"states\":{\"active\":1,\"ready\":0.25}},{\"x\":28,\"y\":186,\"r\":110,\"color\":[255,190,110],\"strength\":0.55,\"states\":{\"active\":1,\"completed\":1}},{\"x\":228,\"y\":186,\"r\":110,\"color\":[255,190,110],\"strength\":0.55,\"states\":{\"active\":1,\"completed\":1}}],\"Hub_Gate_Eclipse\":[{\"x\":128,\"y\":160,\"r\":230,\"color\":[80,210,180],\"strength\":0.4,\"states\":{\"active\":1,\"ready\":0.25}},{\"x\":128,\"y\":150,\"r\":150,\"color\":[255,200,90],\"strength\":0.3,\"states\":{\"completed\":1}}],\"Hub_Gate_Infernal\":[{\"x\":128,\"y\":160,\"r\":280,\"color\":[255,120,40],\"strength\":0.6,\"states\":{\"active\":1,\"completed\":0.35,\"ready\":0.25}}],\"Hub_Gate_Desert\":[{\"x\":111,\"y\":105,\"r\":220,\"color\":[240,150,80],\"strength\":0.4,\"states\":{\"active\":1,\"ready\":0.25}}],\"Hub_Gate_Blades\":[{\"x\":128,\"y\":168,\"r\":240,\"color\":[130,210,245],\"strength\":0.45,\"states\":{\"active\":1,\"ready\":0.25}}],\"Hub_Gate_Cat\":[{\"x\":128,\"y\":170,\"r\":230,\"color\":[255,190,90],\"strength\":0.45,\"states\":{\"active\":1,\"ready\":0.25,\"completed\":0.3}}],\"Hub_Chandelier\":[{\"x\":60,\"y\":176,\"r\":210,\"color\":[255,190,120],\"strength\":0.45}],\"Hub_Candelabra\":[{\"x\":22,\"y\":10,\"r\":150,\"color\":[255,200,130],\"strength\":0.5}],\"Hub_Hearth_Fire\":[{\"x\":40,\"y\":64,\"r\":420,\"color\":[255,140,60],\"strength\":0.7,\"embers\":3}],\"Hub_Keeper\":[{\"x\":47,\"y\":14,\"r\":70,\"color\":[255,190,110],\"strength\":0.45}],\"Hub_Candles\":[{\"x\":24,\"y\":6,\"r\":110,\"color\":[255,190,110],\"strength\":0.45}]};",
+        "const LIGHTS = {\"Hub_Torch_Fire\":[{\"x\":10,\"y\":22,\"r\":170,\"color\":[255,160,80],\"strength\":0.42}],\"Hub_Gate_Torii\":[{\"x\":128,\"y\":150,\"r\":210,\"color\":[150,110,230],\"strength\":0.35,\"states\":{\"active\":1,\"ready\":0.25}},{\"x\":28,\"y\":186,\"r\":110,\"color\":[255,190,110],\"strength\":0.55,\"states\":{\"active\":1,\"completed\":1}},{\"x\":228,\"y\":186,\"r\":110,\"color\":[255,190,110],\"strength\":0.55,\"states\":{\"active\":1,\"completed\":1}}],\"Hub_Gate_Eclipse\":[{\"x\":128,\"y\":160,\"r\":230,\"color\":[80,210,180],\"strength\":0.4,\"states\":{\"active\":1,\"ready\":0.25}},{\"x\":128,\"y\":150,\"r\":150,\"color\":[255,200,90],\"strength\":0.3,\"states\":{\"completed\":1}}],\"Hub_Gate_Infernal\":[{\"x\":128,\"y\":160,\"r\":280,\"color\":[255,120,40],\"strength\":0.6,\"states\":{\"active\":1,\"completed\":0.35,\"ready\":0.25}}],\"Hub_Gate_Desert\":[{\"x\":111,\"y\":105,\"r\":220,\"color\":[240,150,80],\"strength\":0.4,\"states\":{\"active\":1,\"ready\":0.25}}],\"Hub_Gate_Blades\":[{\"x\":128,\"y\":168,\"r\":240,\"color\":[130,210,245],\"strength\":0.45,\"states\":{\"active\":1,\"ready\":0.25}}],\"Hub_Gate_Cat\":[{\"x\":128,\"y\":170,\"r\":230,\"color\":[255,190,90],\"strength\":0.45,\"states\":{\"active\":1,\"ready\":0.25,\"completed\":0.3}}],\"Hub_Chandelier\":[{\"x\":60,\"y\":176,\"r\":210,\"color\":[255,190,120],\"strength\":0.45}],\"Hub_Candelabra\":[{\"x\":22,\"y\":10,\"r\":150,\"color\":[255,200,130],\"strength\":0.5}],\"Hub_Hearth_Fire\":[{\"x\":40,\"y\":64,\"r\":420,\"color\":[255,140,60],\"strength\":0.7,\"embers\":3}],\"Hub_Keeper\":[{\"x\":47,\"y\":14,\"r\":70,\"color\":[255,190,110],\"strength\":0.45}],\"Hub_Candles\":[{\"x\":24,\"y\":6,\"r\":110,\"color\":[255,190,110],\"strength\":0.45}],\"Hub_Ember_Block\":[{\"x\":26,\"y\":4,\"r\":110,\"color\":[255,120,50],\"strength\":0.35}]};",
+        "// The hall decays with the player's brands (hub.js, DECAY): darker tints, a weaker hearth, lights going out, dimmer moonbeams.",
+        "const DECAY = {\"perBrands\":2,\"max\":3,\"show\":{\"Hub_Banner\":[0,0],\"Hub_Banner_Ragged\":[1,1],\"Hub_Banner_Worn\":[2,2],\"Hub_Banner_Ripped\":[3,3],\"Hub_Cobweb\":[2,99],\"Hub_Cobweb_Left\":[2,99],\"Hub_Rubble_A\":[2,99],\"Hub_Rubble_B\":[2,99],\"Hub_Wall_Crack_0\":[2,99],\"Hub_Wall_Crack_1\":[2,99],\"Hub_Window_Cracked_0\":[2,2],\"Hub_Window_Cracked_1\":[2,2],\"Hub_Window_Cracked_2\":[2,2],\"Hub_Window_Cracked_3\":[2,2],\"Hub_Window_Shattered_0\":[3,99],\"Hub_Window_Shattered_1\":[3,99],\"Hub_Window_Shattered_2\":[3,99],\"Hub_Window_Shattered_3\":[3,99],\"Hub_Window_Shattered_4\":[3,99],\"Hub_Window_Dirt_0\":[1,99],\"Hub_Window_Dirt_1\":[1,99],\"Hub_Window_Dirt_2\":[1,99]},\"far\":[[255,255,255],[196,200,218],[148,152,182],[104,108,140]],\"near\":[[255,255,255],[214,216,230],[172,176,202],[132,136,166]],\"fire\":[1,0.8,0.55,0],\"dirt\":[0,0.4,0.7,1],\"hearthOut\":[62,60,76],\"glow\":[1,0.85,0.62,0.4],\"out\":[0,0.25,0.5,0.75],\"rays\":[1,0.8,0.55,0.3],\"strays\":[1,0.66,0.33,0],\"farObjects\":[\"Hub_Cathedral_Far\",\"Hub_Window_Dirt_0\",\"Hub_Window_Dirt_1\",\"Hub_Window_Dirt_2\",\"Hub_Window_Cracked_0\",\"Hub_Window_Cracked_1\",\"Hub_Window_Cracked_2\",\"Hub_Window_Cracked_3\",\"Hub_Window_Shattered_0\",\"Hub_Window_Shattered_1\",\"Hub_Window_Shattered_2\",\"Hub_Window_Shattered_3\",\"Hub_Window_Shattered_4\",\"Hub_Wall_Crack_0\",\"Hub_Wall_Crack_1\"],\"nearObjects\":[\"Hub_Cathedral_Mid\",\"Hub_Banner\",\"Hub_Banner_Ragged\",\"Hub_Banner_Worn\",\"Hub_Banner_Ripped\",\"Ruins_Tiles\",\"Hub_Torch\",\"Hub_Cobweb\",\"Hub_Cobweb_Left\",\"Hub_Rubble_A\",\"Hub_Rubble_B\",\"Hub_Pew\",\"Hub_Bench\",\"Hub_Lectern\",\"Hub_Hearth\",\"Hub_Candelabra\",\"Hub_Chandelier\",\"Hub_Keeper\",\"Hub_Altar\",\"Hub_Rug\",\"Hub_Candles\"]};",
+        "const level = Math.min(DECAY.max, Math.floor(runtimeScene.getGame().getVariables().get(\"BrandCount\").getAsNumber() / DECAY.perBrands));",
         "const GLOW_Z = 1500; // Above the floor tiles (1000), so the light falls on them too.",
         "const st = runtimeScene.__hubLights || (runtimeScene.__hubLights = { t: 0, glows: [], embers: [], sources: [] });",
         "const dt = Math.min(0.05, runtimeScene.getElapsedTime() / 1000);",
         "st.t += dt;",
         "if (!st.ready) {",
         "  st.ready = true;",
-        "  for (const name in LIGHTS) for (const o of runtimeScene.getObjects(name)) {",
+        "  for (const name in LIGHTS) for (const [rank, o] of runtimeScene.getObjects(name).slice().sort((a, b) => a.getX() - b.getX()).entries()) {",
+        "    // Which ordinary lights go out first: a fixed scatter by place along the hall, so the same ones stay out as the decay rises.",
+        "    o.__out = ((rank + 1) * 0.6180339) % 1;",
+        "    if (name === \"Hub_Hearth_Fire\") o.__base = { x: o.getX(), y: o.getY(), w: o.getWidth(), h: o.getHeight() };",
         "    // Animated fires start on a random frame, so they don't all flicker in step.",
         "    if (o.getAnimationFrameCount && o.getAnimationFrameCount() > 1) o.setAnimationFrame(Math.floor(Math.random() * o.getAnimationFrameCount()));",
         "    for (const L of LIGHTS[name]) {",
@@ -21547,8 +23805,9 @@
         "      g.setZOrder(GLOW_Z);",
         "      g.setBlendMode(1); // Additive.",
         "      g.setColor(L.color.join(\";\"));",
-        "      st.glows.push({ g: g, o: o, L: L, phase: Math.random() * 100 });",
-        "      if (L.embers) st.sources.push({ o: o, L: L, carry: 0 });",
+        "      const e = { g: g, o: o, L: L, name: name, phase: Math.random() * 100, sc: 1, dead: false };",
+        "      st.glows.push(e);",
+        "      if (L.embers) st.sources.push({ o: o, L: L, carry: 0, e: e });",
         "    }",
         "  }",
         "  // Embers are tiny PIXI sprites on the Background layer, drawn above the glows.",
@@ -21563,26 +23822,47 @@
         "// Flicker: two quick waves and a slow breath, different for every glow.",
         "for (const e of st.glows) {",
         "  const k = 0.84 + 0.07 * Math.sin(st.t * 9.3 + e.phase) + 0.05 * Math.sin(st.t * 23.1 + e.phase * 1.7) + 0.04 * Math.sin(st.t * 1.3 + e.phase);",
-        "  const r = e.L.r * (0.96 + 0.05 * k);",
+        "  // Decay: the hearth burns smaller (its flame shrinks onto its logs); the other ordinary lights dim and, scattered along the hall, go out.",
+        "  // Gate art (a light with states) is not touched: the gates keep their own light.",
+        "  let decayK = 1;",
+        "  e.sc = 1; e.dead = false;",
+        "  if (e.name === \"Hub_Hearth_Fire\") {",
+        "    e.sc = decayK = DECAY.fire[level];",
+        "    e.dead = e.sc <= 0; e.o.hide(e.dead); // At the last level the hearth is out: no flame, no glow, no embers, no crackle.",
+        "    if (!e.dead) { const b = e.o.__base; e.o.setScale(e.sc); e.o.setPosition(b.x + b.w * (1 - e.sc) / 2, b.y + b.h * (1 - e.sc)); }",
+        "  } else if (!e.L.states) {",
+        "    decayK = DECAY.glow[level]; e.dead = e.o.__out < DECAY.out[level];",
+        "    if (e.name.indexOf(\"_Fire\") > 0) e.o.hide(e.dead); // A torch's flame goes out with its light.",
+        "  }",
+        "  const r = e.L.r * e.sc * (0.96 + 0.05 * k);",
         "  e.g.setWidth(r * 2); e.g.setHeight(r * 2);",
-        "  e.g.setX(e.o.getX() + e.L.x - r); e.g.setY(e.o.getY() + e.L.y - r);",
+        "  e.g.setX(e.o.getX() + e.L.x * e.sc - r); e.g.setY(e.o.getY() + e.L.y * e.sc - r);",
         "  // A light with states (gate art) shines only as much as the gate's shown state allows (set by the gates event).",
         "  const stateK = e.L.states ? e.L.states[e.o.getVariables().get(\"Shown\").getAsString()] || 0 : 1;",
-        "  e.g.setOpacity(255 * e.L.strength * k * stateK);",
+        "  e.g.setOpacity(e.dead ? 0 : 255 * e.L.strength * k * stateK * decayK);",
+        "}",
+        "// Decay: the backdrop and the furniture darken and cool with each level (set once per level, and again after Start over).",
+        "if (st.tintLevel !== level) {",
+        "  st.tintLevel = level;",
+        "  for (const name of DECAY.farObjects) for (const o of runtimeScene.getObjects(name)) o.setColor(DECAY.far[level].join(\";\"));",
+        "  for (const name in DECAY.show) for (const o of runtimeScene.getObjects(name)) o.hide(level < DECAY.show[name][0] || level > DECAY.show[name][1]); // Banners, ruin props and damage appear as the hall decays (some give way to a worse look).",
+        "  for (let v = 0; v < 3; v++) for (const o of runtimeScene.getObjects(\"Hub_Window_Dirt_\" + v)) o.setOpacity(255 * DECAY.dirt[level]); // The glass gets dirtier.",
+        "  for (const name of DECAY.nearObjects) for (const o of runtimeScene.getObjects(name)) o.setColor(DECAY.near[level].join(\";\"));",
+        "  if (DECAY.fire[level] <= 0) for (const o of runtimeScene.getObjects(\"Hub_Hearth\")) o.setColor(DECAY.hearthOut.join(\";\")); // The logs go cold and dark.",
         "}",
         "// God rays: moonlight through the windows, additive and pale blue, slowly breathing.",
         "runtimeScene.getObjects(\"Hub_God_Ray\").forEach(function (o, i) {",
         "  if (!o.__rayReady) { o.__rayReady = true; o.setBlendMode(1); o.setColor(\"170;195;240\"); }",
-        "  o.setOpacity(255 * (0.11 + 0.05 * Math.sin(st.t * 0.35 + i * 1.9) + 0.02 * Math.sin(st.t * 1.1 + i)));",
+        "  o.setOpacity(255 * DECAY.rays[level] * (0.11 + 0.05 * Math.sin(st.t * 0.35 + i * 1.9) + 0.02 * Math.sin(st.t * 1.1 + i)));",
         "});",
         "// Embers: a few per second per fire, rising, drifting and cooling from yellow to red before they fade.",
         "for (const s of st.sources) {",
-        "  s.carry += dt * 5 * s.L.embers;",
+        "  if (!s.e.dead) s.carry += dt * 5 * s.L.embers * (s.e.name === \"Hub_Hearth_Fire\" ? DECAY.fire[level] : 1); // (a weaker hearth throws fewer embers)",
         "  while (s.carry >= 1) {",
         "    s.carry -= 1;",
         "    const p = new PIXI.Sprite(st.texture);",
         "    st.container.addChild(p);",
-        "    st.embers.push({ p: p, x: s.o.getX() + s.L.x + (Math.random() - 0.5) * 18, y: s.o.getY() + s.L.y + (Math.random() - 0.5) * 10,",
+        "    st.embers.push({ p: p, x: s.o.getX() + s.L.x * s.e.sc + (Math.random() - 0.5) * 18, y: s.o.getY() + s.L.y * s.e.sc + (Math.random() - 0.5) * 10,",
         "      vx: (Math.random() - 0.5) * 24, vy: -40 - Math.random() * 45, life: 0, max: 1.4 + Math.random() * 1.8, ph: Math.random() * 6 });",
         "  }",
         "}",
@@ -21629,7 +23909,7 @@
         "// Lines show in Hub_Dialog above the speaker (over the [F] prompt) and fade after 2.5 to 4.5 seconds, by length;",
         "// until a line has faded, that speaker's prompt stays hidden and F does nothing there (other things still work).",
         "// Also shows each trophy relic once its boss is beaten (the relic's Scene variable).",
-        "const DATA = {\"keeper\":{\"start\":[\"The fire still burns. Few walk these halls anymore.\",\"The torii stirs. Wake it, if you have the will.\"],\"samuraiAwake\":[\"He waits beneath the blossoms. He will bow before he draws.\",\"Watch his eyes. The blade follows a breath behind.\"],\"samuraiBeaten\":[\"The blossoms have settled. Can you hear the eclipse gate humming?\",\"Rest a while. The fire will keep.\"],\"leafBeaten\":[\"Two have fallen. The forge-gate sleeps still; even I cannot wake it.\",\"Rest. The fire will keep.\"],\"bladeBeaten\":[\"The steel has gone quiet in the left wing. Listen: something small is still moving there.\",\"A keeper of blades, and now what? Rest. The fire will keep.\"],\"catFriend\":[\"The cat has made the hall its own. Do not ask me who feeds it.\",\"It sits where it pleases, and it chose to sit with you. Rest.\"],\"catBeaten\":[\"Nine lives, and you took every one. I would not mention it to the mice.\",\"Rest. The fire will keep.\"]},\"lectern\":[\"Of this hall: travellers rest by the hearth, and the gates wake one at a time.\",\"A and D to walk, Space to roll, J to strike, K to deflect, Q to lunge. F to finish a broken foe.\",\"Those who fall return to the fire. It remembers every step.\"],\"dummy\":{\"ask\":\"Practise against the old drills?\",\"yes\":\"Yes\",\"no\":\"No\",\"scene\":\"Tutorial_Level\",\"declined\":\"The dummy sags on its post. It will wait.\"},\"bench\":{\"ask\":\"The bench is worn smooth by others who sat here.\",\"rest\":\"Rest\",\"reset\":\"Start over\",\"confirm\":\"Forget every gate woken and every foe felled? This cannot be undone.\",\"no\":\"No\",\"yes\":\"Yes\",\"kept\":\"You stay as you are.\",\"forgotten\":\"The embers settle. It is as if you never came.\"}};",
+        "const DATA = {\"decay\":{\"perBrands\":2,\"max\":3},\"keeper\":{\"start\":[\"The fire still burns. Few walk these halls anymore.\",\"The torii stirs. Wake it, if you have the will.\"],\"samuraiAwake\":[\"He waits beneath the blossoms. He will bow before he draws.\",\"Watch his eyes. The blade follows a breath behind.\"],\"samuraiBeaten\":[\"The blossoms have settled. Can you hear the eclipse gate humming?\",\"Rest a while. The fire will keep.\"],\"leafBeaten\":[\"Two have fallen. The forge-gate sleeps still; even I cannot wake it.\",\"Rest. The fire will keep.\"],\"bladeBeaten\":[\"The steel has gone quiet in the left wing. Listen: something small is still moving there.\",\"A keeper of blades, and now what? Rest. The fire will keep.\"],\"catFriend\":[\"The cat has made the hall its own. Do not ask me who feeds it.\",\"It sits where it pleases, and it chose to sit with you. Rest.\"],\"catBeaten\":[\"Nine lives, and you took every one. I would not mention it to the mice.\",\"Rest. The fire will keep.\"],\"decay\":[[],[\"The fire sits lower than it did. I have not touched it.\",\"Mind your shadow in here. It has begun to keep its own counsel.\"],[\"The cats keep to the walls now. Soon, not even there.\",\"Something else listens when you walk these halls. Do not turn too quickly.\"],[\"The ashes lean toward the door whenever you pass. I do not care for what they are pointing at.\",\"It is very quiet. The dark is not empty; it is waiting for its turn.\"]]},\"lectern\":[\"Of this hall: travellers rest by the hearth, and the gates wake one at a time.\",\"A and D to walk, Space to roll, J to strike, K to deflect, Q to lunge. F to finish a broken foe.\",\"Those who fall return to the fire. It remembers every step.\"],\"dummy\":{\"ask\":\"Practise against the old drills?\",\"yes\":\"Yes\",\"no\":\"No\",\"scene\":\"Tutorial_Level\",\"declined\":\"The dummy sags on its post. It will wait.\"},\"bench\":{\"ask\":\"The bench is worn smooth by others who sat here.\",\"rest\":\"Rest\",\"reset\":\"Start over\",\"confirm\":\"Forget every gate woken and every foe felled? This cannot be undone.\",\"no\":\"No\",\"yes\":\"Yes\",\"kept\":\"You stay as you are.\",\"forgotten\":\"The embers settle. It is as if you never came.\"}};",
         "const KEY = \"f\", REACH = 60, SHOW_MIN = 2.5, SHOW_MAX = 4.5, REST = 2.6, DIALOG_W = 460;",
         "const st = runtimeScene.__hubTalk || (runtimeScene.__hubTalk = { t: 0, talk: 0, read: 0, dialogLeft: 0, rest: null });",
         "const time = runtimeScene.getTimeManager();",
@@ -21639,7 +23919,7 @@
         "const gates = runtimeScene.__hubGates || {};",
         "const progress = gates.progress || { awakened: {}, beaten: {} };",
         "// Relics.",
-        "for (const name of [\"Hub_Relic_Katana\", \"Hub_Relic_Bow\"]) for (const o of runtimeScene.getObjects(name))",
+        "for (const name of [\"Hub_Relic_Katana\", \"Hub_Relic_Bow\", \"Hub_Relic_Fire_Sword\"]) for (const o of runtimeScene.getObjects(name))",
         "  o.hide(!progress.beaten[o.getVariables().get(\"Scene\").getAsString()]);",
         "// The dialog line fades out on its own.",
         "const dialogs = runtimeScene.getObjects(\"Hub_Dialog\"), dialog = dialogs.length ? dialogs[0] : null;",
@@ -21695,7 +23975,7 @@
         "  return;",
         "}",
         "// The altar's loadout screen (tools/loadout): the power rules and text, then the screen itself.",
-        "const POWERS = [{\"id\":\"shadow_echo\",\"name\":\"Shadow echo\",\"kind\":\"passive\",\"source\":{\"brand\":1},\"built\":true},{\"id\":\"riposte\",\"name\":\"Riposte\",\"kind\":\"passive\",\"source\":{\"brand\":2},\"built\":true},{\"id\":\"requiem\",\"name\":\"Requiem\",\"kind\":\"active\",\"source\":{\"brand\":3},\"built\":true},{\"id\":\"projectile_return\",\"name\":\"Projectile return\",\"kind\":\"passive\",\"source\":{\"brand\":4},\"built\":true},{\"id\":\"roll_deflect\",\"name\":\"Roll deflect\",\"kind\":\"passive\",\"source\":{\"brand\":5},\"built\":true},{\"id\":\"poise\",\"name\":\"Poise\",\"kind\":\"passive\",\"source\":{\"mercy\":1},\"built\":true},{\"id\":\"respite\",\"name\":\"Respite\",\"kind\":\"passive\",\"source\":{\"mercy\":2},\"built\":true},{\"id\":\"steady_hand\",\"name\":\"Steady hand\",\"kind\":\"passive\",\"source\":{\"mercy\":3},\"built\":true},{\"id\":\"light_step\",\"name\":\"Light step\",\"kind\":\"passive\",\"source\":{\"mercy\":4},\"built\":true},{\"id\":\"grace\",\"name\":\"Grace\",\"kind\":\"passive\",\"source\":{\"mercy\":5},\"built\":true},{\"id\":\"wraith_dash\",\"name\":\"Wraith dash\",\"kind\":\"dodge\",\"source\":{\"kill\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"flash_step\",\"name\":\"Flash step\",\"kind\":\"dodge\",\"source\":{\"spare\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"poison_stab\",\"name\":\"Poison stab\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"decoy\",\"name\":\"Decoy\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":false},{\"id\":\"bloom\",\"name\":\"Bloom\",\"kind\":\"active\",\"source\":{\"spare\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"blood_pact\",\"name\":\"Blood pact\",\"kind\":\"active\",\"source\":{\"kill\":\"Gunslinger\"},\"built\":true},{\"id\":\"pistol_parry\",\"name\":\"Pistol parry\",\"kind\":\"active\",\"source\":{\"spare\":\"Gunslinger\"},\"built\":true},{\"id\":\"berserk\",\"name\":\"Berserk\",\"kind\":\"active\",\"source\":{\"kill\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"metal_coat\",\"name\":\"Metal coat\",\"kind\":\"passive\",\"source\":{\"spare\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"cinder_blade\",\"name\":\"Cinder blade\",\"kind\":\"active\",\"source\":{\"kill\":\"Fire_Knight_Fight\"},\"built\":false},{\"id\":\"flame_attack\",\"name\":\"Flame attack\",\"kind\":\"active\",\"source\":{\"spare\":\"Fire_Knight_Fight\"},\"built\":false},{\"id\":\"zoomies\",\"name\":\"Zoomies\",\"kind\":\"active\",\"source\":{\"bonus\":\"Cat_Friend\"},\"built\":true},{\"id\":\"petal_step\",\"name\":\"Petal step\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true},{\"id\":\"petal_counter\",\"name\":\"Petal counter\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true}];",
+        "const POWERS = [{\"id\":\"shadow_echo\",\"name\":\"Shadow echo\",\"kind\":\"passive\",\"source\":{\"brand\":1},\"built\":true},{\"id\":\"riposte\",\"name\":\"Riposte\",\"kind\":\"passive\",\"source\":{\"brand\":2},\"built\":true},{\"id\":\"requiem\",\"name\":\"Requiem\",\"kind\":\"active\",\"source\":{\"brand\":3},\"built\":true},{\"id\":\"projectile_return\",\"name\":\"Projectile return\",\"kind\":\"passive\",\"source\":{\"brand\":4},\"built\":true},{\"id\":\"roll_deflect\",\"name\":\"Roll deflect\",\"kind\":\"passive\",\"source\":{\"brand\":5},\"built\":true},{\"id\":\"poise\",\"name\":\"Poise\",\"kind\":\"passive\",\"source\":{\"mercy\":1},\"built\":true},{\"id\":\"respite\",\"name\":\"Respite\",\"kind\":\"passive\",\"source\":{\"mercy\":2},\"built\":true},{\"id\":\"steady_hand\",\"name\":\"Steady hand\",\"kind\":\"passive\",\"source\":{\"mercy\":3},\"built\":true},{\"id\":\"light_step\",\"name\":\"Light step\",\"kind\":\"passive\",\"source\":{\"mercy\":4},\"built\":true},{\"id\":\"grace\",\"name\":\"Grace\",\"kind\":\"passive\",\"source\":{\"mercy\":5},\"built\":true},{\"id\":\"wraith_dash\",\"name\":\"Wraith dash\",\"kind\":\"dodge\",\"source\":{\"kill\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"flash_step\",\"name\":\"Flash step\",\"kind\":\"dodge\",\"source\":{\"spare\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"poison_stab\",\"name\":\"Poison stab\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"decoy\",\"name\":\"Decoy\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"bloom\",\"name\":\"Bloom\",\"kind\":\"active\",\"source\":{\"spare\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"blood_pact\",\"name\":\"Blood pact\",\"kind\":\"active\",\"source\":{\"kill\":\"Gunslinger\"},\"built\":true},{\"id\":\"pistol_parry\",\"name\":\"Pistol parry\",\"kind\":\"active\",\"source\":{\"spare\":\"Gunslinger\"},\"built\":true},{\"id\":\"berserk\",\"name\":\"Berserk\",\"kind\":\"active\",\"source\":{\"kill\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"metal_coat\",\"name\":\"Metal coat\",\"kind\":\"passive\",\"source\":{\"spare\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"cinder_blade\",\"name\":\"Cinder blade\",\"kind\":\"active\",\"source\":{\"kill\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"flame_attack\",\"name\":\"Flame attack\",\"kind\":\"active\",\"source\":{\"spare\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"zoomies\",\"name\":\"Zoomies\",\"kind\":\"active\",\"source\":{\"bonus\":\"Cat_Friend\"},\"built\":true},{\"id\":\"petal_step\",\"name\":\"Petal step\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true},{\"id\":\"petal_counter\",\"name\":\"Petal counter\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true}];",
         "function tidy(powers, loadout, ownedIds) {",
         "  const by = {};",
         "  for (const p of powers) by[p.id] = p;",
@@ -21908,7 +24188,8 @@
         "const progressLine = function () {",
         "  const stage = progress.beaten.Cat_Friend ? \"catFriend\" : progress.beaten.Cat_Fight ? \"catBeaten\" : progress.beaten.Bladekeeper_Fight ? \"bladeBeaten\" : progress.beaten.Leaf_Ranger_Fight ? \"leafBeaten\" : progress.beaten.Samurai_Fight ? \"samuraiBeaten\" : progress.awakened.Samurai_Fight ? \"samuraiAwake\" : \"start\";",
         "  if (st.stage !== stage) { st.stage = stage; st.talk = 0; }",
-        "  const list = DATA.keeper[stage];",
+        "  const decayLines = DATA.keeper.decay[Math.min(DATA.decay.max, Math.floor(runtimeScene.getGame().getVariables().get(\"BrandCount\").getAsNumber() / DATA.decay.perBrands))] || [];",
+        "  const list = DATA.keeper[stage].concat(decayLines); // (once the hall has decayed, its lines join the stage's own)",
         "  const line = list[st.talk % list.length]; st.talk++;",
         "  return line;",
         "};",
@@ -22046,7 +24327,7 @@
     {
       "type": "BuiltinCommonInstructions::JsCode",
       "inlineCode": [
-        "const CFG = {\"coats\":[1,2,3,4,5,6],\"scale\":3,\"anims\":{\"idle\":{\"frames\":10,\"time\":0.14},\"walk\":{\"frames\":8,\"time\":0.11},\"run\":{\"frames\":8,\"time\":0.07},\"laying\":{\"frames\":8,\"time\":0.13},\"stretch\":{\"frames\":13,\"time\":0.13},\"lick_sit\":{\"frames\":5,\"time\":0.16},\"lick_lie\":{\"frames\":5,\"time\":0.16},\"itch\":{\"frames\":2,\"time\":0.14},\"meow\":{\"frames\":4,\"time\":0.14},\"sit\":{\"frames\":1,\"time\":0.2},\"loaf\":{\"frames\":1,\"time\":0.2},\"flat\":{\"frames\":1,\"time\":0.2}},\"gate\":{\"count\":2,\"spots\":[{\"name\":\"the tree's top shelf\",\"x\":334,\"y\":454,\"z\":1102,\"poses\":[\"sit\",\"lie\"],\"narrow\":true},{\"name\":\"the roof of the hide\",\"x\":394,\"y\":422,\"z\":1102,\"poses\":[\"sit\",\"lie\"],\"narrow\":true},{\"name\":\"the foot of the tree\",\"x\":430,\"y\":642,\"z\":1107,\"poses\":[\"sit\",\"lie\"],\"narrow\":true},{\"name\":\"the floor right of the tree\",\"x\":514,\"y\":657,\"z\":1160,\"poses\":[\"stand\",\"sit\",\"lie\"]},{\"name\":\"the low stair\",\"x\":160,\"y\":608,\"z\":1160,\"poses\":[\"sit\",\"lie\"],\"narrow\":true},{\"name\":\"the middle stair\",\"x\":96,\"y\":544,\"z\":1160,\"poses\":[\"sit\",\"lie\"],\"narrow\":true}]},\"roam\":{\"count\":[1,2],\"range\":[660,4200],\"y\":657,\"z\":1160,\"apart\":700,\"onSpot\":0.4,\"visit\":0.2,\"near\":900,\"stay\":[25,70],\"hop\":{\"time\":0.45,\"height\":34},\"spots\":[{\"name\":\"the first pew, left end\",\"x\":1150,\"y\":613,\"z\":122,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the first pew, right end\",\"x\":1234,\"y\":613,\"z\":122,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the far pew, left end\",\"x\":3172,\"y\":613,\"z\":122,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the far pew, right end\",\"x\":3256,\"y\":613,\"z\":122,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the bench\",\"x\":2148,\"y\":633,\"z\":123,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the lectern\",\"x\":1400,\"y\":603,\"z\":125,\"narrow\":true,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the plinth\",\"x\":2730,\"y\":597,\"z\":130,\"narrow\":true,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the rug\",\"x\":2276,\"y\":653,\"z\":1051,\"poses\":[\"sit\",\"lie\"]}]},\"speed\":{\"walk\":55,\"run\":210},\"change\":{\"stand\":0.22,\"sit\":0.4,\"lie\":0.3},\"meow\":{\"files\":[\"assets/Sfx/cat/meow_1.wav\",\"assets/Sfx/cat/meow_2.wav\",\"assets/Sfx/cat/meow_3.wav\",\"assets/Sfx/cat/meow_4.wav\"],\"volume\":24,\"hear\":520}};",
+        "const CFG = {\"coats\":[1,2,3,4,5,6],\"scale\":3,\"anims\":{\"idle\":{\"frames\":10,\"time\":0.14},\"walk\":{\"frames\":8,\"time\":0.11},\"run\":{\"frames\":8,\"time\":0.07},\"laying\":{\"frames\":8,\"time\":0.13},\"stretch\":{\"frames\":13,\"time\":0.13},\"lick_sit\":{\"frames\":5,\"time\":0.16},\"lick_lie\":{\"frames\":5,\"time\":0.16},\"itch\":{\"frames\":2,\"time\":0.14},\"meow\":{\"frames\":4,\"time\":0.14},\"sit\":{\"frames\":1,\"time\":0.2},\"loaf\":{\"frames\":1,\"time\":0.2},\"flat\":{\"frames\":1,\"time\":0.2}},\"gate\":{\"count\":2,\"spots\":[{\"name\":\"the tree's top shelf\",\"x\":334,\"y\":454,\"z\":1102,\"poses\":[\"sit\",\"lie\"],\"narrow\":true},{\"name\":\"the roof of the hide\",\"x\":394,\"y\":422,\"z\":1102,\"poses\":[\"sit\",\"lie\"],\"narrow\":true},{\"name\":\"the foot of the tree\",\"x\":430,\"y\":642,\"z\":1107,\"poses\":[\"sit\",\"lie\"],\"narrow\":true},{\"name\":\"the floor right of the tree\",\"x\":514,\"y\":657,\"z\":1160,\"poses\":[\"stand\",\"sit\",\"lie\"]},{\"name\":\"the low stair\",\"x\":160,\"y\":608,\"z\":1160,\"poses\":[\"sit\",\"lie\"],\"narrow\":true},{\"name\":\"the middle stair\",\"x\":96,\"y\":544,\"z\":1160,\"poses\":[\"sit\",\"lie\"],\"narrow\":true}]},\"roam\":{\"count\":[1,2],\"range\":[660,4200],\"y\":657,\"z\":1160,\"apart\":700,\"onSpot\":0.4,\"visit\":0.2,\"near\":900,\"stay\":[25,70],\"hop\":{\"time\":0.45,\"height\":34},\"spots\":[{\"name\":\"the first pew, left end\",\"x\":1150,\"y\":613,\"z\":122,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the first pew, right end\",\"x\":1234,\"y\":613,\"z\":122,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the far pew, left end\",\"x\":3172,\"y\":613,\"z\":122,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the far pew, right end\",\"x\":3256,\"y\":613,\"z\":122,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the bench\",\"x\":2148,\"y\":633,\"z\":123,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the lectern\",\"x\":1400,\"y\":603,\"z\":125,\"narrow\":true,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the plinth\",\"x\":2730,\"y\":597,\"z\":130,\"narrow\":true,\"poses\":[\"sit\",\"lie\"]},{\"name\":\"the rug\",\"x\":2276,\"y\":653,\"z\":1051,\"poses\":[\"sit\",\"lie\"]}]},\"speed\":{\"walk\":55,\"run\":210},\"change\":{\"stand\":0.22,\"sit\":0.4,\"lie\":0.3},\"meow\":{\"files\":[\"assets/Sfx/cat/meow_1.wav\",\"assets/Sfx/cat/meow_2.wav\",\"assets/Sfx/cat/meow_3.wav\",\"assets/Sfx/cat/meow_4.wav\"],\"volume\":24,\"hear\":520},\"decayKeep\":[1,0.66,0.33,0],\"perBrands\":2};",
         "// Generated by tools/hub/build.js from tools/hub/strays.runtime.js. Edit that and rebuild.",
         "const A = CFG.anims, SIT = 4, DOWN = A.laying.frames - 1;",
         "const time = runtimeScene.getTimeManager ? runtimeScene.getTimeManager() : null;",
@@ -22164,11 +24445,12 @@
         "  runtimeScene.__strays = st = null;",
         "  return;",
         "}",
+        "const keep = CFG.decayKeep[Math.min(CFG.decayKeep.length - 1, Math.floor(runtimeScene.getGame().getVariables().get(\"BrandCount\").getAsNumber() / CFG.perBrands))];",
         "if (!st) {",
         "  st = runtimeScene.__strays = { cats: [] };",
         "  const coats = shuffle(CFG.coats);",
-        "  for (const spot of shuffle(CFG.gate.spots).slice(0, CFG.gate.count)) st.cats.push(make(\"gate\", coats.pop(), spot.x, spot.y, spot.z, spot));",
-        "  const n = CFG.roam.count[0] + Math.floor(Math.random() * (CFG.roam.count[1] - CFG.roam.count[0] + 1)), starts = [];",
+        "  for (const spot of shuffle(CFG.gate.spots).slice(0, Math.round(CFG.gate.count * keep))) st.cats.push(make(\"gate\", coats.pop(), spot.x, spot.y, spot.z, spot));",
+        "  const n = Math.round((CFG.roam.count[0] + Math.floor(Math.random() * (CFG.roam.count[1] - CFG.roam.count[0] + 1))) * keep), starts = [];",
         "  for (let i = 0; i < n; i++) {",
         "    let x = 0;",
         "    for (let go = 0; go < 20; go++) { x = Math.round(rnd(CFG.roam.range[0], CFG.roam.range[1])); if (starts.every(s => Math.abs(s - x) >= CFG.roam.apart)) break; }",
@@ -22241,7 +24523,7 @@
         "// Hub sounds. Generated by tools/hub/build.js from tools/hub/hub.js (sounds.js makes the files).",
         "// The hearth crackles on its own channel, louder the nearer the player is;",
         "// a distant bell rings now and then. The next scene stops them all.",
-        "const S = {\"gong\":{\"file\":\"assets/Sfx/hub/gate_gong.wav\",\"volume\":85},\"hearth\":{\"file\":\"assets/Sfx/hub/hearth_loop.wav\",\"volume\":35,\"channel\":2,\"near\":120,\"far\":1100},\"bell\":{\"file\":\"assets/Sfx/hub/distant_bell.wav\",\"volume\":22,\"every\":[45,100]},\"caw\":{\"files\":[\"assets/Sfx/hub/crow_caw_1.wav\",\"assets/Sfx/hub/crow_caw_2.wav\",\"assets/Sfx/hub/crow_caw_3.wav\",\"assets/Sfx/hub/crow_caw_4.wav\",\"assets/Sfx/hub/crow_caw_5.wav\",\"assets/Sfx/hub/crow_caw_6.wav\"],\"hold\":[1.05,0.95,1,0.95,0.95,1],\"volume\":38}};",
+        "const S = {\"gong\":{\"file\":\"assets/Sfx/hub/gate_gong.wav\",\"volume\":85},\"hearth\":{\"file\":\"assets/Sfx/hub/hearth_loop.wav\",\"volume\":35,\"channel\":2,\"near\":120,\"far\":1100},\"bell\":{\"file\":\"assets/Sfx/hub/distant_bell.wav\",\"volume\":22,\"every\":[45,100]},\"caw\":{\"files\":[\"assets/Sfx/hub/crow_caw_1.wav\",\"assets/Sfx/hub/crow_caw_2.wav\",\"assets/Sfx/hub/crow_caw_3.wav\",\"assets/Sfx/hub/crow_caw_4.wav\",\"assets/Sfx/hub/crow_caw_5.wav\",\"assets/Sfx/hub/crow_caw_6.wav\"],\"hold\":[1.05,0.95,1,0.95,0.95,1],\"volume\":38}}, DECAY = {\"perBrands\":2,\"max\":3,\"fire\":[1,0.8,0.55,0]};",
         "const st = runtimeScene.__hubSounds || (runtimeScene.__hubSounds = { started: false, bell: S.bell.every[0] * Math.random() + 10 });",
         "const sm = runtimeScene.getGame().getSoundManager();",
         "const dt = runtimeScene.getElapsedTime() / 1000;",
@@ -22254,7 +24536,8 @@
         "if (crackle && players.length && hearths.length) {",
         "  const d = Math.abs(players[0].getCenterXInScene() - hearths[0].getCenterXInScene());",
         "  const k = Math.max(0, Math.min(1, (S.hearth.far - d) / (S.hearth.far - S.hearth.near)));",
-        "  crackle.setVolume(S.hearth.volume / 100 * (0.08 + 0.92 * k * k));",
+        "  const out = Math.min(DECAY.max, Math.floor(runtimeScene.getGame().getVariables().get(\"BrandCount\").getAsNumber() / DECAY.perBrands));",
+        "  crackle.setVolume(S.hearth.volume / 100 * (0.08 + 0.92 * k * k) * DECAY.fire[out]); // (a dying hearth crackles less, and none once it is out)",
         "}",
         "st.bell -= dt;",
         "if (st.bell <= 0) { sm.playSound(S.bell.file, false, S.bell.volume, 0.97 + Math.random() * 0.06); st.bell = S.bell.every[0] + Math.random() * (S.bell.every[1] - S.bell.every[0]); }"

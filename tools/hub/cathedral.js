@@ -87,7 +87,7 @@ function far() {
 
 // ---- Mid strip: the arcade between nave and aisle ---------------------------
 // Massive columns carrying pointed arches. The openings are see-through to the far strip.
-// A tattered banner hangs at the crown of every arch.
+// A banner hangs at the crown of every arch, as separate objects (banner() below).
 function mid() {
   const W = 256, c = canvas(W, H);
   const colW = 16, spring = 170, r = 0.62 * (W - 2 * colW);
@@ -117,23 +117,56 @@ function mid() {
   // Capitals and bases.
   c.rect(-colW - 4, spring - 2, colW + 4, spring + 4, P.arcadeLit); c.rect(-colW - 3, spring + 4, colW + 3, spring + 8, P.arcadeDark);
   c.rect(-colW - 5, FLOOR - 20, colW + 5, FLOOR - 14, P.arcadeLit); c.rect(-colW - 5, FLOOR - 14, colW + 5, FLOOR, P.arcade);
-  // Banner at the crown of the arch: dark crimson, gold trim, frayed hem.
-  const bx = W / 2, bTop = Math.ceil(apex) + 2, bw = 13, bh = 92;
-  c.rect(bx - bw - 3, bTop - 2, bx + bw + 3, bTop, P.gold);
-  for (let y = bTop; y < bTop + bh + 10; y++) for (let x = bx - bw; x < bx + bw; x++) {
-    const fray = bh + Math.round(Math.sin(x * 1.7) * 4 + Math.sin(x * 0.6) * 4 + (x - bx === 0 ? 8 : 0));
-    if (y - bTop > fray) continue;
-    const fold = Math.sin((x - bx) * 0.7) > 0.4 ? P.bannerDark : P.banner;
-    c.set(x, y, (x === bx - bw || x === bx + bw - 1) ? P.gold : fold);
-  }
-  // A simple emblem: a pale ring with a vertical bar.
-  for (let a = 0; a < 360; a += 3) { const t = a * Math.PI / 180; c.set(bx + Math.cos(t) * 6, bTop + 30 + Math.sin(t) * 6, P.gold); }
-  for (let y = bTop + 22; y < bTop + 46; y++) c.set(bx, y, P.gold);
+  // (The banner at the crown of each arch is its own object now: see banner() below.)
   // Floor under the arcade.
   masonry(c, 0, FLOOR, W, H, P.arcadeDark, { bw: 24, bh: 6 });
+  return c;
+}
+
+// ---- Banners: one at the crown of every arch, as its own object so the hub can swap it as the hall decays (tools/hub/hub.js, DECAY) ----
+// Four looks, by wear: 0 the frayed crimson banner (Hub_Banner); 1 ragged (Hub_Banner_Ragged: uneven tails, loose threads, three slits, a few holes, chewed edges);
+// 2 worn (Hub_Banner_Worn: shorter, faded, five slits, many holes, the emblem wearing off); 3 ripped (Hub_Banner_Ripped: half of it torn away on a slant, hanging by one
+// side from a broken bar, faded, slit and holed all over, the emblem nearly gone). Each is drawn on the Mid layer over the arch crown at BANNER.top (1x) and saved at 2x.
+// Pure functions of the position. tail: how much shorter the hem runs, tv: how uneven it is, chew: the chance a side-edge pixel survives, gone: the share of the emblem lost.
+const BANNER = { bw: 13, bh: 92, top: 36 };
+const WEAR = [null,
+  { tail: 16, tv: 26, slits: [[-7, 34], [1, 46], [8, 28]], holes: [[-5, 58, 2.6], [6, 72, 2.1], [-8, 44, 1.6], [3, 30, 1.4]], chew: 0.62, fade: 0, gone: 0 },
+  { tail: 30, tv: 30, slits: [[-9, 50], [-4, 40], [1, 56], [6, 36], [9, 48]], holes: [[-5, 58, 3.4], [6, 72, 3], [-8, 44, 2.2], [3, 30, 2], [8, 52, 2.4], [-2, 76, 2.6], [4, 20, 1.6], [-9, 66, 2]], chew: 0.42, fade: 0.28, gone: 0.35 },
+  { tail: 54, tv: 36, slits: [[-10, 64], [-6, 56], [-2, 70], [2, 60], [5, 66], [9, 52]], holes: [[-5, 58, 5], [6, 72, 4.4], [-8, 44, 3.4], [3, 30, 3], [8, 52, 3.6], [-2, 76, 3.8], [4, 20, 2.4], [-9, 66, 3.2], [7, 36, 3], [0, 48, 3.4]], chew: 0.28, fade: 0.45, gone: 0.85, tear: true }
+];
+function banner(wear) {
+  const { bw, bh } = BANNER, W = 2 * bw + 8, c = canvas(W, bh + 26), bx = W / 2, bTop = 2, K = WEAR[wear], fade = K ? K.fade : 0, dull = col => mix(col, [74, 62, 64], fade);
+  const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+  // The bar the banner hangs from; the ripped one's bar is broken on the right.
+  c.rect(bx - bw - 3, bTop - 2, bx + (K && K.tear ? 4 : bw + 3), bTop, dull(P.gold));
+  for (let y = bTop; y < bTop + bh + 20; y++) for (let x = bx - bw; x < bx + bw; x++) {
+    const dx = x - bx, row = y - bTop, edge = dx === -bw || dx === bw - 1, fold = dull(Math.sin(dx * 0.7) > 0.4 ? P.bannerDark : P.banner);
+    if (!K) {
+      const fray = bh + Math.round(Math.sin(x * 1.7) * 4 + Math.sin(x * 0.6) * 4 + (dx === 0 ? 8 : 0));
+      if (row > fray || row >= bh + 10) continue;
+      c.set(x, y, edge ? P.gold : fold); continue;
+    }
+    const seg = Math.floor((dx + bw) / 5);
+    const tail = bh - K.tail + Math.round(hash(seg, 1) * K.tv + (hash(x, 2) - 0.5) * 7 + Math.sin(dx * 0.6) * 2);   // each 5 px tail ends at its own length, jagged
+    const loose = row > tail && row < tail + 2 + hash(x, 5) * 9 && hash(x, 6) > 0.82;                              // a loose thread below the hem
+    if (row > tail && !loose) continue;
+    if (K.tear && row > 38 && dx > 3 - (row - 38) * 0.5 + (hash(row, 4) - 0.5) * 2.5) continue;                    // the right side is torn away on a slant, with a ragged edge
+    if (K.slits.some(([sx, from]) => (dx === sx || dx === sx + 1 && hash(row, sx) > 0.5) && row > bh - from)) continue;
+    if (K.holes.some(([hx, hy, hr]) => Math.hypot(dx - hx, row - hy) < hr)) continue;
+    if (edge && row > 14 && hash(row, 9) > K.chew) continue;                                                       // the side edge is chewed away in places
+    if (!edge && Math.abs(dx) >= bw - 2 && row > 24 && hash(row, 11 + dx) > 0.86 - (0.62 - K.chew) * 0.3) continue;
+    c.set(x, y, loose ? dull(P.bannerDark) : edge ? dull(P.gold) : fold);
+  }
+  // A simple emblem: a pale ring with a vertical bar, wearing off as the banner does.
+  for (let a = 0; a < 360; a += 3) { const t = a * Math.PI / 180, x = bx + Math.cos(t) * 6, y = bTop + 30 + Math.sin(t) * 6; if (!K || hash(a, 21) >= K.gone) if (c.get(x, Math.round(y))[3] > 0) c.set(x, y, dull(P.gold)); }
+  for (let y = bTop + 22; y < bTop + 46; y++) if (!K || hash(y, 22) >= K.gone) if (c.get(bx, y)[3] > 0) c.set(bx, y, dull(P.gold));
   return c;
 }
 
 require("fs").mkdirSync(OUT, { recursive: true });
 savePng(far(), path.join(OUT, "cathedral_far.png"));
 savePng(mid(), path.join(OUT, "cathedral_mid.png"));
+savePng(banner(0), path.join(OUT, "banner.png"));
+savePng(banner(1), path.join(OUT, "banner_ragged.png"));
+savePng(banner(2), path.join(OUT, "banner_worn.png"));
+savePng(banner(3), path.join(OUT, "banner_ripped.png"));
