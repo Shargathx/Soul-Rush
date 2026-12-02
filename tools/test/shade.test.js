@@ -150,6 +150,8 @@ module.exports = [
     if (r.H.progress.capstone || r.H.replaced.length) bad.push("at 5 slain the tier VI power must not be takeable");
     r = take({ brands: 6, progress: { shadeDefeated: true } });
     if (r.H.progress.capstone !== "reap" || r.H.replaced.length) bad.push("once the Shade is beaten, taking a power must not call it again");
+    // Space skips the lines: the same call, with Space pressed every frame, is over in well under the 7 s of reading.
+    { const H = hubRig({ brands: 6 }); try { H.frame(); H.frame(); H.frame("f"); H.frame("t"); H.frame("d"); H.frame("w"); H.frame("f"); let n = 0; while (!H.replaced.length && n < 60 * 14) { H.frame("Space"); n++; } if (n > 60 * 4) bad.push("Space did not skip the arrival lines (" + (n / 60).toFixed(1) + " s)"); } finally { H.restore(); } }
     // A hub load with the power taken and the Shade not beaten calls it again, with only the last line.
     const H = hubRig({ brands: 6, progress: { capstone: "soul_rush", shadeSeen: true } }); const seen = [];
     try { H.frame(); for (let i = 0; i < 60 * 10 && !H.replaced.length; i++) { H.frame(); for (const t of H.texts) if (!seen.includes(t.text)) seen.push(t.text); } } finally { H.restore(); }
@@ -213,9 +215,10 @@ module.exports = [
     const R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
     R.boss.x = R.player.x + 130; R.sc.__bossKit.force("combo");          // in reach already: no approach, so the first thing it does is the swing
-    const x0 = R.boss.x; let maxBack = 0, hits = [];
-    for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); maxBack = Math.max(maxBack, R.boss.x - x0); for (const h of R.sc.list("EnemyHitbox")) if (!hits.includes(h)) hits.push(h); if (hits.length >= 3 && !R.sc.list("EnemyHitbox").length) break; }
+    const x0 = R.boss.x; let maxBack = 0, maxFwd = 0, hits = [];
+    for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); maxBack = Math.max(maxBack, R.boss.x - x0); maxFwd = Math.max(maxFwd, x0 - R.boss.x); for (const h of R.sc.list("EnemyHitbox")) if (!hits.includes(h)) hits.push(h); if (hits.length >= 3 && !R.sc.list("EnemyHitbox").length) break; }
     if (maxBack > 1) bad.push("the Shade backed off " + maxBack.toFixed(1) + " px during its combo");
+    if (maxFwd > 1) bad.push("the Shade slid " + maxFwd.toFixed(1) + " px toward the player during its combo (its swings stay on the spot)");
     // How far one roll (or lunge) takes it, from far away: the arena is about 1000 px wide.
     for (const move of ["roll", "lunge"]) {
       const Q = rig(); for (let i = 0; i < 60 * 30 && Q.sc.__bossKit.state !== "Neutral"; i++) Q.frame();
@@ -229,6 +232,36 @@ module.exports = [
       if (roll.errors.length) return roll.errors;
       if (!roll.touched) bad.push("the cut after the roll from " + from + " did not reach a player standing still");
     }
+    return bad;
+  }],
+  ["Shade: the tell of a deflectable attack is a yellow glint at the eye (an Eye point on every frame, a glint drawn while it winds up, and gone again), and a lunge stops in front of the player", () => {
+    const bad = [], sc = load().scenes.find(x => x.name === "HUB_Shade"), o = sc.objects.find(x => x.name === "Shade");
+    for (const a of o.animations) a.directions[0].sprites.forEach((f, i) => { if (!f.points.some(p => p.name === "Eye")) bad.push(a.name + " frame " + i + " has no Eye point"); });
+    const saved = global.PIXI; let made = 0, alive = 0;
+    const G = function () { this.children = []; this.destroyed = false; made++; alive++; this.destroy = () => { if (!this.destroyed) { this.destroyed = true; alive--; } }; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawPolygon", "drawRect", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      for (const move of ["combo", "lunge", "requiem", "gloom"]) {
+        made = 0; R.boss.x = R.player.x + 300; R.sc.__bossKit.force(move);
+        let during = 0; for (let i = 0; i < 60 * 4; i++) { R.clear(); R.frame(); during = Math.max(during, alive); }
+        if (!made) bad.push(move + " drew no glint");
+        R.sc.__bossKit.force("combo"); for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); }   // let anything finish
+      }
+      const Q = rig(); for (let i = 0; i < 60 * 30 && Q.sc.__bossKit.state !== "Neutral"; i++) Q.frame();
+      Q.boss.x = Q.player.x + 300; Q.sc.__bossKit.force("lunge"); let stop = null;
+      for (let i = 0; i < 60 * 5; i++) { Q.clear(); Q.frame(); if (Q.sc.list("EnemyHitbox").length) stop = Q.boss.x; }
+      if (stop !== null && stop - Q.player.x < 20) bad.push("the lunge ended at or behind the player (" + Math.round(stop - Q.player.x) + " px from him)");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+  ["Shade: Space skips a line of its speech (the opening, the fakeout, the ending)", () => {
+    let space = false; const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => space && k === "Space" }, runtimeScene: { replaceScene() {} } } };
+    const time = hold => { space = hold; const R = rig(null, gd); let n = 0; while (R.sc.__bossKit.state !== "Neutral" && n < 60 * 40) { R.frame(); n++; } return n / 60; };
+    const slow = time(false), fast = time(true), bad = [];
+    if (!(slow > 5)) bad.push("the opening should take a few seconds, took " + slow.toFixed(1));
+    if (!(fast < slow / 2)) bad.push("Space should skip the lines: " + fast.toFixed(1) + " s with it, " + slow.toFixed(1) + " s without");
     return bad;
   }],
   ["Shade, Cinder blade: the embers burst beyond the blade's reach, so a player in reach takes the cut or the embers, not both", () => {

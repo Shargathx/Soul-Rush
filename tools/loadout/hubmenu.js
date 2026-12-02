@@ -51,6 +51,7 @@ if (st.shade) {
   s.t += Math.min(0.05, time.getElapsedTime() / 1000 / time.getTimeScale());
   const i = Math.floor(s.t / SHADE_LINE_TIME), u = (s.t - i * SHADE_LINE_TIME) / SHADE_LINE_TIME;
   if (i < s.lines.length) {
+    if (input.wasKeyJustPressed(runtimeScene, "Space")) { s.t = (i + 1) * SHADE_LINE_TIME + 0.001; if (s.text) s.text.alpha = 0; return; }   // Space skips the line
     if (!s.text || s.at !== i) {
       if (s.text) { if (s.text.parent) s.text.parent.removeChild(s.text); if (s.text.destroy) s.text.destroy(); }
       s.text = new PIXI.Text(s.lines[i], { fontFamily: "Georgia, serif", fontSize: 52, fill: "#d9c8ff", stroke: "#1c0a3a", strokeThickness: 7, dropShadow: true, dropShadowColor: "#7a3ad0", dropShadowBlur: 14, dropShadowDistance: 0, letterSpacing: 3 });
