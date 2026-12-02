@@ -450,6 +450,27 @@ module.exports = [
     if (src.includes('show("roll"')) bad.push("shade.js still shows a roll frame somewhere");
     return bad;
   }],
+  ["Shade, Requiem: the cut hits harder (35, the top of the balance range) and a wave of it runs on along the floor to the arena's wall: a hitbox rides it, and it ends at the wall", () => {
+    const bad = [], saved = global.PIXI;
+    const G = function () { this.destroy = () => {}; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawEllipse", "drawRoundedRect", "lineStyle", "clear", "addChild", "drawRect", "drawPolygon"]) G.prototype[m] = function () { return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); if (!R) return [];
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      if (R.sc.__bossKit.num("RequiemDamage") < 32) bad.push("RequiemDamage is only " + R.sc.__bossKit.num("RequiemDamage"));
+      R.player.x = 2300; R.boss.x = 2430; R.sc.__bossKit.force("requiem");
+      const xs = [];
+      for (let i = 0; i < 60 * 8; i++) {
+        R.clear(); R.frame(); R.bv.get("Health").setNumber(R.bv.get("MaxHealth").getAsNumber());
+        const hb = R.sc.list("EnemyHitbox").filter(h => h.name === "Shade_Hitbox" && h.w <= 70);
+        if (hb.length) xs.push(hb[0].x);
+      }
+      if (xs.length < 5) bad.push("no wave hitbox was seen travelling (" + xs.length + " frames)");
+      else { const run = Math.abs(xs[xs.length - 1] - xs[0]); if (run < 300) bad.push("the wave only ran " + Math.round(run) + " px"); if (Math.min(...xs) < R.sc.__bossKit.CFG.minX - 80) bad.push("the wave went past the wall"); }
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
     const bad = [], cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
     if (!/NoMercy/.test(cs)) bad.push("Combat_Shared does not check NoMercy");

@@ -169,13 +169,13 @@ function shadeAI(k) {
     }
     k.tint(); yield* k.idleFor(byPhase(0.9, 0.7, 0.5));
   }
-  // Requiem: the cut that ends a life. A long, readable wind-up (the figure goes pale and still), then one cut across a wide stretch. Deflect it (a perfect deflect breaks it
-  // open), or roll clear of the end of it; it leaves the Shade open for a long moment.
+  // Requiem: the cut that ends a life. A long, readable wind-up (the figure goes pale and still), then one cut across a wide stretch, and a wave of the cut that runs on along the floor
+  // to the arena's wall (the floor is marked all the way). Deflect it (a perfect deflect breaks it open), or roll clear; it leaves the Shade open for a long moment.
   function* requiem() {
     k.setState("Requiem"); yield* approach(200, 1.6); k.facePlayer();
     k.telegraph(fast(0.7) + 0.3 + 0.07);
     // The area it will cut is marked on the floor while the glint swells: a violet strip with motes rising off it (a player can see where NOT to stand).
-    const A = { from: -20, to: 330 }, sx = () => (k.facing > 0 ? k.x + A.from : k.x - A.to), w = A.to - A.from;
+    const NEAR = 330, wall = k.facing > 0 ? k.CFG.maxX : k.CFG.minX, A = { from: -20, to: Math.max(NEAR, Math.abs(wall - k.x)) }, sx = () => (k.facing > 0 ? k.x + A.from : k.x - A.to), w = A.to - A.from;
     yield* tell(fast(0.7), "special", 0, { extra: (g, u) => {
       g.beginFill(0x9a5aff, 0.12 + 0.3 * u); g.drawRect(sx(), k.y - 10, w, 10); g.endFill();
       g.beginFill(0xe3c8ff, 0.2 + 0.5 * u); g.drawRect(sx(), k.y - 3, w, 3); g.endFill();
@@ -184,14 +184,16 @@ function shadeAI(k) {
     yield* k.play("special", { from: 4, to: 7, speed: 0.9 });                       // the sword is drawn back (frames 4 to 7 of the deathblow), then the cut itself (frame 8)
     swish(); clang();
     yield* k.play("special", { from: 8, on: { 8: () => {
-      k.hitbox({ dmg: dmg("RequiemDamage"), dx: A.from, w: w, dy: -135, h: 150, life: 0.3, directional: 0, shared: true });
+      k.hitbox({ dmg: dmg("RequiemDamage"), dx: A.from, w: NEAR - A.from, dy: -135, h: 150, life: 0.3, directional: 0, shared: true });
       sweepFx(); burst(18);
+      if (A.to > NEAR + 40) cutWaves.push({ dir: k.facing, x: k.x + k.facing * NEAR, end: wall, t: -0.2, y: k.y, box: null });   // the cut runs on to the wall
     } } });
     yield* k.idleFor(byPhase(1.2, 1.0, 0.8));
   }
   // The cut's own picture (the deathblow's arc is dark on a dark floor): a bright violet crescent that sweeps out over 0.3 s, and sparks off the floor. Both are advanced in tick().
   const worldRoot = () => { try { return typeof PIXI !== "undefined" ? k.scene.getLayer("").getRenderer().getRendererObject() : null; } catch (e) { return null; } };
   let fxG = null, sweeps = [], sparks = [], bits = [], waves = [], flames = [];
+  const cutWaves = [], CUT_SPEED = 1100, CUT_W = 60;   // Requiem's wave along the floor: a violet crescent standing up, with a hitbox riding it
   function fxLayer() { if (!fxG) { const r = worldRoot(); if (!r) return null; fxG = new PIXI.Graphics(); fxG.zIndex = 930000; r.addChild(fxG); } return fxG; }
   function sweepFx() { sweeps.push({ t: 0, x: k.x + k.facing * 40, y: k.y - 75, dir: k.facing }); }
   // Violet petals (the Shade's version of the petal step's pink ones): a drifting bit with a little gravity, a fade and a diamond shape. The fade-out lifts them off the Shade,
@@ -214,9 +216,27 @@ function shadeAI(k) {
       const f = trails[i]; f.age += k.dt;
       if (f.age >= TRAIL_FADE || !k.fx.includes(f.r)) { k.dropFx(f.r); trails.splice(i, 1); } else f.r.o.setOpacity(Math.round(255 * Math.pow(1 - f.age / TRAIL_FADE, 1.6)));
     }
-    if (!sweeps.length && !sparks.length && !bits.length && !waves.length && !flames.length) { if (fxG) fxG.clear(); return; }
-    const g = fxLayer(); if (!g) { sweeps = []; sparks = []; bits = []; waves = []; flames = []; return; }
+    if (!sweeps.length && !sparks.length && !bits.length && !waves.length && !flames.length && !cutWaves.length) { if (fxG) fxG.clear(); return; }
+    const g = fxLayer(); if (!g) { sweeps = []; sparks = []; bits = []; waves = []; flames = []; cutWaves.length = 0; return; }
     g.clear();
+    for (const c of cutWaves.slice()) {                               // Requiem's wave: runs from the end of the cut to the wall, then ends
+      c.t += k.dt; if (c.t < 0) continue;
+      if (c.x0 === undefined) c.x0 = c.x;
+      const run = c.t * CUT_SPEED, left = Math.abs(c.end - c.x0), go = Math.min(run, left), fx = c.x0 + c.dir * go;
+      if (!c.box) { c.box = k.hitbox({ dmg: dmg("RequiemDamage"), dx: 0, w: CUT_W, dy: -135, h: 150, life: left / CUT_SPEED + 0.2, follow: false, x: fx - CUT_W / 2, directional: 0, shared: true }); }
+      if (c.box && k.hits.indexOf(c.box) >= 0) { c.box.fixedX = fx - CUT_W / 2; k.placeHit(c.box); }
+      if (run >= left + 40) { if (c.box && k.hits.indexOf(c.box) >= 0) k.dropHit(c.box); cutWaves.splice(cutWaves.indexOf(c), 1); continue; }
+      const fade = Math.max(0, Math.min(1, (left + 40 - run) / 120)), cy = c.y - 75, R = 85, th = 20, pts = [], inner = [], core = [], core2 = [];
+      for (let a = -1.2; a <= 1.2; a += 0.15) {
+        const x = Math.cos(a) * c.dir, y = Math.sin(a);
+        pts.push(fx - c.dir * 70 + x * R, cy + y * R * 0.95); inner.unshift(fx - c.dir * 70 + x * (R - th), cy + y * (R - th) * 0.95);
+        core.push(fx - c.dir * 70 + x * (R - th * 0.25), cy + y * (R - th * 0.25) * 0.95); core2.unshift(fx - c.dir * 70 + x * (R - th * 0.6), cy + y * (R - th * 0.6) * 0.95);
+      }
+      g.beginFill(0xb26bff, 0.85 * fade); g.drawPolygon(pts.concat(inner)); g.endFill();
+      g.beginFill(0xffffff, 0.9 * fade); g.drawPolygon(core.concat(core2)); g.endFill();
+      g.beginFill(0x9a5aff, 0.3 * fade); g.drawRect(Math.min(c.x0, fx), c.y - 6, Math.abs(fx - c.x0), 6); g.endFill();     // a glow left along the floor
+      if (Math.random() < 0.6) bit(fx + k.rand(-10, 10), c.y - k.rand(5, 120), k.rand(-30, 30) - c.dir * 40, -k.rand(20, 90), k.rand(0.25, 0.5), k.rand(2, 4));
+    }
     for (const s of sweeps.slice()) {
       s.t += k.dt; const u = s.t / 0.3; if (u >= 1) { sweeps.splice(sweeps.indexOf(s), 1); continue; }
       const R = 90 + 250 * (1 - (1 - u) * (1 - u)), th = 34 * (1 - u) + 4, pts = [], inner = [];

@@ -13883,7 +13883,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "af1d4ac5-5f9a-44f7-be68-84ca460c5cf1",
+      "persistentUuid": "ab362e01-fff4-4e1c-833e-3cf51c4a30b2",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -14147,9 +14147,9 @@
         },
         {
           "name": "RequiemDamage",
-          "persistentUuid": "e9a56117-4bd6-4282-ad7a-b01370995a1b",
+          "persistentUuid": "60663103-2852-4a7d-a7b1-7855c8778cbf",
           "type": "number",
-          "value": 30
+          "value": 35
         },
         {
           "name": "GloomDamage",
