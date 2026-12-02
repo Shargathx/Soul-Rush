@@ -1,12 +1,12 @@
-// Builds the Cat and Bladekeeper fights: cuts their frames, makes their objects, a scene (from an arena template) and an event
+// Builds the Cat, Bladekeeper and Shade fights: cuts their frames, makes their objects, a scene (from an arena template) and an event
 // sheet that runs the boss script (kit.js + cat.js / bladekeeper.js), registers everything in the project and adds the bosses
 // to the fight UI's name table. Safe to run again: it rebuilds its own scene and sheet from scratch.
-// Close GDevelop first. Usage: node tools/bosses/build.js [cat] [bladekeeper]
+// Close GDevelop first. Usage: node tools/bosses/build.js [cat] [bladekeeper] [shade]
 const fs = require("fs");
 const path = require("path");
 const L = require("./lib.js");
 
-const NAMES = ["cat", "bladekeeper"];
+const NAMES = ["cat", "bladekeeper", "shade"];
 const wanted = process.argv.slice(2).filter(a => NAMES.includes(a));
 const ids = wanted.length ? wanted : NAMES.filter(n => fs.existsSync(path.join(__dirname, n + ".def.js")));
 const SPECS = {}; for (const n of ids) SPECS[n] = require("./" + n + ".def.js");
@@ -54,27 +54,32 @@ for (const id of ids) {
   for (const f of Object.values(sfx).flat()) if (!project.resources.resources.some(r => r.name === f)) project.resources.resources.push(audio(f));
   if (spec.music && !project.resources.resources.some(r => r.name === spec.music.file)) project.resources.resources.push(audio(spec.music.file, true));
 
-  // The scene: the arena template, plus the boss, its groups, music and the link to its sheet.
-  const tpl = L.readJson("layouts/" + spec.template + ".json");
-  const scene = JSON.parse(JSON.stringify(tpl));
-  scene.name = spec.scene; scene.mangledName = spec.scene.replace(/_/g, "_95"); scene.title = "";
-  scene.objects = scene.objects.filter(o => !objects.some(x => x.name === o.name)).concat(objects);
-  scene.instances = scene.instances.filter(i => !objects.some(x => x.name === i.name));
-  scene.instances.push(L.instance(spec.object, spec.start[0], spec.start[1], w, h, 16));
-  const group = (name, members) => { const g = scene.objectsGroups.find(x => x.name === name); g.objects = g.objects.filter(o => !objects.some(x => x.name === o.name && members.includes(x.name))); for (const m of members) g.objects.push({ name: m }); };
-  group("Enemy", [spec.object]);
-  group("EnemyHitbox", extras.filter(e => e[1] === "EnemyHitbox").map(e => e[0].name));
-  L.addToFolder(scene.objectsFolderStructure, spec.folder, objects.map(o => o.name));
-  const t = tpl.events; // Template: comment, Link PM, comment, Link CS, comment, hide walls, comment, arena script.
-  const music = L.standard([L.cond("SceneJustBegins", [""])], [L.act("PlayMusic", ["", spec.music.file, "yes", String(spec.music.volume), ""])]);
-  scene.events = [
-    L.comment(spec.name + ": the fight scene, made by tools/bosses/build.js from " + spec.template + ". The boss is the " + spec.object + " object (Enemy group); everything that hurts the player is in the EnemyHitbox group."),
-    t[1], t[2], t[3],
-    L.comment("Scene start: play this scene's own music."), music,
-    t[4], t[5], t[6], t[7],
-    L.comment(spec.name + ": his script (kit and moves), from the " + spec.sheet + " sheet."),
-    L.link(spec.sheet)
-  ];
+  // The scene: the arena template, plus the boss, its groups, music and the link to its sheet. A boss with its own makeScene (the Shade: a copy of the hub)
+  // builds the whole scene itself.
+  let scene;
+  if (spec.makeScene) scene = spec.makeScene({ L, spec, objects, extras, w, h });
+  else {
+    const tpl = L.readJson("layouts/" + spec.template + ".json");
+    scene = JSON.parse(JSON.stringify(tpl));
+    scene.name = spec.scene; scene.mangledName = spec.scene.replace(/_/g, "_95"); scene.title = "";
+    scene.objects = scene.objects.filter(o => !objects.some(x => x.name === o.name)).concat(objects);
+    scene.instances = scene.instances.filter(i => !objects.some(x => x.name === i.name));
+    scene.instances.push(L.instance(spec.object, spec.start[0], spec.start[1], w, h, 16));
+    const group = (name, members) => { const g = scene.objectsGroups.find(x => x.name === name); g.objects = g.objects.filter(o => !objects.some(x => x.name === o.name && members.includes(x.name))); for (const m of members) g.objects.push({ name: m }); };
+    group("Enemy", [spec.object]);
+    group("EnemyHitbox", extras.filter(e => e[1] === "EnemyHitbox").map(e => e[0].name));
+    L.addToFolder(scene.objectsFolderStructure, spec.folder, objects.map(o => o.name));
+    const t = tpl.events; // Template: comment, Link PM, comment, Link CS, comment, hide walls, comment, arena script.
+    const music = L.standard([L.cond("SceneJustBegins", [""])], [L.act("PlayMusic", ["", spec.music.file, "yes", String(spec.music.volume), ""])]);
+    scene.events = [
+      L.comment(spec.name + ": the fight scene, made by tools/bosses/build.js from " + spec.template + ". The boss is the " + spec.object + " object (Enemy group); everything that hurts the player is in the EnemyHitbox group."),
+      t[1], t[2], t[3],
+      L.comment("Scene start: play this scene's own music."), music,
+      t[4], t[5], t[6], t[7],
+      L.comment(spec.name + ": his script (kit and moves), from the " + spec.sheet + " sheet."),
+      L.link(spec.sheet)
+    ];
+  }
   L.writeJson("layouts/" + spec.scene.toLowerCase() + ".json", scene);
 
   // The sheet.
@@ -93,11 +98,21 @@ for (const id of ids) {
       e.inlineCode = e.inlineCode.filter(l => !l.startsWith("    " + spec.scene + ":"));
       const at = e.inlineCode.findIndex(l => /const BOSSES = \{/.test(l)), end = e.inlineCode.findIndex((l, i) => i > at && /^  \};/.test(l));
       e.inlineCode[end - 1] = e.inlineCode[end - 1].replace(/,?$/, ",");
-      e.inlineCode.splice(end, 0, "    " + spec.scene + ": { obj: \"" + spec.object + "\", name: \"" + spec.name + "\" }");
+      const ui = spec.ui ? Object.keys(spec.ui).map(k => ", " + k + ": " + JSON.stringify(spec.ui[k])).join("") : "";
+      e.inlineCode.splice(end, 0, "    " + spec.scene + ": { obj: \"" + spec.object + "\", name: \"" + spec.name + "\"" + ui + " }");
       return true;
     }
     if (e.events && visit(e.events)) return true;
   } })(cs.events);
+  // Changes this boss needs in Combat_Shared's own scripts (a line containing `find` gets `replace` in its place, unless it already has `has`).
+  for (const p of spec.patches || []) {
+    let n = 0;
+    (function visit(list) { for (const e of list) {
+      if (e.type === "BuiltinCommonInstructions::JsCode" && Array.isArray(e.inlineCode)) e.inlineCode = e.inlineCode.map(l => { if (l.includes(p.find) && !l.includes(p.has)) { n++; return l.replace(p.find, p.replace); } return l; });
+      if (e.events) visit(e.events);
+    } })(cs.events);
+    if (!n && !JSON.stringify(cs.events).includes(p.has)) throw new Error(spec.name + ": no line of Combat_Shared contains " + p.find);
+  }
   L.writeJson("externalEvents/combat_shared.json", cs);
   console.log(spec.scene + ": " + anims.length + " animations, " + anims.reduce((n, a) => n + a.frames.length, 0) + " frames, " + objects.length + " objects");
 }
