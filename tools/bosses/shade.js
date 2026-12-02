@@ -427,10 +427,16 @@ function shadeAI(k) {
     const flow = drain(3.2);
     for (let r = flow.next(); !r.done; r = flow.next()) { spin += k.dt; k.show("raise", 1 + Math.floor(spin / 0.25) % 3); yield; }
     steal();
-    held = null; { const Q = k.player(); if (Q && Q.setAnimationName) { Q.setAnimationName("Player_Idle"); Q.playAnimation(); } }
     k.set("TrueForm", 1); k.set("Lives", 1); k.set("Health", k.num("MaxHealth")); k.set("Posture", 0);
     k.sfx("assets/Sfx/deflect_clash_lower_echo.wav", 80);
-    yield* k.wait(0.6);
+    // The siphon ends with a blast: the player is knocked away from the Shade (to KNOCK px from it, at most the arena's edge) in his hit pose, to give some room before the fight goes on.
+    if (held) {
+      const Q = k.player(), KNOCK = 380, dir = Q && Q.getCenterXInScene() >= k.x ? 1 : -1, from = held.x, shift = Q ? clamp(k.x + dir * KNOCK) - Q.getCenterXInScene() : 0, T = 0.35;
+      for (let t = 0; t < T; t += k.dt) { const u = Math.min(1, t / T); held.x = from + shift * (1 - (1 - u) * (1 - u)); yield; }
+      held.x = from + shift;
+    }
+    held = null; { const Q = k.player(); if (Q && Q.setAnimationName) { Q.setAnimationName("Player_Idle"); Q.playAnimation(); } }
+    yield* k.wait(0.3);
     k.set("BarMode", 0); lock(false);                                         // the last mark comes up, under its true name
     k.facePlayer(); k.invuln(false); dodgeEvery = 3; dodgeCount = 0;
   }

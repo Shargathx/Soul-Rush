@@ -80,7 +80,9 @@ module.exports = [
       if (c === 3 && glitchEnd === null) glitchEnd = i; if (R.boss.anim === "rise" && rose === null) rose = i;
     }
     if (R.bv.get("TrueForm").getAsNumber() !== 1) return ["never became the shadow within"];
+    let gap = null; for (let i = 0; i < 60 * 3 && gap === null; i++) { R.clear(); R.frame(); if (!R.pv.get("ControlsLocked").getAsBoolean()) gap = Math.abs(R.player.x - R.boss.x); }   // the player is free again: how far from the Shade the siphon left him
     for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); }
+    if (gap === null || gap < 250) bad.push("the end of the siphon should knock the player away from the Shade to give room (he is " + (gap === null ? "never freed" : Math.round(gap) + " px from it") + ")");
     if (modes.join() !== "1" ) bad.push("BarMode should go to 1 while the card shows, got " + modes.join());
     if (moved > 1) bad.push("the player must stand still during the fakeout (moved " + Math.round(moved) + " px)");
     if (!hitPose) bad.push("while it drains him the player is in his Player_Hit pose");
