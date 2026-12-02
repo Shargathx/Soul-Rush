@@ -347,16 +347,17 @@ module.exports = [
     const R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
     R.player.x = 2300; R.boss.x = 2430; R.sc.__bossKit.force("cinder");
-    const bad = [], order = []; let worst = 0;
-    for (let i = 0; i < 60 * 8; i++) { R.clear(); R.frame(); for (const h of R.sc.list("EnemyHitbox")) if (h.name === "Shade_Hitbox" && !h.__seen) { h.__seen = true; const flame = !h.vars.get("IsMelee").getAsBoolean(); order.push(flame ? "F" : "S"); if (flame) worst = Math.max(worst, Math.min(Math.abs(h.x - R.boss.x), Math.abs(h.x + h.w - R.boss.x))); } }
+    const bad = [], order = [], cuts = []; let worst = 0;
+    for (let i = 0; i < 60 * 8; i++) { R.clear(); R.frame(); for (const h of R.sc.list("EnemyHitbox")) if (h.name === "Shade_Hitbox" && !h.__seen) { h.__seen = true; const flame = !h.vars.get("IsMelee").getAsBoolean(); order.push(flame ? "F" : "S"); if (!flame) cuts.push(R.boss.anim + ":" + R.boss.frame); if (flame) worst = Math.max(worst, Math.min(Math.abs(h.x - R.boss.x), Math.abs(h.x + h.w - R.boss.x))); } }
     if (order.slice(0, 6).join("") !== "SFSFSF") bad.push("expected slash, flame three times (SFSFSF), got " + order.join(""));   // (what follows is its next move)
+    if (cuts.slice(0, 3).join() !== "atk1:1,atk2:2,atk1:1") bad.push("each slash must land on its own cut frame (atk1 on 1, the long sweep atk2 on 2), or it can be deflected before the blade gets there: got " + cuts.slice(0, 3).join());
     if (worst > 100) bad.push("a flame starts " + Math.round(worst) + " px from the Shade: it should start at him");
     return bad;
   }],
   ["Shade, Cinder blade: each flame wave is SEEN and MOVES: the floor glows first, then a front of fire runs forward from the Shade carrying its hitbox, flames drawn along that path above the floor line", () => {
     const bad = [], saved = global.PIXI; let rects = 0, polys = 0, maxY = -Infinity, minX = Infinity, maxX = -Infinity, capture = true;
     const G = function () { this.destroy = () => {}; };
-    for (const m of ["beginFill", "endFill", "drawCircle", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawEllipse", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
     G.prototype.drawRect = function () { if (capture && this.zIndex === 930000) rects++; return this; };
     G.prototype.drawPolygon = function (pts) { if (!capture || this.zIndex !== 930000 || pts.length === 8) return this; polys++; for (let i = 0; i < pts.length; i += 2) { minX = Math.min(minX, pts[i]); maxX = Math.max(maxX, pts[i]); maxY = Math.max(maxY, pts[i + 1]); } return this; };
     global.PIXI = Object.assign({}, saved, { Graphics: G });
@@ -379,6 +380,15 @@ module.exports = [
       }
       if (maxY > floor) bad.push("a flame was drawn below the floor");
     } finally { global.PIXI = saved; }
+    return bad;
+  }],
+  ["Player's Cinder blade and Flame attack: the embers and glow go where his blade is, and never to the sprite's origin (the top left of the player) on a frame with no Blade point", () => {
+    const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8");
+    if (!src.includes("const bladeAt = ")) bad.push("runtime.js has no bladeAt() helper");
+    if (src.split('getPointX("Blade")').length !== 2) bad.push("the Blade point must be read in one place only (bladeAt), which falls back when the frame has none");
+    if (!src.includes("Math.abs(bx - player.getX()) > 2")) bad.push("bladeAt does not tell a missing point (the sprite's origin) from a real one");
+    const cs = JSON.stringify(load().sheets.find(x => x.name === "Combat_Shared").events);
+    if (!cs.includes("const bladeAt")) bad.push("Combat_Shared does not have the built bladeAt (run node tools/powers/build.js)");
     return bad;
   }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {

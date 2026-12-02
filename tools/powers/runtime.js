@@ -297,6 +297,13 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   st.spores = st.spores || [];
   const addSpore = (x, y, vx, vy, life, size, col) => { if (st.spores.length < 140) st.spores.push({ x: x, y: y, vx: vx, vy: vy, age: 0, life: life, size: size, col: col, ph: Math.random() * 6.28 }); };
   const rnd = (a, b) => a + Math.random() * (b - a);
+  // Where his blade is: the "Blade" point of the current frame. Not every frame has one, and the engine then answers with the sprite's origin (its TOP LEFT corner), which
+  // sent the Cinder blade's embers and glow to the top left of the player: when the point is missing, use a spot at his sword hand in front of him instead.
+  const bladeAt = () => {
+    try { const bx = player.getPointX("Blade"), by = player.getPointY("Blade"); if (Math.abs(bx - player.getX()) > 2 || Math.abs(by - player.getY()) > 2) return [bx, by]; } catch (e) { /* no point */ }
+    const dir = player.isFlippedX && player.isFlippedX() ? -1 : 1;
+    return [player.getCenterXInScene() + dir * 28, player.getY() + 80 * player.getScaleX() - 70];
+  };
   if (st.stab) {
     // No body animation and no lock (decided 2026-11-26, option 1): the arrow is conjured above the player's head (a green charge glint for STRIKE s, following him) and fired,
     // and he can attack, deflect or dash the whole time. PLAYER_ANIM is the switch for later: with an animation name here it plays and locks the player for LOCK s.
@@ -663,7 +670,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     }
     const floor = player.getY() + 80 * scale;
     // The wind-up: embers gather on the blade.
-    if (!q.struck) { let bx = player.getCenterXInScene(), by = floor - 70; try { bx = player.getPointX("Blade"); by = player.getPointY("Blade"); } catch (e) { /* no point */ } for (let i = 0; i < 2; i++) addSpore(bx + rnd(-14, 14), by + rnd(-10, 10), rnd(-20, 20), -rnd(20, 70), rnd(0.25, 0.45), rnd(1.6, 3), [0xffb04a, 0xff6a1c, 0xffe08a][Math.floor(rnd(0, 3))]); }
+    if (!q.struck) { const [bx, by] = bladeAt(); for (let i = 0; i < 2; i++) addSpore(bx + rnd(-14, 14), by + rnd(-10, 10), rnd(-20, 20), -rnd(20, 70), rnd(0.25, 0.45), rnd(1.6, 3), [0xffb04a, 0xff6a1c, 0xffe08a][Math.floor(rnd(0, 3))]); }
     if (!q.struck && q.age >= STRIKE) {
       q.struck = true; q.at = q.age;
       const ahead = (pn("BossX") - player.getCenterXInScene()) * q.dir;
@@ -737,8 +744,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       for (const o of [q.gfx, q.text]) if (o && o.destroy) o.destroy();
       st.cinder = null;
     } else {
-      let bx = player.getCenterXInScene(), by = player.getY() + 40 * player.getScaleX();
-      try { bx = player.getPointX("Blade"); by = player.getPointY("Blade"); } catch (e) { /* no point */ }
+      const [bx, by] = bladeAt();
       const ending = Math.min(1, left / 1.5), beat = 0.5 + 0.5 * Math.sin(q.age * 11);   // It dims over the last second and a half.
       q.acc += dt * 26 * ending; while (q.acc >= 1) { q.acc -= 1; addSpore(bx + rnd(-8, 8), by + rnd(-8, 8), rnd(-12, 12), -rnd(30, 80), rnd(0.3, 0.7), rnd(1.4, 3), [0x9a1a0c, 0xd8401a, 0x3a2c2c, 0x4a3a38][Math.floor(rnd(0, 4))]); }
       if (!q.gfx && typeof PIXI !== "undefined" && PIXI.Graphics && PIXI.Text) {
