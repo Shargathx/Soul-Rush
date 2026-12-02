@@ -186,6 +186,14 @@ module.exports = [
     }
     return bad;
   }],
+  ["Debug keys B and O in the hub: they set an override the hub's gates script applies over the saved counts (so the decay and the unlocks follow at once), Start over clears it, and a BRAND / MERCY counter is drawn on the UI layer there", () => {
+    const bad = [], hub = JSON.stringify(load().scenes.find(x => x.name === "HUB_Area").events), cs = JSON.stringify(load().sheets.find(x => x.name === "Combat_Shared").events);
+    if (!/countOverride\.brand !== undefined\) brand = countOverride\.brand/.test(hub) || !/countOverride\.mercy !== undefined\) mercy = countOverride\.mercy/.test(hub)) bad.push("the hub's gates script does not apply the override to the counts");
+    if (!/__soulRushCountOverride = \{\}/.test(hub)) bad.push("Start over should clear the override");
+    if (!/o\[which\] = next/.test(cs)) bad.push("the B and O keys should set the override");
+    if (!cs.includes("BRAND ") || !cs.includes("MERCY ") || !cs.includes("__countReadout")) bad.push("the hub's counter is missing");
+    return bad;
+  }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
     const bad = [], cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
     if (!/NoMercy/.test(cs)) bad.push("Combat_Shared does not check NoMercy");

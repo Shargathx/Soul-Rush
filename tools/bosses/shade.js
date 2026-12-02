@@ -128,6 +128,7 @@ function shadeAI(k) {
   // (it cannot recover; see tick). They can be deflected, and Projectile return sends them back.
   function* gloom() {
     k.setState("Gloom"); k.facePlayer();
+    if (k.dist() < 200) yield* k.glide(clamp(k.x - k.dirToPlayer() * 220), 0.28, "out", u => k.show("roll", Math.min(11, Math.floor(u * 12))));   // crowded: it rolls back to get room first
     const n = byPhase(1, 2, 3);
     for (let i = 0; i < n; i++) {
       k.facePlayer(); k.tint("160;255;180"); const aim = fast(0.4) / (i ? 1.3 : 1); k.telegraph(aim + 0.07);
@@ -357,7 +358,6 @@ function shadeAI(k) {
     yield* k.idleFor(fast(byPhase(0.4, 0.25, 0.18)));
     const list = BASE[phase()], every = phase() === 3 ? 2 : 3;
     let pick = (rot % every === every - 1 ? borrowed() : null) || list[rot % list.length]; rot++;
-    if (pick === "gloom" && k.dist() < 140) pick = "combo";   // crowded: a gloom bolt would be wasted
     k.setFlag("WillDodgeHit", false);
     yield* MOVE[pick]();
     yield* k.idleFor(fast(byPhase(0.5, 0.3, 0.2)));
