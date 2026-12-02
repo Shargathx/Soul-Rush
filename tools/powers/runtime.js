@@ -283,6 +283,11 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // E: a tap selects the next power.
   if (input.isKeyPressed(runtimeScene, "e")) st.eDown += dt;
   else { if (st.eDown > 0 && st.eDown < 0.25 && filled.length > 1) st.sel = filled[(filled.indexOf(st.sel) + 1) % filled.length]; st.eDown = 0; }
+  // Right / Left arrow: the next / previous power, on the press (the controller's D-pad right / left, tools/controller/pad.js). No hold, so no mercy by accident.
+  if (filled.length > 1) {
+    const step = (input.wasKeyJustPressed(runtimeScene, "Right") ? 1 : 0) - (input.wasKeyJustPressed(runtimeScene, "Left") ? 1 : 0);
+    if (step) st.sel = filled[(filled.indexOf(st.sel) + step + filled.length) % filled.length];
+  }
   // R: use it. Not while the player cannot act.
   if (input.wasKeyJustPressed(runtimeScene, "r") && st.sel >= 0) {
     const id = slots[st.sel], p = POWER[id];

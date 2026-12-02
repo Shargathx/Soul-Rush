@@ -190,7 +190,7 @@ module.exports = [
     const bad = [];
     for (const name of ["HUB_Area", "HUB_Shade"]) {
       const sc = load().scenes.find(x => x.name === name); let found = 0;
-      walk(sc.events, e => { if (e.type !== "BuiltinCommonInstructions::JsCode") return; for (const l of codeOf(e).split(String.fromCharCode(10))) if (/o\.setColor\(DECAY\.(far|near)/.test(l)) { found++; if (!/if \(o\.setColor\)/.test(l)) bad.push(name + ": an unguarded tint: " + l.trim().slice(0, 90)); } });
+      walk(sc.events, e => { if (e.type !== "BuiltinCommonInstructions::JsCode") return; for (const l of codeOf(e).split(String.fromCharCode(10))) if (/(o\.setColor|tint)\((o, )?DECAY\.(far|near)/.test(l)) { found++; if (!/if \(o\.setColor\)|tint\(o, /.test(l)) bad.push(name + ": an unguarded tint: " + l.trim().slice(0, 90)); } });
       if (!found) bad.push(name + ": no decay tint found (the check is out of date)");
     }
     return bad;
