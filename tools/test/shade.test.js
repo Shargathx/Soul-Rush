@@ -312,7 +312,8 @@ module.exports = [
       let op = 255; R.boss.setOpacity = v => { op = v; };
       for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
       const floor = R.sc.__bossKit.y;
-      R.player.x = 1900; R.boss.x = 2400;                                    // the player is by the left wall, the Shade far from him
+      R.player.x = 1900; R.boss.x = 2400;
+      for (const n of ["IsRolling", "IsLunging"]) if (R.pv.has(n)) R.pv.get(n).setBoolean(true); if (R.pv.has("LungeLeft")) R.pv.get("LungeLeft").setNumber(200);   // he was mid-action when the fakeout began                                    // the player is by the left wall, the Shade far from him
       R.bv.get("LifeHold").setNumber(1); R.bv.get("Lives").setNumber(1); R.bv.get("JustLostLife").setBoolean(true); R.frame();
       let fadedOut = false, reformed = null, gone = false;
       for (let i = 0; i < 60 * 25 && R.bv.get("TrueForm").getAsNumber() !== 1; i++) {
@@ -323,6 +324,9 @@ module.exports = [
       if (!gone) bad.push("the Shade never faded out");
       if (reformed === null || !(reformed > 1900 + 150 && reformed < 1900 + 300)) bad.push("it should re-form about 220 px from the player, away from the closest (left) wall, got x " + reformed + " for a player at 1900");
       for (let i = 0; i < 60 * 3 && R.pv.get("ControlsLocked").getAsBoolean(); i++) { R.clear(); R.frame(); }
+      for (const n of ["IsRolling", "IsLunging"]) if (R.pv.has(n) && R.pv.get(n).getAsBoolean()) bad.push(n + " is still on when the player is freed: he would keep drifting");
+      if (R.pv.has("LungeLeft") && R.pv.get("LungeLeft").getAsNumber() !== 0) bad.push("LungeLeft is still set when the player is freed");
+      if (R.player.flipped !== (R.boss.x < R.player.x)) bad.push("the player should face the Shade once it has formed (flipped " + R.player.flipped + ", shade at " + Math.round(R.boss.x) + ", player at " + Math.round(R.player.x) + ")");
       capture = false;                                                      // (once the fight goes on, its other moves draw their own shapes)
       if (!polys) bad.push("no shockwave was drawn");
       if (maxY > floor) bad.push("something of the shockwave or the petals was drawn below the floor (y " + Math.round(maxY) + " against the floor at " + Math.round(floor)+ ") " + global.__d);
