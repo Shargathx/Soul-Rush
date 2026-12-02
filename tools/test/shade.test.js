@@ -343,13 +343,14 @@ module.exports = [
     if (R.bv.get("AimX").getAsNumber() !== -1) bad.push("AimX should go back to -1 (the boss's own position) after the move, is " + R.bv.get("AimX").getAsNumber());
     return bad;
   }],
-  ["Shade, Cinder blade: the embers burst beyond the blade's reach, so a player in reach takes the cut or the embers, not both", () => {
+  ["Shade, Cinder blade: slash, flame, slash, flame, slash, flame: each flame starts at the Shade (so each can be deflected in turn), after its slash", () => {
     const R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
-    R.boss.x = R.player.x + 130; R.sc.__bossKit.force("cinder");
-    const bad = []; let embers = 0;
-    for (let i = 0; i < 60 * 8; i++) { R.clear(); R.frame(); for (const h of R.sc.list("EnemyHitbox")) if (h.name === "Shade_Hitbox" && !h.vars.get("IsMelee").getAsBoolean() && !h.__seen) { h.__seen = true; embers++; const nearest = Math.min(Math.abs(h.x - R.boss.x), Math.abs(h.x + h.w - R.boss.x)); if (nearest < 175) bad.push("an ember burst starts " + Math.round(nearest) + " px from the Shade, inside the blade's reach"); } }
-    if (embers < 3) bad.push("expected 3 ember bursts, saw " + embers);
+    R.player.x = 2300; R.boss.x = 2430; R.sc.__bossKit.force("cinder");
+    const bad = [], order = []; let worst = 0;
+    for (let i = 0; i < 60 * 8; i++) { R.clear(); R.frame(); for (const h of R.sc.list("EnemyHitbox")) if (h.name === "Shade_Hitbox" && !h.__seen) { h.__seen = true; const flame = !h.vars.get("IsMelee").getAsBoolean(); order.push(flame ? "F" : "S"); if (flame) worst = Math.max(worst, Math.min(Math.abs(h.x - R.boss.x), Math.abs(h.x + h.w - R.boss.x))); } }
+    if (order.slice(0, 6).join("") !== "SFSFSF") bad.push("expected slash, flame three times (SFSFSF), got " + order.join(""));   // (what follows is its next move)
+    if (worst > 100) bad.push("a flame starts " + Math.round(worst) + " px from the Shade: it should start at him");
     return bad;
   }],
   ["Shade, Cinder blade: each flame wave is SEEN and MOVES: the floor glows first, then a front of fire runs forward from the Shade carrying its hitbox, flames drawn along that path above the floor line", () => {

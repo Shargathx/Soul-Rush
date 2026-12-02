@@ -158,10 +158,10 @@ function shadeAI(k) {
     k.tint("255;170;90");
     for (let i = 0; i < 3; i++) {
       yield* slash(i === 1 ? "atk2" : "atk1", fast(byPhase(0.5, 0.4, 0.3)) * (i ? 0.7 : 1), { 1: blade(D, 150, -105, 100) });
-      // Then the flame runs on from the blade along the floor, the Fire Knight's way: a fire front that travels forward from the Shade (it starts beyond the blade's reach, the blade
-      // reaches about 165 px, so a player in reach takes the cut, not the cut AND the flames). It carries its own hitbox. The next slash does not wait for it to end.
+      // Then the flame runs on from the Shade along the floor, the Fire Knight's way: it starts AT him (the glow at his blade is the tell) and a front of fire runs forward, a hitbox
+      // riding it. Slash, flame, slash, flame: deflect each in turn. The next slash waits for most of the flame to be gone.
       fireWave(D);
-      yield* k.wait(EMBER_WARN + 0.2);
+      yield* k.wait(EMBER_WARN + 0.3);
     }
     k.tint(); yield* k.idleFor(byPhase(0.9, 0.7, 0.5));
   }
@@ -196,7 +196,7 @@ function shadeAI(k) {
   function bit(x, y, vx, vy, life, size, g, col) { bits.push({ x, y, vx, vy, t: 0, life, size, g: g || 0, col: col !== undefined ? col : PETAL[Math.floor(k.rand(0, PETAL.length))] }); }
   // Cinder's flame wave: it lights up beyond the blade (WARN s: a glow on the floor, the tell), then a front of fire runs forward along the floor from there, a hitbox riding on it
   // (as the Fire Knight's flames move out from him), flames standing up behind the front and fading, embers flying off. The wave is advanced and drawn in tickFx.
-  const EMBER_W = 120, EMBER_WARN = 0.18, TRAVEL = 0.45, FRONT0 = 250, FRONT1 = 470, FLAME_LIFE = 0.4, SPACING = 14;
+  const EMBER_W = 120, EMBER_WARN = 0.18, TRAVEL = 0.55, FRONT0 = 60, FRONT1 = 460, FLAME_LIFE = 0.4, SPACING = 14;
   function fireWave(dmgAmount) {
     const dir = k.facing, room = dir > 0 ? k.CFG.maxX + 60 - k.x : k.x - (k.CFG.minX - 60);       // it runs out at the arena's edge
     flames.push({ sx: k.x, dir, t: 0, seed: Math.random() * 100, dmg: dmgAmount, f1: Math.max(FRONT0 + 40, Math.min(FRONT1, room)), box: null });
