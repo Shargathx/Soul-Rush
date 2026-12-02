@@ -8,7 +8,7 @@
 //   4. At STRIKE seconds (the slash arc of its frame 3) this sets Player.RiposteStrike to 1; the next event takes RiposteMult times AttackDamage of
 //      health off the enemy (never posture), with the player's hit sound and blood (from Player.RiposteSrcX, where the shadow stood), and clears it.
 //   5. The shadow flickers while it lasts, fades out over its last FADE seconds and is deleted. Not in the tutorial; the player dying clears it.
-const EXEMPT = ["Tutorial_Level"];
+const EXEMPT = ["Tutorial_Level"];             // (runtimeScene.__powersStolen, set by the Shade when it drains the player, switches every brand passive off)
 const GAP = 80;                                                          // Px between the boss's centre and the shadow's body.
 const STRIKE = 0.14, LIFE = 0.5, FADE = 0.2, ALPHA = 215;                // Seconds to the cut, seconds alive, the fade at the end, the opacity at full.
 const players = runtimeScene.getObjects("Player");
@@ -21,7 +21,7 @@ if (players.length) {
   if (count < st.seen) st.seen = count;                                   // The count was reset (a new fight).
   if (count > st.seen) {
     st.seen = count;
-    const brand = EXEMPT.includes(runtimeScene.getName()) ? 0 : g.get("BrandCount").getAsNumber();
+    const brand = EXEMPT.includes(runtimeScene.getName()) || runtimeScene.__powersStolen ? 0 : g.get("BrandCount").getAsNumber();
     if (brand >= 2 && !pv.get("IsDead").getAsBoolean()) pv.get("RiposteFire").setNumber(1);
   }
   if (pn("RiposteFire") === 2) {                                          // The event has found the boss: the shadow arrives.
@@ -76,7 +76,7 @@ if (players.length) {
   const st = runtimeScene.__brandPassives;
   const dt = Math.min(0.05, runtimeScene.getElapsedTime() / 1000);
   const dead = pv.get("IsDead").getAsBoolean();
-  const brand = EXEMPT.includes(runtimeScene.getName()) ? 0 : g.get("BrandCount").getAsNumber();
+  const brand = EXEMPT.includes(runtimeScene.getName()) || runtimeScene.__powersStolen ? 0 : g.get("BrandCount").getAsNumber();
   const hit = pv.get("HasHitThisSwing").getAsBoolean();
   if (!st.echoes) { st.echoes = []; st.hadHit = hit; }
   if (hit && !st.hadHit && brand >= 1 && !dead && st.echoes.length < MAX_PENDING) {
@@ -120,7 +120,7 @@ if (players.length) {
   const dt = Math.min(0.05, runtimeScene.getElapsedTime() / 1000);
   const dead = pv.get("IsDead").getAsBoolean();
   const hidden = (runtimeScene.getObjects("Leaf_Ranger") || []).some(o => o.getVariables().get("AIState").getAsString() === "Illusion");   // a returned bolt would point her out
-  const brand = EXEMPT.includes(runtimeScene.getName()) || hidden ? 0 : g.get("BrandCount").getAsNumber();
+  const brand = EXEMPT.includes(runtimeScene.getName()) || runtimeScene.__powersStolen || hidden ? 0 : g.get("BrandCount").getAsNumber();
   const blocked = pv.get("DeflectBlocked").getAsBoolean(), hp = pv.get("Health").getAsNumber();
   if (!st.seenProj) st.seenProj = new Map(), st.shots = [], st.wasBlocked = blocked, st.lastHp = hp;
   const px = player.getCenterXInScene(), py = player.getCenterYInScene();
@@ -167,7 +167,7 @@ if (players.length) {
 // own reward: a roll, the Flash step or the Wraith dash still just avoids a grab, the Cat's dash, landing and eruption, with no bonus on top.)
 if (players.length) {
   const pv = players[0].getVariables(), g = runtimeScene.getGame().getVariables();
-  const on = !EXEMPT.includes(runtimeScene.getName()) && g.get("BrandCount").getAsNumber() >= 5;
+  const on = !EXEMPT.includes(runtimeScene.getName()) && !runtimeScene.__powersStolen && g.get("BrandCount").getAsNumber() >= 5;
   pv.get("RollDeflectOn").setNumber(on ? 1 : 0);
 }
 

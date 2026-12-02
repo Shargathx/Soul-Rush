@@ -297,6 +297,13 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   st.spores = st.spores || [];
   const addSpore = (x, y, vx, vy, life, size, col) => { if (st.spores.length < 140) st.spores.push({ x: x, y: y, vx: vx, vy: vy, age: 0, life: life, size: size, col: col, ph: Math.random() * 6.28 }); };
   const rnd = (a, b) => a + Math.random() * (b - a);
+  // Where his blade is: the "Blade" point of the current frame. Not every frame has one, and the engine then answers with the sprite's origin (its TOP LEFT corner), which
+  // sent the Cinder blade's embers and glow to the top left of the player: when the point is missing, use a spot at his sword hand in front of him instead.
+  const bladeAt = () => {
+    try { const bx = player.getPointX("Blade"), by = player.getPointY("Blade"); if (Math.abs(bx - player.getX()) > 2 || Math.abs(by - player.getY()) > 2) return [bx, by]; } catch (e) { /* no point */ }
+    const dir = player.isFlippedX && player.isFlippedX() ? -1 : 1;
+    return [player.getCenterXInScene() + dir * 28, player.getY() + 80 * player.getScaleX() - 70];
+  };
   if (st.stab) {
     // No body animation and no lock (decided 2026-11-26, option 1): the arrow is conjured above the player's head (a green charge glint for STRIKE s, following him) and fired,
     // and he can attack, deflect or dash the whole time. PLAYER_ANIM is the switch for later: with an animation name here it plays and locks the player for LOCK s.
@@ -663,7 +670,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     }
     const floor = player.getY() + 80 * scale;
     // The wind-up: embers gather on the blade.
-    if (!q.struck) { let bx = player.getCenterXInScene(), by = floor - 70; try { bx = player.getPointX("Blade"); by = player.getPointY("Blade"); } catch (e) { /* no point */ } for (let i = 0; i < 2; i++) addSpore(bx + rnd(-14, 14), by + rnd(-10, 10), rnd(-20, 20), -rnd(20, 70), rnd(0.25, 0.45), rnd(1.6, 3), [0xffb04a, 0xff6a1c, 0xffe08a][Math.floor(rnd(0, 3))]); }
+    if (!q.struck) { const [bx, by] = bladeAt(); for (let i = 0; i < 2; i++) addSpore(bx + rnd(-14, 14), by + rnd(-10, 10), rnd(-20, 20), -rnd(20, 70), rnd(0.25, 0.45), rnd(1.6, 3), [0xffb04a, 0xff6a1c, 0xffe08a][Math.floor(rnd(0, 3))]); }
     if (!q.struck && q.age >= STRIKE) {
       q.struck = true; q.at = q.age;
       const ahead = (pn("BossX") - player.getCenterXInScene()) * q.dir;
@@ -737,8 +744,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       for (const o of [q.gfx, q.text]) if (o && o.destroy) o.destroy();
       st.cinder = null;
     } else {
-      let bx = player.getCenterXInScene(), by = player.getY() + 40 * player.getScaleX();
-      try { bx = player.getPointX("Blade"); by = player.getPointY("Blade"); } catch (e) { /* no point */ }
+      const [bx, by] = bladeAt();
       const ending = Math.min(1, left / 1.5), beat = 0.5 + 0.5 * Math.sin(q.age * 11);   // It dims over the last second and a half.
       q.acc += dt * 26 * ending; while (q.acc >= 1) { q.acc -= 1; addSpore(bx + rnd(-8, 8), by + rnd(-8, 8), rnd(-12, 12), -rnd(30, 80), rnd(0.3, 0.7), rnd(1.4, 3), [0x9a1a0c, 0xd8401a, 0x3a2c2c, 0x4a3a38][Math.floor(rnd(0, 4))]); }
       if (!q.gfx && typeof PIXI !== "undefined" && PIXI.Graphics && PIXI.Text) {
@@ -1030,10 +1036,11 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     const time = runtimeScene.getTimeManager ? runtimeScene.getTimeManager() : null, FREEZE = 0.0001;
     // The sequence runs on REAL seconds (the game time is frozen below, like the hit-stop does the other way round: elapsed time divided by the time scale).
     const realDt = time ? Math.min(0.05, time.getElapsedTime() / 1000 / Math.max(FREEZE, time.getTimeScale())) : dt;
-    const q = st.requiem, layer = runtimeScene.getLayer(""), zoomLayers = ["Background", ""].filter(n => !runtimeScene.hasLayer || runtimeScene.hasLayer(n)).map(n => runtimeScene.getLayer(n)), W = runtimeScene.getGame().getGameResolutionWidth ? runtimeScene.getGame().getGameResolutionWidth() : 1280, H = runtimeScene.getGame().getGameResolutionHeight();
+    const q = st.requiem, layer = runtimeScene.getLayer(""), zoomLayers = (function () { const names = []; if (runtimeScene.getAllLayerNames) runtimeScene.getAllLayerNames(names); const use = names.length ? names.filter(n => n !== "UI") : ["Background", ""]; return use.filter(n => !runtimeScene.hasLayer || runtimeScene.hasLayer(n) || n === "").map(n => runtimeScene.getLayer(n)); })(), W = runtimeScene.getGame().getGameResolutionWidth ? runtimeScene.getGame().getGameResolutionWidth() : 1280, H = runtimeScene.getGame().getGameResolutionHeight();
     const ZOOM = 0.3, T_IN = 0.4, SHADOW_AT = 0.5, STRIKE = 0.78, T_OUT = 1.7, END = 2.5, GAP = 95, FRAME_T = 0.117, ease = u => u * u * (3 - 2 * u);
     const cleanup = function () {
       zoomLayers.forEach((l, i) => { if (l.setCameraZoom) l.setCameraZoom((q.baseZooms && q.baseZooms[i]) || 1); });
+      if (q.override) runtimeScene.__cameraOverride = null;                              // The hub's follow camera takes over again.
       if (q.shadow) q.shadow.deleteFromScene(runtimeScene);
       if (time) time.setTimeScale(1);
       pv.get("RequiemFrozen").setNumber(0);                                              // The strike takes its effect now (an event of Combat_Shared).
@@ -1052,6 +1059,16 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     else {
       const zk = q.age < T_IN ? ease(q.age / T_IN) : q.age < T_OUT ? 1 : 1 - ease(Math.min(1, (q.age - T_OUT) / (END - T_OUT)));
       zoomLayers.forEach((l, i) => { if (l.setCameraZoom) l.setCameraZoom(q.baseZooms[i] * (1 + ZOOM * zk)); });   // Every layer but the UI: the floor and the backdrop are on the Background layer, and must scale with the fighters.
+      if (runtimeScene.__cameraFollow) {                                      // A hub scene (HUB_Shade): its follow script owns the camera, and a zoom turns about the camera's centre. Aim that centre at the PLAYER as the zoom grows,
+        const gw = runtimeScene.getGame().getGameResolutionWidth(), gh = runtimeScene.getGame().getGameResolutionHeight(), zn = 1 + ZOOM * zk, f = runtimeScene.__cameraFollow;   // through the cutscene override it already has (x, y, zoom), kept inside the walls so no edge shows.
+        let left = -Infinity, right = Infinity;
+        for (const wall of runtimeScene.getObjects("Invisible_Wall")) { if (wall.getHeight() <= wall.getWidth()) continue; const wx = wall.getX(), ww = wall.getWidth(); if (wx + ww / 2 < player.getCenterXInScene()) left = Math.max(left, wx + ww); else right = Math.min(right, wx); }
+        const hw = gw / 2 / zn, hh = gh / 2 / zn;
+        let cx = f.x + (player.getCenterXInScene() - f.x) * zk, cy = f.y + (player.getCenterYInScene() - f.y) * zk;
+        cx = right - left <= hw * 2 ? (left + right) / 2 : Math.min(Math.max(cx, left + hw), right - hw);
+        cy = Math.min(Math.max(cy, hh), gh - hh);
+        runtimeScene.__cameraOverride = { x: cx, y: cy, zoom: zn }; q.override = true;
+      }
       if (!q.shadow && q.age >= SHADOW_AT) {                                  // The big shadow arrives beside the boss, on the player's side, and starts the cut.
         const o = runtimeScene.createObject("Player_Shadow");
         if (o) {
@@ -1078,12 +1095,15 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
         if (q.arc) {                                                          // A crescent cut by the shadow: its centre is the shadow (GAP px from the boss, at the height of his wound), its radius reaches just past the boss, so the middle of the sweep goes THROUGH him. Dark crimson with a white core, thinning as it fades.
           const sweep = Math.min(1, t / 0.22), fade = Math.max(0, 1 - t / 0.8), dir = -q.side, gfx = q.arc, cx = q.bx + q.side * GAP, R = GAP + 14;
           gfx.clear();
-          for (const [w, col, al] of [[26 * fade + 2, 0xb0183c, 0.8 * fade], [9 * fade + 1, 0xffffff, 0.95 * fade]]) {
-            gfx.lineStyle(w, col, al);
-            for (let i = 0; i <= 14; i++) {
-              const ang = -1.4 + 2.4 * sweep * i / 14, x = cx + dir * Math.cos(ang) * R, y = q.by + Math.sin(ang) * R;      // from high on the boss's side to low, toward him
-              if (i === 0) gfx.moveTo(x, y); else gfx.lineTo(x, y);
+          // Sharp edges: a filled crescent, thickest in the middle and tapering to a point at both ends (not a round stroked line).
+          const N = 16, last = Math.max(2, Math.round(N * sweep));
+          for (const [wd, col, al] of [[26 * fade + 2, 0xb0183c, 0.8 * fade], [9 * fade + 1, 0xffffff, 0.95 * fade]]) {
+            const outer = [], inner = [];
+            for (let i = 0; i <= last; i++) {
+              const ang = -1.4 + 2.4 * sweep * i / last, tw = wd * Math.sin(Math.PI * i / last), cs = dir * Math.cos(ang), sn = Math.sin(ang);
+              outer.push(cx + cs * R, q.by + sn * R); inner.unshift(cx + cs * (R - tw), q.by + sn * (R - tw));
             }
+            gfx.beginFill(col, al); gfx.drawPolygon(outer.concat(inner)); gfx.endFill();
           }
         }
       }

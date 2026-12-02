@@ -182,7 +182,7 @@ function makeKit(scene, CFG, defineAI) {
   k.point = name => {
     if (o.getPointX) return [o.getPointX(name), o.getPointY(name)];
     const p = (CFG.points && CFG.points[name]) || [CFG.cell / 2, CFG.cell], s = CFG.scale || 1;
-    return [k.x + k.facing * (p[0] - CFG.cell / 2) * s, k.y + (p[1] - CFG.cell) * s];
+    return [k.x + k.facing * (p[0] - CFG.cell / 2) * s, k.y + (p[1] - (CFG.cellH || CFG.cell)) * s];
   };
   k.tickFx = () => { for (const r of k.fx.slice()) if (r.once) { r.once.t += k.dt; const f = Math.floor(r.once.t / r.once.dt); if (f >= r.once.n) k.dropFx(r); else r.o.setAnimationFrame(f); } };
 
@@ -304,7 +304,7 @@ function makeKit(scene, CFG, defineAI) {
       r.vy += (r.g || 0) * k.dt; p.setX(p.getX() + r.vx * k.dt); p.setY(p.getY() + r.vy * k.dt);
       if (r.angleFromV) p.setAngle(Math.atan2(r.vy, r.vx) * 180 / Math.PI);
       const hitIt = p.getVariables().get("HasHit").getAsBoolean();
-      const out = p.getX() < -100 || p.getX() > 1400 || k.t - r.born > r.life;
+      const out = p.getX() < (CFG.arenaLeft || 0) - 100 || p.getX() > (CFG.arenaLeft || 0) + 1400 || k.t - r.born > r.life;
       if (hitIt || out) { p.deleteFromScene(scene); k.shots.splice(k.shots.indexOf(r), 1); continue; }
       if (r.floor !== undefined && p.getY() >= r.floor) { p.setY(r.floor); if (r.onLand) r.onLand(r); r.landed = r.landLife || 0.4; r.vx = r.vy = 0; p.getVariables().get("HasHit").setBoolean(true); }
     }

@@ -725,6 +725,10 @@ module.exports = [
       if (!scene.__fightUIState.card) bad.push("the card is still there while it is slashed");
       bv.get("CardState").v = 0; step(2);
       if (scene.__fightUIState.card) bad.push("CardState 0 must take the card down");
+      bv.get("CardState").v = 1; step(30); bv.get("CardState").v = 3; step(90);   // the Shade's corrupted card (glitch, no cut): it must run without an error and stay until CardState 0 takes it down
+      if (!scene.__fightUIState.card) bad.push("the corrupted card (CardState 3) must stay until CardState 0");
+      bv.get("CardState").v = 0; step(2);
+      if (scene.__fightUIState.card) bad.push("CardState 0 must take the corrupted card down");
       bv.get("BarMode").v = 2; bv.get("AIState").v = "Ultimate"; step(30);
       if (name.text !== "Two-Shadow" || marks() !== 1) bad.push("the true form is named Two-Shadow with 1 mark (name " + name.text + ", marks " + marks() + ")");
       bv.get("BarMode").v = 0; pv.get("IsDeathblow").v = true; step(120);
@@ -2260,10 +2264,19 @@ module.exports = [
     return bad;
   }],
 
+  ["Requiem's camera zoom takes every layer but the UI (HUB_Shade has Far and Mid layers too, which stayed put and made the zoom look wrong), and its crescent is a filled shape tapering to sharp points", () => {
+    const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8").replace(/\r\n/g, "\n");
+    const a = src.indexOf("// Requiem's sequence"), seg = src.slice(a, a + 12000);
+    if (!seg.includes("getAllLayerNames")) bad.push("the zoom should list every layer of the scene (getAllLayerNames)");
+    if (!seg.includes('n !== "UI"')) bad.push("the UI layer must stay out of the zoom");
+    if (!seg.includes("__cameraOverride") || !seg.includes("player.getCenterXInScene() - f.x")) bad.push("in a hub scene (HUB_Shade) the zoom must aim the camera at the player through __cameraOverride (it zoomed on the screen centre)");
+    if (!seg.includes("drawPolygon") || seg.includes("lineStyle(w, col, al)")) bad.push("the crescent should be a filled polygon with pointed ends, not a stroked line");
+    return bad;
+  }],
   ["Requiem (phase 6, brand 3): R is refused when he cannot be hurt, is not under 30% HP or is too far (no use spent); otherwise a one-per-fight sequence locks the player and makes him untouchable, zooms the camera in, brings the big shadow, strikes at 0.78 s (RequiemFire) and puts everything back; a dead player aborts it; the event takes the boss to 0 HP only when vulnerable and weak", () => {
     const code = script("Combat_Shared", "const POWER = {"), bad = [], savedPixi = global.PIXI;
     global.__arcPts = [];
-    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; }, Graphics: function () { this.alpha = 1; this.clear = () => {}; this.lineStyle = () => {}; this.moveTo = (x, y) => { if (global.__arcPts) global.__arcPts.push([x, y]); }; this.lineTo = (x, y) => { if (global.__arcPts) global.__arcPts.push([x, y]); }; this.beginFill = () => {}; this.endFill = () => {}; this.drawRect = () => {}; this.destroy = () => { this.destroyed = true; }; } });
+    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; }, Graphics: function () { this.alpha = 1; this.clear = () => {}; this.lineStyle = () => {}; this.moveTo = (x, y) => { if (global.__arcPts) global.__arcPts.push([x, y]); }; this.lineTo = (x, y) => { if (global.__arcPts) global.__arcPts.push([x, y]); }; this.beginFill = () => {}; this.endFill = () => {}; this.drawRect = () => {}; this.drawPolygon = pts => { if (global.__arcPts) for (let i = 0; i < pts.length; i += 2) global.__arcPts.push([pts[i], pts[i + 1]]); }; this.destroy = () => { this.destroyed = true; }; } });
     try {
       const make = (sceneName, over) => {
         const G = vars({ LoadoutSlot1: "requiem", LoadoutSlot2: "", LoadoutSlot3: "" });
@@ -3569,7 +3582,7 @@ module.exports = [
     for (const f of ["dash_trail_flash.png", "dash_trail_wraith.png"]) { const rel = "assets/Player/Dash/" + f; if (!exists(rel)) bad.push(rel + " is missing"); const res = project.resources.resources.find(r => r.name === rel); if (!res) bad.push(rel + " is not registered"); else if (res.smoothed !== true) bad.push(rel + " should be smoothed (it is stretched over a dash)"); }
     const po = project.objects.find(o => o.name === "Player_Dash_Trail");
     if (!po) bad.push("the global object Player_Dash_Trail is missing");
-    else if (po.animations.map(a => a.name).join(",") !== "Flash,Wraith") bad.push("Player_Dash_Trail should have the animations Flash and Wraith, has " + po.animations.map(a => a.name));
+    else if (po.animations.map(a => a.name).join(",") !== "Flash,Wraith,Shade") bad.push("Player_Dash_Trail should have the animations Flash, Wraith and Shade (the Shade's violet), has " + po.animations.map(a => a.name));
     return bad;
   }],
 
