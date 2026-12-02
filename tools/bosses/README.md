@@ -14,7 +14,7 @@ node tools/hub/gates_new.js              # the two hub gates' art (then node too
 node tools/test/run.js boss              # their tests
 ```
 
-The **Shade** (`shade.def.js`, `shade.js`, `shade.scene.js`, `docs/design-shade.md`) is built the same way, but its scene is a copy of the hub (`HUB_Shade`) and `build.js` also patches `Combat_Shared` for it (`patches` in its def: no mercy, no automatic fade). `node tools/bosses/build.js shade`; `node tools/fx/shade_bolt.js` draws its needle first.
+The **Shade** (`shade.def.js`, `shade.js`, `shade.scene.js`, `docs/design-shade.md`) is built the same way, but its scene is a copy of the hub (`HUB_Shade`) and `build.js` also patches `Combat_Shared` for it (`patches` in its def: no mercy, no automatic fade). `node tools/bosses/build.js shade`; `node tools/fx/gloom_bolt.js` draws its gloom bolt first.
 
 ## Files
 

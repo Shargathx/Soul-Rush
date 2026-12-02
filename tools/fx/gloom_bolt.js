@@ -1,5 +1,5 @@
-// The Shade's needle (its Poison stab): a thin spear of shadow flying right, 64x24, a violet glow round a black core and a hot tip.
-// Usage: node tools/fx/shade_bolt.js   writes assets/Enemies/Shade/fx/bolt.png (tools/bosses/shade.def.js registers it).
+// The Shade's gloom bolt (its Poison stab): a thin spear of shadow flying right, 64x24, a violet glow round a black core and a hot tip.
+// Usage: node tools/fx/gloom_bolt.js   writes assets/Enemies/Shade/fx/bolt.png (tools/bosses/shade.def.js registers it).
 const fs = require("fs");
 const path = require("path");
 const { writePng } = require("./gunslinger_png.js");

@@ -96,7 +96,7 @@ module.exports = [
     return n >= 4 ? [] : ["the brand script should check runtimeScene.__powersStolen in its four places, found " + n];
   }],
   ["Shade: it borrows only the powers the player has equipped (nothing when none, every power as the shadow within), and the dodge slot sets how its roll goes", () => {
-    const bad = [], BORROWED = { Cinder: "cinder_blade", Requiem: "requiem", Needle: "poison_stab", Phantoms: "decoy", Berserk: "berserk" };
+    const bad = [], BORROWED = { Cinder: "cinder_blade", Requiem: "requiem", Gloom: "poison_stab", Phantoms: "decoy", Berserk: "berserk" };
     const seen = (slots, dodge, phase3) => {
       const R = rig(g => { slots.forEach((id, i) => g.get("LoadoutSlot" + (i + 1)).setString(id)); g.get("LoadoutDodge").setString(dodge || "roll"); });
       const states = new Set(); let mostOpaque = 255, minOpacity = 255; R.boss.setOpacity = o => { minOpacity = Math.min(minOpacity, o); };
@@ -107,21 +107,21 @@ module.exports = [
     };
     const none = seen([], "roll").states; for (const s of Object.keys(BORROWED)) if (none.has(s)) bad.push("with nothing equipped it still used " + s);
     const two = seen(["requiem", "poison_stab", ""], "roll").states;
-    for (const s of ["Requiem", "Needle"]) if (!two.has(s)) bad.push("with Requiem and Poison stab equipped it never used " + s);
+    for (const s of ["Requiem", "Gloom"]) if (!two.has(s)) bad.push("with Requiem and Poison stab equipped it never used " + s);
     for (const s of ["Cinder", "Phantoms", "Berserk"]) if (two.has(s)) bad.push("it used " + s + " without the power");
     const all = seen([], "roll", true).states; for (const s of Object.keys(BORROWED)) if (!all.has(s)) bad.push("as the shadow within it never used " + s);
     if (seen([], "roll").minOpacity < 255) bad.push("the plain roll should not turn it see-through");
     if (seen([], "flash_step").minOpacity >= 255) bad.push("with the Flash step its roll should be a see-through streak");
     return bad;
   }],
-  ["Shade: a needle that lands locks the player's posture for PoisonLock seconds (it cannot recover), and only then", () => {
+  ["Shade: a gloom bolt that lands locks the player's posture for PoisonLock seconds (it cannot recover), and only then", () => {
     const R = rig(); if (!R) return [];
     const bad = [], post = R.pv.get("Posture");
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
-    R.sc.__bossKit.force("needles");
+    R.sc.__bossKit.force("gloom");
     let landed = false;
-    for (let i = 0; i < 60 * 6 && !landed; i++) { R.clear(); R.frame(); const b = R.sc.list("Shade_Bolt")[0]; if (b) { b.vars.get("HasHit").setBoolean(true); R.bv.get("JustHitPlayer").setBoolean(true); landed = true; } }
-    if (!landed) return ["no needle was ever shot"];
+    for (let i = 0; i < 60 * 6 && !landed; i++) { R.clear(); R.frame(); const b = R.sc.list("Gloom_Bolt")[0]; if (b) { b.vars.get("HasHit").setBoolean(true); R.bv.get("JustHitPlayer").setBoolean(true); landed = true; } }
+    if (!landed) return ["no gloom bolt was ever shot"];
     post.setNumber(40); R.frame();
     post.setNumber(10); R.frame();
     if (post.getAsNumber() < 40) bad.push("the player's posture recovered while it was locked (" + post.getAsNumber() + ")");

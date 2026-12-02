@@ -42,7 +42,7 @@
           "name": "Shade_Hitbox"
         },
         {
-          "name": "Shade_Bolt"
+          "name": "Gloom_Bolt"
         }
       ]
     }
@@ -13883,7 +13883,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "c901cbe4-0e01-4637-88a2-1cd2a64dd990",
+      "persistentUuid": "96324f75-462c-448d-af52-2f8012463f22",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -14146,8 +14146,8 @@
           "value": 30
         },
         {
-          "name": "NeedleDamage",
-          "persistentUuid": "3cca0fb0-e506-45b3-b925-2692e2a63841",
+          "name": "GloomDamage",
+          "persistentUuid": "d52f08ef-43ff-4a34-8549-0da0f36ff0b9",
           "type": "number",
           "value": 12
         },
@@ -14158,8 +14158,8 @@
           "value": 14
         },
         {
-          "name": "NeedleSpeed",
-          "persistentUuid": "083614ca-03f2-4297-9879-e2f8314f1d7d",
+          "name": "GloomSpeed",
+          "persistentUuid": "4e16a278-8377-459b-b206-c11b2279f125",
           "type": "number",
           "value": 980
         },
@@ -18940,8 +18940,8 @@
     {
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
-      "name": "Shade_Bolt",
-      "persistentUuid": "b2c30c3e-6a71-4757-8b52-3f00df35ecf2",
+      "name": "Gloom_Bolt",
+      "persistentUuid": "1188f1b7-3ed4-4fde-a7b1-7f53b8c8bed0",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -21701,7 +21701,7 @@
             "objectName": "Shade_Hitbox"
           },
           {
-            "objectName": "Shade_Bolt"
+            "objectName": "Gloom_Bolt"
           },
           {
             "objectName": "Shade_Image"

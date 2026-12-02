@@ -2,7 +2,7 @@
 // Everything tunable is a variable on the Shade object (tools/bosses/shade.def.js), so a playtest can change it in the editor.
 //
 // Lives 3 and 2 are the visible Shade: a base moveset of slashes, a lunge and a roll through the player, plus an attack borrowed from each power the
-// player has equipped (cinder blade: ember combo; requiem: a long-telegraphed wide cut; poison stab: needles that lock the player's posture; decoy:
+// player has equipped (cinder blade: ember combo; requiem: a long-telegraphed wide cut; poison stab: gloom bolts that lock the player's posture; decoy:
 // phantoms that strike in turn; berserk: a rage; blood pact: it pays HP for a rush of lunges), and the dodge slot sets how its roll goes (the plain
 // roll, or a flash or wraith dash through the player). When the second life goes it FAKES its defeat (the Samurai's ENEMY DEFEATED card), rises,
 // drains the player of every brand power (the loadout, the passives, the brand's HP cost) and fights on as the shadow within, with the last life
@@ -124,16 +124,16 @@ function shadeAI(k) {
     yield* k.play("special", { from: 5, on: { 5: () => k.hitbox({ dmg: dmg("RequiemDamage"), dx: -30, w: 400, dy: -135, h: 150, life: 0.3, directional: 0, shared: true }) } });
     yield* k.idleFor(byPhase(1.2, 1.0, 0.8));
   }
-  // Poison stab: needles of shadow at chest height (one, two in the second life, three as the shadow within). One that lands locks the player's posture for PoisonLock seconds
+  // Poison stab: gloom bolts of shadow at chest height (one, two in the second life, three as the shadow within). One that lands locks the player's posture for PoisonLock seconds
   // (it cannot recover; see tick). They can be deflected, and Projectile return sends them back.
-  function* needles() {
-    k.setState("Needle"); k.facePlayer();
+  function* gloom() {
+    k.setState("Gloom"); k.facePlayer();
     const n = byPhase(1, 2, 3);
     for (let i = 0; i < n; i++) {
       k.facePlayer(); k.tint("160;255;180"); k.telegraph(0.45 / (i ? 1.3 : 1));
       yield* k.play("cast", { to: 4, speed: (i ? 1.3 : 1) / fast(1), on: { 4: () => {
         k.tint();
-        k.shoot({ object: "Shade_Bolt", x: k.x + k.facing * 70, y: k.y - 82, vx: k.facing * k.num("NeedleSpeed"), vy: 0, dmg: dmg("NeedleDamage"), anim: "Fly", scale: 2, flip: k.facing < 0, life: 3 });
+        k.shoot({ object: "Gloom_Bolt", x: k.x + k.facing * 70, y: k.y - 82, vx: k.facing * k.num("GloomSpeed"), vy: 0, dmg: dmg("GloomDamage"), anim: "Fly", scale: 2, flip: k.facing < 0, life: 3 });
         k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40);
       } } });
       if (i < n - 1) yield* k.wait(0.15);
@@ -248,7 +248,7 @@ function shadeAI(k) {
   function* idle() { k.clearHits(); while (true) yield* k.play("idle"); }
 
   // What the player has equipped when the fight opens decides what it borrows (the drain later takes the player's, not this list).
-  const NAMES = { cinder_blade: "cinder", requiem: "requiem", poison_stab: "needles", decoy: "phantoms", berserk: "berserk", blood_pact: "pact" };
+  const NAMES = { cinder_blade: "cinder", requiem: "requiem", poison_stab: "gloom", decoy: "phantoms", berserk: "berserk", blood_pact: "pact" };
   function readLoadout() {
     const g = G();
     known = [1, 2, 3].map(i => g.get("LoadoutSlot" + i).getAsString()).filter(id => NAMES[id]).map(id => NAMES[id]);
@@ -340,7 +340,7 @@ function shadeAI(k) {
   // ---- The director ----------------------------------------------------------------------------------------------------
   const BASE = { 1: ["combo", "lunge", "roll", "combo"], 2: ["combo", "lunge", "combo", "roll", "lunge"], 3: ["combo", "lunge", "roll", "lunge", "combo", "roll"] };
   // Every third move is borrowed: from what the player carries (a bag, each once before any repeats), and as the shadow within from every power there is.
-  const ALL = ["cinder", "requiem", "needles", "phantoms", "berserk", "pact"];
+  const ALL = ["cinder", "requiem", "gloom", "phantoms", "berserk", "pact"];
   let bag = [];
   function borrowed() {
     const pool = phase() === 3 ? ALL : (known || []);
@@ -348,7 +348,7 @@ function shadeAI(k) {
     bag = bag.filter(n => pool.includes(n)); if (!bag.length) bag = pool.slice().sort(() => Math.random() - 0.5);
     return bag.pop();
   }
-  const MOVE = { combo, lunge: () => lunge(false), roll: rollThrough, cinder, requiem, needles, phantoms: phantomsMove, berserk, pact };
+  const MOVE = { combo, lunge: () => lunge(false), roll: rollThrough, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact };
   function* director() {
     if (k.state === "Intro") yield* intro();
     if (k.debugIdle) { k.setState("DebugIdle"); k.facePlayer(); yield* k.idleFor(0.1); return; }   // debug idle (Numpad 0): no moves of its own, only the one a debug key starts
@@ -356,19 +356,19 @@ function shadeAI(k) {
     yield* k.idleFor(fast(byPhase(0.4, 0.25, 0.18)));
     const list = BASE[phase()], every = phase() === 3 ? 2 : 3;
     let pick = (rot % every === every - 1 ? borrowed() : null) || list[rot % list.length]; rot++;
-    if (pick === "needles" && k.dist() < 140) pick = "combo";   // crowded: a needle would be wasted
+    if (pick === "gloom" && k.dist() < 140) pick = "combo";   // crowded: a gloom bolt would be wasted
     k.setFlag("WillDodgeHit", false);
     yield* MOVE[pick]();
     yield* k.idleFor(fast(byPhase(0.5, 0.3, 0.2)));
   }
 
   restore();
-  const moves = { combo, lunge: () => lunge(false), roll: rollThrough, cinder, requiem, needles, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
+  const moves = { combo, lunge: () => lunge(false), roll: rollThrough, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
   return {
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
-    canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Needle", "Pact"].indexOf(s) >= 0,
+    canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact"].indexOf(s) >= 0,
     cleanup() { dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
-    // Each frame: berserk's red while it lasts, and the posture lock a needle put on the player (his posture holds at its highest until the time is up).
+    // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
       if (rageUntil > 0 && k.t >= rageUntil) { rageUntil = -1; k.tint(); } else if (raging() && ["Neutral", "Combo", "Lunge", "Roll"].indexOf(k.state) >= 0) k.tint("255;130;130");
       const P = k.player(), post = k.pv("Posture");
@@ -381,7 +381,7 @@ function shadeAI(k) {
     // Dodge decision, the Leaf Ranger's way: every DodgeEvery-th swing near it (2 to 4, re-rolled after each dodge) is dodged by a roll back, so the player can't count it out.
     watch(F) {
       if (F && F.hit) k.setFlag("JustHitByPlayer", false);
-      if (F && F.hitPlayer && k.shots.some(r => r.object === "Shade_Bolt" && r.o.getVariables().get("HasHit").getAsBoolean())) { lockLeft = k.num("PoisonLock"); lockHeld = 0; }   // a needle landed
+      if (F && F.hitPlayer && k.shots.some(r => r.object === "Gloom_Bolt" && r.o.getVariables().get("HasHit").getAsBoolean())) { lockLeft = k.num("PoisonLock"); lockHeld = 0; }   // a gloom bolt landed
       if (k.pflag("AttackPressed") && k.realDist() < 230 && k.state === "Neutral" && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
         dodgeCount++;
         if (dodgeCount >= dodgeEvery) { k.setFlag("WillDodgeHit", true); dodgeCount = 0; dodgeEvery = Math.floor(k.rand(2, 5)); wantDodge = k.t; }
