@@ -1,5 +1,6 @@
 // The Shade (docs/design-shade.md, tools/bosses/shade.js): what only this fight does. The shared boss checks (contract, moves, a whole fight,
 // debug keys, standing down) are in bosses.test.js, which lists the Shade with the others.
+const fs = require("fs"), path = require("path");
 const { load } = require("./lib");
 const { Scene, bossScript, arenaOffset } = require("./sim");
 const { walk, codeOf } = require("./lib");
@@ -79,7 +80,8 @@ module.exports = [
     if (R.bv.get("TrueForm").getAsNumber() !== 1) return ["never became the shadow within"];
     for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); }
     if (modes.join() !== "1" ) bad.push("BarMode should go to 1 while the card shows, got " + modes.join());
-    if (cards.join() !== "0,1,2,0") bad.push("the card should show, be cut and go (0,1,2,0), got " + cards.join());
+    if (cards.join() !== "0,1,3,0") bad.push("the card should show, be corrupted (CardState 3, not the Samurai's cut, 2) and go (0,1,3,0), got " + cards.join());
+    if (fs.readFileSync(path.join(__dirname, "..", "..", "externalEvents", "shade_boss.json"), "utf8").includes("judgement_cut")) bad.push("the Shade must not play the Samurai's judgement cut sound");
     if (R.bv.get("BarMode").getAsNumber() !== 0) bad.push("the bar should come back (BarMode 0)");
     for (const n of ["LoadoutSlot1", "LoadoutSlot2", "LoadoutSlot3"]) if (R.g.get(n).getAsString() !== "") bad.push(n + " should be emptied");
     if (R.g.get("LoadoutDodge").getAsString() !== "roll") bad.push("the dodge should be the plain roll");

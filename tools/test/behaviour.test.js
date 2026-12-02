@@ -725,6 +725,10 @@ module.exports = [
       if (!scene.__fightUIState.card) bad.push("the card is still there while it is slashed");
       bv.get("CardState").v = 0; step(2);
       if (scene.__fightUIState.card) bad.push("CardState 0 must take the card down");
+      bv.get("CardState").v = 1; step(30); bv.get("CardState").v = 3; step(90);   // the Shade's corrupted card (glitch, no cut): it must run without an error and stay until CardState 0 takes it down
+      if (!scene.__fightUIState.card) bad.push("the corrupted card (CardState 3) must stay until CardState 0");
+      bv.get("CardState").v = 0; step(2);
+      if (scene.__fightUIState.card) bad.push("CardState 0 must take the corrupted card down");
       bv.get("BarMode").v = 2; bv.get("AIState").v = "Ultimate"; step(30);
       if (name.text !== "Two-Shadow" || marks() !== 1) bad.push("the true form is named Two-Shadow with 1 mark (name " + name.text + ", marks " + marks() + ")");
       bv.get("BarMode").v = 0; pv.get("IsDeathblow").v = true; step(120);

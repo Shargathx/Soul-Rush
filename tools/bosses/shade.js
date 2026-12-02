@@ -409,8 +409,8 @@ function shadeAI(k) {
     yield* k.play("death", { onEach: f => { if (f < 7) k.x = clamp(k.x - k.facing * 5); } });
     k.set("CardState", 1); k.sfx("assets/Sfx/posture_broken.mp3", 80);
     yield* k.wait(2.4);
-    // Then it rises, the card is cut in half, and the lights go.
-    k.set("CardState", 2); k.sfx("assets/Sfx/judgement_cut.wav", 60);
+    // Then it rises and the card is corrupted (CardState 3: glitching letters, torn bands, a red and cyan split, a collapse to a line; no sound), not cut in half like the Samurai's.
+    k.set("CardState", 3);
     for (let f = k.CFG.anims.death.n - 1; f >= 3; f--) yield* k.hold("death", f, 0.07);          // up off the floor: the fall played backwards
     yield* k.play("rise"); k.facePlayer();
     yield* k.wait(0.5);
