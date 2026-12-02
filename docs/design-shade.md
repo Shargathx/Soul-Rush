@@ -26,7 +26,7 @@
 
 ### Passives
 
-- **Uses:** Projectile return, Roll deflect.
+- **Uses:** Projectile return (its needles can be returned). Roll deflect is out: the Shade has nothing only a roll answers.
 - **Left out on purpose:** Shadow echo (loops, posture climbs too fast; may come back), Riposte, Shadow slash, Metal coat (a player safety net).
 
 ## Ending (bleak, intended)
@@ -46,7 +46,7 @@ If the player wins, the shadow congratulates them on "winning" but consumes them
 
 ### Open
 
-- **No grab (decided 2026-12-02):** the Shade has no grab, since the player has none. Roll deflect simply has nothing to answer in this fight; Projectile return does (the needles).
+- **No grab, no Roll deflect (decided 2026-12-02):** the Shade has no grab (the player has none), so Roll deflect is not part of it.
 - **Music:** the hub's own theme, louder, as a placeholder.
 - **After the ending:** the game goes back to the hub with the Shade counted as beaten. Whether the game should end there is open.
 - **Numbers:** all first guesses (`shade.def.js`); Requiem's 30, the 5 s posture lock, the pact's 14 HP.
