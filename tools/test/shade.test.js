@@ -436,6 +436,20 @@ module.exports = [
     if (hpLost) bad.push("the Shade lost HP in " + hpLost + " reactions");
     return bad;
   }],
+  ["Shade: its wraith dash draws the player's speed lines in violet (Player_Dash_Trail, animation Shade), see-through while it crosses, and the lines are gone after they fade; the phase change uses it too, not a roll", () => {
+    const bad = [], R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.boss.x = R.player.x + 650; R.sc.__bossKit.force("wraith");
+    let seen = null, widest = 0, hid = false; R.boss.setOpacity = o => { if (o === 0) hid = true; };
+    for (let i = 0; i < 60 * 1.2; i++) { R.clear(); R.frame(); for (const t of R.sc.list("Player_Dash_Trail")) { seen = t; widest = Math.max(widest, t.w || 0); } }
+    if (!seen) bad.push("no Player_Dash_Trail was made by the dash"); else if (seen.anim !== "Shade") bad.push("the trail should use the Shade animation, not " + seen.anim);
+    if (!hid) bad.push("it should be invisible while it crosses");
+    if (widest < 150) bad.push("the lines should grow along the dash (widest " + Math.round(widest) + " px)");
+    if (R.sc.list("Player_Dash_Trail").length) bad.push("the lines should be gone after they fade");
+    const src = fs.readFileSync(path.join(__dirname, "..", "bosses", "shade.js"), "utf8");
+    if (src.includes('show("roll"')) bad.push("shade.js still shows a roll frame somewhere");
+    return bad;
+  }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
     const bad = [], cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
     if (!/NoMercy/.test(cs)) bad.push("Combat_Shared does not check NoMercy");
