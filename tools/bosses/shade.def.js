@@ -20,7 +20,8 @@ const ANIMS = [
   ["atk2", "Player_Attack_Two", 0.07],
   ["lunge", "Player_Lunge_Right", 0.05],
   ["deflect", "Player_Deflect_1", 0.07],
-  ["cast", "Player_Petal_Gather", 0.08],               // arms raised: the summoning poses
+  ["cast", "Player_Pistol", 0.07],                     // the arm thrown out, a flash at the hand: the gloom bolt leaves on frame 2
+  ["raise", "Player_Deflect_1", 0.08],                 // the blade held up: berserk's roar, the blood pact, the drain
   ["special", "Player_Deathblow", 0.06],               // the big overhead cut
   ["hit", "Player_Death", [0.07, 0.09], false, [0, 1]],
   ["kneel", "Player_Pet", [0.08, 0.1, 0.12], false],
@@ -69,7 +70,7 @@ function cut() {
 
 module.exports = {
   id: "shade", object: "Shade", scene: "HUB_Shade", sheet: "Shade_Boss", template: "hub_area", folder: "Shade",
-  name: "The Shade", scale: SCALE, cell: CW, cellH: CH, ground: 657, minX: 1736, maxX: 2776, arenaLeft: 1616,   // arenaLeft: where its 1280 px window starts in the hub (shade.scene.js)
+  name: "The Shade", scale: SCALE, cell: CW, cellH: CH, ground: 657, minX: 1736, maxX: 2776, arenaLeft: 1616, prune: "assets/Enemies/Shade/",   // arenaLeft: where its 1280 px window starts in the hub (shade.scene.js)
   start: [2556, 657], projectile: "Gloom_Bolt",
   // The fight UI's table (Combat_Shared): the Samurai's fakeout, two marks and then a true form with its own name.
   ui: { fake: true, trueName: "The Shadow Within" },

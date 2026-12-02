@@ -50,6 +50,8 @@ for (const id of ids) {
   const extras = spec.extras(anims), objects = [boss].concat(extras.map(e => e[0]));
   for (const o of objects) for (const a of o.animations) for (const d of a.directions) for (const s of d.sprites) files.push(s.image);
   L.registerImages(project, [...new Set(files)]);
+  // A boss with `prune`: pictures of its folder that no object uses any more (an animation that got shorter) are unregistered and deleted.
+  if (spec.prune) { const keep = new Set(files); project.resources.resources = project.resources.resources.filter(r => { if (!r.name.startsWith(spec.prune) || keep.has(r.name)) return true; try { fs.unlinkSync(path.join(L.ROOT, r.name)); } catch (e) { /* already gone */ } return false; }); }
   for (const f of sfx.meow || []) if (!project.resources.resources.some(r => r.name === f)) project.resources.resources.push(audio(f));
   for (const f of Object.values(sfx).flat()) if (!project.resources.resources.some(r => r.name === f)) project.resources.resources.push(audio(f));
   if (spec.music && !project.resources.resources.some(r => r.name === spec.music.file)) project.resources.resources.push(audio(spec.music.file, true));
