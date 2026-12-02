@@ -40,6 +40,9 @@
       "objects": [
         {
           "name": "Shade_Hitbox"
+        },
+        {
+          "name": "Shade_Bolt"
         }
       ]
     }
@@ -13880,7 +13883,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "8647ab2d-5af1-4cfc-af16-d8b715a48608",
+      "persistentUuid": "c901cbe4-0e01-4637-88a2-1cd2a64dd990",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -14129,6 +14132,54 @@
           "persistentUuid": "d462e532-2eb6-45cb-a9c6-c068881f096e",
           "type": "number",
           "value": 14
+        },
+        {
+          "name": "CinderDamage",
+          "persistentUuid": "793115a0-b623-48db-ad11-8049cd51949f",
+          "type": "number",
+          "value": 14
+        },
+        {
+          "name": "RequiemDamage",
+          "persistentUuid": "e9a56117-4bd6-4282-ad7a-b01370995a1b",
+          "type": "number",
+          "value": 30
+        },
+        {
+          "name": "NeedleDamage",
+          "persistentUuid": "3cca0fb0-e506-45b3-b925-2692e2a63841",
+          "type": "number",
+          "value": 12
+        },
+        {
+          "name": "PhantomDamage",
+          "persistentUuid": "7839d5e8-e2a9-448d-9c11-919e7c84c9bf",
+          "type": "number",
+          "value": 14
+        },
+        {
+          "name": "NeedleSpeed",
+          "persistentUuid": "083614ca-03f2-4297-9879-e2f8314f1d7d",
+          "type": "number",
+          "value": 980
+        },
+        {
+          "name": "PoisonLock",
+          "persistentUuid": "c4f09630-44b7-4ee0-b708-17742f4634d3",
+          "type": "number",
+          "value": 5
+        },
+        {
+          "name": "PactCost",
+          "persistentUuid": "ef27e34a-e2c6-4fe7-b8ee-c2bcdd500b24",
+          "type": "number",
+          "value": 14
+        },
+        {
+          "name": "BerserkTime",
+          "persistentUuid": "c36f3ef8-123a-4f0f-b181-b7988c5aa3a8",
+          "type": "number",
+          "value": 7
         },
         {
           "name": "RunSpeed",
@@ -18885,6 +18936,2560 @@
           ]
         }
       ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Shade_Bolt",
+      "persistentUuid": "b2c30c3e-6a71-4757-8b52-3f00df35ecf2",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [
+        {
+          "name": "Damage",
+          "persistentUuid": "87e3c60f-0496-4bee-986f-7f1cef759733",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "HasHit",
+          "persistentUuid": "0ff2fca6-33b1-4c0b-9738-65da1cc21ff9",
+          "type": "boolean",
+          "value": false
+        },
+        {
+          "name": "IsMelee",
+          "persistentUuid": "562b35f8-9223-4300-91e4-296ae781ba2a",
+          "type": "boolean",
+          "value": false
+        },
+        {
+          "name": "Life",
+          "persistentUuid": "56f66a00-66d6-4fb7-a72a-9abc155c6145",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "Kind",
+          "persistentUuid": "e67f243a-6185-4689-aa6b-b74bb5336132",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "SharedDeflect",
+          "persistentUuid": "633c3a84-5312-4930-8d8d-f734cf9dfa91",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "Directional",
+          "persistentUuid": "19f72250-9ef7-4fcc-a6d9-4111b5ea3415",
+          "type": "number",
+          "value": 1
+        },
+        {
+          "name": "PostureScale",
+          "persistentUuid": "e4485cde-7174-4b83-ae56-c9a48a960ce4",
+          "type": "number",
+          "value": 1
+        }
+      ],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Fly",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/fx/bolt.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 32,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 4,
+                        "y": 3
+                      },
+                      {
+                        "x": 60,
+                        "y": 3
+                      },
+                      {
+                        "x": 60,
+                        "y": 21
+                      },
+                      {
+                        "x": 4,
+                        "y": 21
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Shade_Image",
+      "persistentUuid": "8957f41e-ddcc-4a1f-9ce7-5d5227bd98a0",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "idle",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.09,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/idle/Shade_idle_1.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/idle/Shade_idle_2.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/idle/Shade_idle_3.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/idle/Shade_idle_4.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/idle/Shade_idle_5.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/idle/Shade_idle_6.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/idle/Shade_idle_7.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/idle/Shade_idle_8.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/idle/Shade_idle_9.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/idle/Shade_idle_10.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "run",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.07,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/run/Shade_run_1.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/run/Shade_run_2.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/run/Shade_run_3.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/run/Shade_run_4.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/run/Shade_run_5.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/run/Shade_run_6.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/run/Shade_run_7.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/run/Shade_run_8.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/run/Shade_run_9.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/run/Shade_run_10.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "roll",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.045,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_1.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_2.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_3.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_4.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_5.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_6.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_7.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_8.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_9.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_10.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_11.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/roll/Shade_roll_12.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 43
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "atk1",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.07,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/atk1/Shade_atk1_1.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 77,
+                      "y": 59
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 68,
+                        "y": 45
+                      },
+                      {
+                        "x": 85,
+                        "y": 45
+                      },
+                      {
+                        "x": 85,
+                        "y": 80
+                      },
+                      {
+                        "x": 68,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/atk1/Shade_atk1_2.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 82,
+                      "y": 59
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 70,
+                        "y": 45
+                      },
+                      {
+                        "x": 94,
+                        "y": 45
+                      },
+                      {
+                        "x": 94,
+                        "y": 80
+                      },
+                      {
+                        "x": 70,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/atk1/Shade_atk1_3.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 83,
+                      "y": 59
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 70,
+                        "y": 45
+                      },
+                      {
+                        "x": 96,
+                        "y": 45
+                      },
+                      {
+                        "x": 96,
+                        "y": 80
+                      },
+                      {
+                        "x": 70,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/atk1/Shade_atk1_4.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 83,
+                      "y": 59
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 70,
+                        "y": 45
+                      },
+                      {
+                        "x": 96,
+                        "y": 45
+                      },
+                      {
+                        "x": 96,
+                        "y": 80
+                      },
+                      {
+                        "x": 70,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "atk2",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.07,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/atk2/Shade_atk2_1.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 81,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 69,
+                        "y": 44
+                      },
+                      {
+                        "x": 93,
+                        "y": 44
+                      },
+                      {
+                        "x": 93,
+                        "y": 80
+                      },
+                      {
+                        "x": 69,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/atk2/Shade_atk2_2.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 81,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 68,
+                        "y": 44
+                      },
+                      {
+                        "x": 93,
+                        "y": 44
+                      },
+                      {
+                        "x": 93,
+                        "y": 80
+                      },
+                      {
+                        "x": 68,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/atk2/Shade_atk2_3.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 80,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 73,
+                        "y": 44
+                      },
+                      {
+                        "x": 86,
+                        "y": 44
+                      },
+                      {
+                        "x": 86,
+                        "y": 80
+                      },
+                      {
+                        "x": 73,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/atk2/Shade_atk2_4.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 78,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 72,
+                        "y": 44
+                      },
+                      {
+                        "x": 84,
+                        "y": 44
+                      },
+                      {
+                        "x": 84,
+                        "y": 80
+                      },
+                      {
+                        "x": 72,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/atk2/Shade_atk2_5.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 76,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 64,
+                        "y": 44
+                      },
+                      {
+                        "x": 88,
+                        "y": 44
+                      },
+                      {
+                        "x": 88,
+                        "y": 80
+                      },
+                      {
+                        "x": 64,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/atk2/Shade_atk2_6.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 78,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 67,
+                        "y": 44
+                      },
+                      {
+                        "x": 88,
+                        "y": 44
+                      },
+                      {
+                        "x": 88,
+                        "y": 80
+                      },
+                      {
+                        "x": 67,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "lunge",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.05,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_1.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_2.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_3.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_4.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_5.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_6.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_7.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_8.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_9.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_10.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_11.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_12.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_13.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/lunge/Shade_lunge_14.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 70,
+                      "y": 58
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 60,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 43.5
+                      },
+                      {
+                        "x": 79,
+                        "y": 80
+                      },
+                      {
+                        "x": 60,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "objectsFolderStructure": {
@@ -19094,6 +21699,12 @@
           },
           {
             "objectName": "Shade_Hitbox"
+          },
+          {
+            "objectName": "Shade_Bolt"
+          },
+          {
+            "objectName": "Shade_Image"
           }
         ]
       }

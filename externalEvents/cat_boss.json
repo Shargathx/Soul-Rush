@@ -326,7 +326,7 @@
         "      r.vy += (r.g || 0) * k.dt; p.setX(p.getX() + r.vx * k.dt); p.setY(p.getY() + r.vy * k.dt);",
         "      if (r.angleFromV) p.setAngle(Math.atan2(r.vy, r.vx) * 180 / Math.PI);",
         "      const hitIt = p.getVariables().get(\"HasHit\").getAsBoolean();",
-        "      const out = p.getX() < -100 || p.getX() > 1400 || k.t - r.born > r.life;",
+        "      const out = p.getX() < (CFG.arenaLeft || 0) - 100 || p.getX() > (CFG.arenaLeft || 0) + 1400 || k.t - r.born > r.life;",
         "      if (hitIt || out) { p.deleteFromScene(scene); k.shots.splice(k.shots.indexOf(r), 1); continue; }",
         "      if (r.floor !== undefined && p.getY() >= r.floor) { p.setY(r.floor); if (r.onLand) r.onLand(r); r.landed = r.landLife || 0.4; r.vx = r.vy = 0; p.getVariables().get(\"HasHit\").setBoolean(true); }",
         "    }",

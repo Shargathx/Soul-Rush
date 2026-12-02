@@ -37,6 +37,8 @@ const VARS = {
   BarMode: 0, CardState: 0, NoMercy: 1, TrueForm: 0,
   // Tuning (shade.js): damage per hit, speeds in px/s, cooldowns in seconds.
   SlashDamage: 12, FinisherDamage: 18, LungeDamage: 18, RollDamage: 12, CounterDamage: 14,
+  // The borrowed powers: cinder's ember bursts, the requiem cut, the poison needle (and how long it locks the player's posture), the pact's price in its own HP, berserk's length.
+  CinderDamage: 14, RequiemDamage: 30, NeedleDamage: 12, PhantomDamage: 14, NeedleSpeed: 980, PoisonLock: 5, PactCost: 14, BerserkTime: 7,
   RunSpeed: 460, LungeSpeed: 1500, DodgeCooldown: 3
 };
 
@@ -67,8 +69,8 @@ function cut() {
 
 module.exports = {
   id: "shade", object: "Shade", scene: "HUB_Shade", sheet: "Shade_Boss", template: "hub_area", folder: "Shade",
-  name: "The Shade", scale: SCALE, cell: CW, cellH: CH, ground: 657, minX: 1736, maxX: 2776,
-  start: [2556, 657], projectile: null,
+  name: "The Shade", scale: SCALE, cell: CW, cellH: CH, ground: 657, minX: 1736, maxX: 2776, arenaLeft: 1616,   // arenaLeft: where its 1280 px window starts in the hub (shade.scene.js)
+  start: [2556, 657], projectile: "Shade_Bolt",
   // The fight UI's table (Combat_Shared): the Samurai's fakeout, two marks and then a true form with its own name.
   ui: { fake: true, trueName: "The Shadow Within" },
   music: { file: "assets/Music/cathedral_full.ogg", volume: 22 },   // (the hub's own theme, louder: a placeholder until the fight has its own)
@@ -80,12 +82,18 @@ module.exports = {
     { find: 'const can = Math.round(num(bv, "Lives")) <= 1 &&', replace: 'const can = Math.round(num(bv, "Lives")) <= 1 && !(bv.has("NoMercy") && num(bv, "NoMercy") === 1) &&', has: "NoMercy" },
     { find: 'if (runtimeScene.getName() === HUB) return;', replace: 'if (runtimeScene.getName() === HUB || runtimeScene.getName() === "HUB_Shade") return; // (the Shade has its own ending, tools/bosses/shade.js)', has: "HUB_Shade" }
   ],
-  debugKeys: { Numpad1: "combo", Numpad2: "lunge", Numpad3: "roll", NumpadAdd: "dodge", Add: "dodge", Numpad0: "toggleIdle" },
+  debugKeys: { Numpad1: "combo", Numpad2: "lunge", Numpad3: "roll", Numpad4: "cinder", Numpad5: "requiem", Numpad6: "needles", Numpad7: "phantoms", Numpad8: "berserk", Numpad9: "pact", NumpadAdd: "dodge", Add: "dodge", Numpad0: "toggleIdle" },
   summary: "The Shade: the player's own shadow, three lives. Slash combos, a lunge and a roll through; its attacks borrow the powers the player has equipped. After the second life it fakes its defeat, takes every power from the player and fights on as the shadow within.",
-  extras() {
+  extras(anims) {
     const hitVars = { Damage: 0, HasHit: false, IsMelee: true, Life: 0, Kind: "", SharedDeflect: 0, Directional: 1, PostureScale: 1 };
     const img = "assets/Enemies/Leaf_Ranger/fx/hitbox/Ranger_Hitbox.png", b = png.bbox(png.decode(path.join(L.ROOT, img)));   // a frame's hit area is its drawn pixels
     const box = L.spriteObject("Shade_Hitbox", hitVars, [L.animation("Box", [{ image: img, origin: [0, 0], mask: b ? [b.x0, b.y0, b.x1 + 1, b.y1 + 1] : null }], 1, false)]);
-    return [[box, "EnemyHitbox"]];
+    // The needle (tools/fx/shade_bolt.js): a returnable projectile, so Projectile return works on it like on the Bladekeeper's knives.
+    const bolt = "assets/Enemies/Shade/fx/bolt.png", bb = png.bbox(png.decode(path.join(L.ROOT, bolt)));
+    const needle = L.spriteObject("Shade_Bolt", Object.assign({}, hitVars, { IsMelee: false }), [L.animation("Fly", [{ image: bolt, origin: [32, 12], mask: bb ? [bb.x0, bb.y0, bb.x1 + 1, bb.y1 + 1] : null }], 1, false)]);
+    // The afterimages (its Decoy): the Shade's own frames (idle, run, the slashes and the lunge) on an object of their own, so they are not in the Enemy group and cannot be hurt.
+    const keep = ["idle", "run", "atk1", "atk2", "lunge", "roll"];
+    const image = L.spriteObject("Shade_Image", {}, anims.filter(a => keep.includes(a.name)).map(a => L.animation(a.name, a.frames, a.dt, a.loop)));
+    return [[box, "EnemyHitbox"], [needle, "EnemyHitbox"], [image, null]];
   }
 };

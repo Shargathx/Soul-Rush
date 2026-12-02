@@ -17,8 +17,8 @@ const BOSSES = [
     attacks: ["combo", "throw", "roll", "guard", "air", "trap", "garden"],
     states: ["Intro", "Neutral", "Stunned", "LifeLost", "Dead"] },
   { scene: "HUB_Shade", boss: "Shade", sheet: "Shade_Boss", lives: 3, label: "The Shade", noGround: true,
-    moves: ["combo", "lunge", "roll", "dodge", "stagger", "lifeLost"],
-    attacks: ["combo", "lunge", "roll"],
+    moves: ["combo", "lunge", "roll", "cinder", "requiem", "needles", "phantoms", "berserk", "pact", "dodge", "stagger", "lifeLost"],
+    attacks: ["combo", "lunge", "roll", "cinder", "requiem", "needles", "phantoms", "pact"],
     states: ["Bow", "Neutral", "Stunned", "LifeLost", "Dead"] }
 ].filter(b => load().scenes.some(s => s.name === b.scene)).map(b => Object.assign(b, { ox: arenaOffset(load().scenes.find(s => s.name === b.scene)) }));   // ox: where the arena's window starts (0, or the middle of the hub)
 
