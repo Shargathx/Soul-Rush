@@ -17,8 +17,8 @@ const BOSSES = [
     attacks: ["combo", "throw", "roll", "guard", "air", "trap", "garden"],
     states: ["Intro", "Neutral", "Stunned", "LifeLost", "Dead"] },
   { scene: "HUB_Shade", boss: "Shade", sheet: "Shade_Boss", lives: 3, label: "The Shade", noGround: true,
-    moves: ["combo", "lunge", "roll", "cinder", "requiem", "gloom", "phantoms", "berserk", "pact", "dodge", "stagger", "lifeLost"],
-    attacks: ["combo", "lunge", "roll", "cinder", "requiem", "gloom", "phantoms", "pact"],
+    moves: ["combo", "lunge", "wraith", "cinder", "requiem", "gloom", "phantoms", "berserk", "pact", "dodge", "stagger", "lifeLost"],
+    attacks: ["combo", "lunge", "cinder", "requiem", "gloom", "phantoms", "pact"], dodgeEvery: [1, 3],   // (the Shade reacts to the 1st to 3rd swing: it parries)
     states: ["Bow", "Neutral", "Stunned", "LifeLost", "Dead"] }
 ].filter(b => load().scenes.some(s => s.name === b.scene)).map(b => Object.assign(b, { ox: arenaOffset(load().scenes.find(s => s.name === b.scene)) }));   // ox: where the arena's window starts (0, or the middle of the hub)
 
@@ -131,7 +131,7 @@ for (const B of BOSSES) tests.push([B.label + ": the debug keys start its moves 
   return bad;
 }]);
 
-for (const B of BOSSES) tests.push([B.label + ": it dodges every 2nd to 4th swing made near it (not the others), and the dodge starts when Combat_Shared flags it", () => {
+for (const B of BOSSES) tests.push([B.label + ": it dodges every " + (B.dodgeEvery ? "1st to 3rd" : "2nd to 4th") + " swing made near it (not the others), and the dodge starts when Combat_Shared flags it", () => {
   const bad = [], { Scene, Obj, Vars, bossScript } = require("./sim"), sc = new Scene(load().scenes.find(s => s.name === B.scene), B.scene);
   const boss = sc.spawn(B.boss, B.ox + 1000, 657); const player = sc.spawn("Player", B.ox + 900, 457);
   const fn = new Function("runtimeScene", "gdjs", bossScript(B.sheet)), bv = boss.vars, clear = () => { for (const n of ["JustPostureBroken", "JustRecovered", "JustHitPlayer", "JustDodgedHit", "JustLostLife", "JustDied", "JustDeflected", "JustStaggered", "JustHitByPlayer"]) bv.get(n).setBoolean(false); };
@@ -146,7 +146,7 @@ for (const B of BOSSES) tests.push([B.label + ": it dodges every 2nd to 4th swin
     if (bv.get("WillDodgeHit").getAsBoolean()) armedAt = presses;
   }
   if (!armedAt) return ["it never decided to dodge in 6 swings"];
-  if (armedAt < 2 || armedAt > 4) bad.push("it dodged on swing " + armedAt + " (expected the 2nd to 4th)");
+  const [lo, hi] = B.dodgeEvery || [2, 4]; if (armedAt < lo || armedAt > hi) bad.push("it dodged on swing " + armedAt + " (expected swing " + lo + " to " + hi + ")");
   bv.get("WillDodgeHit").setBoolean(false); bv.get("JustDodgedHit").setBoolean(true); fn(sc, {});
   if (sc.__bossKit.state !== "Dodge") bad.push("a dodged swing should start the dodge, the boss is in " + sc.__bossKit.state);
   for (let i = 0; i < 90; i++) frame();
