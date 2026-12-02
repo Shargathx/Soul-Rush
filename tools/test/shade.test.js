@@ -3,13 +3,14 @@
 const { load } = require("./lib");
 const { Scene, bossScript, arenaOffset } = require("./sim");
 
-function rig() {
+function rig(setup) {
   const sceneJson = load().scenes.find(s => s.name === "HUB_Shade"); if (!sceneJson) return null;
   const sc = new Scene(sceneJson, "HUB_Shade"), OX = arenaOffset(sceneJson);
   const boss = sc.spawn("Shade", OX + 1000, 657), player = sc.spawn("Player", OX + 300, 457), fn = new Function("runtimeScene", "gdjs", bossScript("Shade_Boss"));
   const g = sc.getGame().getVariables(), bv = boss.vars, pv = player.vars;
   const frame = () => { sc.time += 1 / 60; fn(sc, {}); };
-  frame();   // the first frame builds the kit
+  if (setup) setup(g);
+  frame();   // the first frame builds the kit and starts the opening (which reads the loadout)
   const clear = () => { for (const n of ["JustPostureBroken", "JustRecovered", "JustHitPlayer", "JustDodgedHit", "JustLostLife", "JustDied", "JustDeflected", "JustStaggered", "JustHitByPlayer"]) bv.get(n).setBoolean(false); };
   return { sc, boss, player, g, bv, pv, frame, clear, OX };
 }
@@ -69,6 +70,41 @@ module.exports = [
   ["Shade: once it has drained the player, every brand passive (Riposte, Shadow echo, Projectile return, Roll deflect) reads as off", () => {
     const cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events), n = (cs.match(/__powersStolen/g) || []).length;
     return n >= 4 ? [] : ["the brand script should check runtimeScene.__powersStolen in its four places, found " + n];
+  }],
+  ["Shade: it borrows only the powers the player has equipped (nothing when none, every power as the shadow within), and the dodge slot sets how its roll goes", () => {
+    const bad = [], BORROWED = { Cinder: "cinder_blade", Requiem: "requiem", Needle: "poison_stab", Phantoms: "decoy", Berserk: "berserk" };
+    const seen = (slots, dodge, phase3) => {
+      const R = rig(g => { slots.forEach((id, i) => g.get("LoadoutSlot" + (i + 1)).setString(id)); g.get("LoadoutDodge").setString(dodge || "roll"); });
+      const states = new Set(); let mostOpaque = 255, minOpacity = 255; R.boss.setOpacity = o => { minOpacity = Math.min(minOpacity, o); };
+      for (let i = 0; i < 60 * 40 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      if (phase3) { R.bv.get("Lives").setNumber(1); R.bv.get("TrueForm").setNumber(1); }
+      for (let i = 0; i < 60 * 150; i++) { R.clear(); R.frame(); states.add(R.sc.__bossKit.state); R.bv.get("Health").setNumber(R.bv.get("MaxHealth").getAsNumber()); }
+      void mostOpaque; return { states, minOpacity };
+    };
+    const none = seen([], "roll").states; for (const s of Object.keys(BORROWED)) if (none.has(s)) bad.push("with nothing equipped it still used " + s);
+    const two = seen(["requiem", "poison_stab", ""], "roll").states;
+    for (const s of ["Requiem", "Needle"]) if (!two.has(s)) bad.push("with Requiem and Poison stab equipped it never used " + s);
+    for (const s of ["Cinder", "Phantoms", "Berserk"]) if (two.has(s)) bad.push("it used " + s + " without the power");
+    const all = seen([], "roll", true).states; for (const s of Object.keys(BORROWED)) if (!all.has(s)) bad.push("as the shadow within it never used " + s);
+    if (seen([], "roll").minOpacity < 255) bad.push("the plain roll should not turn it see-through");
+    if (seen([], "flash_step").minOpacity >= 255) bad.push("with the Flash step its roll should be a see-through streak");
+    return bad;
+  }],
+  ["Shade: a needle that lands locks the player's posture for PoisonLock seconds (it cannot recover), and only then", () => {
+    const R = rig(); if (!R) return [];
+    const bad = [], post = R.pv.get("Posture");
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.sc.__bossKit.force("needles");
+    let landed = false;
+    for (let i = 0; i < 60 * 6 && !landed; i++) { R.clear(); R.frame(); const b = R.sc.list("Shade_Bolt")[0]; if (b) { b.vars.get("HasHit").setBoolean(true); R.bv.get("JustHitPlayer").setBoolean(true); landed = true; } }
+    if (!landed) return ["no needle was ever shot"];
+    post.setNumber(40); R.frame();
+    post.setNumber(10); R.frame();
+    if (post.getAsNumber() < 40) bad.push("the player's posture recovered while it was locked (" + post.getAsNumber() + ")");
+    for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); }
+    post.setNumber(5); R.frame();
+    if (post.getAsNumber() !== 5) bad.push("the lock should end after PoisonLock seconds");
+    return bad;
   }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
     const bad = [], cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
