@@ -1036,7 +1036,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     const time = runtimeScene.getTimeManager ? runtimeScene.getTimeManager() : null, FREEZE = 0.0001;
     // The sequence runs on REAL seconds (the game time is frozen below, like the hit-stop does the other way round: elapsed time divided by the time scale).
     const realDt = time ? Math.min(0.05, time.getElapsedTime() / 1000 / Math.max(FREEZE, time.getTimeScale())) : dt;
-    const q = st.requiem, layer = runtimeScene.getLayer(""), zoomLayers = ["Background", ""].filter(n => !runtimeScene.hasLayer || runtimeScene.hasLayer(n)).map(n => runtimeScene.getLayer(n)), W = runtimeScene.getGame().getGameResolutionWidth ? runtimeScene.getGame().getGameResolutionWidth() : 1280, H = runtimeScene.getGame().getGameResolutionHeight();
+    const q = st.requiem, layer = runtimeScene.getLayer(""), zoomLayers = (function () { const names = []; if (runtimeScene.getAllLayerNames) runtimeScene.getAllLayerNames(names); const use = names.length ? names.filter(n => n !== "UI") : ["Background", ""]; return use.filter(n => !runtimeScene.hasLayer || runtimeScene.hasLayer(n) || n === "").map(n => runtimeScene.getLayer(n)); })(), W = runtimeScene.getGame().getGameResolutionWidth ? runtimeScene.getGame().getGameResolutionWidth() : 1280, H = runtimeScene.getGame().getGameResolutionHeight();
     const ZOOM = 0.3, T_IN = 0.4, SHADOW_AT = 0.5, STRIKE = 0.78, T_OUT = 1.7, END = 2.5, GAP = 95, FRAME_T = 0.117, ease = u => u * u * (3 - 2 * u);
     const cleanup = function () {
       zoomLayers.forEach((l, i) => { if (l.setCameraZoom) l.setCameraZoom((q.baseZooms && q.baseZooms[i]) || 1); });
@@ -1084,12 +1084,15 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
         if (q.arc) {                                                          // A crescent cut by the shadow: its centre is the shadow (GAP px from the boss, at the height of his wound), its radius reaches just past the boss, so the middle of the sweep goes THROUGH him. Dark crimson with a white core, thinning as it fades.
           const sweep = Math.min(1, t / 0.22), fade = Math.max(0, 1 - t / 0.8), dir = -q.side, gfx = q.arc, cx = q.bx + q.side * GAP, R = GAP + 14;
           gfx.clear();
-          for (const [w, col, al] of [[26 * fade + 2, 0xb0183c, 0.8 * fade], [9 * fade + 1, 0xffffff, 0.95 * fade]]) {
-            gfx.lineStyle(w, col, al);
-            for (let i = 0; i <= 14; i++) {
-              const ang = -1.4 + 2.4 * sweep * i / 14, x = cx + dir * Math.cos(ang) * R, y = q.by + Math.sin(ang) * R;      // from high on the boss's side to low, toward him
-              if (i === 0) gfx.moveTo(x, y); else gfx.lineTo(x, y);
+          // Sharp edges: a filled crescent, thickest in the middle and tapering to a point at both ends (not a round stroked line).
+          const N = 16, last = Math.max(2, Math.round(N * sweep));
+          for (const [wd, col, al] of [[26 * fade + 2, 0xb0183c, 0.8 * fade], [9 * fade + 1, 0xffffff, 0.95 * fade]]) {
+            const outer = [], inner = [];
+            for (let i = 0; i <= last; i++) {
+              const ang = -1.4 + 2.4 * sweep * i / last, tw = wd * Math.sin(Math.PI * i / last), cs = dir * Math.cos(ang), sn = Math.sin(ang);
+              outer.push(cx + cs * R, q.by + sn * R); inner.unshift(cx + cs * (R - tw), q.by + sn * (R - tw));
             }
+            gfx.beginFill(col, al); gfx.drawPolygon(outer.concat(inner)); gfx.endFill();
           }
         }
       }
