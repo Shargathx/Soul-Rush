@@ -442,7 +442,34 @@ module.exports = [
     return bad;
   }],
 
-  ["controller: a gamepad presses the game's own keys (RB attack J, LB deflect K, A roll Space, stick moves A/D), once per frame before the events, and releases only what it pressed", () => {
+  ["hub decay tint: every object the decay tints can take it (the floor tile map has no setColor and gets a colour filter instead of crashing the hub)", () => {
+    const code = script("HUB_Area", "DECAY.nearObjects"), bad = [];
+    if (/o\.setColor\(DECAY\./.test(code)) bad.push("the decay calls setColor directly again: a tile map (Ruins_Tiles) has no setColor and the hub crashes");
+    const m = code.match(/const tint = function \(o, rgb\) \{[\s\S]*?\n\};/);
+    if (!m) return bad.concat(["the decay's tint helper is missing"]);
+    const Filter = function () { this.matrix = null; };
+    const tint = new Function("PIXI", m[0] + "\nreturn tint;")({ ColorMatrixFilter: Filter });
+    const sprite = { color: null, setColor(c) { this.color = c; } };
+    tint(sprite, [120, 130, 160]);
+    if (sprite.color !== "120;130;160") bad.push("a sprite was not tinted with setColor (got " + sprite.color + ")");
+    const other = { tag: "kept" }, ro = { filters: [other] }, tiles = { getRendererObject: () => ro };
+    try { tint(tiles, [120, 130, 160]); } catch (e) { bad.push("tinting a tile map threw: " + e.message); }
+    const f = (ro.filters || []).find(x => x instanceof Filter);
+    if (!f || Math.abs(f.matrix[0] - 120 / 255) > 1e-9 || Math.abs(f.matrix[12] - 160 / 255) > 1e-9) bad.push("a tile map did not get the tint as a colour filter");
+    if (!(ro.filters || []).includes(other)) bad.push("tinting a tile map dropped its other filters");
+    tint(tiles, [100, 100, 100]);
+    if ((ro.filters || []).filter(x => x instanceof Filter).length !== 1) bad.push("a new decay level stacked a second tint filter on the tile map");
+    tint(tiles, [255, 255, 255]);
+    if ((ro.filters || []).some(x => x instanceof Filter) || !(ro.filters || []).includes(other)) bad.push("a white tint (Start over) did not remove the tile map's filter");
+    try { tint({}, [1, 2, 3]); } catch (e) { bad.push("an object with neither setColor nor a renderer threw: " + e.message); }
+    // Every named object exists in the hub, so a rename is caught.
+    const HUB = require("../hub/hub.js"), D = HUB.decay || {}, sc = load().scenes.find(s => s.name === "HUB_Area");
+    const names = sc ? new Set(sc.objects.map(o => o.name).concat(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"))).objects.map(o => o.name))) : new Set();
+    for (const n of (D.farObjects || []).concat(D.nearObjects || [])) if (!names.has(n)) bad.push("the decay tints " + n + " but the hub has no such object");
+    return bad;
+  }],
+
+  ["controller: a gamepad presses the game's own keys (R1 attack J, L1 deflect K, Circle roll Space, R2 lunge Q, stick moves A/D), once per frame before the events, and releases only what it pressed", () => {
     const code = script("Combat_Shared", "gdjs.__soulRushPad"), bad = [];
     const desc = Object.getOwnPropertyDescriptor(globalThis, "navigator");
     let pads = [];
@@ -465,16 +492,24 @@ module.exports = [
       if (frame().length) bad.push("holding RB pressed J again on the next frame (it must stay held, not repeat)");
       pads = padWith([]);
       if (frame().join() !== "-74") bad.push("letting go of RB did not release J");
-      pads = padWith([4, 0]);
+      pads = padWith([4, 1]);
       const f1 = frame().sort().join();
-      if (f1 !== "+32,+75") bad.push("LB + A should press K and Space, got " + f1);
+      if (f1 !== "+32,+75") bad.push("LB + Circle should press K (deflect) and Space (roll), got " + f1);
       pads = padWith([14], [-0.9, 0, 0, 0]);
       frame();
-      if (![...down].includes(65) || down.has(75)) bad.push("stick and D-pad left should hold A only");
+      if (!down.has(65) || !down.has(37) || down.has(75)) bad.push("the stick left should hold A (move) and D-pad left the Left arrow (previous power), nothing else");
       pads = padWith([], [-0.9, 0, 0, 0]);
-      if (frame().length) bad.push("letting go of the D-pad while the stick still points left released A");
+      if (frame().join() !== "-37") bad.push("letting go of D-pad left should release only the Left arrow, the stick still holds A");
+      pads = padWith([15], [-0.9, 0, 0, 0]);
+      if (frame().join() !== "+39") bad.push("D-pad right should press the Right arrow (next power)");
+      pads = padWith([], [-0.9, 0, 0, 0]);
+      frame();
       pads = padWith([], [0.2, 0.3, 0, 0]);
       if (frame().join() !== "-65") bad.push("a stick back inside the dead zone did not release A");
+      pads = padWith([], null, { 7: { pressed: false, value: 0.8 } });
+      if (frame().join() !== "+81") bad.push("an analog RT pulled past the threshold did not press Q (lunge, the heavy attack)");
+      pads = padWith([]);
+      if (frame().join() !== "-81") bad.push("letting go of RT did not release Q");
       pads = padWith([], null, { 6: { pressed: false, value: 0.7 } });
       if (frame().join() !== "+69") bad.push("an analog LT pulled past the threshold did not press E (powers, mercy)");
       pads = [];
@@ -3268,6 +3303,15 @@ module.exports = [
       if (s.scene.__powers.sel !== 0) bad.push("a second tap should wrap to the first slot, got " + s.scene.__powers.sel);
       s.run(90, { hold: ["e"] }); s.frame();
       if (s.scene.__powers.sel !== 0) bad.push("holding E for 1.5 s (the mercy) must not change the selection, got " + s.scene.__powers.sel);
+      // Right / Left arrow (the controller's D-pad): next / previous on the press, wrapping; held, it does not repeat.
+      s.frame({ press: ["Left"] });
+      if (s.scene.__powers.sel !== 1) bad.push("Left from the first slot should wrap to the last, got " + s.scene.__powers.sel);
+      s.run(30, { hold: ["Left"] });
+      if (s.scene.__powers.sel !== 1) bad.push("holding Left must not keep switching, got " + s.scene.__powers.sel);
+      s.frame({ press: ["Right"] });
+      if (s.scene.__powers.sel !== 0) bad.push("Right from the last slot should wrap to the first, got " + s.scene.__powers.sel);
+      s = make("Samurai_Fight", "blood_pact"); s.run(2); s.frame({ press: ["Right"] });
+      if (s.scene.__powers.sel !== 0) bad.push("with one power, Right must keep it selected, got " + s.scene.__powers.sel);
       // Debug X equips Blood pact in slot 1.
       s = make("Samurai_Fight", ""); s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "blood_pact") bad.push("debug X should equip Blood pact in slot 1 first");
       s.frame({ press: ["x"] }); if (s.G.get("LoadoutSlot1").getAsString() !== "requiem") bad.push("a second debug X should equip Requiem, got " + s.G.get("LoadoutSlot1").getAsString());
