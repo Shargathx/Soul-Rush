@@ -2264,10 +2264,18 @@ module.exports = [
     return bad;
   }],
 
+  ["Requiem's camera zoom takes every layer but the UI (HUB_Shade has Far and Mid layers too, which stayed put and made the zoom look wrong), and its crescent is a filled shape tapering to sharp points", () => {
+    const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8").replace(/\r\n/g, "\n");
+    const a = src.indexOf("// Requiem's sequence"), seg = src.slice(a, a + 6000);
+    if (!seg.includes("getAllLayerNames")) bad.push("the zoom should list every layer of the scene (getAllLayerNames)");
+    if (!seg.includes('n !== "UI"')) bad.push("the UI layer must stay out of the zoom");
+    if (!seg.includes("drawPolygon") || seg.includes("lineStyle(w, col, al)")) bad.push("the crescent should be a filled polygon with pointed ends, not a stroked line");
+    return bad;
+  }],
   ["Requiem (phase 6, brand 3): R is refused when he cannot be hurt, is not under 30% HP or is too far (no use spent); otherwise a one-per-fight sequence locks the player and makes him untouchable, zooms the camera in, brings the big shadow, strikes at 0.78 s (RequiemFire) and puts everything back; a dead player aborts it; the event takes the boss to 0 HP only when vulnerable and weak", () => {
     const code = script("Combat_Shared", "const POWER = {"), bad = [], savedPixi = global.PIXI;
     global.__arcPts = [];
-    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; }, Graphics: function () { this.alpha = 1; this.clear = () => {}; this.lineStyle = () => {}; this.moveTo = (x, y) => { if (global.__arcPts) global.__arcPts.push([x, y]); }; this.lineTo = (x, y) => { if (global.__arcPts) global.__arcPts.push([x, y]); }; this.beginFill = () => {}; this.endFill = () => {}; this.drawRect = () => {}; this.destroy = () => { this.destroyed = true; }; } });
+    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; }, Graphics: function () { this.alpha = 1; this.clear = () => {}; this.lineStyle = () => {}; this.moveTo = (x, y) => { if (global.__arcPts) global.__arcPts.push([x, y]); }; this.lineTo = (x, y) => { if (global.__arcPts) global.__arcPts.push([x, y]); }; this.beginFill = () => {}; this.endFill = () => {}; this.drawRect = () => {}; this.drawPolygon = pts => { if (global.__arcPts) for (let i = 0; i < pts.length; i += 2) global.__arcPts.push([pts[i], pts[i + 1]]); }; this.destroy = () => { this.destroyed = true; }; } });
     try {
       const make = (sceneName, over) => {
         const G = vars({ LoadoutSlot1: "requiem", LoadoutSlot2: "", LoadoutSlot3: "" });
