@@ -21,7 +21,7 @@ const ANIMS = [
   ["atk2", "Player_Attack_Two", 0.07],
   ["lunge", "Player_Lunge_Right", 0.05],
   ["deflect", "Player_Deflect_1", 0.07],
-  ["throw", "@throw", [0.1, 0.07, 0.06, 0.07, 0.1]],  // the gloom bolt: a spear held back over the shoulder, brought forward and let go on frame 2 (THROW below)
+  ["throw", "@throw", [0.1, 0.04, 0.035, 0.035, 0.035, 0.04, 0.05, 0.1]],  // the gloom bolt: a spear held back over the shoulder, brought forward and let go on frame 2 (THROW below)
   ["raise", "Player_Deflect_1", 0.08],                 // the blade held up: berserk's roar, the blood pact, the drain
   ["special", "Player_Deathblow", 0.06],               // the big overhead cut
   ["hit", "Player_Death", [0.07, 0.09], false, [0, 1]],
@@ -32,7 +32,9 @@ const ANIMS = [
 // The throw: [the Player animation, its frame, "spear" (the blade becomes a spear) or "bare" (the blade is taken out: it has been thrown)]. The player has no throw, so it is
 // his sword-arm poses with a spear in the hand (tools/fx/shade_spear.js). The Hand point on its frames is where the spear is, and where the bolt starts.
 // A spear is carried at the shoulder (a little above the hand, pointing a little up): back over the shoulder, then forward, then gone. [.., angle, lift].
-const THROW = [["Player_Attack_One", 0, "spear"], ["Player_Attack_Two", 0, "spear", -0.1, 4], ["Player_Attack_Two", 1, "spear", -0.1, 4], ["Player_Attack_Two", 1, "bare"], ["Player_Attack_One", 3, "bare"]];
+// The spear swings up and over (its angle sweeps from back-over-the-shoulder, through straight up, to forward) while the arm follows: frames 1 to 5 are one smooth throw.
+const THROW = [["Player_Attack_One", 0, "spear"], ["Player_Attack_Two", 0, "spear", -2.55, 4], ["Player_Attack_Two", 0, "spear", -1.95, 4], ["Player_Attack_Two", 0, "spear", -1.2, 4],
+  ["Player_Attack_Two", 1, "spear", -0.5, 4], ["Player_Attack_Two", 1, "spear", -0.1, 4], ["Player_Attack_Two", 1, "bare"], ["Player_Attack_One", 3, "bare"]];
 
 const VARS = {
   JustHitByPlayer: false, AIState: "Intro", Health: 220, MaxHealth: 220, Lives: 3, Posture: 0, MaxPosture: 90, PostureDamage: 20, StunDuration: 2.5,
@@ -63,7 +65,7 @@ function cut() {
       const s = throwing ? player.animations.find(a => a.name === THROW[si][0]).directions[0].sprites[THROW[si][1]] : sprites[si];
       const src = readPng(path.join(L.ROOT, s.image));
       let dark = shade(src);
-      if (throwing) { const r = spearify(dark, { draw: THROW[si][2] === "spear", angle: THROW[si][3], lift: THROW[si][4] }); dark = r.img; if (si === 2) hand = [Math.round(r.mid[0]) + SHIFT, Math.round(r.mid[1])]; }
+      if (throwing) { const r = spearify(dark, { draw: THROW[si][2] === "spear", angle: THROW[si][3], lift: THROW[si][4] }); dark = r.img; if (si === 5) hand = [Math.round(r.mid[0]) + SHIFT, Math.round(r.mid[1])]; }
       const img = { w: CW, h: CH, data: Buffer.alloc(CW * CH * 4) };
       for (let y = 0; y < CH; y++) for (let x = 0; x < src.w; x++) dark.data.copy(img.data, (y * CW + x + SHIFT) * 4, (y * src.w + x) * 4, (y * src.w + x) * 4 + 4);
       const file = DIR + name + "/Shade_" + name + "_" + (i + 1) + ".png";
@@ -72,6 +74,10 @@ function cut() {
       const m = s.customCollisionMask && s.customCollisionMask[0] && s.customCollisionMask[0].length === 4 ? s.customCollisionMask[0] : null;
       const mask = m ? [m[0].x + SHIFT, m[0].y, m[2].x + SHIFT, m[2].y] : [45 + SHIFT, 43, 64 + SHIFT, 80];
       const points = { BloodPoint: [Math.round((mask[0] + mask[2]) / 2), Math.round(mask[1] + (mask[3] - mask[1]) * 0.4)] };
+      // The Eye point: the middle of the two red pixels the recolour puts on the head (the glint that announces an attack is drawn there).
+      let ex = 0, ey = 0, en = 0;
+      for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const q = (y * CW + x) * 4; if (img.data[q] === 255 && img.data[q + 1] === 40 && img.data[q + 2] === 40 && img.data[q + 3] === 255) { ex += x; ey += y; en++; } }
+      points.Eye = en ? [Math.round(ex / en), Math.round(ey / en)] : [Math.round((mask[0] + mask[2]) / 2), mask[1] + 4];
       return { image: file, origin: [CW / 2, CH - 1], mask, points };
     });
     if (throwing) for (const f of frames) f.points.Hand = hand;      // (found on the frame that holds the spear, so set after the loop)
@@ -83,7 +89,7 @@ function cut() {
 module.exports = {
   id: "shade", object: "Shade", scene: "HUB_Shade", sheet: "Shade_Boss", template: "hub_area", folder: "Shade",
   name: "The Shade", scale: SCALE, cell: CW, cellH: CH, ground: 657, minX: 1736, maxX: 2776, arenaLeft: 1616, prune: "assets/Enemies/Shade/",   // arenaLeft: where its 1280 px window starts in the hub (shade.scene.js)
-  start: [2556, 657], projectile: "Gloom_Bolt", points: { Hand: [90, 46] },
+  start: [2556, 657], projectile: "Gloom_Bolt", points: { Hand: [90, 46], Eye: [74, 42] },
   // The fight UI's table (Combat_Shared): the Samurai's fakeout, two marks and then a true form with its own name.
   ui: { fake: true, trueName: "The Shadow Within" },
   music: { file: "assets/Music/cathedral_full.ogg", volume: 22 },   // (the hub's own theme, louder: a placeholder until the fight has its own)

@@ -13883,7 +13883,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "ee4c0011-5d20-47c2-8663-c28722ade418",
+      "persistentUuid": "667c45b6-524a-4b43-9d89-ea288bfb35e5",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -14220,6 +14220,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14262,6 +14267,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14304,6 +14314,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14346,6 +14361,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14388,6 +14408,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14430,6 +14455,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14472,6 +14502,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14514,6 +14549,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14556,6 +14596,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14598,6 +14643,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14653,6 +14703,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14695,6 +14750,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -14737,6 +14797,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -14779,6 +14844,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14821,6 +14891,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 45
                     }
                   ],
                   "originPoint": {
@@ -14863,6 +14938,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -14905,6 +14985,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -14947,6 +15032,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -14989,6 +15079,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -15031,6 +15126,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 45
                     }
                   ],
                   "originPoint": {
@@ -15086,6 +15186,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 77,
+                      "y": 45
                     }
                   ],
                   "originPoint": {
@@ -15128,6 +15233,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 85,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -15170,6 +15280,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 85,
+                      "y": 52
                     }
                   ],
                   "originPoint": {
@@ -15212,6 +15327,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 80,
+                      "y": 53
                     }
                   ],
                   "originPoint": {
@@ -15254,6 +15374,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 80,
+                      "y": 53
                     }
                   ],
                   "originPoint": {
@@ -15296,6 +15421,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 54
                     }
                   ],
                   "originPoint": {
@@ -15338,6 +15468,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 68,
+                      "y": 52
                     }
                   ],
                   "originPoint": {
@@ -15380,6 +15515,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 77,
+                      "y": 57
                     }
                   ],
                   "originPoint": {
@@ -15422,6 +15562,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 83,
+                      "y": 62
                     }
                   ],
                   "originPoint": {
@@ -15464,6 +15609,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 73,
+                      "y": 64
                     }
                   ],
                   "originPoint": {
@@ -15506,6 +15656,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 56
                     }
                   ],
                   "originPoint": {
@@ -15548,6 +15703,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 51
                     }
                   ],
                   "originPoint": {
@@ -15603,6 +15763,11 @@
                       "name": "BloodPoint",
                       "x": 77,
                       "y": 59
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 80,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -15645,6 +15810,11 @@
                       "name": "BloodPoint",
                       "x": 82,
                       "y": 59
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 88,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -15687,6 +15857,11 @@
                       "name": "BloodPoint",
                       "x": 83,
                       "y": 59
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 90,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -15729,6 +15904,11 @@
                       "name": "BloodPoint",
                       "x": 83,
                       "y": 59
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 90,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -15784,6 +15964,11 @@
                       "name": "BloodPoint",
                       "x": 81,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 85,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -15826,6 +16011,11 @@
                       "name": "BloodPoint",
                       "x": 81,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 84,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -15868,6 +16058,11 @@
                       "name": "BloodPoint",
                       "x": 80,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 79,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -15910,6 +16105,11 @@
                       "name": "BloodPoint",
                       "x": 78,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 78,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -15952,6 +16152,11 @@
                       "name": "BloodPoint",
                       "x": 76,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 77,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -15994,6 +16199,11 @@
                       "name": "BloodPoint",
                       "x": 78,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -16049,6 +16259,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -16091,6 +16306,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -16133,6 +16353,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 73,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -16175,6 +16400,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 91,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -16217,6 +16447,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 51
                     }
                   ],
                   "originPoint": {
@@ -16259,6 +16494,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 52
                     }
                   ],
                   "originPoint": {
@@ -16301,6 +16541,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 79,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -16343,6 +16588,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -16385,6 +16635,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -16427,6 +16682,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -16469,6 +16729,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -16511,6 +16776,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -16553,6 +16823,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -16595,6 +16870,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 77,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -16650,6 +16930,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 82,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -16692,6 +16977,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 87,
+                      "y": 39
                     }
                   ],
                   "originPoint": {
@@ -16734,6 +17024,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 86,
+                      "y": 39
                     }
                   ],
                   "originPoint": {
@@ -16776,6 +17071,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 70,
+                      "y": 47.5
                     }
                   ],
                   "originPoint": {
@@ -16821,7 +17121,7 @@
             {
               "looping": false,
               "metadata": "{\"pskl\":{}}",
-              "timeBetweenFrames": 0.08,
+              "timeBetweenFrames": 0.05437500000000001,
               "sprites": [
                 {
                   "hasCustomCollisionMask": true,
@@ -16831,6 +17131,11 @@
                       "name": "BloodPoint",
                       "x": 77,
                       "y": 59
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 80,
+                      "y": 47
                     },
                     {
                       "name": "Hand",
@@ -16880,6 +17185,11 @@
                       "y": 58
                     },
                     {
+                      "name": "Eye",
+                      "x": 85,
+                      "y": 47
+                    },
+                    {
                       "name": "Hand",
                       "x": 87,
                       "y": 50
@@ -16927,6 +17237,11 @@
                       "y": 58
                     },
                     {
+                      "name": "Eye",
+                      "x": 85,
+                      "y": 47
+                    },
+                    {
                       "name": "Hand",
                       "x": 87,
                       "y": 50
@@ -16946,7 +17261,7 @@
                   "customCollisionMask": [
                     [
                       {
-                        "x": 68,
+                        "x": 69,
                         "y": 44
                       },
                       {
@@ -16958,7 +17273,7 @@
                         "y": 80
                       },
                       {
-                        "x": 68,
+                        "x": 69,
                         "y": 80
                       }
                     ]
@@ -16972,6 +17287,63 @@
                       "name": "BloodPoint",
                       "x": 81,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 85,
+                      "y": 47
+                    },
+                    {
+                      "name": "Hand",
+                      "x": 87,
+                      "y": 50
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 69,
+                        "y": 44
+                      },
+                      {
+                        "x": 93,
+                        "y": 44
+                      },
+                      {
+                        "x": 93,
+                        "y": 80
+                      },
+                      {
+                        "x": 69,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/throw/Shade_throw_5.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 81,
+                      "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 84,
+                      "y": 47
                     },
                     {
                       "name": "Hand",
@@ -17013,12 +17385,121 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_5.png",
+                  "image": "assets/Enemies/Shade/throw/Shade_throw_6.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 81,
+                      "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 84,
+                      "y": 47
+                    },
+                    {
+                      "name": "Hand",
+                      "x": 87,
+                      "y": 50
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 68,
+                        "y": 44
+                      },
+                      {
+                        "x": 93,
+                        "y": 44
+                      },
+                      {
+                        "x": 93,
+                        "y": 80
+                      },
+                      {
+                        "x": 68,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/throw/Shade_throw_7.png",
+                  "points": [
+                    {
+                      "name": "BloodPoint",
+                      "x": 81,
+                      "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 84,
+                      "y": 47
+                    },
+                    {
+                      "name": "Hand",
+                      "x": 87,
+                      "y": 50
+                    }
+                  ],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 70,
+                    "y": 79
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": [
+                    [
+                      {
+                        "x": 68,
+                        "y": 44
+                      },
+                      {
+                        "x": 93,
+                        "y": 44
+                      },
+                      {
+                        "x": 93,
+                        "y": 80
+                      },
+                      {
+                        "x": 68,
+                        "y": 80
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "hasCustomCollisionMask": true,
+                  "image": "assets/Enemies/Shade/throw/Shade_throw_8.png",
                   "points": [
                     {
                       "name": "BloodPoint",
                       "x": 83,
                       "y": 59
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 90,
+                      "y": 49
                     },
                     {
                       "name": "Hand",
@@ -17079,6 +17560,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 82,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -17121,6 +17607,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 87,
+                      "y": 39
                     }
                   ],
                   "originPoint": {
@@ -17163,6 +17654,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 86,
+                      "y": 39
                     }
                   ],
                   "originPoint": {
@@ -17205,6 +17701,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 70,
+                      "y": 47.5
                     }
                   ],
                   "originPoint": {
@@ -17260,6 +17761,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -17302,6 +17808,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -17344,6 +17855,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -17386,6 +17902,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 78,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -17428,6 +17949,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 73,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -17470,6 +17996,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 73,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -17512,6 +18043,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 72,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -17554,6 +18090,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 72,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -17596,6 +18137,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 92,
+                      "y": 43
                     }
                   ],
                   "originPoint": {
@@ -17638,6 +18184,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 72,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -17680,6 +18231,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -17722,6 +18278,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -17764,6 +18325,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -17806,6 +18372,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 70,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -17848,6 +18419,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 70,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -17890,6 +18466,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 70,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -17945,6 +18526,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 67,
+                      "y": 45
                     }
                   ],
                   "originPoint": {
@@ -17987,6 +18573,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 64,
+                      "y": 44
                     }
                   ],
                   "originPoint": {
@@ -18042,6 +18633,11 @@
                       "name": "BloodPoint",
                       "x": 69,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -18084,6 +18680,11 @@
                       "name": "BloodPoint",
                       "x": 69,
                       "y": 60
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 72,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -18126,6 +18727,11 @@
                       "name": "BloodPoint",
                       "x": 69,
                       "y": 62
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 72,
+                      "y": 53
                     }
                   ],
                   "originPoint": {
@@ -18181,6 +18787,11 @@
                       "name": "BloodPoint",
                       "x": 69,
                       "y": 62
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 72,
+                      "y": 53
                     }
                   ],
                   "originPoint": {
@@ -18223,6 +18834,11 @@
                       "name": "BloodPoint",
                       "x": 69,
                       "y": 60
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 72,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -18265,6 +18881,11 @@
                       "name": "BloodPoint",
                       "x": 69,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -18320,6 +18941,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 67,
+                      "y": 45
                     }
                   ],
                   "originPoint": {
@@ -18362,6 +18988,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 64,
+                      "y": 44
                     }
                   ],
                   "originPoint": {
@@ -18404,6 +19035,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 64,
+                      "y": 53
                     }
                   ],
                   "originPoint": {
@@ -18446,6 +19082,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 61,
+                      "y": 54
                     }
                   ],
                   "originPoint": {
@@ -18488,6 +19129,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 67,
+                      "y": 59
                     }
                   ],
                   "originPoint": {
@@ -18530,6 +19176,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 66,
+                      "y": 62
                     }
                   ],
                   "originPoint": {
@@ -18572,6 +19223,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 66,
+                      "y": 61
                     }
                   ],
                   "originPoint": {
@@ -18614,6 +19270,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 68,
+                      "y": 67
                     }
                   ],
                   "originPoint": {
@@ -18656,6 +19317,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 63,
+                      "y": 71
                     }
                   ],
                   "originPoint": {
@@ -18698,6 +19364,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 62,
+                      "y": 71
                     }
                   ],
                   "originPoint": {
@@ -18964,7 +19635,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade_Image",
-      "persistentUuid": "8957f41e-ddcc-4a1f-9ce7-5d5227bd98a0",
+      "persistentUuid": "c328e457-f9f7-4008-a018-b1c83ee19776",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [],
@@ -18988,6 +19659,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19030,6 +19706,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19072,6 +19753,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19114,6 +19800,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19156,6 +19847,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19198,6 +19894,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19240,6 +19941,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19282,6 +19988,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19324,6 +20035,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19366,6 +20082,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19421,6 +20142,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19463,6 +20189,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -19505,6 +20236,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -19547,6 +20283,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19589,6 +20330,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 45
                     }
                   ],
                   "originPoint": {
@@ -19631,6 +20377,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19673,6 +20424,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -19715,6 +20471,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -19757,6 +20518,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 46
                     }
                   ],
                   "originPoint": {
@@ -19799,6 +20565,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 45
                     }
                   ],
                   "originPoint": {
@@ -19854,6 +20625,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 77,
+                      "y": 45
                     }
                   ],
                   "originPoint": {
@@ -19896,6 +20672,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 85,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -19938,6 +20719,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 85,
+                      "y": 52
                     }
                   ],
                   "originPoint": {
@@ -19980,6 +20766,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 80,
+                      "y": 53
                     }
                   ],
                   "originPoint": {
@@ -20022,6 +20813,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 80,
+                      "y": 53
                     }
                   ],
                   "originPoint": {
@@ -20064,6 +20860,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 71,
+                      "y": 54
                     }
                   ],
                   "originPoint": {
@@ -20106,6 +20907,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 68,
+                      "y": 52
                     }
                   ],
                   "originPoint": {
@@ -20148,6 +20954,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 77,
+                      "y": 57
                     }
                   ],
                   "originPoint": {
@@ -20190,6 +21001,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 83,
+                      "y": 62
                     }
                   ],
                   "originPoint": {
@@ -20232,6 +21048,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 73,
+                      "y": 64
                     }
                   ],
                   "originPoint": {
@@ -20274,6 +21095,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 56
                     }
                   ],
                   "originPoint": {
@@ -20316,6 +21142,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 51
                     }
                   ],
                   "originPoint": {
@@ -20371,6 +21202,11 @@
                       "name": "BloodPoint",
                       "x": 77,
                       "y": 59
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 80,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -20413,6 +21249,11 @@
                       "name": "BloodPoint",
                       "x": 82,
                       "y": 59
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 88,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -20455,6 +21296,11 @@
                       "name": "BloodPoint",
                       "x": 83,
                       "y": 59
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 90,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -20497,6 +21343,11 @@
                       "name": "BloodPoint",
                       "x": 83,
                       "y": 59
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 90,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -20552,6 +21403,11 @@
                       "name": "BloodPoint",
                       "x": 81,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 85,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -20594,6 +21450,11 @@
                       "name": "BloodPoint",
                       "x": 81,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 84,
+                      "y": 47
                     }
                   ],
                   "originPoint": {
@@ -20636,6 +21497,11 @@
                       "name": "BloodPoint",
                       "x": 80,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 79,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -20678,6 +21544,11 @@
                       "name": "BloodPoint",
                       "x": 78,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 78,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -20720,6 +21591,11 @@
                       "name": "BloodPoint",
                       "x": 76,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 77,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -20762,6 +21638,11 @@
                       "name": "BloodPoint",
                       "x": 78,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 48
                     }
                   ],
                   "originPoint": {
@@ -20817,6 +21698,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -20859,6 +21745,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -20901,6 +21792,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 73,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -20943,6 +21839,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 91,
+                      "y": 50
                     }
                   ],
                   "originPoint": {
@@ -20985,6 +21886,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 75,
+                      "y": 51
                     }
                   ],
                   "originPoint": {
@@ -21027,6 +21933,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 74,
+                      "y": 52
                     }
                   ],
                   "originPoint": {
@@ -21069,6 +21980,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 79,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -21111,6 +22027,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -21153,6 +22074,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -21195,6 +22121,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -21237,6 +22168,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -21279,6 +22215,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -21321,6 +22262,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 76,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
@@ -21363,6 +22309,11 @@
                       "name": "BloodPoint",
                       "x": 70,
                       "y": 58
+                    },
+                    {
+                      "name": "Eye",
+                      "x": 77,
+                      "y": 49
                     }
                   ],
                   "originPoint": {
