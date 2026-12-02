@@ -18,6 +18,9 @@ Nothing here is built. Context: `docs/design-brand-mercy.md` ("The Shade", phase
 - Fought in the hub scene. It has a posture bar like every boss.
 - **3 lives.** Lives 1 and 2 are the visible Shade; its attacks are borrowed from the player's equipped 3 actives (each becomes a telegraphed attack) on top of a fixed base moveset. The player's dodge slot decides how it moves (roll, Flash step crossings, Wraith dash).
 - **Life 3, "the shadow within":** after life 2 it transforms, steals all the player's brand powers and continues. This is meant to be near-impossible to win.
+  - The player loses every active, brand passive and dodge power at once; the Shade uses all of them.
+  - The brand HP cost is given back: max HP goes to its 0-brand value and the player is healed to it. Curse stacks stay.
+  - **Surprise:** the fight starts with only 2 life pips showing. The third pip appears only after the Shade consumes the powers.
 - Win condition is HP only: no mercy, no kneel.
 - The player fights with regular deflect, rolls and dashes; deflect is the intended answer.
 
@@ -32,5 +35,4 @@ If the player wins, the shadow congratulates them on "winning" but consumes them
 
 ## Open
 
-- What "steals all brand powers" means in the third form (see the chat notes).
 - Numbers: HP per life, damage, telegraph times (first guesses, tune by play).
