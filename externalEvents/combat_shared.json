@@ -14771,7 +14771,7 @@
         "// has extra tile rows to fill the gap. The shake below rests around runtimeScene.__cameraBase, so this sets it. The hub",
         "// sets its own (a following camera), so it is left alone. The UI layer is not moved.",
         "const LIFT = 48;",
-        "if (runtimeScene.getName() === \"HUB_Area\") return;",
+        "if (runtimeScene.getName() === \"HUB_Area\" || runtimeScene.getName() === \"HUB_Shade\") return;",
         "const game = runtimeScene.getGame();",
         "const base = { x: game.getGameResolutionWidth() / 2, y: game.getGameResolutionHeight() / 2 + LIFT };",
         "runtimeScene.__cameraBase = base;",
