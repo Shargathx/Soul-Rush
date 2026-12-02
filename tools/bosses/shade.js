@@ -159,9 +159,10 @@ function shadeAI(k) {
     for (let i = 0; i < 3; i++) {
       yield* slash(i === 1 ? "atk2" : "atk1", fast(byPhase(0.5, 0.4, 0.3)) * (i ? 0.7 : 1), { 1: blade(D, 150, -105, 100) });
       // The embers burst on the floor beyond the blade's reach (the blade reaches about 165 px: a player in reach takes the cut, not the cut AND the embers), a beat after it.
-      yield* k.wait(0.14);
       const x = k.x + k.facing * 270;
-      k.hitbox({ dmg: D, dx: 0, w: 130, dy: -70, h: 70, life: 0.35, follow: false, x: x - 65, directional: 0, shared: true, melee: false });
+      emberBurst(x);                                                  // the floor glows first (the tell), then the flames stand up where the hitbox is
+      yield* k.wait(EMBER_WARN);
+      k.hitbox({ dmg: D, dx: 0, w: EMBER_W, dy: -70, h: 70, life: EMBER_FIRE, follow: false, x: x - EMBER_W / 2, directional: 0, shared: true, melee: false });
       k.sfx("assets/Sfx/slash_flesh_01.wav", 35);
       yield* k.wait(0.1);
     }
@@ -189,20 +190,23 @@ function shadeAI(k) {
   }
   // The cut's own picture (the deathblow's arc is dark on a dark floor): a bright violet crescent that sweeps out over 0.3 s, and sparks off the floor. Both are advanced in tick().
   const worldRoot = () => { try { return typeof PIXI !== "undefined" ? k.scene.getLayer("").getRenderer().getRendererObject() : null; } catch (e) { return null; } };
-  let fxG = null, sweeps = [], sparks = [], bits = [], waves = [];
+  let fxG = null, sweeps = [], sparks = [], bits = [], waves = [], flames = [];
   function fxLayer() { if (!fxG) { const r = worldRoot(); if (!r) return null; fxG = new PIXI.Graphics(); fxG.zIndex = 930000; r.addChild(fxG); } return fxG; }
   function sweepFx() { sweeps.push({ t: 0, x: k.x + k.facing * 40, y: k.y - 75, dir: k.facing }); }
   // Violet petals (the Shade's version of the petal step's pink ones): a drifting bit with a little gravity, a fade and a diamond shape. The fade-out lifts them off the Shade,
   // the re-forming sends them rushing in to where it appears.
   const PETAL = [0x9a5aff, 0xb26bff, 0xe3c8ff, 0x6a3ab8];
-  function bit(x, y, vx, vy, life, size, g) { bits.push({ x, y, vx, vy, t: 0, life, size, g: g || 0, col: PETAL[Math.floor(k.rand(0, PETAL.length))] }); }
+  function bit(x, y, vx, vy, life, size, g, col) { bits.push({ x, y, vx, vy, t: 0, life, size, g: g || 0, col: col !== undefined ? col : PETAL[Math.floor(k.rand(0, PETAL.length))] }); }
+  // Cinder's ember burst, made visible: the floor glows (WARN s, the tell), then flames stand up across the burst's width for FIRE s (the hitbox's life) with embers flying off. Drawn in tickFx.
+  const EMBER_W = 130, EMBER_WARN = 0.22, EMBER_FIRE = 0.35;
+  function emberBurst(cx) { flames.push({ x: cx, t: 0, seed: Math.random() * 100, spat: false }); }
   // The shockwave: a half ring on the floor around the Shade, in the crescent of the Requiem cut, flattened so it glides along the ground. It never goes below the floor line.
   function shockwave() { waves.push({ t: 0, x: k.x, y: k.y - 2 }); }
   const WAVE_T = 0.5, WAVE_R0 = 50, WAVE_R1 = 440, waveR = u => WAVE_R0 + (WAVE_R1 - WAVE_R0) * (1 - (1 - u) * (1 - u));
   function burst(n) { for (let i = 0; i < n; i++) sparks.push({ x: k.x + k.facing * k.rand(0, 330), y: k.y - 4, vx: k.rand(-60, 160) * k.facing, vy: -k.rand(120, 420), t: 0, life: k.rand(0.3, 0.6) }); }
   function tickFx() {
-    if (!sweeps.length && !sparks.length && !bits.length && !waves.length) { if (fxG) fxG.clear(); return; }
-    const g = fxLayer(); if (!g) { sweeps = []; sparks = []; bits = []; waves = []; return; }
+    if (!sweeps.length && !sparks.length && !bits.length && !waves.length && !flames.length) { if (fxG) fxG.clear(); return; }
+    const g = fxLayer(); if (!g) { sweeps = []; sparks = []; bits = []; waves = []; flames = []; return; }
     g.clear();
     for (const s of sweeps.slice()) {
       s.t += k.dt; const u = s.t / 0.3; if (u >= 1) { sweeps.splice(sweeps.indexOf(s), 1); continue; }
@@ -212,6 +216,25 @@ function shadeAI(k) {
       const core = [], core2 = [];
       for (let a = -1.3; a <= 1.3; a += 0.15) { const x = Math.cos(a) * s.dir, y = Math.sin(a); core.push(s.x + x * (R - th * 0.25), s.y + y * (R - th * 0.25) * 0.8); core2.unshift(s.x + x * (R - th * 0.6), s.y + y * (R - th * 0.6) * 0.8); }
       g.beginFill(0xffffff, 0.9 * (1 - u)); g.drawPolygon(core.concat(core2)); g.endFill();
+    }
+    for (const f of flames.slice()) {
+      f.t += k.dt; const base = k.y - 2, half = EMBER_W / 2;
+      if (f.t >= EMBER_WARN + EMBER_FIRE) { flames.splice(flames.indexOf(f), 1); continue; }
+      if (f.t < EMBER_WARN) {                                            // the tell: a glow on the floor that grows, with a few embers lifting
+        const u = f.t / EMBER_WARN;
+        g.beginFill(0xff6a1a, 0.18 + 0.4 * u); g.drawRect(f.x - half, base - 5, EMBER_W, 5); g.endFill();
+        g.beginFill(0xffd34a, 0.3 + 0.5 * u); g.drawRect(f.x - half * 0.8, base - 2, EMBER_W * 0.8, 2); g.endFill();
+        if (Math.random() < 0.5) bit(f.x + k.rand(-half, half), base - 4, k.rand(-15, 15), -k.rand(30, 80), 0.4, k.rand(1.5, 3), 0, Math.random() < 0.5 ? 0xff8a2a : 0xffd34a);
+        continue;
+      }
+      const u = (f.t - EMBER_WARN) / EMBER_FIRE, rise = Math.min(1, u * 5), fade = u > 0.65 ? 1 - (u - 0.65) / 0.35 : 1, n = 9;
+      for (let i = 0; i < n; i++) {                                      // tongues of fire: tall in the middle, wobbling
+        const cx = f.x - half + EMBER_W * (i + 0.5) / n, mid = 1 - Math.abs((i + 0.5) / n - 0.5) * 1.1, h = (30 + 38 * mid * (0.7 + 0.3 * Math.sin(f.seed + i * 1.7 + f.t * 30))) * rise, bw = 9, sw = Math.sin(f.seed + i + f.t * 22) * 6;
+        g.beginFill(0xe8481a, 0.9 * fade); g.drawPolygon([cx - bw, base, cx - bw * 0.5, base - h * 0.55, cx + sw, base - h, cx + bw * 0.45, base - h * 0.5, cx + bw, base]); g.endFill();
+        g.beginFill(0xff9a2a, 0.95 * fade); g.drawPolygon([cx - bw * 0.65, base, cx - bw * 0.3, base - h * 0.5, cx + sw * 0.8, base - h * 0.8, cx + bw * 0.3, base - h * 0.45, cx + bw * 0.65, base]); g.endFill();
+        g.beginFill(0xffe27a, fade); g.drawPolygon([cx - bw * 0.3, base, cx + sw * 0.5, base - h * 0.5, cx + bw * 0.3, base]); g.endFill();
+      }
+      if (!f.spat) { f.spat = true; for (let i = 0; i < 16; i++) bit(f.x + k.rand(-half, half), base - k.rand(4, 30), k.rand(-50, 50), -k.rand(90, 260), k.rand(0.35, 0.7), k.rand(2, 4), 300, Math.random() < 0.5 ? 0xff8a2a : 0xffd34a); }
     }
     for (const w of waves.slice()) {
       w.t += k.dt; const u = w.t / WAVE_T; if (u >= 1) { waves.splice(waves.indexOf(w), 1); continue; }
