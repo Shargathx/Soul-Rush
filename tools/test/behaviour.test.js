@@ -2266,9 +2266,10 @@ module.exports = [
 
   ["Requiem's camera zoom takes every layer but the UI (HUB_Shade has Far and Mid layers too, which stayed put and made the zoom look wrong), and its crescent is a filled shape tapering to sharp points", () => {
     const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8").replace(/\r\n/g, "\n");
-    const a = src.indexOf("// Requiem's sequence"), seg = src.slice(a, a + 6000);
+    const a = src.indexOf("// Requiem's sequence"), seg = src.slice(a, a + 12000);
     if (!seg.includes("getAllLayerNames")) bad.push("the zoom should list every layer of the scene (getAllLayerNames)");
     if (!seg.includes('n !== "UI"')) bad.push("the UI layer must stay out of the zoom");
+    if (!seg.includes("__cameraOverride") || !seg.includes("player.getCenterXInScene() - f.x")) bad.push("in a hub scene (HUB_Shade) the zoom must aim the camera at the player through __cameraOverride (it zoomed on the screen centre)");
     if (!seg.includes("drawPolygon") || seg.includes("lineStyle(w, col, al)")) bad.push("the crescent should be a filled polygon with pointed ends, not a stroked line");
     return bad;
   }],
