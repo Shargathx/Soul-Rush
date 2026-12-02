@@ -80,6 +80,9 @@ module.exports = {
   makeScene: (...a) => require("./shade.scene.js").makeScene(...a),
   // Combat_Shared: no mercy on the Shade (the hold-E spare needs NoMercy not 1), and no automatic fade back to the hub when it dies (it has its own ending).
   patches: [
+    // The arena lift sets the camera to the middle of a 1280 px screen (x 640), right for the arena scenes but not for HUB_Shade, a window in the middle of the hub whose own
+    // camera script already centres it (and whose floor ends at the screen's bottom edge, so there is nothing to lift into): HUB_Shade is left alone, like the hub.
+    { find: 'if (runtimeScene.getName() === "HUB_Area") return;', replace: 'if (runtimeScene.getName() === "HUB_Area" || runtimeScene.getName() === "HUB_Shade") return;', has: "HUB_Shade" },
     { find: 'const can = Math.round(num(bv, "Lives")) <= 1 &&', replace: 'const can = Math.round(num(bv, "Lives")) <= 1 && !(bv.has("NoMercy") && num(bv, "NoMercy") === 1) &&', has: "NoMercy" },
     { find: 'if (runtimeScene.getName() === HUB) return;', replace: 'if (runtimeScene.getName() === HUB || runtimeScene.getName() === "HUB_Shade") return; // (the Shade has its own ending, tools/bosses/shade.js)', has: "HUB_Shade" }
   ],
