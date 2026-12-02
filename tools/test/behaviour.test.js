@@ -441,6 +441,57 @@ module.exports = [
     return bad;
   }],
 
+  ["controller: a gamepad presses the game's own keys (RB attack J, LB deflect K, A roll Space, stick moves A/D), once per frame before the events, and releases only what it pressed", () => {
+    const code = script("Combat_Shared", "gdjs.__soulRushPad"), bad = [];
+    const desc = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+    let pads = [];
+    Object.defineProperty(globalThis, "navigator", { value: { getGamepads: () => pads }, configurable: true, writable: true });
+    try {
+      const callbacks = [], log = [], down = new Set();
+      const im = { onKeyPressed(c) { log.push("+" + c); down.add(c); }, onKeyReleased(c) { log.push("-" + c); down.delete(c); } };
+      const scene = { getGame: () => ({ getInputManager: () => im }) };
+      const g = { evtTools: { input: { keysNameToCode: { a: 65, d: 68, w: 87, s: 83, e: 69, f: 70, j: 74, k: 75, q: 81, r: 82, t: 84, Space: 32, Escape: 27 } } }, registerRuntimeScenePreEventsCallback: f => callbacks.push(f) };
+      new Function("runtimeScene", "gdjs", code)(scene, g);
+      new Function("runtimeScene", "gdjs", code)(scene, g);                     // runs every frame: it must install only once
+      if (callbacks.length !== 1) return ["expected one pre-events callback, got " + callbacks.length];
+      const frame = () => { log.length = 0; callbacks[0](scene); return log.slice(); };
+      const button = p => ({ pressed: !!p, value: p ? 1 : 0 });
+      const padWith = (on, axes, extra) => { const buttons = []; for (let i = 0; i < 17; i++) buttons.push(button(on.includes(i))); Object.assign(buttons, extra || {}); return [{ connected: true, buttons, axes: axes || [0, 0, 0, 0] }]; };
+      pads = [];
+      if (frame().length) bad.push("with no pad connected it pressed keys");
+      pads = padWith([5]);
+      if (frame().join() !== "+74") bad.push("RB did not press J (attack) once");
+      if (frame().length) bad.push("holding RB pressed J again on the next frame (it must stay held, not repeat)");
+      pads = padWith([]);
+      if (frame().join() !== "-74") bad.push("letting go of RB did not release J");
+      pads = padWith([4, 0]);
+      const f1 = frame().sort().join();
+      if (f1 !== "+32,+75") bad.push("LB + A should press K and Space, got " + f1);
+      pads = padWith([14], [-0.9, 0, 0, 0]);
+      frame();
+      if (![...down].includes(65) || down.has(75)) bad.push("stick and D-pad left should hold A only");
+      pads = padWith([], [-0.9, 0, 0, 0]);
+      if (frame().length) bad.push("letting go of the D-pad while the stick still points left released A");
+      pads = padWith([], [0.2, 0.3, 0, 0]);
+      if (frame().join() !== "-65") bad.push("a stick back inside the dead zone did not release A");
+      pads = padWith([], null, { 6: { pressed: false, value: 0.7 } });
+      if (frame().join() !== "+69") bad.push("an analog LT pulled past the threshold did not press E (powers, mercy)");
+      pads = [];
+      if (frame().join() !== "-69") bad.push("a pad that disconnects must release what it held");
+      down.add(68); pads = padWith([]);
+      if (frame().length || !down.has(68)) bad.push("an idle pad released a key held on the keyboard");
+      Object.defineProperty(globalThis, "navigator", { value: undefined, configurable: true, writable: true });
+      try { frame(); } catch (e) { bad.push("with no navigator it threw: " + e.message); }
+    } finally {
+      if (desc) Object.defineProperty(globalThis, "navigator", desc); else delete globalThis.navigator;
+    }
+    // Every key it can press is one the game reads, so a renamed key does not leave a button dead.
+    const mapped = new Set(code.match(/const BUTTONS = (\{[^}]*\})/)[1].match(/"([^"]+)"/g).map(s => s.slice(1, -1)).concat(["a", "d", "w", "s"]));
+    const { scenes, sheets } = load(), all = JSON.stringify(scenes.concat(sheets).map(x => x.events)) + ["hub/build.js", "loadout/hubmenu.js", "powers/runtime.js", "mercy/mercy.js"].map(f => fs.readFileSync(path.join(__dirname, "..", f), "utf8")).join("");
+    for (const k of mapped) if (!all.includes('\\"' + k + '\\"') && !all.includes('"' + k + '"')) bad.push("the pad presses " + k + " but nothing in the game reads that key");
+    return bad;
+  }],
+
   ["demo: the Fire Knight gate stays locked (his scene is unfinished). The Gunslinger's door is the real one now (piperal's work), so it is not checked", () => {
     const HUB = require("../hub/hub.js"), bad = [];
     const g = (HUB.gates || []).find(x => x.label === "The Fire Knight");
