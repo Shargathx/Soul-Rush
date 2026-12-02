@@ -26,7 +26,7 @@
 
 ### Passives
 
-- **Uses:** Projectile return (its needles can be returned). Roll deflect is out: the Shade has nothing only a roll answers.
+- **Uses:** Projectile return (its gloom bolts can be returned). Roll deflect is out: the Shade has nothing only a roll answers.
 - **Left out on purpose:** Shadow echo (loops, posture climbs too fast; may come back), Riposte, Shadow slash, Metal coat (a player safety net).
 
 ## Ending (bleak, intended)
@@ -40,7 +40,7 @@ If the player wins, the shadow congratulates them on "winning" but consumes them
 ## What is built (2026-12-02, not played)
 
 - **The call** (`tools/loadout/hubmenu.js`, `hubtree.js`, `tree.js`, put into the hub by `tools/hub/build.js`): at 6 slain the Brand tree's tier VI opens in the hub's trees screen (altar, T). F on Reap or Soul Rush takes it (`progress.capstone`; the two powers themselves are not built) and closes the menu; the player is held, "Six souls. Now I have a body." and "Finally... I can manifest." rise over his head, black, `HUB_Shade`. Until it is beaten (`progress.shadeDefeated`) the hub calls it again on every load, with the last line only.
-- **The fight** (`tools/bosses/shade.def.js`, `shade.js`, `shade.scene.js`; `node tools/bosses/build.js shade`): `HUB_Shade` is the hub's decor in a 1280 px window (no gates, keeper or altar), the Shade is the player's own frames recoloured (`tools/fx/shade_look.js`). Moves: combo, lunge, roll through, and the borrowed ones (cinder, requiem, needles, phantoms, berserk, pact); the dodge slot makes its roll a roll, a Flash streak or a Wraith streak (which costs it HP). Three lives, the fight UI's Samurai fakeout (`fake` and `trueName` in `Combat_Shared`'s table), no mercy (`NoMercy`).
+- **The fight** (`tools/bosses/shade.def.js`, `shade.js`, `shade.scene.js`; `node tools/bosses/build.js shade`): `HUB_Shade` is the hub's decor in a 1280 px window (no gates, keeper or altar), the Shade is the player's own frames recoloured (`tools/fx/shade_look.js`). Moves: combo, lunge, roll through, and the borrowed ones (cinder, requiem, gloom, phantoms, berserk, pact); the dodge slot makes its roll a roll, a Flash streak or a Wraith streak (which costs it HP). Three lives, the fight UI's Samurai fakeout (`fake` and `trueName` in `Combat_Shared`'s table), no mercy (`NoMercy`).
 - **The fakeout** (`transform`): the second life ends under the ENEMY DEFEATED card; it rises, speaks, drains the player (motes), takes the equipped powers (the globals), the passives (`scene.__powersStolen`, which `tools/brand/brand.js` checks) and gives the brands' HP cost back; the third life is "The Shadow Within" with every borrowed move.
 - **The ending** (`ending`): it speaks, drains the rest, stands where the player stood, black, "YOU WON." and "The shadow walks on."; F saves `shadeDefeated` and returns to the hub.
 
