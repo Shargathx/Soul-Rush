@@ -264,6 +264,40 @@ module.exports = [
     if (!(fast < slow / 2)) bad.push("Space should skip the lines: " + fast.toFixed(1) + " s with it, " + slow.toFixed(1) + " s without");
     return bad;
   }],
+  ["Shade, the combo is two swings and two hits (the first swing one hit, the second sweep one hit, not two)", () => {
+    const R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.bv.get("Lives").setNumber(3); R.boss.x = R.player.x + 130; R.sc.__bossKit.force("combo"); const before = R.sc.created.Shade_Hitbox || 0;
+    for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); if (R.sc.__bossKit.state === "Neutral") break; }       // (the move only: the next one is not the combo's)
+    const n = (R.sc.created.Shade_Hitbox || 0) - before;
+    return n === 2 ? [] : ["the first-life combo made " + n + " hitboxes, the animation is 2 swings"];
+  }],
+  ["Shade, Requiem: the cut lands on the arc frame of its animation (frame 8 of the deathblow, not an earlier pose), the floor is marked while it winds up, and a crescent and sparks are drawn when it lands", () => {
+    const bad = [], saved = global.PIXI; let made = 0, polys = 0, rects = 0;
+    const G = function () { made++; this.destroy = () => {}; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawPolygon = function () { polys++; return this; }; G.prototype.drawRect = function () { rects++; return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.boss.x = R.player.x + 250; R.sc.__bossKit.force("requiem"); let frameAtHit = null, rectsBefore = 0;
+      for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); if (frameAtHit === null && R.sc.list("EnemyHitbox").length) { frameAtHit = R.boss.anim + ":" + R.boss.frame; rectsBefore = rects; } }
+      if (frameAtHit !== "special:8") bad.push("the cut landed on " + frameAtHit + ", it should be the arc frame special:8");
+      if (!rectsBefore) bad.push("nothing marked the floor before the cut");
+      if (!polys) bad.push("no crescent was drawn");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+  ["Shade, Decoy: while a phantom strikes, the deflect's facing check reads the phantom's side (AimX), and it is back to the boss's own position afterwards", () => {
+    const R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.sc.__bossKit.force("phantoms"); const bad = []; let seen = 0, hitAim = [];
+    for (let i = 0; i < 60 * 8 && !(i > 30 && R.sc.__bossKit.state === "Neutral"); i++) { R.clear(); R.frame(); const hb = R.sc.list("EnemyHitbox")[0]; if (hb && !hb.__s) { hb.__s = 1; seen++; hitAim.push([R.bv.get("AimX").getAsNumber(), hb.x]); } }
+    if (seen < 2) bad.push("expected two phantom strikes, saw " + seen);
+    for (const [aim, x] of hitAim) if (!(aim > 0 && Math.abs(aim - x) < 260)) bad.push("a phantom's strike had AimX " + Math.round(aim) + " for a hitbox at " + Math.round(x));
+    if (R.bv.get("AimX").getAsNumber() !== -1) bad.push("AimX should go back to -1 (the boss's own position) after the move, is " + R.bv.get("AimX").getAsNumber());
+    return bad;
+  }],
   ["Shade, Cinder blade: the embers burst beyond the blade's reach, so a player in reach takes the cut or the embers, not both", () => {
     const R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();

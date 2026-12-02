@@ -50,4 +50,8 @@ If the player wins, the shadow congratulates them on "winning" but consumes them
 - **Music:** the hub's own theme, louder, as a placeholder.
 - **After the ending:** the game goes back to the hub with the Shade counted as beaten. Whether the game should end there is open.
 - **Numbers:** all first guesses (`shade.def.js`); Requiem's 30, the 5 s posture lock, the pact's 14 HP.
-- **Art:** all of it is the player's own frames, recoloured. The gloom bolt throw uses his pistol pose (arm out, a flash at the hand), and berserk, the blood pact and the drain use his raised-blade deflect frames. It has no frames of its own for a grab or a cast.
+- **Art:** all of it is the player's own frames, recoloured. The gloom bolt's throw is his sword-arm poses with a drawn spear (`tools/fx/shade_spear.js`), and berserk, the blood pact and the drain use his raised-blade deflect frames. It has no frames of its own for a grab or a cast.
+
+## To do
+
+- **Spear throw (postponed 2026-12-02):** needs a proper rework. It is a drawn spear on the player's sword-arm poses, which reads as jerky and sits low (the crouched stance puts the spear at about 65 px, below the shoulder). A real throw animation (an overhead arm swing, the body turning into it) would replace the 8 frames in `THROW` (`shade.def.js`) and the Hand point the bolt leaves from.
