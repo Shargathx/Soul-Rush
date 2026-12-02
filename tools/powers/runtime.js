@@ -1040,6 +1040,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     const ZOOM = 0.3, T_IN = 0.4, SHADOW_AT = 0.5, STRIKE = 0.78, T_OUT = 1.7, END = 2.5, GAP = 95, FRAME_T = 0.117, ease = u => u * u * (3 - 2 * u);
     const cleanup = function () {
       zoomLayers.forEach((l, i) => { if (l.setCameraZoom) l.setCameraZoom((q.baseZooms && q.baseZooms[i]) || 1); });
+      if (q.override) runtimeScene.__cameraOverride = null;                              // The hub's follow camera takes over again.
       if (q.shadow) q.shadow.deleteFromScene(runtimeScene);
       if (time) time.setTimeScale(1);
       pv.get("RequiemFrozen").setNumber(0);                                              // The strike takes its effect now (an event of Combat_Shared).
@@ -1058,6 +1059,16 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     else {
       const zk = q.age < T_IN ? ease(q.age / T_IN) : q.age < T_OUT ? 1 : 1 - ease(Math.min(1, (q.age - T_OUT) / (END - T_OUT)));
       zoomLayers.forEach((l, i) => { if (l.setCameraZoom) l.setCameraZoom(q.baseZooms[i] * (1 + ZOOM * zk)); });   // Every layer but the UI: the floor and the backdrop are on the Background layer, and must scale with the fighters.
+      if (runtimeScene.__cameraFollow) {                                      // A hub scene (HUB_Shade): its follow script owns the camera, and a zoom turns about the camera's centre. Aim that centre at the PLAYER as the zoom grows,
+        const gw = runtimeScene.getGame().getGameResolutionWidth(), gh = runtimeScene.getGame().getGameResolutionHeight(), zn = 1 + ZOOM * zk, f = runtimeScene.__cameraFollow;   // through the cutscene override it already has (x, y, zoom), kept inside the walls so no edge shows.
+        let left = -Infinity, right = Infinity;
+        for (const wall of runtimeScene.getObjects("Invisible_Wall")) { if (wall.getHeight() <= wall.getWidth()) continue; const wx = wall.getX(), ww = wall.getWidth(); if (wx + ww / 2 < player.getCenterXInScene()) left = Math.max(left, wx + ww); else right = Math.min(right, wx); }
+        const hw = gw / 2 / zn, hh = gh / 2 / zn;
+        let cx = f.x + (player.getCenterXInScene() - f.x) * zk, cy = f.y + (player.getCenterYInScene() - f.y) * zk;
+        cx = right - left <= hw * 2 ? (left + right) / 2 : Math.min(Math.max(cx, left + hw), right - hw);
+        cy = Math.min(Math.max(cy, hh), gh - hh);
+        runtimeScene.__cameraOverride = { x: cx, y: cy, zoom: zn }; q.override = true;
+      }
       if (!q.shadow && q.age >= SHADOW_AT) {                                  // The big shadow arrives beside the boss, on the player's side, and starts the cut.
         const o = runtimeScene.createObject("Player_Shadow");
         if (o) {
