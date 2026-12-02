@@ -31,6 +31,44 @@ const closeMenu = function () {
   st.menu = null;
   pv.get("ControlsLocked").setBoolean(false);
 };
+// The Shade (docs/design-shade.md). Taking a tier VI power of the Brand tree at 6 slain calls it: the player is held, big pale words rise over his head, the screen
+// fades to black and HUB_Shade loads (the fight). Until the Shade is beaten (progress.shadeDefeated, saved by its ending) it comes again whenever the hub loads.
+const CAPSTONES = ["reap", "soul_rush"];
+const SHADE_LINES = ["Six souls. Now I have a body.", "Finally... I can manifest."], SHADE_LINE_TIME = 3.4, SHADE_FADE = 1.1;
+const shadeReady = function () { return runtimeScene.getGame().getVariables().get("BrandCount").getAsNumber() >= 6; };
+const startShade = function () {
+  const first = !progress.shadeSeen;
+  progress.shadeSeen = true; saveProgress();
+  pv.get("ControlsLocked").setBoolean(true);
+  const pb = player.getBehavior("PlatformerObject"); if (pb) pb.setCurrentSpeed(0);
+  player.setAnimationName("Player_Idle");
+  st.shade = { t: 0, lines: first ? SHADE_LINES : SHADE_LINES.slice(1), text: null, black: null };
+};
+if (!st.shadeChecked) { st.shadeChecked = true; if (progress.capstone && !progress.shadeDefeated && shadeReady()) startShade(); }
+if (st.shade) {
+  const s = st.shade, game = runtimeScene.getGame(), root = runtimeScene.getLayer("UI").getRenderer().getRendererObject();
+  const W = game.getGameResolutionWidth(), H = game.getGameResolutionHeight(), time = runtimeScene.getTimeManager();
+  s.t += Math.min(0.05, time.getElapsedTime() / 1000 / time.getTimeScale());
+  const i = Math.floor(s.t / SHADE_LINE_TIME), u = (s.t - i * SHADE_LINE_TIME) / SHADE_LINE_TIME;
+  if (i < s.lines.length) {
+    if (!s.text || s.at !== i) {
+      if (s.text) { if (s.text.parent) s.text.parent.removeChild(s.text); if (s.text.destroy) s.text.destroy(); }
+      s.text = new PIXI.Text(s.lines[i], { fontFamily: "Georgia, serif", fontSize: 52, fill: "#d9c8ff", stroke: "#1c0a3a", strokeThickness: 7, dropShadow: true, dropShadowColor: "#7a3ad0", dropShadowBlur: 14, dropShadowDistance: 0, letterSpacing: 3 });
+      if (s.text.anchor) s.text.anchor.set(0.5, 0.5); s.text.zIndex = 950000; root.addChild(s.text); s.at = i;
+    }
+    // Over the player's head, in the screen's terms: the world position less where the camera is looking, a little unsteady, and in and out like breath.
+    const cam = runtimeScene.getLayer("").getCameraX() - W / 2;
+    s.text.x = player.getCenterXInScene() - cam + (Math.random() - 0.5) * 3; s.text.y = player.getY() - 70 + (Math.random() - 0.5) * 3;
+    s.text.alpha = Math.min(1, u / 0.22, (1 - u) / 0.25);
+  } else {
+    if (s.text) { if (s.text.parent) s.text.parent.removeChild(s.text); if (s.text.destroy) s.text.destroy(); s.text = null; }
+    if (!s.black) { s.black = new PIXI.Graphics(); s.black.beginFill(0x000000, 1); s.black.drawRect(0, 0, W, H); s.black.endFill(); s.black.zIndex = 960000; s.black.alpha = 0; root.addChild(s.black); }
+    const f = (s.t - s.lines.length * SHADE_LINE_TIME) / SHADE_FADE;
+    s.black.alpha = Math.min(1, f);
+    if (f >= 1.25) { st.shade = null; gdjs.evtTools.runtimeScene.replaceScene(runtimeScene, "HUB_Shade", false); }
+  }
+  return;
+}
 if (st.menu) {
   const m = st.menu;
   const keyDown = function (keys) { return keys.some(function (k) { return input.wasKeyJustPressed(runtimeScene, k); }); };
@@ -39,7 +77,13 @@ if (st.menu) {
   if (m.tree) {
     const dx = (keyDown(["d", "Right"]) ? 1 : 0) - (keyDown(["a", "Left"]) ? 1 : 0), dy = (keyDown(["s", "Down"]) ? 1 : 0) - (keyDown(["w", "Up"]) ? 1 : 0);
     if (dx || dy) { m.tree.cursor = treeMove(m.tree.cursor, dx, dy); drawTree(); }
-    if (keyDown([KEY, "Return", "Escape"])) closeMenu(); else if (keyDown(["t"])) closeTree();
+    if (keyDown([KEY, "Return", "Escape"])) {
+      const c = m.tree.cursor;
+      if (!keyDown(["Escape"]) && c.col === 1 && c.row === 5 && shadeReady()) {       // a tier VI power of the Brand tree is taken: the Shade comes (unless it is beaten)
+        progress.capstone = CAPSTONES[c.pick]; saveProgress(); closeMenu();
+        if (!progress.shadeDefeated) startShade();
+      } else closeMenu();
+    } else if (keyDown(["t"])) closeTree();
     return;
   }
   if (keyDown(["t"])) { openTree(); return; }

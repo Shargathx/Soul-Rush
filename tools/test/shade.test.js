@@ -2,13 +2,37 @@
 // debug keys, standing down) are in bosses.test.js, which lists the Shade with the others.
 const { load } = require("./lib");
 const { Scene, bossScript, arenaOffset } = require("./sim");
+const { walk, codeOf } = require("./lib");
 
-function rig(setup) {
+// The hub's interactions script (the altar, the trees, and now the Shade's arrival) run against stand-ins, as behaviour.test.js does for the altar.
+function hubRig(opt) {
+  const hub = load().scenes.find(x => x.name === "HUB_Area"); let code = null;
+  walk(hub.events, e => { if (!code && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("Hub interactions")) code = codeOf(e); });
+  const mk = init => { const m = {}; const make = v => ({ v, kids: {}, getAsNumber() { return Number(this.v) || 0; }, setNumber(x) { this.v = x; }, getAsString() { return String(this.v); }, setString(x) { this.v = x; }, getAsBoolean() { return !!this.v; }, setBoolean(x) { this.v = x; }, getAllChildren() { return this.kids; }, removeChild() {}, getChild(k) { return this.kids[k] || (this.kids[k] = make(0)); } }); for (const k in init) m[k] = make(init[k]); return { has: k => k in m, get: k => m[k] || (m[k] = make(0)) }; };
+  const o = (name, vars) => { const vs = mk(vars || {}); return { name, x: 0, y: 0, w: 36, h: 32, s: 1, hidden: false, text: "", anim: "", getX() { return this.x; }, getY() { return this.y; }, setX(v) { this.x = v; }, setY(v) { this.y = v; }, getWidth() { return this.w; }, getHeight() { return this.h; }, getCenterXInScene() { return this.x; }, setScale() {}, hide(h) { this.hidden = h; }, isHidden() { return this.hidden; }, setLayer() {}, getLayer() { return ""; }, getZOrder() { return 1; }, setZOrder() {}, setOpacity() {}, getOpacity() { return 255; }, getText() { return this.text; }, setText(t) { this.text = t; }, setCharacterSize() {}, setWrapping() {}, setWrappingWidth() {}, getBehavior() { return null; }, setAnimationFrame() {}, setAnimationName(n) { this.anim = n; }, hasAnimationEnded() { return false; }, getVariables() { return vs; } }; };
+  const texts = [], root = { children: [], addChild(c) { c.parent = this; this.children.push(c); }, removeChild(c) { this.children = this.children.filter(x => x !== c); } };
+  const Node = function () { this.children = []; this.alpha = 1; this.visible = true; this.addChild = c => { c.parent = this; this.children.push(c); }; this.removeChild = c => { this.children = this.children.filter(x => x !== c); }; for (const m of ["beginFill", "endFill", "drawRect", "drawCircle", "drawPolygon", "lineStyle", "moveTo", "lineTo", "clear"]) this[m] = () => this; this.destroy = () => { this.destroyed = true; }; };
+  const saved = global.PIXI; global.PIXI = Object.assign({}, saved, { Graphics: Node, Container: Node, Text: function (t) { this.text = t; this.x = 0; this.y = 0; this.alpha = 1; this.anchor = { set() {} }; this.destroy = () => { this.destroyed = true; }; texts.push(this); } });
+  const altar = o("Hub_Altar", { Action: "loadout" }), player = o("Player"), prompt = o("Hub_Prompt"), dialog = o("Hub_Dialog");
+  altar.x = 500; altar.w = 52; player.x = 500; prompt.hidden = true;
+  const g = mk({ PowersOwned: "", MercyCount: 0, BrandCount: opt.brands }), progress = Object.assign({ awakened: {}, beaten: {}, loadout: { slots: ["", "", ""], dodge: "roll" } }, opt.progress || {});
+  const store = {}; global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
+  const replaced = []; let pressed = new Set();
+  const scene = { __hubGates: { progress }, getName: () => "HUB_Area", getObjects: n => ({ Player: [player], Hub_Altar: [altar], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
+    getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }), getCameraX: () => 640 }),
+    getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => g }) };
+  const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene: (s, n) => replaced.push(n) } } };
+  const fn = new Function("runtimeScene", "gdjs", code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
+  const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean();
+  return { frame, progress, replaced, texts, locked, restore: () => { global.PIXI = saved; } };
+}
+
+function rig(setup, gd) {
   const sceneJson = load().scenes.find(s => s.name === "HUB_Shade"); if (!sceneJson) return null;
   const sc = new Scene(sceneJson, "HUB_Shade"), OX = arenaOffset(sceneJson);
   const boss = sc.spawn("Shade", OX + 1000, 657), player = sc.spawn("Player", OX + 300, 457), fn = new Function("runtimeScene", "gdjs", bossScript("Shade_Boss"));
   const g = sc.getGame().getVariables(), bv = boss.vars, pv = player.vars;
-  const frame = () => { sc.time += 1 / 60; fn(sc, {}); };
+  const frame = () => { sc.time += 1 / 60; fn(sc, gd || {}); };
   if (setup) setup(g);
   frame();   // the first frame builds the kit and starts the opening (which reads the loadout)
   const clear = () => { for (const n of ["JustPostureBroken", "JustRecovered", "JustHitPlayer", "JustDodgedHit", "JustLostLife", "JustDied", "JustDeflected", "JustStaggered", "JustHitByPlayer"]) bv.get(n).setBoolean(false); };
@@ -104,6 +128,53 @@ module.exports = [
     for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); }
     post.setNumber(5); R.frame();
     if (post.getAsNumber() !== 5) bad.push("the lock should end after PoisonLock seconds");
+    return bad;
+  }],
+  ["Shade, the call: at 6 slain, taking a tier VI power of the Brand tree holds the player, shows the two lines over his head, fades to black and loads HUB_Shade; below 6 nothing is taken; once it is beaten it does not come", () => {
+    const bad = [];
+    const take = opt => {
+      const H = hubRig(opt);
+      try {
+        H.frame(); H.frame(); H.frame("f"); H.frame("t");                 // the altar, then the trees
+        H.frame("d"); H.frame("w");                                        // the Brand tree, the tier VI row
+        H.frame("f");                                                      // F: take the power under the cursor (Reap)
+        const seen = []; for (let i = 0; i < 60 * 14 && !H.replaced.length; i++) { H.frame(); for (const t of H.texts) if (/Six souls|Finally/.test(t.text) && !seen.includes(t.text)) seen.push(t.text); }
+        return { H, seen };
+      } finally { H.restore(); }
+    };
+    let r = take({ brands: 6 });
+    if (r.H.progress.capstone !== "reap") bad.push("F on Reap should take it, got " + r.H.progress.capstone);
+    if (r.seen.join("|") !== "Six souls. Now I have a body.|Finally... I can manifest.") bad.push("the two lines should show in order, got " + r.seen.join("|"));
+    if (r.H.replaced.join() !== "HUB_Shade") bad.push("it should load HUB_Shade, loaded " + r.H.replaced.join());
+    r = take({ brands: 5 });
+    if (r.H.progress.capstone || r.H.replaced.length) bad.push("at 5 slain the tier VI power must not be takeable");
+    r = take({ brands: 6, progress: { shadeDefeated: true } });
+    if (r.H.progress.capstone !== "reap" || r.H.replaced.length) bad.push("once the Shade is beaten, taking a power must not call it again");
+    // A hub load with the power taken and the Shade not beaten calls it again, with only the last line.
+    const H = hubRig({ brands: 6, progress: { capstone: "soul_rush", shadeSeen: true } }); const seen = [];
+    try { H.frame(); for (let i = 0; i < 60 * 10 && !H.replaced.length; i++) { H.frame(); for (const t of H.texts) if (!seen.includes(t.text)) seen.push(t.text); } } finally { H.restore(); }
+    if (H.replaced.join() !== "HUB_Shade") bad.push("a hub load after taking the power should call the Shade again");
+    if (seen.join("|") !== "Finally... I can manifest.") bad.push("the repeat should show only the last line, got " + seen.join("|"));
+    return bad;
+  }],
+  ["Shade, the ending: when it falls it speaks, takes the player, the card says YOU WON., and F saves it as beaten and goes back to the hub (no automatic fade)", () => {
+    const replaced = []; let key = null;
+    const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === key }, runtimeScene: { replaceScene: (s, n) => replaced.push(n) } } };
+    const R = rig(null, gd); if (!R) return [];
+    const bad = [], store = {}, said = [], saved = global.localStorage, savedPixi = global.PIXI;
+    global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
+    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; this.alpha = 1; this.anchor = { set() {} }; this.destroy = () => {}; said.push(t); } });
+    try {
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.bv.get("DeathHold").setNumber(1); R.bv.get("Lives").setNumber(0); R.bv.get("JustDied").setBoolean(true);   // (the deathblow of a kneeling shadow)
+      for (let i = 0; i < 60 * 60; i++) { R.frame(); R.bv.get("JustDied").setBoolean(false); }
+      for (const t of ["You did it.", "You won. Truly. I felt every blow.", "You only carried it. Thank you.", "YOU WON.", "The shadow walks on."]) if (!said.includes(t)) bad.push("the ending never showed " + JSON.stringify(t));
+      if (replaced.length) bad.push("it must wait for F before leaving");
+      if (!R.sc.__ending) bad.push("scene.__ending should be set");
+      key = "f"; R.frame(); key = null; R.frame();
+      if (replaced.join() !== "HUB_Area") bad.push("F should return to the hub, went to " + replaced.join());
+      const p = JSON.parse(store["SoulRush.progress"] || "{}"); if (!p.shadeDefeated || p.ending !== "shade") bad.push("the win should be saved (shadeDefeated, ending shade): " + JSON.stringify(p));
+    } finally { global.localStorage = saved; global.PIXI = savedPixi; }
     return bad;
   }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
