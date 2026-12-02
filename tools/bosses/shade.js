@@ -20,6 +20,7 @@ function shadeAI(k) {
   const bars = hide => { for (const n of ["Enemy_HP_Bar", "Enemy_Posture_Bar"]) for (const b of k.scene.getObjects(n)) b.hide(hide); };
   const clamp = x => Math.max(k.CFG.minX, Math.min(k.CFG.maxX, x));
   const G = () => k.scene.getGame().getVariables();
+  let held = null;                                          // the player held where he stands during the fakeout: { x, hit } (hit: in his Player_Hit pose), applied in tick()
   let dodgeCount = 0, dodgeEvery = 3, lastDodge = -99, wantDodge = 0, rot = 0;
 
   // ---- Speech: a dark bar near the top of the screen with the speaker's name (the UI layer), for the opening and the ending. -------------------------
@@ -405,12 +406,15 @@ function shadeAI(k) {
     const lock = b => { const v = k.pv("ControlsLocked"); if (v) v.setBoolean(b); };
     k.set("BarMode", 1); bars(false);                                         // the marks go: "Dead" for the card
     lock(true); k.set("Health", 0.01);
+    { const Q = k.player(); held = { x: Q ? Q.getX() : 0, hit: false }; }                // the player stands where he is until the drain is over
     // It falls. The card (Combat_Shared) says it is over.
     yield* k.play("death", { onEach: f => { if (f < 7) k.x = clamp(k.x - k.facing * 5); } });
     k.set("CardState", 1); k.sfx("assets/Sfx/posture_broken.mp3", 80);
     yield* k.wait(2.4);
-    // Then it rises and the card is corrupted (CardState 3: glitching letters, torn bands, a red and cyan split, a collapse to a line; no sound), not cut in half like the Samurai's.
+    // The card is corrupted (CardState 3: glitching letters, torn bands, a red and cyan split, a collapse to a line; no sound), not cut in half like the Samurai's. The Shade stays down
+    // until the glitch has ended (about 0.75 s), THEN it rises.
     k.set("CardState", 3);
+    for (let t = 0; t < 0.8; t += k.dt) { k.show("death", k.CFG.anims.death.n - 1); yield; }
     for (let f = k.CFG.anims.death.n - 1; f >= 3; f--) yield* k.hold("death", f, 0.07);          // up off the floor: the fall played backwards
     yield* k.play("rise"); k.facePlayer();
     yield* k.wait(0.5);
@@ -418,10 +422,12 @@ function shadeAI(k) {
     yield* speak("The Shade", "It was always mine.", 0.2);
     // The drain: arms up, the player's strength streams across.
     k.set("CardState", 0);
+    if (held) held.hit = true;                                                  // while it takes his strength he reels in his hit pose
     let spin = 0;
     const flow = drain(3.2);
     for (let r = flow.next(); !r.done; r = flow.next()) { spin += k.dt; k.show("raise", 1 + Math.floor(spin / 0.25) % 3); yield; }
     steal();
+    held = null; { const Q = k.player(); if (Q && Q.setAnimationName) { Q.setAnimationName("Player_Idle"); Q.playAnimation(); } }
     k.set("TrueForm", 1); k.set("Lives", 1); k.set("Health", k.num("MaxHealth")); k.set("Posture", 0);
     k.sfx("assets/Sfx/deflect_clash_lower_echo.wav", 80);
     yield* k.wait(0.6);
@@ -462,6 +468,7 @@ function shadeAI(k) {
     // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
       tickFx();
+      if (held) { const Q = k.player(); if (Q) { if (Q.setX) Q.setX(held.x); if (held.hit && Q.getAnimationName && Q.getAnimationName() !== "Player_Hit") { Q.setAnimationName("Player_Hit"); Q.playAnimation(); } } }
       if (rageUntil > 0 && k.t >= rageUntil) { rageUntil = -1; k.tint(); } else if (raging() && ["Neutral", "Combo", "Lunge", "Roll"].indexOf(k.state) >= 0) k.tint("255;130;130");
       const P = k.player(), post = k.pv("Posture");
       if (lockLeft > 0 && P && post) {

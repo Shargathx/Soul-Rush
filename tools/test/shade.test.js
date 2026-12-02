@@ -70,16 +70,21 @@ module.exports = [
     p("BaseMaxHealth").setNumber(100); p("HpFloorPercent").setNumber(10); p("BrandFraction").setNumber(0.4); p("CurseStacks").setNumber(1); p("CursePercent").setNumber(15); p("MaxHealth").setNumber(45); p("Health").setNumber(45);
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
     R.bv.get("LifeHold").setNumber(1); R.bv.get("Lives").setNumber(1); R.bv.get("JustLostLife").setBoolean(true); R.frame();   // the player's deathblow took the second life (after the kit's hold: LifeHold 1)
-    const modes = [], cards = []; let hpBack = null;
+    const modes = [], cards = []; let hpBack = null, hitPose = false, moved = 0, glitchEnd = null, rose = null; const x0 = R.player.x;
     for (let i = 0; i < 60 * 25 && R.bv.get("TrueForm").getAsNumber() !== 1; i++) {
       R.clear(); R.frame();
       const m = R.bv.get("BarMode").getAsNumber(), c = R.bv.get("CardState").getAsNumber();
       if (modes[modes.length - 1] !== m) modes.push(m); if (cards[cards.length - 1] !== c) cards.push(c);
       if (R.bv.get("Lives").getAsNumber() !== 1) bad.push("a life came back during the fakeout");
+      if (R.bv.get("TrueForm").getAsNumber() !== 1) { moved = Math.max(moved, Math.abs(R.player.x - x0)); if (R.player.anim === "Player_Hit") hitPose = true; }
+      if (c === 3 && glitchEnd === null) glitchEnd = i; if (R.boss.anim === "rise" && rose === null) rose = i;
     }
     if (R.bv.get("TrueForm").getAsNumber() !== 1) return ["never became the shadow within"];
     for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); }
     if (modes.join() !== "1" ) bad.push("BarMode should go to 1 while the card shows, got " + modes.join());
+    if (moved > 1) bad.push("the player must stand still during the fakeout (moved " + Math.round(moved) + " px)");
+    if (!hitPose) bad.push("while it drains him the player is in his Player_Hit pose");
+    if (glitchEnd !== null && rose !== null && rose - glitchEnd < 45) bad.push("the Shade must stay down until the glitch has ended, then rise (rose " + (rose - glitchEnd) + " frames after the glitch began)");
     if (cards.join() !== "0,1,3,0") bad.push("the card should show, be corrupted (CardState 3, not the Samurai's cut, 2) and go (0,1,3,0), got " + cards.join());
     if (fs.readFileSync(path.join(__dirname, "..", "..", "externalEvents", "shade_boss.json"), "utf8").includes("judgement_cut")) bad.push("the Shade must not play the Samurai's judgement cut sound");
     if (R.bv.get("BarMode").getAsNumber() !== 0) bad.push("the bar should come back (BarMode 0)");
