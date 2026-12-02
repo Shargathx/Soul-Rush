@@ -352,7 +352,7 @@ module.exports = [
     if (embers < 3) bad.push("expected 3 ember bursts, saw " + embers);
     return bad;
   }],
-  ["Shade, Cinder blade: each ember burst is SEEN: the floor glows first, then flames are drawn where the hitbox is (above the floor line, inside its width), and nothing is left drawn afterwards", () => {
+  ["Shade, Cinder blade: each flame wave is SEEN and MOVES: the floor glows first, then a front of fire runs forward from the Shade carrying its hitbox, flames drawn along that path above the floor line", () => {
     const bad = [], saved = global.PIXI; let rects = 0, polys = 0, maxY = -Infinity, minX = Infinity, maxX = -Infinity, capture = true;
     const G = function () { this.destroy = () => {}; };
     for (const m of ["beginFill", "endFill", "drawCircle", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
@@ -362,17 +362,19 @@ module.exports = [
     try {
       const R = rig(); if (!R) return [];
       for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
-      R.boss.x = R.player.x + 130; R.sc.__bossKit.force("cinder"); const floor = R.sc.__bossKit.y; let glowFirst = null, box = null;
+      R.player.x = 2300; R.boss.x = 2430; R.sc.__bossKit.force("cinder"); const floor = R.sc.__bossKit.y; let glowFirst = null, box = null;
       for (let i = 0; i < 60 * 8; i++) {
         R.clear(); R.frame();
         const h = R.sc.list("EnemyHitbox").find(x => x.name === "Shade_Hitbox" && !x.vars.get("IsMelee").getAsBoolean());
-        if (h && !box) { box = { x: h.x, w: h.w, i: i, r: rects, p: polys }; glowFirst = rects >= 10 && polys <= 100; }
+        if (h && !box) { box = { x: h.x, w: h.w, i: i, r: rects, p: polys, lo: h.x, hi: h.x + h.w, first: h.x }; glowFirst = rects >= 10 && polys <= 100; }
+        if (h && box && i < box.i + 40) { box.lo = Math.min(box.lo, h.x); box.hi = Math.max(box.hi, h.x + h.w); box.last = h.x; }   // (the first wave only)
       }
       if (!box) bad.push("no ember hitbox");
       else {
         if (!glowFirst) bad.push("the floor must glow for several frames before the hitbox, with the flames only starting as it appears: rects " + box.r + ", flame polygons " + box.p + ", frame " + box.i);
         if (!polys) bad.push("no flames were drawn");
-        if (minX < box.x - 25 || maxX > box.x + box.w + 25) bad.push("the flames (x " + Math.round(minX) + " to " + Math.round(maxX) + ") are not where the hitbox is (" + Math.round(box.x) + " to " + Math.round(box.x + box.w) + ")");
+        if (Math.abs(box.last - box.first) < 120) bad.push("the flame wave must run forward along the floor, its hitbox moved only " + Math.round(Math.abs(box.last - box.first)) + " px");
+        if (minX < box.lo - 60 || maxX > box.hi + 60) bad.push("the flames (x " + Math.round(minX) + " to " + Math.round(maxX) + ") are not along the path of the hitbox (" + Math.round(box.lo) + " to " + Math.round(box.hi) + ")");
       }
       if (maxY > floor) bad.push("a flame was drawn below the floor");
     } finally { global.PIXI = saved; }

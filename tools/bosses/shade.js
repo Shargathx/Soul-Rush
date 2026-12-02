@@ -158,13 +158,10 @@ function shadeAI(k) {
     k.tint("255;170;90");
     for (let i = 0; i < 3; i++) {
       yield* slash(i === 1 ? "atk2" : "atk1", fast(byPhase(0.5, 0.4, 0.3)) * (i ? 0.7 : 1), { 1: blade(D, 150, -105, 100) });
-      // The embers burst on the floor beyond the blade's reach (the blade reaches about 165 px: a player in reach takes the cut, not the cut AND the embers), a beat after it.
-      const x = k.x + k.facing * 270;
-      emberBurst(x);                                                  // the floor glows first (the tell), then the flames stand up where the hitbox is
-      yield* k.wait(EMBER_WARN);
-      k.hitbox({ dmg: D, dx: 0, w: EMBER_W, dy: -70, h: 70, life: EMBER_FIRE, follow: false, x: x - EMBER_W / 2, directional: 0, shared: true, melee: false });
-      k.sfx("assets/Sfx/slash_flesh_01.wav", 35);
-      yield* k.wait(0.1);
+      // Then the flame runs on from the blade along the floor, the Fire Knight's way: a fire front that travels forward from the Shade (it starts beyond the blade's reach, the blade
+      // reaches about 165 px, so a player in reach takes the cut, not the cut AND the flames). It carries its own hitbox. The next slash does not wait for it to end.
+      fireWave(D);
+      yield* k.wait(EMBER_WARN + 0.2);
     }
     k.tint(); yield* k.idleFor(byPhase(0.9, 0.7, 0.5));
   }
@@ -197,9 +194,13 @@ function shadeAI(k) {
   // the re-forming sends them rushing in to where it appears.
   const PETAL = [0x9a5aff, 0xb26bff, 0xe3c8ff, 0x6a3ab8];
   function bit(x, y, vx, vy, life, size, g, col) { bits.push({ x, y, vx, vy, t: 0, life, size, g: g || 0, col: col !== undefined ? col : PETAL[Math.floor(k.rand(0, PETAL.length))] }); }
-  // Cinder's ember burst, made visible: the floor glows (WARN s, the tell), then flames stand up across the burst's width for FIRE s (the hitbox's life) with embers flying off. Drawn in tickFx.
-  const EMBER_W = 130, EMBER_WARN = 0.22, EMBER_FIRE = 0.35;
-  function emberBurst(cx) { flames.push({ x: cx, t: 0, seed: Math.random() * 100, spat: false }); }
+  // Cinder's flame wave: it lights up beyond the blade (WARN s: a glow on the floor, the tell), then a front of fire runs forward along the floor from there, a hitbox riding on it
+  // (as the Fire Knight's flames move out from him), flames standing up behind the front and fading, embers flying off. The wave is advanced and drawn in tickFx.
+  const EMBER_W = 120, EMBER_WARN = 0.18, TRAVEL = 0.45, FRONT0 = 250, FRONT1 = 470, FLAME_LIFE = 0.4, SPACING = 14;
+  function fireWave(dmgAmount) {
+    const dir = k.facing, room = dir > 0 ? k.CFG.maxX + 60 - k.x : k.x - (k.CFG.minX - 60);       // it runs out at the arena's edge
+    flames.push({ sx: k.x, dir, t: 0, seed: Math.random() * 100, dmg: dmgAmount, f1: Math.max(FRONT0 + 40, Math.min(FRONT1, room)), box: null });
+  }
   // The shockwave: a half ring on the floor around the Shade, in the crescent of the Requiem cut, flattened so it glides along the ground. It never goes below the floor line.
   function shockwave() { waves.push({ t: 0, x: k.x, y: k.y - 2 }); }
   const WAVE_T = 0.5, WAVE_R0 = 50, WAVE_R1 = 440, waveR = u => WAVE_R0 + (WAVE_R1 - WAVE_R0) * (1 - (1 - u) * (1 - u));
@@ -218,23 +219,27 @@ function shadeAI(k) {
       g.beginFill(0xffffff, 0.9 * (1 - u)); g.drawPolygon(core.concat(core2)); g.endFill();
     }
     for (const f of flames.slice()) {
-      f.t += k.dt; const base = k.y - 2, half = EMBER_W / 2;
-      if (f.t >= EMBER_WARN + EMBER_FIRE) { flames.splice(flames.indexOf(f), 1); continue; }
-      if (f.t < EMBER_WARN) {                                            // the tell: a glow on the floor that grows, with a few embers lifting
-        const u = f.t / EMBER_WARN;
-        g.beginFill(0xff6a1a, 0.18 + 0.4 * u); g.drawRect(f.x - half, base - 5, EMBER_W, 5); g.endFill();
-        g.beginFill(0xffd34a, 0.3 + 0.5 * u); g.drawRect(f.x - half * 0.8, base - 2, EMBER_W * 0.8, 2); g.endFill();
-        if (Math.random() < 0.5) bit(f.x + k.rand(-half, half), base - 4, k.rand(-15, 15), -k.rand(30, 80), 0.4, k.rand(1.5, 3), 0, Math.random() < 0.5 ? 0xff8a2a : 0xffd34a);
+      f.t += k.dt; const base = k.y - 2, tt = f.t - EMBER_WARN, span = f.f1 - FRONT0;
+      if (tt >= TRAVEL + FLAME_LIFE) { flames.splice(flames.indexOf(f), 1); continue; }
+      const front = FRONT0 + span * Math.max(0, Math.min(1, tt / TRAVEL)), at = off => f.sx + f.dir * off;
+      if (tt < 0) {                                                     // the tell: the floor glows where the flame will start, growing, with embers lifting
+        const u = f.t / EMBER_WARN, gx = at(FRONT0) - EMBER_W / 2;
+        g.beginFill(0xff6a1a, 0.18 + 0.4 * u); g.drawRect(gx, base - 5, EMBER_W, 5); g.endFill();
+        g.beginFill(0xffd34a, 0.3 + 0.5 * u); g.drawRect(gx + EMBER_W * 0.1, base - 2, EMBER_W * 0.8, 2); g.endFill();
+        if (Math.random() < 0.5) bit(gx + k.rand(0, EMBER_W), base - 4, k.rand(-15, 15), -k.rand(30, 80), 0.4, k.rand(1.5, 3), 0, Math.random() < 0.5 ? 0xff8a2a : 0xffd34a);
         continue;
       }
-      const u = (f.t - EMBER_WARN) / EMBER_FIRE, rise = Math.min(1, u * 5), fade = u > 0.65 ? 1 - (u - 0.65) / 0.35 : 1, n = 9;
-      for (let i = 0; i < n; i++) {                                      // tongues of fire: tall in the middle, wobbling
-        const cx = f.x - half + EMBER_W * (i + 0.5) / n, mid = 1 - Math.abs((i + 0.5) / n - 0.5) * 1.1, h = (30 + 38 * mid * (0.7 + 0.3 * Math.sin(f.seed + i * 1.7 + f.t * 30))) * rise, bw = 9, sw = Math.sin(f.seed + i + f.t * 22) * 6;
+      if (!f.box) { f.box = k.hitbox({ dmg: f.dmg, dx: 0, w: EMBER_W, dy: -70, h: 70, life: TRAVEL + 0.12, follow: false, x: at(front) - EMBER_W / 2, directional: 0, shared: true, melee: false }); k.sfx("assets/Sfx/slash_flesh_01.wav", 35); }
+      if (f.box && k.hits.indexOf(f.box) >= 0 && tt < TRAVEL + 0.12) { f.box.fixedX = at(front) - EMBER_W / 2; k.placeHit(f.box); }   // the hitbox rides the front
+      for (let c = FRONT0; c <= f.f1 + 0.5; c += SPACING) {              // a column of flame at every step the front has passed, standing up and dying away
+        const age = tt - (c - FRONT0) / span * TRAVEL; if (age < 0 || age > FLAME_LIFE) continue;
+        const rise = Math.min(1, age * 7), fade = age > 0.25 ? 1 - (age - 0.25) / (FLAME_LIFE - 0.25) : 1, head = Math.max(0, 1 - (front - c) / 160);
+        const h = (26 + 20 * head + 16 * Math.sin(f.seed + c * 0.31 + f.t * 26)) * rise, cx = at(c), bw = 8, sw = Math.sin(f.seed + c * 0.2 + f.t * 20) * 5;
         g.beginFill(0xe8481a, 0.9 * fade); g.drawPolygon([cx - bw, base, cx - bw * 0.5, base - h * 0.55, cx + sw, base - h, cx + bw * 0.45, base - h * 0.5, cx + bw, base]); g.endFill();
         g.beginFill(0xff9a2a, 0.95 * fade); g.drawPolygon([cx - bw * 0.65, base, cx - bw * 0.3, base - h * 0.5, cx + sw * 0.8, base - h * 0.8, cx + bw * 0.3, base - h * 0.45, cx + bw * 0.65, base]); g.endFill();
         g.beginFill(0xffe27a, fade); g.drawPolygon([cx - bw * 0.3, base, cx + sw * 0.5, base - h * 0.5, cx + bw * 0.3, base]); g.endFill();
       }
-      if (!f.spat) { f.spat = true; for (let i = 0; i < 16; i++) bit(f.x + k.rand(-half, half), base - k.rand(4, 30), k.rand(-50, 50), -k.rand(90, 260), k.rand(0.35, 0.7), k.rand(2, 4), 300, Math.random() < 0.5 ? 0xff8a2a : 0xffd34a); }
+      if (tt < TRAVEL && Math.random() < 0.8) bit(at(front) + k.rand(-30, 20) * f.dir, base - k.rand(10, 40), f.dir * k.rand(20, 120), -k.rand(90, 240), k.rand(0.3, 0.6), k.rand(2, 4), 300, Math.random() < 0.5 ? 0xff8a2a : 0xffd34a);
     }
     for (const w of waves.slice()) {
       w.t += k.dt; const u = w.t / WAVE_T; if (u >= 1) { waves.splice(waves.indexOf(w), 1); continue; }
@@ -549,7 +554,7 @@ function shadeAI(k) {
   return {
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
     canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact"].indexOf(s) >= 0,
-    cleanup() { if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
+    cleanup() { flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
     // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
       tickFx();
