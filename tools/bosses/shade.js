@@ -180,13 +180,20 @@ function shadeAI(k) {
   }
   // The cut's own picture (the deathblow's arc is dark on a dark floor): a bright violet crescent that sweeps out over 0.3 s, and sparks off the floor. Both are advanced in tick().
   const worldRoot = () => { try { return typeof PIXI !== "undefined" ? k.scene.getLayer("").getRenderer().getRendererObject() : null; } catch (e) { return null; } };
-  let fxG = null, sweeps = [], sparks = [];
+  let fxG = null, sweeps = [], sparks = [], bits = [], waves = [];
   function fxLayer() { if (!fxG) { const r = worldRoot(); if (!r) return null; fxG = new PIXI.Graphics(); fxG.zIndex = 930000; r.addChild(fxG); } return fxG; }
   function sweepFx() { sweeps.push({ t: 0, x: k.x + k.facing * 40, y: k.y - 75, dir: k.facing }); }
+  // Violet petals (the Shade's version of the petal step's pink ones): a drifting bit with a little gravity, a fade and a diamond shape. The fade-out lifts them off the Shade,
+  // the re-forming sends them rushing in to where it appears.
+  const PETAL = [0x9a5aff, 0xb26bff, 0xe3c8ff, 0x6a3ab8];
+  function bit(x, y, vx, vy, life, size, g) { bits.push({ x, y, vx, vy, t: 0, life, size, g: g || 0, col: PETAL[Math.floor(k.rand(0, PETAL.length))] }); }
+  // The shockwave: a half ring on the floor around the Shade, in the crescent of the Requiem cut, flattened so it glides along the ground. It never goes below the floor line.
+  function shockwave() { waves.push({ t: 0, x: k.x, y: k.y - 2 }); }
+  const WAVE_T = 0.5, WAVE_R0 = 50, WAVE_R1 = 440, waveR = u => WAVE_R0 + (WAVE_R1 - WAVE_R0) * (1 - (1 - u) * (1 - u));
   function burst(n) { for (let i = 0; i < n; i++) sparks.push({ x: k.x + k.facing * k.rand(0, 330), y: k.y - 4, vx: k.rand(-60, 160) * k.facing, vy: -k.rand(120, 420), t: 0, life: k.rand(0.3, 0.6) }); }
   function tickFx() {
-    if (!sweeps.length && !sparks.length) { if (fxG) fxG.clear(); return; }
-    const g = fxLayer(); if (!g) { sweeps = []; sparks = []; return; }
+    if (!sweeps.length && !sparks.length && !bits.length && !waves.length) { if (fxG) fxG.clear(); return; }
+    const g = fxLayer(); if (!g) { sweeps = []; sparks = []; bits = []; waves = []; return; }
     g.clear();
     for (const s of sweeps.slice()) {
       s.t += k.dt; const u = s.t / 0.3; if (u >= 1) { sweeps.splice(sweeps.indexOf(s), 1); continue; }
@@ -196,6 +203,23 @@ function shadeAI(k) {
       const core = [], core2 = [];
       for (let a = -1.3; a <= 1.3; a += 0.15) { const x = Math.cos(a) * s.dir, y = Math.sin(a); core.push(s.x + x * (R - th * 0.25), s.y + y * (R - th * 0.25) * 0.8); core2.unshift(s.x + x * (R - th * 0.6), s.y + y * (R - th * 0.6) * 0.8); }
       g.beginFill(0xffffff, 0.9 * (1 - u)); g.drawPolygon(core.concat(core2)); g.endFill();
+    }
+    for (const w of waves.slice()) {
+      w.t += k.dt; const u = w.t / WAVE_T; if (u >= 1) { waves.splice(waves.indexOf(w), 1); continue; }
+      const R = waveR(u), th = 46 * (1 - u) + 5, a0 = 0.06, a1 = Math.PI - 0.06, outer = [], inner = [], coreO = [], coreI = [];
+      for (let a = a0; a <= a1 + 0.001; a += 0.12) {                     // the upper half only (sin a >= 0), thick at the top and thin at its feet: a crescent lying on the floor
+        const c = Math.cos(a), sn = Math.sin(a), t = th * Math.sin(a) + 1;
+        outer.push(w.x + c * R, w.y - sn * R * 0.5); inner.unshift(w.x + c * (R - t), w.y - sn * (R - t) * 0.5);
+        coreO.push(w.x + c * (R - t * 0.25), w.y - sn * (R - t * 0.25) * 0.5); coreI.unshift(w.x + c * (R - t * 0.6), w.y - sn * (R - t * 0.6) * 0.5);
+      }
+      g.beginFill(0xb26bff, 0.85 * (1 - u)); g.drawPolygon(outer.concat(inner)); g.endFill();
+      g.beginFill(0xffffff, 0.9 * (1 - u)); g.drawPolygon(coreO.concat(coreI)); g.endFill();
+    }
+    for (const b of bits.slice()) {
+      b.t += k.dt; if (b.t >= b.life) { bits.splice(bits.indexOf(b), 1); continue; }
+      b.vy += b.g * k.dt; b.x += b.vx * k.dt; b.y += b.vy * k.dt;
+      const f = 1 - b.t / b.life, sz = b.size * (0.5 + 0.5 * f);
+      g.beginFill(b.col, Math.min(1, f * 1.6)); g.drawPolygon([b.x, b.y - sz, b.x + sz * 0.6, b.y, b.x, b.y + sz, b.x - sz * 0.6, b.y]); g.endFill();
     }
     for (const p of sparks.slice()) {
       p.t += k.dt; if (p.t >= p.life) { sparks.splice(sparks.indexOf(p), 1); continue; }
@@ -415,7 +439,23 @@ function shadeAI(k) {
     // until the glitch has ended (about 0.75 s), THEN it rises.
     k.set("CardState", 3);
     for (let t = 0; t < 0.8; t += k.dt) { k.show("death", k.CFG.anims.death.n - 1); yield; }
-    for (let f = k.CFG.anims.death.n - 1; f >= 3; f--) yield* k.hold("death", f, 0.07);          // up off the floor: the fall played backwards
+    // It fades away where it lies (the petal step's dissolve, in violet), is gone for a beat, and re-forms near the player, on the side away from his closest wall.
+    const last = k.CFG.anims.death.n - 1, OUT = 0.7, GAP = 220;
+    for (let t = 0; t < OUT; t += k.dt) {
+      k.show("death", last); k.o.setOpacity(Math.round(255 * (1 - t / OUT)));
+      for (let i = 0; i < 2; i++) bit(k.x + k.rand(-90, 90), k.y - k.rand(5, 60), k.rand(-30, 30), -k.rand(40, 130), k.rand(0.6, 1.2), k.rand(3, 6), -20);
+      yield;
+    }
+    k.o.setOpacity(0);
+    for (let t = 0; t < 0.3; t += k.dt) { k.show("death", last); yield; }
+    {
+      const Q = k.player(), px = Q ? Q.getCenterXInScene() : k.x, wallLeft = px - k.CFG.minX < k.CFG.maxX - px;
+      k.x = clamp(px + (wallLeft ? GAP : -GAP)); k.facePlayer();                                                  // the player is between the wall and the Shade
+      for (let i = 0; i < 18; i++) { const a = k.rand(0, 6.28), d = k.rand(60, 120), x = k.x + Math.cos(a) * d, y = k.y - 8 - Math.abs(Math.sin(a)) * d * 0.7; bit(x, y, (k.x - x) / 0.35, (k.y - 45 - y) / 0.35, 0.35, k.rand(3, 6)); }   // rushing in from a half disc above the floor
+    }
+    for (let t = 0; t < 0.35; t += k.dt) { k.show("death", last); k.o.setOpacity(Math.round(255 * t / 0.35)); yield; }
+    k.o.setOpacity(255);
+    for (let f = last; f >= 3; f--) yield* k.hold("death", f, 0.07);          // up off the floor: the fall played backwards
     yield* k.play("rise"); k.facePlayer();
     yield* k.wait(0.5);
     yield* speak("The Shade", "Did you think it was your strength?");
@@ -429,10 +469,17 @@ function shadeAI(k) {
     steal();
     k.set("TrueForm", 1); k.set("Lives", 1); k.set("Health", k.num("MaxHealth")); k.set("Posture", 0);
     k.sfx("assets/Sfx/deflect_clash_lower_echo.wav", 80);
-    // The siphon ends with a blast: the player is knocked away from the Shade (to KNOCK px from it, at most the arena's edge) in his hit pose, to give some room before the fight goes on.
+    // The siphon ends with a shockwave: a crescent ring on the floor around the Shade (shockwave()), expanding. When its front reaches the player he is knocked away from the Shade
+    // (to KNOCK px from it, at most the arena's edge) in his hit pose, to give some room before the fight goes on.
+    shockwave();
     if (held) {
-      const Q = k.player(), KNOCK = 380, dir = Q && Q.getCenterXInScene() >= k.x ? 1 : -1, from = held.x, shift = Q ? clamp(k.x + dir * KNOCK) - Q.getCenterXInScene() : 0, T = 0.35;
-      for (let t = 0; t < T; t += k.dt) { const u = Math.min(1, t / T); held.x = from + shift * (1 - (1 - u) * (1 - u)); yield; }
+      const Q = k.player(), KNOCK = 420, T = 0.35, cx = Q ? Q.getCenterXInScene() : k.x, dir = cx >= k.x ? 1 : -1, from = held.x, shift = Q ? clamp(k.x + dir * KNOCK) - cx : 0;
+      let hitAt = null;
+      for (let t = 0; t < WAVE_T + 0.1; t += k.dt) {                          // the ring is drawn in tickFx; the player moves once its front has reached him
+        if (hitAt === null && waveR(Math.min(1, t / WAVE_T)) >= Math.abs(cx - k.x)) hitAt = t;
+        if (hitAt !== null) { const u = Math.min(1, (t - hitAt) / T); held.x = from + shift * (1 - (1 - u) * (1 - u)); }
+        yield;
+      }
       held.x = from + shift;
     }
     held = null; { const Q = k.player(); if (Q && Q.setAnimationName) { Q.setAnimationName("Player_Idle"); Q.playAnimation(); } }

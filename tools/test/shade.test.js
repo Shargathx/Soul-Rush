@@ -80,7 +80,7 @@ module.exports = [
       if (c === 3 && glitchEnd === null) glitchEnd = i; if (R.boss.anim === "rise" && rose === null) rose = i;
     }
     if (R.bv.get("TrueForm").getAsNumber() !== 1) return ["never became the shadow within"];
-    let gap = null; for (let i = 0; i < 60 * 3 && gap === null; i++) { R.clear(); R.frame(); if (!R.pv.get("ControlsLocked").getAsBoolean()) gap = Math.abs(R.player.x - R.boss.x); }   // the player is free again: how far from the Shade the siphon left him
+    let gap = null, hpFree = null; for (let i = 0; i < 60 * 3 && gap === null; i++) { R.clear(); R.frame(); if (!R.pv.get("ControlsLocked").getAsBoolean()) { gap = Math.abs(R.player.x - R.boss.x); hpFree = [R.bv.get("Health").getAsNumber(), R.bv.get("MaxHealth").getAsNumber()]; } }   // the player is free again: how far from the Shade the siphon left him
     for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); }
     if (gap === null || gap < 250) bad.push("the end of the siphon should knock the player away from the Shade to give room (he is " + (gap === null ? "never freed" : Math.round(gap) + " px from it") + ")");
     if (modes.join() !== "1" ) bad.push("BarMode should go to 1 while the card shows, got " + modes.join());
@@ -96,7 +96,7 @@ module.exports = [
     if (p("BrandFraction").getAsNumber() !== 0) bad.push("the brands' HP cost should be given back");
     if (p("MaxHealth").getAsNumber() !== 85 || p("Health").getAsNumber() !== 85) bad.push("max HP should be 85 (100 less one curse stack), is " + p("MaxHealth").getAsNumber() + " and HP " + p("Health").getAsNumber());
     if (R.bv.get("Lives").getAsNumber() !== 1) bad.push("it should have its last life");
-    if (R.bv.get("Health").getAsNumber() !== R.bv.get("MaxHealth").getAsNumber()) bad.push("it starts the last life at full HP");
+    if (!hpFree || hpFree[0] !== hpFree[1]) bad.push("it starts the last life at full HP (" + (hpFree ? hpFree[0] + " of " + hpFree[1] : "never freed") + ")");   // (checked when the fight starts: its blood pact may cost HP later)
     if (p("ControlsLocked").getAsBoolean()) bad.push("the player should be free again");
     return bad;
   }],
@@ -133,7 +133,7 @@ module.exports = [
     if (!landed) return ["no gloom bolt was ever shot"];
     post.setNumber(40); R.frame();
     post.setNumber(10); R.frame();
-    if (post.getAsNumber() < 40) bad.push("the player's posture recovered while it was locked (" + post.getAsNumber() + ")");
+    if (post.getAsNumber() < 40) bad.push("the player's posture recovered while it was locked (" + post.getAsNumber() + ") " + global.__d);
     for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); }
     post.setNumber(5); R.frame();
     if (post.getAsNumber() !== 5) bad.push("the lock should end after PoisonLock seconds");
@@ -297,6 +297,35 @@ module.exports = [
       if (frameAtHit !== "special:8") bad.push("the cut landed on " + frameAtHit + ", it should be the arc frame special:8");
       if (!rectsBefore) bad.push("nothing marked the floor before the cut");
       if (!polys) bad.push("no crescent was drawn");
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
+  ["Shade: the fakeout fades it away and it re-forms near the player on the side away from his closest wall, and the siphon ends in a crescent shockwave that stays above the floor and knocks the player back", () => {
+    const bad = [], saved = global.PIXI; let maxY = -Infinity, polys = 0, capture = true;
+    const G = function () { this.destroy = () => {}; };
+    for (const m of ["beginFill", "endFill", "drawCircle", "drawRect", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawPolygon = function (pts) { if (!capture || this.zIndex !== 930000) return this; polys++;   // (930000: the Shade's own effects layer; the hub's decor draws shapes too)
+      for (let i = 1; i < pts.length; i += 2) { if (pts[i] > maxY) maxY = pts[i] } return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); if (!R) return [];
+      let op = 255; R.boss.setOpacity = v => { op = v; };
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      const floor = R.sc.__bossKit.y;
+      R.player.x = 1900; R.boss.x = 2400;                                    // the player is by the left wall, the Shade far from him
+      R.bv.get("LifeHold").setNumber(1); R.bv.get("Lives").setNumber(1); R.bv.get("JustLostLife").setBoolean(true); R.frame();
+      let fadedOut = false, reformed = null, gone = false;
+      for (let i = 0; i < 60 * 25 && R.bv.get("TrueForm").getAsNumber() !== 1; i++) {
+        R.clear(); R.frame();
+        if (op === 0) gone = true;
+        if (gone && reformed === null && op > 0) reformed = R.boss.x;
+      }
+      if (!gone) bad.push("the Shade never faded out");
+      if (reformed === null || !(reformed > 1900 + 150 && reformed < 1900 + 300)) bad.push("it should re-form about 220 px from the player, away from the closest (left) wall, got x " + reformed + " for a player at 1900");
+      for (let i = 0; i < 60 * 3 && R.pv.get("ControlsLocked").getAsBoolean(); i++) { R.clear(); R.frame(); }
+      capture = false;                                                      // (once the fight goes on, its other moves draw their own shapes)
+      if (!polys) bad.push("no shockwave was drawn");
+      if (maxY > floor) bad.push("something of the shockwave or the petals was drawn below the floor (y " + Math.round(maxY) + " against the floor at " + Math.round(floor)+ ") " + global.__d);
     } finally { global.PIXI = saved; }
     return bad;
   }],
