@@ -33748,6 +33748,14 @@
         "name": "assets/Enemies/Shade/throw/Shade_throw_8.png",
         "smoothed": false,
         "userAdded": false
+      },
+      {
+        "file": "assets/Player/Dash/dash_trail_shade.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Player/Dash/dash_trail_shade.png\",\"extension\":\".png\"}",
+        "name": "assets/Player/Dash/dash_trail_shade.png",
+        "smoothed": true,
+        "userAdded": false
       }
     ]
   },
@@ -46326,6 +46334,36 @@
                 {
                   "hasCustomCollisionMask": false,
                   "image": "assets/Player/Dash/dash_trail_wraith.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Shade",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Player/Dash/dash_trail_shade.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",

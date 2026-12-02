@@ -3573,7 +3573,7 @@ module.exports = [
     for (const f of ["dash_trail_flash.png", "dash_trail_wraith.png"]) { const rel = "assets/Player/Dash/" + f; if (!exists(rel)) bad.push(rel + " is missing"); const res = project.resources.resources.find(r => r.name === rel); if (!res) bad.push(rel + " is not registered"); else if (res.smoothed !== true) bad.push(rel + " should be smoothed (it is stretched over a dash)"); }
     const po = project.objects.find(o => o.name === "Player_Dash_Trail");
     if (!po) bad.push("the global object Player_Dash_Trail is missing");
-    else if (po.animations.map(a => a.name).join(",") !== "Flash,Wraith") bad.push("Player_Dash_Trail should have the animations Flash and Wraith, has " + po.animations.map(a => a.name));
+    else if (po.animations.map(a => a.name).join(",") !== "Flash,Wraith,Shade") bad.push("Player_Dash_Trail should have the animations Flash, Wraith and Shade (the Shade's violet), has " + po.animations.map(a => a.name));
     return bad;
   }],
 
