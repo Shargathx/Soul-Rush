@@ -194,6 +194,36 @@ module.exports = [
     if (!cs.includes("BRAND ") || !cs.includes("MERCY ") || !cs.includes("__countReadout")) bad.push("the hub's counter is missing");
     return bad;
   }],
+  ["Shade: the gloom bolt is thrown from the spear in its hand (a Hand point on every throw frame, the bolt starts there, below the head), and its art is a thin spear (narrower than 16 px)", () => {
+    const bad = [], sc = load().scenes.find(x => x.name === "HUB_Shade"), o = sc.objects.find(x => x.name === "Shade"), throwAnim = o.animations.find(x => x.name === "throw");
+    if (!throwAnim) return ["no throw animation"];
+    throwAnim.directions[0].sprites.forEach((f, i) => { if (!f.points.some(p => p.name === "Hand")) bad.push("throw frame " + i + " has no Hand point"); });
+    if (o.animations.some(x => x.name === "cast")) bad.push("the pistol cast animation should be gone");
+    const bolt = sc.objects.find(x => x.name === "Gloom_Bolt"), m = bolt.animations[0].directions[0].sprites[0].customCollisionMask[0];
+    if (m[2].y - m[0].y > 16) bad.push("the gloom bolt's hit area is " + (m[2].y - m[0].y) + " px tall: it should be a thin spear");
+    const R = rig(); if (!R) return bad;
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.sc.__bossKit.force("gloom");
+    let y = null; for (let i = 0; i < 60 * 6 && y === null; i++) { R.clear(); R.frame(); const b = R.sc.list("Gloom_Bolt")[0]; if (b) y = b.y; }
+    if (y === null) bad.push("no bolt was thrown"); else if (!(R.boss.y - y > 10 && R.boss.y - y < 100)) bad.push("the bolt started " + Math.round(R.boss.y - y) + " px above the floor: it should leave the hand, not the head");
+    return bad;
+  }],
+  ["Shade: its swings are not frozen poses (during the wind-up it draws back, eased), and a roll through lands where the cut that follows still reaches the player", () => {
+    const bad = [], { runMove } = require("./sim");
+    const R = rig(); if (!R) return [];
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.boss.x = R.player.x + 130; R.sc.__bossKit.force("combo");          // in reach already: no approach, so the first thing it does is the coil
+    const x0 = R.boss.x; let maxBack = 0, still = 0, prev = x0;
+    for (let i = 0; i < 60 * 0.4; i++) { R.clear(); R.frame(); maxBack = Math.max(maxBack, R.boss.x - x0); if (Math.abs(R.boss.x - prev) < 0.01) still++; prev = R.boss.x; }
+    if (maxBack < 8) bad.push("the wind-up should draw the Shade back (at least 8 px), it moved " + maxBack.toFixed(1));
+    if (still > 6) bad.push("it stood frozen for " + still + " of the first 24 frames of its swing");
+    for (const [dash, from] of [["roll", 900], ["roll", 1300]]) {
+      const roll = runMove("HUB_Shade", "Shade", "Shade_Boss", "roll", 3, 600, { bossX: from });
+      if (roll.errors.length) return roll.errors;
+      if (!roll.touched) bad.push("the cut after the " + dash + " from " + from + " did not reach a player standing still");
+    }
+    return bad;
+  }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
     const bad = [], cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
     if (!/NoMercy/.test(cs)) bad.push("Combat_Shared does not check NoMercy");

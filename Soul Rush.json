@@ -33374,54 +33374,6 @@
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/cast/Shade_cast_1.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_1.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/cast/Shade_cast_1.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/cast/Shade_cast_2.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_2.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/cast/Shade_cast_2.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/cast/Shade_cast_3.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_3.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/cast/Shade_cast_3.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/cast/Shade_cast_4.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_4.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/cast/Shade_cast_4.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/cast/Shade_cast_5.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_5.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/cast/Shade_cast_5.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/cast/Shade_cast_6.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_6.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/cast/Shade_cast_6.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
         "file": "assets/Enemies/Shade/special/Shade_special_1.png",
         "kind": "image",
         "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_1.png\",\"extension\":\".png\"}",
@@ -33730,6 +33682,46 @@
         "kind": "image",
         "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/raise/Shade_raise_4.png\",\"extension\":\".png\"}",
         "name": "assets/Enemies/Shade/raise/Shade_raise_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/throw/Shade_throw_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/throw/Shade_throw_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/throw/Shade_throw_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/throw/Shade_throw_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/throw/Shade_throw_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/throw/Shade_throw_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/throw/Shade_throw_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/throw/Shade_throw_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/throw/Shade_throw_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/throw/Shade_throw_5.png",
         "smoothed": false,
         "userAdded": false
       }
