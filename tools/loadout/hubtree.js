@@ -46,14 +46,15 @@ const openTree = function () {
     t.choice.forEach(function (name, p) {
       const x = k.cx + CHOICE_DX[p];
       art.lineStyle(2, 0x3a3440, 1); art.moveTo(k.cx, CHOICE_Y - 30); art.lineTo(x, CHOICE_Y - 22);
-      art.lineStyle(2, 0x4a4452, 1); art.beginFill(0x14111a, 1); art.drawPolygon(diamond(x, CHOICE_Y, 22)); art.endFill(); art.lineStyle(0);
-      say("?", x, CHOICE_Y, { fontSize: 21, fill: "#5a5464" });
-      say(name, x, CHOICE_Y + 36, { fontSize: 15, fill: "#6f6878" });
+      const open = col === 1 && have >= 6, taken = open && progress.capstone === t.choiceId[p];   // the Brand tree's tier VI opens at 6 slain
+      art.lineStyle(2, open ? k.lit : 0x4a4452, 1); art.beginFill(taken ? k.fill : 0x14111a, 1); art.drawPolygon(diamond(x, CHOICE_Y, 22)); art.endFill(); art.lineStyle(0);
+      say(open ? name.charAt(0) : "?", x, CHOICE_Y, { fontSize: 21, fill: open ? k.litCss : "#5a5464" });
+      say(name, x, CHOICE_Y + 36, { fontSize: 15, fill: open ? "#f4ead2" : "#6f6878" });
     });
   });
   box.addChild(ring);
   const name = say("", 640, 642, { fontSize: 21 }), text = say("", 640, 668, { fontSize: 16 });
-  say("W A S D choose    T back    F or Esc close", 640, 708, { fontSize: 14, fill: "#8a8272" });
+  say("W A S D choose    T back    F or Esc close" + (counts[1] >= 6 ? "    F on a tier VI power takes it" : ""), 640, 708, { fontSize: 14, fill: "#8a8272" });
   root.addChild(box);
   for (const o of [m.panel, m.text]) o.visible = false;
   m.tree = { box: box, ring: ring, name: name, text: text, counts: counts, cursor: { col: 0, row: 0, pick: 0 } };
@@ -62,7 +63,7 @@ const openTree = function () {
 const drawTree = function () {
   const v = st.menu && st.menu.tree;
   if (!v) return;
-  const c = v.cursor, k = LOOKS[c.col], info = treeInfo(TREE, c, v.counts), g = v.ring;
+  const c = v.cursor, k = LOOKS[c.col], info = treeInfo(TREE, c, v.counts, progress.capstone), g = v.ring;
   g.clear(); g.lineStyle(2, 0xffffff, 0.95);
   if (c.row === 5) { const x = k.cx + CHOICE_DX[c.pick]; g.drawPolygon([x, CHOICE_Y - 29, x + 29, CHOICE_Y, x, CHOICE_Y + 29, x - 29, CHOICE_Y]); }
   else g.drawCircle(k.cx, TREE_Y[c.row], 42);

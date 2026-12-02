@@ -1,6 +1,6 @@
 # The Shade: fight design (agreed 2026-12-02)
 
-Nothing here is built. Context: `docs/design-brand-mercy.md` ("The Shade", phase 9).
+**Built 2026-12-02 on the branch `shade-fight`, not played yet:** see "What is built" at the end. Context: `docs/design-brand-mercy.md` ("The Shade", phase 9).
 
 ## Trigger and cutscene
 
@@ -36,3 +36,18 @@ If the player wins, the shadow congratulates them on "winning" but consumes them
 ## Open
 
 - Numbers: HP per life, damage, telegraph times (first guesses, tune by play).
+
+## What is built (2026-12-02, not played)
+
+- **The call** (`tools/loadout/hubmenu.js`, `hubtree.js`, `tree.js`, put into the hub by `tools/hub/build.js`): at 6 slain the Brand tree's tier VI opens in the hub's trees screen (altar, T). F on Reap or Soul Rush takes it (`progress.capstone`; the two powers themselves are not built) and closes the menu; the player is held, "Six souls. Now I have a body." and "Finally... I can manifest." rise over his head, black, `HUB_Shade`. Until it is beaten (`progress.shadeDefeated`) the hub calls it again on every load, with the last line only.
+- **The fight** (`tools/bosses/shade.def.js`, `shade.js`, `shade.scene.js`; `node tools/bosses/build.js shade`): `HUB_Shade` is the hub's decor in a 1280 px window (no gates, keeper or altar), the Shade is the player's own frames recoloured (`tools/fx/shade_look.js`). Moves: combo, lunge, roll through, and the borrowed ones (cinder, requiem, needles, phantoms, berserk, pact); the dodge slot makes its roll a roll, a Flash streak or a Wraith streak (which costs it HP). Three lives, the fight UI's Samurai fakeout (`fake` and `trueName` in `Combat_Shared`'s table), no mercy (`NoMercy`).
+- **The fakeout** (`transform`): the second life ends under the ENEMY DEFEATED card; it rises, speaks, drains the player (motes), takes the equipped powers (the globals), the passives (`scene.__powersStolen`, which `tools/brand/brand.js` checks) and gives the brands' HP cost back; the third life is "The Shadow Within" with every borrowed move.
+- **The ending** (`ending`): it speaks, drains the rest, stands where the player stood, black, "YOU WON." and "The shadow walks on."; F saves `shadeDefeated` and returns to the hub.
+
+### Open
+
+- **Roll deflect on the Shade:** it needs an attack that only a roll or a perfect deflect answers (the Cat's grab). Not built; the Shade has needles (returnable, so Projectile return works on them) but no grab.
+- **Music:** the hub's own theme, louder, as a placeholder.
+- **After the ending:** the game goes back to the hub with the Shade counted as beaten. Whether the game should end there is open.
+- **Numbers:** all first guesses (`shade.def.js`); Requiem's 30, the 5 s posture lock, the pact's 14 HP.
+- **Art:** the Shade has no frames of its own for casting, the grab or a deflect; it uses the player's petal gather as its raised arms.

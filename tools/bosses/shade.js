@@ -201,7 +201,49 @@ function shadeAI(k) {
     k.invuln(true); k.clearShots(); bars(true);
     k.sfx("assets/Sfx/body_fall_01.wav", 55);
     yield* k.play("death", { from: held ? 4 : 0 });
-    while (true) { k.show("death", k.CFG.anims.death.n - 1); yield; }
+    yield* ending();
+  }
+  // ---- The ending (bleak, on purpose; docs/design-shade.md) --------------------------------------------------------------
+  // The Shade is down, and speaks: it congratulates the player on winning, and tells him where his strength came from. Then it takes the rest: his strength streams
+  // across, he fades, and it stands where he stood. Black, a card, and F goes back to the hub (the Shade is then counted as beaten: it does not come again).
+  const END_LINES = ["You did it.", "You won. Truly. I felt every blow.", "But look at what you used to do it.", "Every blade you swung was mine. Every deflect. Every kill.", "You only carried it. Thank you."];
+  function* ending() {
+    const last = k.CFG.anims.death.n - 1, P = k.player(), lock = b => { const v = k.pv("ControlsLocked"); if (v) v.setBoolean(b); };
+    const hold = function* (secs) { for (let t = 0; t < secs; t += k.dt) { k.show("death", last); yield; } };
+    lock(true); k.scene.__ending = true;
+    yield* hold(1.8);
+    for (const line of END_LINES) { say("The Shade", line); for (let t = 0, d = 1.3 + line.length * 0.045; t < d; t += k.dt) { k.show("death", last); yield; } hush(); yield* hold(0.3); }
+    // It takes the rest of him.
+    const flow = drain(3.4);
+    for (let r = flow.next(); !r.done; r = flow.next()) { k.show("death", last); yield; }
+    if (P) { P.hide(true); P.setOpacity(255); }
+    const at = P ? P.getCenterXInScene() : k.x;
+    k.x = clamp(at); k.o.setOpacity(255); k.tint();
+    yield* k.play("rise");
+    for (let t = 0; t < 2.2; t += k.dt) { k.show("idle", Math.floor(t / 0.09) % k.CFG.anims.idle.n); yield; }
+    // Black, and the card.
+    const top = uiRoot(); let black = null, card = [];
+    if (top) { black = new PIXI.Graphics(); black.beginFill(0x000000, 1); black.drawRect(-100, -100, 1500, 900); black.endFill(); black.zIndex = 2000000; black.alpha = 0; top.addChild(black); }
+    for (let t = 0; t < 1.6; t += k.dt) { if (black) black.alpha = Math.min(1, t / 1.6); yield; }
+    if (black) black.alpha = 1;
+    k.scene.__blackedOut = true;
+    const W = k.scene.getGame().getGameResolutionWidth(), H = k.scene.getGame().getGameResolutionHeight();
+    const word = (txt, y, size, fill) => { if (!top) return null; const t = new PIXI.Text(txt, { fontFamily: "Georgia, serif", fontSize: size, fill, letterSpacing: 6 }); if (t.anchor) t.anchor.set(0.5); t.x = W / 2; t.y = y; t.zIndex = 2000001; t.alpha = 0; top.addChild(t); card.push(t); return t; };
+    const won = word("YOU WON.", H * 0.42, 64, 0xd9c27a), then = word("The shadow walks on.", H * 0.42 + 70, 28, 0x9a86c8), ask = word("F  to return", H * 0.9, 18, 0x6f6878);
+    for (let t = 0; t < 2.2; t += k.dt) { if (won) won.alpha = Math.min(1, t / 1.2); yield; }
+    for (let t = 0; t < 2.0; t += k.dt) { if (then) then.alpha = Math.min(1, t / 1.2); yield; }
+    for (let t = 0; t < 1.0; t += k.dt) { if (ask) ask.alpha = Math.min(1, t / 1.0) * 0.8; yield; }
+    // The Shade is beaten for good: the hub will not call it again.
+    try { const key = "SoulRush.progress", saved = JSON.parse(localStorage.getItem(key) || "null") || { awakened: {}, beaten: {} }; saved.shadeDefeated = true; saved.ending = "shade"; localStorage.setItem(key, JSON.stringify(saved)); } catch (e) { /* no storage (a test, a private window) */ }
+    const input = gdjs && gdjs.evtTools && gdjs.evtTools.input;
+    while (true) {
+      yield;
+      if (input && (input.wasKeyJustPressed(k.scene, "f") || input.wasKeyJustPressed(k.scene, "Return"))) break;
+    }
+    for (const c of card) if (c.destroy) c.destroy();
+    if (black && black.destroy) black.destroy();
+    if (gdjs && gdjs.evtTools && gdjs.evtTools.runtimeScene) gdjs.evtTools.runtimeScene.replaceScene(k.scene, "HUB_Area", false);
+    while (true) yield;
   }
   function* idle() { k.clearHits(); while (true) yield* k.play("idle"); }
 

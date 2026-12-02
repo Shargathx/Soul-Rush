@@ -31,7 +31,8 @@ const TREE = [
         icon: [[-11, 0, 6, 0], [-4, -7, -11, 0, -4, 7], [8, -10, 12, -4, 12, 4, 8, 10]] },
       { id: "roll_deflect", name: "Roll deflect", text: "Passive. A perfectly timed deflect blocks the Samurai's grab.",
         icon: [[-9, 3, -9, -4, -3, -10, 4, -10, 10, -4, 10, 4, 3, 10], [7, 5, 3, 10, 9, 12], [-4, -4, 5, 5]] }],
-    choice: ["Reap", "Soul Rush"] }
+    choice: ["Reap", "Soul Rush"], choiceId: ["reap", "soul_rush"],
+    choiceText: ["Spend a life to take a boss life outright. (The power itself is not built yet.)", "After each deathblow, a short rush with free dodges. (The power itself is not built yet.)"] }
 ];
 const TREE_TOP = 5;   // The row of the tier VI choice.
 
@@ -48,9 +49,10 @@ function treeMove(cursor, dx, dy) {
 // A node's state from its tree's count: "unlocked", "next" (the one the next spare or kill gives) or "locked".
 function treeState(row, count) { return row < count ? "unlocked" : row === count ? "next" : "locked"; }
 
-// The name and line for the bar at the bottom.
-function treeInfo(tree, cursor, counts) {
+// The name and line for the bar at the bottom. capstone: the id of the tier VI power the player took ("reap", "soul_rush" or empty). The Brand tree's tier VI opens at 6 slain.
+function treeInfo(tree, cursor, counts, capstone) {
   const t = tree[cursor.col], have = counts[cursor.col];
+  if (cursor.row === 5 && cursor.col === 1 && have >= 6) return { name: t.choice[cursor.pick] + (capstone === t.choiceId[cursor.pick] ? "   (taken)" : "   (tier VI: F takes it)"), text: t.choiceText[cursor.pick] };
   if (cursor.row === 5) return { name: t.choice[cursor.pick] + "   (tier VI: pick one)", text: "Not built yet. Needs 6, and only 5 bosses are in the game." };
   const n = t.nodes[cursor.row], open = cursor.row < have;
   return { name: n.name + (open ? "" : "   (needs " + (cursor.row + 1) + " " + t.unit + ")"), text: n.text };
