@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const L = require("../bosses/lib.js");
 
-const COMMENT = "Controller: a gamepad plays as the keyboard (RB attack, LB deflect, A roll, X lunge, Y deathblow and confirm, LT/RT powers, B and Start Esc, stick or D-pad to move). Installed once for every scene. Generated from tools/controller/pad.js by tools/controller/build.js: edit that and rebuild.";
+const COMMENT = "Controller: a gamepad plays as the keyboard (R1 attack, L1 deflect, Circle roll, R2 lunge, Cross and Triangle deathblow and confirm, L2 next power and mercy, Square use power, D-pad left/right previous/next power, Start Esc, stick to move; see the table in pad.js). Installed once for every scene. Generated from tools/controller/pad.js by tools/controller/build.js: edit that and rebuild.";
 const code = fs.readFileSync(path.join(__dirname, "pad.js"), "utf8").replace(/\r\n/g, "\n").replace(/\n+$/, "");
 
 const cs = L.readJson("externalEvents/combat_shared.json");

@@ -7,23 +7,25 @@
 // Generated into Combat_Shared by tools/controller/build.js from tools/controller/pad.js: edit pad.js and rebuild.
 //
 // The layout (standard mapping, Xbox names; PlayStation: A = Cross, B = Circle, X = Square, Y = Triangle, LB/RB = L1/R1, LT/RT = L2/R2):
-//   Left stick / D-pad   move (A, D), and up / down in menus (W, S)
-//   A                    roll (Space)
-//   B                    back, skip (Esc)
-//   X                    lunge (Q)
-//   Y                    deathblow, interact, confirm (F)
-//   RB                   attack (J)
-//   LB                   deflect (K)
-//   LT                   powers: tap for the next one, hold to spare a kneeling boss (E)
-//   RT                   use the power (R)
+//   Left stick           move (A, D), and up / down in menus (W, S)
+//   D-pad left / right   previous / next power (Left / Right arrow; also left / right in the hub menus)
+//   D-pad up / down      up / down in menus (W, S)
+//   A (Cross)            deathblow, interact, confirm (F)
+//   B (Circle)           roll (Space)
+//   X (Square)           use the power (R)
+//   Y (Triangle)         deathblow, interact, confirm (F)
+//   RB (R1)              attack (J)
+//   LB (L1)              deflect (K)
+//   LT (L2)              powers: tap for the next one, hold to spare a kneeling boss (E)
+//   RT (R2)              lunge, the heavy attack (Q)
 //   View / Back          talent trees in the altar menu (T)
-//   Start / Menu         Esc
+//   Start / Menu         back, skip (Esc)
 if (!gdjs.__soulRushPad) {
-  const BUTTONS = { 0: "Space", 1: "Escape", 2: "q", 3: "f", 4: "k", 5: "j", 6: "e", 7: "r", 8: "t", 9: "Escape", 12: "w", 13: "s", 14: "a", 15: "d" };
+  const BUTTONS = { 0: "f", 1: "Space", 2: "r", 3: "f", 4: "k", 5: "j", 6: "e", 7: "q", 8: "t", 9: "Escape", 12: "w", 13: "s", 14: "Left", 15: "Right" };
   const STICK = 0.5;                                              // How far the stick must be pushed to count as a key held.
   const TRIGGER = 0.4;                                            // How far an analog trigger must be pulled.
   // Key codes, from GDevelop's own table when it has one (they match the names used in the key conditions).
-  const FALLBACK = { a: 65, d: 68, w: 87, s: 83, e: 69, f: 70, j: 74, k: 75, q: 81, r: 82, t: 84, Space: 32, Escape: 27 };
+  const FALLBACK = { a: 65, d: 68, w: 87, s: 83, e: 69, f: 70, j: 74, k: 75, q: 81, r: 82, t: 84, Space: 32, Escape: 27, Left: 37, Right: 39 };
   const codeOf = name => {
     const table = gdjs.evtTools && gdjs.evtTools.input && gdjs.evtTools.input.keysNameToCode;
     return table && typeof table[name] === "number" ? table[name] : FALLBACK[name];
