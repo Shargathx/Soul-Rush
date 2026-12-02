@@ -177,6 +177,15 @@ module.exports = [
     } finally { global.localStorage = saved; global.PIXI = savedPixi; }
     return bad;
   }],
+  ["Hub decay: the tints skip objects that cannot be tinted (a tile map or Tiled Sprite has no setColor: it once stopped the hub with a script error), in the hub and in HUB_Shade", () => {
+    const bad = [];
+    for (const name of ["HUB_Area", "HUB_Shade"]) {
+      const sc = load().scenes.find(x => x.name === name); let found = 0;
+      walk(sc.events, e => { if (e.type !== "BuiltinCommonInstructions::JsCode") return; for (const l of codeOf(e).split(String.fromCharCode(10))) if (/o\.setColor\(DECAY\.(far|near)/.test(l)) { found++; if (!/if \(o\.setColor\)/.test(l)) bad.push(name + ": an unguarded tint: " + l.trim().slice(0, 90)); } });
+      if (!found) bad.push(name + ": no decay tint found (the check is out of date)");
+    }
+    return bad;
+  }],
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
     const bad = [], cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
     if (!/NoMercy/.test(cs)) bad.push("Combat_Shared does not check NoMercy");
