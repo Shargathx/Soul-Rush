@@ -9,6 +9,7 @@ const { readPng, writePng } = require("../fx/gunslinger_png.js");
 const { shade } = require("../fx/shade_look.js");
 const { spearify } = require("../fx/shade_spear.js");
 const png = require("./png.js");
+const glint = require("../fx/cat_glint.js");   // the Cat's own eye glint (Yellow), reused for the Shade's tell: same pictures, from the Cat's folder
 
 const DIR = "assets/Enemies/Shade/";
 const CW = 140, CH = 80, SHIFT = 15, SCALE = 2.2;     // canvas, how far the frame moves right (body centre 54.5 -> 69.5), drawn size
@@ -89,6 +90,7 @@ function cut() {
 module.exports = {
   id: "shade", object: "Shade", scene: "HUB_Shade", sheet: "Shade_Boss", template: "hub_area", folder: "Shade",
   name: "The Shade", scale: SCALE, cell: CW, cellH: CH, ground: 657, minX: 1736, maxX: 2776, arenaLeft: 1616, prune: "assets/Enemies/Shade/",   // arenaLeft: where its 1280 px window starts in the hub (shade.scene.js)
+  fx: { Shade_Glint: { Yellow: { n: glint.FRAMES, dt: glint.DT } } },
   start: [2556, 657], projectile: "Gloom_Bolt", points: { Hand: [90, 46], Eye: [74, 42] },
   // The fight UI's table (Combat_Shared): the Samurai's fakeout, two marks and then a true form with its own name.
   ui: { fake: true, trueName: "The Shadow Within" },
@@ -116,6 +118,9 @@ module.exports = {
     // The afterimages (its Decoy): the Shade's own frames (idle, run, the slashes and the lunge) on an object of their own, so they are not in the Enemy group and cannot be hurt.
     const keep = ["idle", "run", "atk1", "atk2", "lunge", "roll"];
     const image = L.spriteObject("Shade_Image", {}, anims.filter(a => keep.includes(a.name)).map(a => L.animation(a.name, a.frames, a.dt, a.loop)));
-    return [[box, "EnemyHitbox"], [gloomBolt, "EnemyHitbox"], [image, null]];
+    // The tell's eye glint: the Cat's Yellow one (tools/fx/cat_glint.js, its pictures in assets/Enemies/Cat/fx/glint_yellow), visual only.
+    const frames = Array.from({ length: glint.FRAMES }, (_, i) => ({ image: "assets/Enemies/Cat/fx/glint_yellow/Cat_glint_yellow_" + (i + 1) + ".png", origin: [glint.W / 2, glint.H / 2], mask: null, points: {} }));
+    const gl = L.spriteObject("Shade_Glint", {}, [L.animation("Yellow", frames, glint.DT, false)]);
+    return [[box, "EnemyHitbox"], [gloomBolt, "EnemyHitbox"], [image, null], [gl, null]];
   }
 };

@@ -234,9 +234,12 @@ module.exports = [
     }
     return bad;
   }],
-  ["Shade: the tell of a deflectable attack is a yellow glint at the eye (an Eye point on every frame, a glint drawn while it winds up, and gone again), and a lunge stops in front of the player", () => {
+  ["Shade: the tell of a deflectable attack is the Cat's yellow eye glint (Shade_Glint, its pictures) at the Shade's eye (an Eye point on every frame, a glint shown while it winds up, and gone again), and a lunge stops in front of the player", () => {
     const bad = [], sc = load().scenes.find(x => x.name === "HUB_Shade"), o = sc.objects.find(x => x.name === "Shade");
     for (const a of o.animations) a.directions[0].sprites.forEach((f, i) => { if (!f.points.some(p => p.name === "Eye")) bad.push(a.name + " frame " + i + " has no Eye point"); });
+    const gobj = sc.objects.find(x => x.name === "Shade_Glint");
+    if (!gobj) bad.push("no Shade_Glint object");
+    else if (!/Cat_glint_yellow_1.png$/.test(gobj.animations[0].directions[0].sprites[0].image) || gobj.animations[0].name !== "Yellow") bad.push("Shade_Glint is not the Cat's Yellow glint");
     const saved = global.PIXI; let made = 0, alive = 0;
     const G = function () { this.children = []; this.destroyed = false; made++; alive++; this.destroy = () => { if (!this.destroyed) { this.destroyed = true; alive--; } }; };
     for (const m of ["beginFill", "endFill", "drawCircle", "drawPolygon", "drawRect", "drawRoundedRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
@@ -245,8 +248,8 @@ module.exports = [
       const R = rig(); for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
       for (const move of ["combo", "lunge", "requiem", "gloom"]) {
         made = 0; R.boss.x = R.player.x + 300; R.sc.__bossKit.force(move);
-        let during = 0; for (let i = 0; i < 60 * 4; i++) { R.clear(); R.frame(); during = Math.max(during, alive); }
-        if (!made) bad.push(move + " drew no glint");
+        let glints = 0; for (let i = 0; i < 60 * 4; i++) { R.clear(); R.frame(); glints = Math.max(glints, R.sc.list("Shade_Glint").length); }
+        if (!glints) bad.push(move + " showed no glint");
         R.sc.__bossKit.force("combo"); for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); }   // let anything finish
       }
       const Q = rig(); for (let i = 0; i < 60 * 30 && Q.sc.__bossKit.state !== "Neutral"; i++) Q.frame();
