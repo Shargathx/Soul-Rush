@@ -33,7 +33,16 @@ if (!gdjs.__soulRushPad) {
   const pads = () => {
     try { return typeof navigator !== "undefined" && navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : []; } catch (e) { return []; }
   };
-  const pad = gdjs.__soulRushPad = { held: {} };
+  // active: the controller was used last, so prompts show its buttons (tools/controller/prompts.js). A real key or mouse button
+  // switches back; the presses this script makes are not real key events, so they never do.
+  const pad = gdjs.__soulRushPad = { held: {}, active: false };
+  try {
+    if (typeof window !== "undefined" && window.addEventListener) {
+      const off = function () { pad.active = false; };
+      window.addEventListener("keydown", off, true);
+      window.addEventListener("mousedown", off, true);
+    }
+  } catch (e) { }
   // What the pads hold this frame, as a set of key names. Any connected pad counts.
   const wanted = () => {
     const want = {};
@@ -60,6 +69,7 @@ if (!gdjs.__soulRushPad) {
     const im = game && game.getInputManager && game.getInputManager();
     if (!im) return;
     const want = wanted();
+    if (Object.keys(want).length) pad.active = true;
     for (const name of Object.keys(want)) if (!pad.held[name]) { const c = codeOf(name); if (c !== undefined) { im.onKeyPressed(c, 0); pad.held[name] = true; } }
     for (const name of Object.keys(pad.held)) if (!want[name]) { const c = codeOf(name); if (c !== undefined) im.onKeyReleased(c, 0); delete pad.held[name]; }
   };
