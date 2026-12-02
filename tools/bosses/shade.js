@@ -130,8 +130,9 @@ function shadeAI(k) {
     k.setState("Gloom"); k.facePlayer();
     const n = byPhase(1, 2, 3);
     for (let i = 0; i < n; i++) {
-      k.facePlayer(); k.tint("160;255;180"); k.telegraph(0.45 / (i ? 1.3 : 1));
-      yield* k.play("cast", { to: 4, speed: (i ? 1.3 : 1) / fast(1), on: { 4: () => {
+      k.facePlayer(); k.tint("160;255;180"); const aim = fast(0.4) / (i ? 1.3 : 1); k.telegraph(aim + 0.07);
+      yield* k.hold("cast", 1, aim);                           // the arm comes up and holds (the tell), then throws
+      yield* k.play("cast", { from: 2, on: { 2: () => {
         k.tint();
         k.shoot({ object: "Gloom_Bolt", x: k.x + k.facing * 70, y: k.y - 82, vx: k.facing * k.num("GloomSpeed"), vy: 0, dmg: dmg("GloomDamage"), anim: "Fly", scale: 2, flip: k.facing < 0, life: 3 });
         k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40);
@@ -166,14 +167,14 @@ function shadeAI(k) {
   // Berserk: it roars (the arms go up) and for BerserkTime seconds every wind-up is shorter and every hit harder. Open to be hit while it roars.
   function* berserk() {
     k.setState("Berserk"); k.facePlayer(); k.tint("255;120;120");
-    yield* k.play("cast", { to: 6, speed: 0.9 }); k.sfx("assets/Sfx/posture_broken.mp3", 60);
+    yield* k.play("raise", { to: 2, speed: 0.6 }); k.sfx("assets/Sfx/posture_broken.mp3", 60); yield* k.hold("raise", 2, 0.5);   // the blade goes up and it roars
     rageUntil = k.t + k.num("BerserkTime"); yield* k.idleFor(0.25);
   }
   // Blood pact: it opens a cut across its own chest (PactCost of its HP, never its last point), flares red and lunges twice with no pause.
   function* pact() {
     k.setState("Pact"); k.facePlayer();
     k.set("Health", Math.max(1, k.num("Health") - k.num("PactCost")));
-    k.tint("255;60;60"); yield* k.hold("cast", 2, 0.45); k.tint();
+    k.tint("255;60;60"); yield* k.hold("raise", 1, 0.45); k.tint();
     yield* lunge(true); yield* step(-30); yield* lunge(true); yield* k.idleFor(byPhase(1.0, 0.8, 0.6));
   }
 
@@ -328,7 +329,7 @@ function shadeAI(k) {
     k.set("CardState", 0);
     let spin = 0;
     const flow = drain(3.2);
-    for (let r = flow.next(); !r.done; r = flow.next()) { spin += k.dt; k.show("cast", Math.floor(spin / 0.12) % 8); yield; }
+    for (let r = flow.next(); !r.done; r = flow.next()) { spin += k.dt; k.show("raise", 1 + Math.floor(spin / 0.25) % 3); yield; }
     steal();
     k.set("TrueForm", 1); k.set("Lives", 1); k.set("Health", k.num("MaxHealth")); k.set("Posture", 0);
     k.sfx("assets/Sfx/deflect_clash_lower_echo.wav", 80);
