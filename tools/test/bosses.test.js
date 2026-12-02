@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const { load, ROOT, exists, walk, codeOf } = require("./lib");
-const { simulate, runMove } = require("./sim");
+const { simulate, runMove, arenaOffset } = require("./sim");
 
 // What each boss must have. moves: every move the script names; states: what a full fight must pass through.
 const BOSSES = [
@@ -15,8 +15,12 @@ const BOSSES = [
   { scene: "Bladekeeper_Fight", boss: "Bladekeeper", sheet: "Bladekeeper_Boss", lives: 2, label: "The Bladekeeper",
     moves: ["combo", "throw", "roll", "guard", "air", "trap", "garden", "dodge", "stagger", "lifeLost"],
     attacks: ["combo", "throw", "roll", "guard", "air", "trap", "garden"],
-    states: ["Intro", "Neutral", "Stunned", "LifeLost", "Dead"] }
-].filter(b => load().scenes.some(s => s.name === b.scene));
+    states: ["Intro", "Neutral", "Stunned", "LifeLost", "Dead"] },
+  { scene: "HUB_Shade", boss: "Shade", sheet: "Shade_Boss", lives: 3, label: "The Shade", noGround: true,
+    moves: ["combo", "lunge", "roll", "dodge", "stagger", "lifeLost"],
+    attacks: ["combo", "lunge", "roll"],
+    states: ["Bow", "Neutral", "Stunned", "LifeLost", "Dead"] }
+].filter(b => load().scenes.some(s => s.name === b.scene)).map(b => Object.assign(b, { ox: arenaOffset(load().scenes.find(s => s.name === b.scene)) }));   // ox: where the arena's window starts (0, or the middle of the hub)
 
 // Combat_Shared's contract for a boss, from its header and the Leaf Ranger: the Enemy group, and these variables on the object.
 const CONTRACT = ["JustHitByPlayer", "AIState", "Health", "MaxHealth", "Lives", "Posture", "MaxPosture", "PostureDamage", "StunDuration", "DeathblowOrbDrop", "IsPostureBroken",
@@ -45,7 +49,7 @@ for (const B of BOSSES) {
     const cs = sheets.find(s => s.name === "Combat_Shared"); if (!cs || !JSON.stringify(cs.events).includes(B.scene + ": { obj: \\\"" + B.boss + "\\\"")) bad.push("the fight UI's BOSSES table in Combat_Shared has no entry for " + B.scene);
     // The boss's first frame is on its feet: instance at floor level, scaled to its frame.
     const inst = sc.instances.find(i => i.name === B.boss); if (!inst) bad.push("no " + B.boss + " instance in the scene"); else if (inst.y !== 657) bad.push(B.boss + " should start with its feet on the floor (y 657), is at " + inst.y);
-    const need = ["Player", "Player_Hitbox", "Enemy_HP_Bar", "Enemy_Posture_Bar", "Deathblow_Prompt", "Ground_Stuff"]; for (const n of need) if (!sc.instances.some(i => i.name === n)) bad.push("the scene has no " + n);
+    const need = ["Player", "Player_Hitbox", "Enemy_HP_Bar", "Enemy_Posture_Bar", "Deathblow_Prompt"].concat(B.noGround ? [] : ["Ground_Stuff"]); for (const n of need) if (!sc.instances.some(i => i.name === n)) bad.push("the scene has no " + n);
     return bad;
   }]);
 
@@ -78,7 +82,7 @@ for (const B of BOSSES) {
       const tag = B.boss + " " + m + " (" + lives + " lives left): ";
       if (R.errors.length) { bad.push(tag + R.errors[0]); continue; }
       if (!R.ended) { bad.push(tag + "didn't end in 25 s (state " + R.state + ")"); continue; }
-      if (R.minX < 60 || R.maxX > 1230) bad.push(tag + "left the arena: x " + Math.round(R.minX) + " to " + Math.round(R.maxX));
+      if (R.minX < B.ox + 60 || R.maxX > B.ox + 1230) bad.push(tag + "left the arena: x " + Math.round(R.minX - B.ox) + " to " + Math.round(R.maxX - B.ox));
       if (Math.abs(R.boss.y - 657) > 1) bad.push(tag + "ended off the floor (y " + R.boss.y + ")");
       if (R.scene.list("EnemyHitbox").length) bad.push(tag + R.scene.list("EnemyHitbox").length + " hitboxes still alive at the end");
       if (B.boss === "Cat" && m === "pounce" && lives < 3) { if (!R.scene.created.BloodSprite) bad.push(tag + "the grab never caught a player standing 400 px away"); }
@@ -115,7 +119,7 @@ for (const B of BOSSES) tests.push([B.label + ": the debug keys start its moves 
   // Press each key in a running fight: the move starts (or the boss's HP goes to 0).
   const { Scene, Obj, Vars, bossScript } = require("./sim"); const sc0 = load().scenes.find(s => s.name === B.scene);
   for (const [key, move] of Object.entries(keys)) {
-    const sc = new Scene(sc0, B.scene), boss = sc.spawn(B.boss, 1000, 657); const player = sc.spawn("Player", 300, 457);
+    const sc = new Scene(sc0, B.scene), boss = sc.spawn(B.boss, B.ox + 1000, 657); const player = sc.spawn("Player", B.ox + 300, 457);
     const fn = new Function("runtimeScene", "gdjs", bossScript(B.sheet)); let pressed = null;
     const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === pressed } } };
     for (let f = 0; f < 5; f++) { sc.time += 1 / 60; fn(sc, gd); }
@@ -129,7 +133,7 @@ for (const B of BOSSES) tests.push([B.label + ": the debug keys start its moves 
 
 for (const B of BOSSES) tests.push([B.label + ": it dodges every 2nd to 4th swing made near it (not the others), and the dodge starts when Combat_Shared flags it", () => {
   const bad = [], { Scene, Obj, Vars, bossScript } = require("./sim"), sc = new Scene(load().scenes.find(s => s.name === B.scene), B.scene);
-  const boss = sc.spawn(B.boss, 1000, 657); const player = sc.spawn("Player", 900, 457);
+  const boss = sc.spawn(B.boss, B.ox + 1000, 657); const player = sc.spawn("Player", B.ox + 900, 457);
   const fn = new Function("runtimeScene", "gdjs", bossScript(B.sheet)), bv = boss.vars, clear = () => { for (const n of ["JustPostureBroken", "JustRecovered", "JustHitPlayer", "JustDodgedHit", "JustLostLife", "JustDied", "JustDeflected", "JustStaggered", "JustHitByPlayer"]) bv.get(n).setBoolean(false); };
   const frame = () => { sc.time += 1 / 60; clear(); fn(sc, {}); };
   const swing = player.vars.get("AttackPressed"); swing.setBoolean(true); frame(); swing.setBoolean(false); // a first swing: the cat turns hostile (see the hidden ending test)
@@ -1408,7 +1412,7 @@ tests.push(["Petting: the cat lies down (rest_in) BEFORE the arm comes out (Play
 for (const B of BOSSES) tests.push([B.label + ": when the player is dead (the object stays while the death plays) it stands down: Idle state, no hitboxes, no new attacks", () => {
   const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === B.scene), code = bossScript(B.sheet);
   for (const move of B.attacks.slice(0, 4)) {
-    const sc = new Scene(sc0, B.scene), boss = sc.spawn(B.boss, 1000, 657), player = sc.spawn("Player", 800, 457), fn = new Function("runtimeScene", "gdjs", code);
+    const sc = new Scene(sc0, B.scene), boss = sc.spawn(B.boss, B.ox + 1000, 657), player = sc.spawn("Player", B.ox + 800, 457), fn = new Function("runtimeScene", "gdjs", code);
     fn(sc, {}); const kit = sc.__bossKit; kit.force(move);
     for (let i = 0; i < 25; i++) { sc.time += 1 / 60; fn(sc, {}); }
     player.vars.get("IsDead").setBoolean(true);

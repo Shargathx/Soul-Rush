@@ -32892,6 +32892,854 @@
         "name": "assets/backgrounds/hub/window_dirt_2.png",
         "smoothed": false,
         "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Shade/idle/Shade_idle_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/idle/Shade_idle_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/idle/Shade_idle_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/idle/Shade_idle_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/idle/Shade_idle_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/idle/Shade_idle_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/idle/Shade_idle_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/idle/Shade_idle_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/idle/Shade_idle_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/idle/Shade_idle_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/idle/Shade_idle_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/idle/Shade_idle_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/idle/Shade_idle_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/idle/Shade_idle_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/idle/Shade_idle_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/idle/Shade_idle_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/idle/Shade_idle_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/idle/Shade_idle_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/idle/Shade_idle_7.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/idle/Shade_idle_7.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/idle/Shade_idle_7.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/idle/Shade_idle_8.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/idle/Shade_idle_8.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/idle/Shade_idle_8.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/idle/Shade_idle_9.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/idle/Shade_idle_9.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/idle/Shade_idle_9.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/idle/Shade_idle_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/idle/Shade_idle_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/idle/Shade_idle_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/run/Shade_run_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/run/Shade_run_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/run/Shade_run_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/run/Shade_run_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/run/Shade_run_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/run/Shade_run_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/run/Shade_run_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/run/Shade_run_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/run/Shade_run_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/run/Shade_run_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/run/Shade_run_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/run/Shade_run_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/run/Shade_run_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/run/Shade_run_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/run/Shade_run_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/run/Shade_run_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/run/Shade_run_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/run/Shade_run_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/run/Shade_run_7.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/run/Shade_run_7.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/run/Shade_run_7.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/run/Shade_run_8.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/run/Shade_run_8.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/run/Shade_run_8.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/run/Shade_run_9.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/run/Shade_run_9.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/run/Shade_run_9.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/run/Shade_run_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/run/Shade_run_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/run/Shade_run_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_7.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_7.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_7.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_8.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_8.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_8.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_9.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_9.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_9.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_11.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_11.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_11.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/roll/Shade_roll_12.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/roll/Shade_roll_12.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/roll/Shade_roll_12.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/atk1/Shade_atk1_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/atk1/Shade_atk1_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/atk1/Shade_atk1_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/atk1/Shade_atk1_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/atk1/Shade_atk1_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/atk1/Shade_atk1_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/atk1/Shade_atk1_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/atk1/Shade_atk1_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/atk1/Shade_atk1_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/atk1/Shade_atk1_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/atk1/Shade_atk1_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/atk1/Shade_atk1_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/atk2/Shade_atk2_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/atk2/Shade_atk2_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/atk2/Shade_atk2_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/atk2/Shade_atk2_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/atk2/Shade_atk2_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/atk2/Shade_atk2_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/atk2/Shade_atk2_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/atk2/Shade_atk2_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/atk2/Shade_atk2_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/atk2/Shade_atk2_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/atk2/Shade_atk2_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/atk2/Shade_atk2_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/atk2/Shade_atk2_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/atk2/Shade_atk2_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/atk2/Shade_atk2_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/atk2/Shade_atk2_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/atk2/Shade_atk2_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/atk2/Shade_atk2_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_7.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_7.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_7.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_8.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_8.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_8.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_9.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_9.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_9.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_11.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_11.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_11.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_12.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_12.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_12.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_13.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_13.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_13.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/lunge/Shade_lunge_14.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/lunge/Shade_lunge_14.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/lunge/Shade_lunge_14.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/deflect/Shade_deflect_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/deflect/Shade_deflect_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/deflect/Shade_deflect_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/deflect/Shade_deflect_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/deflect/Shade_deflect_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/deflect/Shade_deflect_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/deflect/Shade_deflect_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/deflect/Shade_deflect_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/deflect/Shade_deflect_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/deflect/Shade_deflect_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/deflect/Shade_deflect_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/deflect/Shade_deflect_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_7.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_7.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_7.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_8.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_8.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_8.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_9.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_9.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_9.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_11.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_11.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_11.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/cast/Shade_cast_12.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/cast/Shade_cast_12.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/cast/Shade_cast_12.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_7.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_7.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_7.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_8.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_8.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_8.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_9.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_9.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_9.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_11.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_11.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_11.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_12.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_12.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_12.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_13.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_13.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_13.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_14.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_14.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_14.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_15.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_15.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_15.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/special/Shade_special_16.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/special/Shade_special_16.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/special/Shade_special_16.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/hit/Shade_hit_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/hit/Shade_hit_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/hit/Shade_hit_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/hit/Shade_hit_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/hit/Shade_hit_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/hit/Shade_hit_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/kneel/Shade_kneel_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/kneel/Shade_kneel_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/kneel/Shade_kneel_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/kneel/Shade_kneel_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/kneel/Shade_kneel_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/kneel/Shade_kneel_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/kneel/Shade_kneel_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/kneel/Shade_kneel_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/kneel/Shade_kneel_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/rise/Shade_rise_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/rise/Shade_rise_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/rise/Shade_rise_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/rise/Shade_rise_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/rise/Shade_rise_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/rise/Shade_rise_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/rise/Shade_rise_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/rise/Shade_rise_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/rise/Shade_rise_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/death/Shade_death_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/death/Shade_death_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/death/Shade_death_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/death/Shade_death_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/death/Shade_death_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/death/Shade_death_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/death/Shade_death_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/death/Shade_death_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/death/Shade_death_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/death/Shade_death_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/death/Shade_death_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/death/Shade_death_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/death/Shade_death_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/death/Shade_death_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/death/Shade_death_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/death/Shade_death_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/death/Shade_death_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/death/Shade_death_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/death/Shade_death_7.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/death/Shade_death_7.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/death/Shade_death_7.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/death/Shade_death_8.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/death/Shade_death_8.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/death/Shade_death_8.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/death/Shade_death_9.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/death/Shade_death_9.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/death/Shade_death_9.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/death/Shade_death_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/death/Shade_death_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/death/Shade_death_10.png",
+        "smoothed": false,
+        "userAdded": false
       }
     ]
   },
@@ -47024,6 +47872,10 @@
     {
       "__REFERENCE_TO_SPLIT_OBJECT": true,
       "referenceTo": "/layouts/fire_knight_fight"
+    },
+    {
+      "__REFERENCE_TO_SPLIT_OBJECT": true,
+      "referenceTo": "/layouts/hub_shade"
     }
   ],
   "layoutsFolderStructure": {
@@ -47052,6 +47904,9 @@
       },
       {
         "itemName": "Fire_Knight_Fight"
+      },
+      {
+        "itemName": "HUB_Shade"
       },
       {
         "folderName": "Templates",
@@ -47101,6 +47956,10 @@
     {
       "__REFERENCE_TO_SPLIT_OBJECT": true,
       "referenceTo": "/externalEvents/fire_knight_boss"
+    },
+    {
+      "__REFERENCE_TO_SPLIT_OBJECT": true,
+      "referenceTo": "/externalEvents/shade_boss"
     }
   ],
   "externalEventsFolderStructure": {
@@ -47129,6 +47988,9 @@
       },
       {
         "itemName": "Fire_Knight_Boss"
+      },
+      {
+        "itemName": "Shade_Boss"
       }
     ]
   },

@@ -73,6 +73,12 @@ class Scene {
   getAllLayerNames(a) { a.push("Background", "", "UI"); } getLayer(n) { const L = this._layers || (this._layers = {}); return L[n || ""] || (L[n || ""] = { zoom: 1, cx: 640, cy: 360, getCameraZoom() { return this.zoom; }, setCameraZoom(z) { this.zoom = z; }, getCameraX() { return this.cx; }, getCameraY() { return this.cy; }, setCameraX(x) { this.cx = x; }, setCameraY(y) { this.cy = y; }, getRenderer: () => ({ getRendererObject: () => ({ addChild(c) { c.parent = this; } }) }) }); }
 }
 
+// Where an arena starts: the scene's left wall's inner edge (0 for the arena templates, whose window starts at x 0; HUB_Shade is a window in the middle of the hub).
+function arenaOffset(sceneJson) {
+  const w = (sceneJson.instances || []).filter(i => i.name === "Invisible_Wall" && i.height > i.width).sort((a, b) => a.x - b.x)[0];
+  return w ? w.x + w.width : 0;
+}
+
 // The JavaScript event of a boss's sheet (the one that holds the kit).
 function bossScript(sheetName) {
   const sh = load().sheets.find(s => s.name === sheetName); if (!sh) throw new Error("sheet " + sheetName + " not found");
@@ -86,9 +92,9 @@ function simulate(sceneName, bossName, sheetName, opts) {
   opts = opts || {};
   const sceneJson = load().scenes.find(s => s.name === sceneName); if (!sceneJson) throw new Error("scene " + sceneName + " not found");
   let seed = opts.seed || 1; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-  const sc = new Scene(sceneJson, sceneName);
-  const boss = sc.spawn(bossName, 1000, 657), bv = boss.vars;
-  const player = sc.spawn("Player", 200, 457);
+  const sc = new Scene(sceneJson, sceneName), OX = arenaOffset(sceneJson);
+  const boss = sc.spawn(bossName, OX + 1000, 657), bv = boss.vars;
+  const player = sc.spawn("Player", OX + 200, 457);
   const code = bossScript(sheetName), fn = new Function("runtimeScene", "gdjs", code);
   const S = { frames: 0, states: new Set(), anims: boss.animLog, died: false, deathFrame: 0, playerHits: 0, deflects: 0, bossHits: 0, deathblows: 0, lifeLosses: 0, playerDeaths: 0, stunFrames: 0, errors: [], hitTypes: new Set(), dodges: 0, staggers: 0 };
   const N = opts.frames || 60 * 60 * 6, skill = opts.skill === undefined ? 0.5 : opts.skill, dt = 1 / 60;
@@ -108,7 +114,7 @@ function simulate(sceneName, bossName, sheetName, opts) {
       if (flag("IsPostureBroken") && near > 90 && deathblowAt < 0) player.x += Math.sign(bx - px) * 500 * dt;
       else if (!flag("IsPostureBroken") && near > 130) player.x += Math.sign(bx - px) * 420 * dt;
       else if (!flag("IsPostureBroken") && near < 90) player.x -= Math.sign(bx - px) * 300 * dt;
-      player.x = Math.max(60, Math.min(1220, player.x));
+      player.x = Math.max(OX + 60, Math.min(OX + 1220, player.x));
     }
     if (flag("IsPostureBroken") && near <= 115 && deathblowAt < 0 && deathblowEnd < 0 && !pvar("IsDeathblow").getAsBoolean() && rnd() < 0.9) { deathblowAt = sc.time + 0.3; pvar("IsDeathblow").setBoolean(true); }
     if (deathblowAt >= 0 && sc.time >= deathblowAt) {
@@ -149,7 +155,7 @@ function simulate(sceneName, bossName, sheetName, opts) {
     if (bv.get("AIState").getAsString() === "Dead" && !S.died && num("Lives") <= 0) { S.died = true; S.deathFrame = f; }
     if (S.died && f - S.deathFrame > 60 * 5) break;
     // Sanity, every frame: bounds and leaks.
-    if (!(boss.x >= 0 && boss.x <= 1300)) { S.errors.push("frame " + f + ": the boss left the arena (x " + boss.x + ")"); break; }
+    if (!(boss.x >= OX && boss.x <= OX + 1300)) { S.errors.push("frame " + f + ": the boss left the arena (x " + boss.x + ")"); break; }
     if (sc.list("EnemyHitbox").length > 12) { S.errors.push("frame " + f + ": " + sc.list("EnemyHitbox").length + " hitboxes alive at once (a leak?)"); break; }
   }
   S.scene = sc; S.boss = boss; S.player = player; S.finalLives = num("Lives");
@@ -160,9 +166,9 @@ function simulate(sceneName, bossName, sheetName, opts) {
 // him counted. lives sets the phase. Returns what happened, or a problem if the move never ended.
 function runMove(sceneName, bossName, sheetName, move, lives, playerX, opts) {
   opts = opts || {};
-  const sceneJson = load().scenes.find(s => s.name === sceneName), sc = new Scene(sceneJson, sceneName);
-  const boss = sc.spawn(bossName, opts.bossX || 1000, 657), bv = boss.vars;
-  const player = sc.spawn("Player", playerX, 457);
+  const sceneJson = load().scenes.find(s => s.name === sceneName), sc = new Scene(sceneJson, sceneName), OX = arenaOffset(sceneJson);
+  const boss = sc.spawn(bossName, OX + (opts.bossX || 1000), 657), bv = boss.vars;
+  const player = sc.spawn("Player", OX + playerX, 457);      // (playerX and bossX count from the arena's left edge)
   const fn = new Function("runtimeScene", "gdjs", bossScript(sheetName));
   const R = { frames: 0, ended: false, hitboxes: 0, shots: 0, touched: 0, maxDamage: 0, anims: boss.animLog, state: "", errors: [], minX: 1e9, maxX: -1e9, kit: null };
   bv.get("Lives").setNumber(lives);
@@ -189,4 +195,4 @@ function runMove(sceneName, bossName, sheetName, move, lives, playerX, opts) {
   return R;
 }
 
-module.exports = { runMove, simulate, Scene, Obj, Vars, bossScript };
+module.exports = { runMove, simulate, Scene, Obj, Vars, bossScript, arenaOffset };
