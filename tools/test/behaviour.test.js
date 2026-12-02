@@ -469,6 +469,73 @@ module.exports = [
     return bad;
   }],
 
+  ["controller prompts: while the controller is in use, every key hint on screen shows its button icon instead, and the text comes back on the keyboard", () => {
+    const code = script("Combat_Shared", "gdjs.__soulRushPadPrompts"), bad = [];
+    const savedPIXI = global.PIXI, posts = [];
+    // Just enough PIXI: texts measured at 10 px a character, 20 px a line.
+    class Sprite { constructor(tex) { this.texture = tex; this.children = []; this.anchor = { x: 0, y: 0, set(v) { this.x = v; this.y = v; } }; this.parent = null; } addChild(c) { c.parent = this; this.children.push(c); } removeChild(c) { this.children = this.children.filter(x => x !== c); c.parent = null; } destroy() { this.destroyed = true; } }
+    class Text extends Sprite { constructor(t, style) { super(null); this.text = t; this.style = Object.assign({ fontSize: 20 }, style); this.texture = { orig: { width: 300, height: 40 } }; } }
+    const measureText = (s) => { const lines = String(s).split("\n"), w = lines.map(l => l.length * 10); return { lines, lineWidths: w, maxLineWidth: Math.max(...w), lineHeight: 20, width: Math.max(...w) }; };
+    global.PIXI = { Sprite, Text, TextMetrics: { measureText } };
+    try {
+      const g = { __soulRushPad: { active: false }, registerRuntimeScenePostEventsCallback: f => posts.push(f) };
+      new Function("runtimeScene", "gdjs", code)({}, g);
+      new Function("runtimeScene", "gdjs", code)({}, g);                      // runs every frame: it must install only once
+      if (posts.length !== 1) return ["expected one post-events callback, got " + posts.length];
+      const P = g.__soulRushPadPrompts;
+      // Every key hint the game shows today becomes icons, with no keyboard key left in it.
+      const HINTS = ["[F] Rest", "[F] Speak", "[F] Practise", "[F] Altar", "[F] Read", "[F] Awaken - The Samurai", "[F] The Samurai", "[F] Continue",
+        "[F] Continue. You cannot move: he strikes you down.", "R  Blood pact", "R  Blood pact   (tap E: next)", "R  Blood pact   (tap E: next)\nToo weak", "E",
+        "Move with A and D.", "Attack with J or left mouse.\nHit him 3 times.", "Now deflect one: press K or right mouse\njust as it reaches you.", "Press SPACE to roll.",
+        "He fights back now.\nDeflect his swings (K or right mouse) as the blade lands.\nHits and deflects fill his posture bar. Q lunges at him and uses stamina.",
+        "His posture is broken!\nPress F for a deathblow.", "Press Esc again to skip the tutorial", "Esc: skip tutorial",
+        "Powers (R)", "Dodge (Space)", "W / S choose a row    A / D change it    F or Esc close", "T  talent trees", "W A S D choose    T back    F or Esc close"];
+      const LEFT = /\[F\]|\bEsc\b|SPACE|\(Space\)|\(R\)|tap E|\bJ or\b|\bK or\b|\bQ lunges|\bA and D\b|^R  |^E$|^T  |\bT back|\bF or\b|\bPress F\b|W \/ S|A \/ D|W A S D/;
+      for (const h of HINTS) {
+        const t = P.transform(h);
+        if (!t) bad.push("no controller version for the hint " + JSON.stringify(h));
+        else if (LEFT.test(t)) bad.push("the controller version of " + JSON.stringify(h) + " still names a key: " + JSON.stringify(t));
+        else for (const m of t.matchAll(/\{(\w+)\}/g)) if (!P.ICONS[m[1]]) bad.push("the hint " + JSON.stringify(h) + " uses an unknown icon " + m[1]);
+      }
+      for (const plain of ["Good. Hold still for a moment.", "THE ALTAR", "Unlocked", "Hits him", "Rest"]) if (P.transform(plain) !== null) bad.push("a text with no key hint was changed: " + JSON.stringify(plain));
+      // Every phrase it swaps is still somewhere in the game, so a reworded hint shows up here.
+      const { scenes, sheets } = load();
+      const all = JSON.stringify(scenes.concat(sheets).map(x => x.events)).replace(/\\\\/g, "\\") + ["hub/build.js", "loadout/menu.js", "loadout/hubtree.js", "powers/runtime.js", "mercy/mercy.js"].map(f => fs.readFileSync(path.join(__dirname, "..", f), "utf8")).join("");
+      for (const [kb] of P.PHRASES) if (!all.includes(kb) && !all.includes(JSON.stringify(kb).slice(1, -1))) bad.push("the hint " + JSON.stringify(kb) + " is no longer in the game: update PHRASES in tools/controller/prompts.js");
+      // The icons exist and are registered, smoothed (they are drawn small).
+      const project = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8"));
+      for (const f of Object.values(P.ICONS)) {
+        if (!fs.existsSync(path.join(__dirname, "..", "..", f))) bad.push("missing icon " + f);
+        const r = project.resources.resources.find(x => x.name === f);
+        if (!r) bad.push(f + " is not a project resource (it would not be exported)"); else if (!r.smoothed) bad.push(f + " should be smoothed");
+      }
+      // On screen: a prompt gets its icon with the controller and its text back on the keyboard.
+      const layer = new Sprite(null), prompt = new Text("[F] Rest"), plain = new Text("THE ALTAR");
+      layer.addChild(prompt); layer.addChild(plain);
+      const tex = { baseTexture: { valid: true } }, asked = [];
+      const scene = { getAllLayerNames: a => a.push("UI"), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => layer }) }), getGame: () => ({ getImageManager: () => ({ getOrLoadPIXITexture: n => { asked.push(n); return tex; } }) }) };
+      posts[0](scene);
+      if (prompt.text !== "[F] Rest" || prompt.children.length) bad.push("on the keyboard the prompt must stay as it is");
+      g.__soulRushPad.active = true; posts[0](scene);
+      if (/\[F\]/.test(prompt.text) || !/ /.test(prompt.text) || !/Rest$/.test(prompt.text)) bad.push("with the controller the [F] should become an icon's space before Rest, got " + JSON.stringify(prompt.text));
+      if (prompt.children.length !== 1 || asked[asked.length - 1] !== P.ICONS.cross) bad.push("with the controller the prompt should carry one Cross icon, got " + prompt.children.length + " (" + asked.join() + ")");
+      if (plain.text !== "THE ALTAR" || plain.children.length) bad.push("a text with no hint got an icon");
+      posts[0](scene);
+      if (prompt.children.length !== 1) bad.push("a second frame added another icon (" + prompt.children.length + ")");
+      prompt.text = "[F] Read"; posts[0](scene);
+      if (!/Read$/.test(prompt.text) || /\[F\]/.test(prompt.text) || prompt.children.length !== 1) bad.push("a prompt the game rewrote did not get its icon again, got " + JSON.stringify(prompt.text));
+      g.__soulRushPad.active = false; posts[0](scene);
+      if (prompt.text !== "[F] Read" || prompt.children.length) bad.push("back on the keyboard the prompt should read [F] Read with no icon, got " + JSON.stringify(prompt.text) + " and " + prompt.children.length + " icons");
+      const loading = { baseTexture: { valid: false } }, slow = new Text("E"); layer.addChild(slow);
+      scene.getGame = () => ({ getImageManager: () => ({ getOrLoadPIXITexture: () => loading }) });
+      g.__soulRushPad.active = true; posts[0](scene);
+      if (slow.children.length) bad.push("an icon whose image has not loaded yet was drawn");
+      loading.baseTexture.valid = true; posts[0](scene);
+      if (slow.children.length !== 1) bad.push("the icon did not appear once its image loaded");
+    } finally { global.PIXI = savedPIXI; }
+    return bad;
+  }],
+
   ["controller: a gamepad presses the game's own keys (R1 attack J, L1 deflect K, Circle roll Space, R2 lunge Q, stick moves A/D), once per frame before the events, and releases only what it pressed", () => {
     const code = script("Combat_Shared", "gdjs.__soulRushPad"), bad = [];
     const desc = Object.getOwnPropertyDescriptor(globalThis, "navigator");
