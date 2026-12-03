@@ -722,4 +722,54 @@ module.exports = [
     else { const a = order.indexOf("Flurry"), b = order.indexOf("Zoomies"); if (a < 0 || b < 0 || a > b) bad.push("a Cat morph should do the claw flurry, then the zoomies, saw " + order.join(", ")); }
     return bad;
   }],
+  ["Shade, morph into the Samurai, Leaf Ranger, Fire Knight and Gunslinger: each move makes its shots or hitboxes as designed (counts, spacing, aimed at the chest, rain on the floor, a non-melee blast) and each morph runs its two moves in order", () => {
+    const bad = [];
+    const fresh = () => { const R = rig(); if (!R) return null; const K = R.sc.__bossKit; for (let i = 0; i < 60 * 30 && K.state !== "Neutral"; i++) R.frame(); R.bv.get("Lives").setNumber(3); R.player.scale = 2.2; R.player.y = 657 - 80 * 2.2; return R; };
+    // Run one move from a fresh rig; return the shots born while it ran (with where they started and how they flew) and the hitboxes made, each with the frame it appeared.
+    const run = (name, dist, secs) => {
+      const R = fresh(); if (!R) return null; const K = R.sc.__bossKit; R.boss.x = R.player.x + dist; K.force(name);
+      const shots = [], boxes = [], seenS = new Set(), seenH = new Set();
+      for (let i = 0; i < 60 * (secs || 5); i++) {
+        R.clear(); R.frame();
+        for (const b of R.sc.list("Gloom_Bolt")) if (!seenS.has(b)) { seenS.add(b); const rec = K.shots.find(r => r.o === b) || {}; shots.push({ i, x: b.x, y: b.y, vx: rec.vx, vy: rec.vy, floor: rec.floor, g: rec.g, life: rec.life, poison: rec.poison, ang: Math.atan2(rec.vy, rec.vx) * 180 / Math.PI, gone: null, o: b }); }
+        for (const s of shots) if (s.gone === null && (b => b.deleted)(s.o)) s.gone = i;
+        for (const h of R.sc.list("EnemyHitbox")) if (!seenH.has(h)) { seenH.add(h); boxes.push({ i, x: h.x, w: h.w, melee: h.vars.get("IsMelee").getAsBoolean(), shared: h.vars.get("SharedDeflect").getAsNumber(), state: K.state }); }
+      }
+      return { R, shots, boxes };
+    };
+    const rel = list => list.map(s => ({ s, a: ((s.ang - list[0].ang + 540) % 360) - 180 }));      // angles relative to the first shot (no wrap at 180)
+    const row = (s, R) => { const t = (R.player.x - s.x) / s.vx; return (s.y + s.vy * t - R.player.y) / 2.2; };      // the frame row of the player this shot crosses at his x
+    const flat = (name, label, n, gap) => {
+      const r = run(name, 600); if (!r) return null;
+      if (r.shots.length !== n) bad.push(label + ": should fire " + n + " shots, fired " + r.shots.length);
+      for (const s of r.shots) { if (s.poison) bad.push(label + ": a shot must not carry the posture lock"); }
+      for (let i = 1; i < r.shots.length; i++) if (gap && r.shots[i].i - r.shots[i - 1].i < gap) bad.push(label + ": shots should leave one after another");
+      return r;
+    };
+    // Samurai
+    let r = run("tripleCut", 135, 6);
+    const cuts = r.boxes.filter(b => b.state === "Cuts"); if (cuts.length !== 3) bad.push("triple cut: should make 3 cuts, made " + cuts.length);
+    for (let i = 1; i < cuts.length; i++) if (cuts[i].i - cuts[i - 1].i < 12) bad.push("triple cut: the cuts should be spread out");
+    r = flat("petals", "petals", 5); if (r.shots.length === 5) { const angs = rel(r.shots).map(x => x.a).sort((a, b) => a - b); if (Math.abs(angs[4] - angs[0]) < 40) bad.push("petals should fan out (about 48 degrees), spread " + Math.round(angs[4] - angs[0])); const rr = rel(r.shots), med = rr.slice().sort((a, b) => a.a - b.a)[2].s, rw = row(med, r.R); if (rw < 46 || rw > 80) bad.push("the middle petal should cross the player's body (rows 46-80), at row " + Math.round(rw)); }
+    // Leaf Ranger
+    r = flat("arrowVolley", "arrow volley", 3, 6); for (const s of r.shots) { const rw = row(s, r.R); if (rw < 46 || rw > 80) bad.push("an arrow should cross the player's body (rows 46-80), at row " + Math.round(rw)); }
+    r = run("arrowRain", 500, 6);
+    if (r.shots.length !== 7) bad.push("arrow rain: should drop 7 arrows, dropped " + r.shots.length);
+    for (const s of r.shots) { if (!(s.vy > 0) || s.vx !== 0) bad.push("a rain arrow should fall straight down"); if (s.floor === undefined) bad.push("a rain arrow should land on the floor"); if (s.gone === null) bad.push("a rain arrow never landed"); }
+    for (let i = 1; i < r.shots.length; i++) if (r.shots[i].i <= r.shots[i - 1].i) bad.push("the rain should fall one arrow after another"); if (r.shots.length && r.shots[0].i < 60 * 0.5) bad.push("arrow rain needs a tell (first arrow at frame " + r.shots[0].i + ")");
+    // Fire Knight
+    r = run("fireCombo", 135, 6); const blast = r.boxes.filter(b => !b.melee); if (blast.length !== 1) bad.push("fire combo: should end in 1 non-melee blast, made " + blast.length); else if (Math.abs(blast[0].w - 165) > 2) bad.push("the blast should be 165 px wide, is " + blast[0].w);
+    if (r.boxes.filter(b => b.melee).length < 2) bad.push("fire combo: should start with 2 slashes");
+    r = run("flameWave", 300, 6); if (!r.boxes.some(b => !b.melee)) bad.push("flame wave: made no flame hitbox"); if (r.boxes.length && r.boxes[0].i < 60 * 0.5) bad.push("flame wave needs a tell first");
+    // Gunslinger
+    r = flat("shotgun", "shotgun", 5); if (r.shots.length === 5) { const rr = rel(r.shots), angs = rr.map(x => x.a).sort((a, b) => a - b); if (Math.abs((angs[4] - angs[0]) - 60) > 6) bad.push("shotgun pellets should span about 60 degrees, span " + Math.round(angs[4] - angs[0])); for (const s of r.shots) if (s.life > 0.5) bad.push("shotgun pellets are short range (life " + s.life + ")"); const rw = row(rr.slice().sort((a, b) => a.a - b.a)[2].s, r.R); if (rw < 46 || rw > 80) bad.push("the middle pellet should cross the player's body, at row " + Math.round(rw)); }
+    r = flat("pistolFan", "pistol fan", 4, 6); if (r.shots.length) { const rw = row(r.shots[0], r.R); if (rw < 46 || rw > 80) bad.push("the first pistol shot should cross the player's body, at row " + Math.round(rw)); }
+    // The morphs
+    for (const [id, a, b] of [["samurai", "Cuts", "Petals"], ["ranger", "Arrows", "Rain"], ["fireknight", "FireCombo", "FlameWave"], ["gunslinger", "Shotgun", "Pistol"]]) {
+      const order = morphStates(rig, id);
+      if (!order) bad.push("a " + id + " morph never came up");
+      else { const x = order.indexOf(a), y = order.indexOf(b); if (x < 0 || y < 0 || x > y) bad.push("a " + id + " morph should do " + a + " then " + b + ", saw " + order.join(", ")); }
+    }
+    return bad;
+  }],
 ];
