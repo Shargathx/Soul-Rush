@@ -41,7 +41,7 @@ const VARS = {
   // The parry (the Sekiro way): how often its reaction to a swing is a parry and not a wraith dash, and the posture it costs the player.
   ParryChance: 0.7, ParryPosture: 10,
   // The borrowed powers: cinder's ember bursts, the requiem cut, the poison gloom bolt (and how long it locks the player's posture), the pact's price in its own HP, berserk's length.
-  CinderDamage: 14, RequiemDamage: 35, GloomDamage: 12, PhantomDamage: 14, GloomSpeed: 980, KnifeDamage: 9, KnifeSpeed: 1100, GardenDamage: 16, FlurryDamage: 8, ZoomDamage: 12, ZoomSpeed: 1150, PetalDamage: 8, PetalSpeed: 850, ArrowDamage: 9, ArrowSpeed: 1400, RainDamage: 10, ExplosionDamage: 14, PelletDamage: 8, PelletSpeed: 1100, PistolDamage: 8, PistolSpeed: 1250, PoisonLock: 5, PactCost: 14, BerserkTime: 7,
+  CinderDamage: 14, RequiemDamage: 35, GloomDamage: 12, PhantomDamage: 14, GloomSpeed: 980, GardenDamage: 16, PoisonLock: 5, PactCost: 14, BerserkTime: 7,
   RunSpeed: 460, LungeSpeed: 1500, DodgeCooldown: 1.6
 };
 

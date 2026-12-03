@@ -610,10 +610,10 @@ function shadeAI(k) {
 
   // ---- The morph (docs/design-shade.md, "The rotation") ------------------------------------------------------------------
   // On lives 3 and 2 the Shade mostly fights as himself. When his HP falls into a new band of the life (75-51, 50-26, 25-1 %; a hit that skips a band still gives ONE morph) he morphs
-  // into a random slain boss (a shuffled bag: all six come up before any repeats), does MORPH_MOVES of that boss's moves, and goes back to normal. The morph is quick: a violet
+  // into a random slain boss (a shuffled bag: all six come up before any repeats), does that boss's moves (1 or 2), and goes back to normal. The morph is quick: a violet
   // flash and the boss's colour, MORPH_IN s in and MORPH_OUT s out. A normal stun does nothing to it (the state lives here, not in the move: the moves carry on after the stun,
   // a parry or a flinch). A lost life or his death ends it. The shadow within (the last life) does not morph: open in the design.
-  // BOSS_MOVES holds the boss moves built so far, by name; a move not built yet is stood in for by his own combo until it is. Built: the Bladekeeper's (knifeThrow, bladeGarden) and the Cat's (clawFlurry, zoomies), the Samurai's, the Leaf Ranger's, the Fire Knight's and the Gunslinger's: every boss has both its moves now.
+  // BOSS_MOVES holds the boss moves built so far, by name; a move not built yet is stood in for by his own combo until it is. Built: the Bladekeeper's (bladeGarden).
   const MORPH_MOVES = 2, MORPH_IN = 0.25, MORPH_OUT = 0.25;
   const BOSSES = {
     samurai: { tint: [255, 150, 190], col: 0xff96be, moves: ["tripleCut", "petals"] },
@@ -621,7 +621,7 @@ function shadeAI(k) {
     fireknight: { tint: [255, 150, 70], col: 0xff9646, moves: ["fireCombo", "flameWave"] },
     gunslinger: { tint: [235, 205, 120], col: 0xebcd78, moves: ["shotgun", "pistolFan"] },
     cat: { tint: [255, 190, 110], col: 0xffbe6e, moves: ["clawFlurry", "zoomies"] },
-    bladekeeper: { tint: [170, 205, 255], col: 0xaacdff, moves: ["knifeThrow", "bladeGarden"] }
+    bladekeeper: { tint: [170, 205, 255], col: 0xaacdff, moves: ["bladeGarden"] }
   };
   const BOSS_MOVES = {};
   let morph = null, bandDone = 0, morphBag = [];
@@ -653,27 +653,11 @@ function shadeAI(k) {
   function* morphTurn() {
     k.setState("Morph"); k.facePlayer(); k.setFlag("WillDodgeHit", false);
     if (morph.n === 0 && morph.mix < 1) { k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40); yield* morphFlash(1, MORPH_IN); }
-    if (morph.n < MORPH_MOVES) { const name = morph.moves[morph.n++]; yield* bossMove(name); yield* k.idleFor(fast(0.25)); return; }
+    if (morph.n < morph.moves.length) { const name = morph.moves[morph.n++]; yield* bossMove(name); yield* k.idleFor(fast(0.25)); return; }
     yield* morphFlash(0, MORPH_OUT); morph = null; k.tint();
   }
 
   // ---- The Bladekeeper's moves, for the morph (docs/design-shade.md) -----------------------------------------------------------------
-  // Knife throw: three knives at chest height, one after another, a wraith hop back between them, so the three come from three places (each takes its own deflect). The knife is a
-  // small gloom bolt (it does not lock his posture).
-  function* knifeThrow() {
-    k.setState("Knives"); k.facePlayer();
-    for (let i = 0; i < 3; i++) {
-      k.facePlayer(); const w = fast(i ? 0.22 : 0.4);
-      k.telegraph(w);
-      yield* tell(w, "atk1", 0);
-      k.show("atk1", 1); swish();
-      k.shoot({ object: "Gloom_Bolt", x: k.x + k.facing * 64, y: chestY(), vx: k.facing * k.num("KnifeSpeed"), vy: 0, angle: k.facing > 0 ? 0 : 180, dmg: dmg("KnifeDamage"), anim: "Fly", scale: 1.2, life: 3 });
-      for (let j = 0; j < 3; j++) bit(k.x + k.facing * 64, chestY(), k.rand(-60, 60), k.rand(-60, 60), k.rand(0.15, 0.3), k.rand(1.5, 2.5), 0, 0xd596ff);
-      yield* k.wait(0.12);
-      if (i < 2) yield* wraith(clamp(k.x - k.facing * 90), 0.1);
-    }
-    yield* k.idleFor(fast(0.5));
-  }
   // Blade garden: the blade is driven into the floor (the deathblow's cut), a long pause with the floor glinting either side, then blades burst out of the floor GARDEN_REACH px each way.
   const GARDEN_REACH = 205, GARDEN_PAUSE = 0.55, GARDEN_UP = 0.35;
   function* bladeGarden() {
@@ -708,138 +692,7 @@ function shadeAI(k) {
     yield* k.play("special", { from: 9 });
     yield* k.idleFor(fast(0.9));                                                    // the garden leaves him open
   }
-  BOSS_MOVES.knifeThrow = knifeThrow; BOSS_MOVES.bladeGarden = bladeGarden;
-
-  // ---- The Cat's moves, for the morph ------------------------------------------------------------------------------------------------
-  // Claw flurry: the blade is raised (the tell, with the glint), then three quick cuts that sweep BOTH sides of him at once. The three share one deflect: one good deflect stops all three.
-  function* clawFlurry() {
-    k.setState("Flurry"); yield* approach(110, 2.0); k.facePlayer();
-    const spec = { dmg: dmg("FlurryDamage"), dx: -150, w: 300, dy: -170, h: 170, life: 0.2, directional: 0, shared: true };
-    k.telegraph(fast(0.55) + 0.1);
-    yield* tell(fast(0.55), "raise", 1);
-    for (let n = 0; n < 3; n++) {
-      swish(); k.hitbox(spec);
-      for (const d of [-1, 1]) sweeps.push({ t: 0, x: k.x + d * 40, y: k.y - 75, dir: d });
-      yield* k.play(n % 2 ? "atk2" : "atk1", { from: 1, to: 3 });
-      yield* k.wait(fast(0.12));
-    }
-    yield* k.idleFor(fast(0.7));
-  }
-  // Zoomies: a bow (the stance held, the lane to the far wall pulsing on the floor), then he sprints through the player to the far wall, a violet streak behind him. The body is the weapon:
-  // roll through it (a deflect timed at contact works too). He turns at the wall.
-  function* zoomies() {
-    k.setState("Zoomies"); k.facePlayer(); const dir = k.facing, far = dir > 0 ? k.CFG.maxX : k.CFG.minX, x0 = k.x;
-    const bow = fast(0.7);
-    k.telegraph(bow + Math.abs(far - x0) / k.num("ZoomSpeed") * 0.4);
-    yield* tell(bow, "atk1", 0, { extra: (g, u) => {
-      const w = Math.abs(far - k.x), left = Math.min(k.x, far);
-      g.beginFill(0x9a5aff, 0.1 + 0.28 * u); g.drawRect(left, k.y - 10, w, 10); g.endFill();
-      g.beginFill(0xe3c8ff, 0.2 + 0.5 * u); g.drawRect(left, k.y - 3, w, 3); g.endFill();
-    } });
-    swish();
-    const box = k.hitbox({ dmg: dmg("ZoomDamage"), dx: -70, w: 140, dy: -100, h: 100, life: 4, kind: "body" });
-    const sx = k.x, tr = k.spawnFx("Player_Dash_Trail", sx, k.y - 70 - TRAIL_H / 2);
-    if (tr) { tr.o.setAnimationName("Shade"); tr.o.setOpacity(255); if (tr.o.setZOrder && k.o.getZOrder) tr.o.setZOrder(k.o.getZOrder() - 1); placeTrail(tr, sx, sx); }
-    let f = 0, ft = 0;
-    while ((far - k.x) * dir > 0) {
-      yield; k.x = k.x + dir * k.num("ZoomSpeed") * k.dt; ft += k.dt; if (ft >= 0.04) { ft = 0; f = (f + 1) % 10; } k.show("run", f);
-      if (tr) placeTrail(tr, sx, k.x);
-    }
-    k.x = clamp(k.x); k.dropHit(box);
-    if (tr) trails.push({ r: tr, age: 0 });
-    k.face(-dir);
-    yield* k.idleFor(fast(0.9));
-  }
-  BOSS_MOVES.clawFlurry = clawFlurry; BOSS_MOVES.zoomies = zoomies;
-
-  // ---- The Samurai's, the Leaf Ranger's, the Fire Knight's and the Gunslinger's moves, for the morph ---------------------------------------------------
-  // Shots in the Shade's own style: every one is a small gloom bolt (violet) aimed from the Shade's hand at the player's CHEST (chestY), turned by spreadDeg; they can be deflected, they do
-  // not lock his posture (only the spears do).
-  function shotAt(spreadDeg, speed, dmgName, scale, life, extra) {
-    const sx = k.x + k.facing * 64, sy = k.y - 90, a = Math.atan2(chestY() - sy, k.px() - sx) + spreadDeg * Math.PI / 180;
-    return k.shoot(Object.assign({ object: "Gloom_Bolt", x: sx, y: sy, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, angle: a * 180 / Math.PI, dmg: dmg(dmgName), anim: "Fly", scale, life }, extra || {}));
-  }
-  const puff = (n, col) => { for (let j = 0; j < n; j++) bit(k.x + k.facing * 64, k.y - 90, k.rand(-80, 80), k.rand(-80, 80), k.rand(0.15, 0.3), k.rand(1.5, 3), 0, col); };
-  // Samurai: a triple quickdraw cut (three cuts about 0.35 s apart, a crescent with each).
-  function* tripleCut() {
-    k.setState("Cuts"); yield* approach(135, 1.8); if (k.dist() > 330) return;
-    const D = dmg("SlashDamage"), w = [0.3, 0.2, 0.2];
-    for (let i = 0; i < 3; i++) { yield* slash(i % 2 ? "atk2" : "atk1", fast(w[i]), i % 2 ? { 2: blade(D, 150, -105, 100, 0.22) } : { 1: blade(D, 150, -105, 100) }); sweepFx(); }
-    yield* k.idleFor(fast(0.7));
-  }
-  // Samurai: a petal cast, a fan of five small bolts toward the player (the middle one at his chest).
-  function* petals() {
-    k.setState("Petals"); k.facePlayer(); k.telegraph(fast(0.55));
-    yield* tell(fast(0.55), "raise", 1);
-    k.show("raise", 2); swish(); puff(8, 0xe3c8ff);
-    for (const a of [-24, -12, 0, 12, 24]) shotAt(a, k.num("PetalSpeed"), "PetalDamage", 0.9, 2);
-    yield* k.wait(0.15); yield* k.idleFor(fast(0.8));
-  }
-  // Leaf Ranger: three arrows one after another, each aimed fresh at the chest.
-  function* arrowVolley() {
-    k.setState("Arrows"); k.facePlayer();
-    for (let i = 0; i < 3; i++) {
-      k.facePlayer(); const wnd = fast(i ? 0.2 : 0.5); k.telegraph(wnd);
-      yield* tell(wnd, "atk1", 0);
-      k.show("atk1", 1); swish(); puff(4, 0xd596ff);
-      shotAt(0, k.num("ArrowSpeed"), "ArrowDamage", 1.5, 2);
-      yield* k.wait(0.1);
-    }
-    yield* k.idleFor(fast(0.7));
-  }
-  // Leaf Ranger: arrow rain. Seven spots round the player are marked on the floor, then arrows fall on them one after another, 0.09 s apart.
-  function* arrowRain() {
-    k.setState("Rain"); k.facePlayer();
-    const px = k.realX(), spots = Array.from({ length: 7 }, (_, i) => clamp(px + (i - 3) * 75 + k.rand(-20, 20)));
-    k.telegraph(fast(0.7));
-    yield* tell(fast(0.7), "raise", 1, { extra: (g, u) => { for (const x of spots) { g.beginFill(0x9a5aff, 0.15 + 0.4 * u); g.drawRect(x - 14, k.y - 6, 28, 6); g.endFill(); g.beginFill(0xe3c8ff, 0.2 + 0.5 * u); g.drawRect(x - 2, k.y - 70 * u, 4, 70 * u); g.endFill(); } } });
-    swish();
-    for (let t = 0, n = 0; n < spots.length; t += k.dt) {
-      while (n < spots.length && t >= n * 0.09) { k.shoot({ object: "Gloom_Bolt", x: spots[n], y: k.y - 620, vx: 0, vy: 1100, angle: 90, dmg: dmg("RainDamage"), anim: "Fly", scale: 1.5, life: 3, floor: k.y - 12 }); n++; }
-      yield;
-    }
-    yield* k.wait(0.5); yield* k.idleFor(fast(0.7));
-  }
-  // Fire Knight: a combo, a slash, a spin and then the ground blows up in front of him (40 to 205 px away; not melee: a deflect stops the damage). The blast is marked on the floor first.
-  function* fireCombo() {
-    k.setState("FireCombo"); yield* approach(135, 1.8); if (k.dist() > 330) return;
-    const D = dmg("SlashDamage"), w = fast(0.3);
-    yield* slash("atk1", w, { 1: blade(D) });
-    yield* slash("atk2", w * 0.6, { 2: blade(D, 150, -105, 100, 0.22) });
-    k.facePlayer(); k.telegraph(fast(0.4));
-    const gx = () => (k.facing > 0 ? k.x + 40 : k.x - 205);
-    yield* tell(fast(0.4), "raise", 1, { extra: (g, u) => { g.beginFill(0xff6a1a, 0.15 + 0.4 * u); g.drawRect(gx(), k.y - 8, 165, 8); g.endFill(); g.beginFill(0xffd34a, 0.3 + 0.5 * u); g.drawRect(gx() + 15, k.y - 3, 135, 3); g.endFill(); } });
-    swish(); burst(14);
-    for (let j = 0; j < 14; j++) bit(gx() + k.rand(0, 165), k.y - 6, k.rand(-30, 30), -k.rand(120, 320), k.rand(0.25, 0.5), k.rand(2, 4), 300, Math.random() < 0.5 ? 0xff8a2a : 0xffd34a);
-    k.hitbox({ dmg: dmg("ExplosionDamage"), dx: 40, w: 165, dy: -150, h: 150, life: 0.25, melee: false, directional: 0, shared: true });
-    yield* k.play("special", { from: 8, to: 9 });
-    yield* k.idleFor(fast(0.8));
-  }
-  // Fire Knight: the flame wave. The blade is raised (the glint), slammed down, and a front of fire runs out along the floor (Cinder blade's flames).
-  function* flameWave() {
-    k.setState("FlameWave"); k.facePlayer(); k.telegraph(fast(0.55) + 0.12);
-    yield* tell(fast(0.55), "raise", 1);
-    swish(); yield* k.play("atk1", { from: 1, to: 2 });
-    fireWave(dmg("CinderDamage"));
-    yield* k.wait(EMBER_WARN + 0.4); yield* k.idleFor(fast(0.8));
-  }
-  // Gunslinger: a shotgun blast, five pellets in a half circle (the middle one at his chest), short range (they die 0.4 s out).
-  function* shotgun() {
-    k.setState("Shotgun"); k.facePlayer(); k.telegraph(fast(0.55));
-    yield* tell(fast(0.55), "atk1", 0);
-    k.show("atk1", 1); swish(); puff(10, 0xe3c8ff);
-    for (const a of [-30, -15, 0, 15, 30]) shotAt(a, k.num("PelletSpeed"), "PelletDamage", 0.6, 0.4);
-    yield* k.wait(0.2); yield* k.idleFor(fast(0.8));
-  }
-  // Gunslinger: the pistol, fanned: an aimed shot, then three more fanned out at his chest, 0.15 s apart.
-  function* pistolFan() {
-    k.setState("Pistol"); k.facePlayer(); k.telegraph(fast(0.45));
-    yield* tell(fast(0.45), "atk1", 0);
-    k.show("atk1", 1); swish(); puff(4, 0xe3c8ff); shotAt(0, k.num("PistolSpeed"), "PistolDamage", 0.9, 2);
-    for (const a of [-9, 9, 0]) { yield* k.wait(fast(0.15)); k.facePlayer(); swish(); puff(3, 0xe3c8ff); shotAt(a, k.num("PistolSpeed"), "PistolDamage", 0.9, 2); }
-    yield* k.wait(0.15); yield* k.idleFor(fast(0.8));
-  }
-  Object.assign(BOSS_MOVES, { tripleCut, petals, arrowVolley, arrowRain, fireCombo, flameWave, shotgun, pistolFan });
+  BOSS_MOVES.bladeGarden = bladeGarden;
 
   // ---- The director ----------------------------------------------------------------------------------------------------
   const BASE = { 1: ["combo", "lunge", "combo"], 2: ["combo", "lunge", "combo", "lunge"], 3: ["combo", "lunge", "combo", "lunge", "combo"] };
@@ -870,11 +723,11 @@ function shadeAI(k) {
   }
 
   restore();
-  const moves = { tripleCut, petals, arrowVolley, arrowRain, fireCombo, flameWave, shotgun, pistolFan, clawFlurry, zoomies, knifeThrow, bladeGarden, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
+  const moves = { bladeGarden, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
   return {
     morphing: () => (morph ? morph.id : null),                              // which boss it is morphed into now (the tests read it)
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
-    canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact", "Knives", "Garden", "Flurry", "Zoomies", "Cuts", "Petals", "Arrows", "Rain", "FireCombo", "FlameWave", "Shotgun", "Pistol"].indexOf(s) >= 0,
+    canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact", "Garden"].indexOf(s) >= 0,
     cleanup() { lockPlayer = false; flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } for (const s of spears) if (s.fx) k.dropFx(s.fx); spears = []; k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
     // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
