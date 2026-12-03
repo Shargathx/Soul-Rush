@@ -613,7 +613,7 @@ function shadeAI(k) {
   // into a random slain boss (a shuffled bag: all six come up before any repeats), does MORPH_MOVES of that boss's moves, and goes back to normal. The morph is quick: a violet
   // flash and the boss's colour, MORPH_IN s in and MORPH_OUT s out. A normal stun does nothing to it (the state lives here, not in the move: the moves carry on after the stun,
   // a parry or a flinch). A lost life or his death ends it. The shadow within (the last life) does not morph: open in the design.
-  // BOSS_MOVES holds the boss moves built so far, by name; a move not built yet is stood in for by his own combo until it is. Built: the Bladekeeper's (knifeThrow, bladeGarden).
+  // BOSS_MOVES holds the boss moves built so far, by name; a move not built yet is stood in for by his own combo until it is. Built: the Bladekeeper's (knifeThrow, bladeGarden) and the Cat's (clawFlurry, zoomies).
   const MORPH_MOVES = 2, MORPH_IN = 0.25, MORPH_OUT = 0.25;
   const BOSSES = {
     samurai: { tint: [255, 150, 190], col: 0xff96be, moves: ["tripleCut", "petals"] },
@@ -710,6 +710,48 @@ function shadeAI(k) {
   }
   BOSS_MOVES.knifeThrow = knifeThrow; BOSS_MOVES.bladeGarden = bladeGarden;
 
+  // ---- The Cat's moves, for the morph ------------------------------------------------------------------------------------------------
+  // Claw flurry: the blade is raised (the tell, with the glint), then three quick cuts that sweep BOTH sides of him at once. The three share one deflect: one good deflect stops all three.
+  function* clawFlurry() {
+    k.setState("Flurry"); yield* approach(110, 2.0); k.facePlayer();
+    const spec = { dmg: dmg("FlurryDamage"), dx: -150, w: 300, dy: -170, h: 170, life: 0.2, directional: 0, shared: true };
+    k.telegraph(fast(0.55) + 0.1);
+    yield* tell(fast(0.55), "raise", 1);
+    for (let n = 0; n < 3; n++) {
+      swish(); k.hitbox(spec);
+      for (const d of [-1, 1]) sweeps.push({ t: 0, x: k.x + d * 40, y: k.y - 75, dir: d });
+      yield* k.play(n % 2 ? "atk2" : "atk1", { from: 1, to: 3 });
+      yield* k.wait(fast(0.12));
+    }
+    yield* k.idleFor(fast(0.7));
+  }
+  // Zoomies: a bow (the stance held, the lane to the far wall pulsing on the floor), then he sprints through the player to the far wall, a violet streak behind him. The body is the weapon:
+  // roll through it (a deflect timed at contact works too). He turns at the wall.
+  function* zoomies() {
+    k.setState("Zoomies"); k.facePlayer(); const dir = k.facing, far = dir > 0 ? k.CFG.maxX : k.CFG.minX, x0 = k.x;
+    const bow = fast(0.7);
+    k.telegraph(bow + Math.abs(far - x0) / k.num("ZoomSpeed") * 0.4);
+    yield* tell(bow, "atk1", 0, { extra: (g, u) => {
+      const w = Math.abs(far - k.x), left = Math.min(k.x, far);
+      g.beginFill(0x9a5aff, 0.1 + 0.28 * u); g.drawRect(left, k.y - 10, w, 10); g.endFill();
+      g.beginFill(0xe3c8ff, 0.2 + 0.5 * u); g.drawRect(left, k.y - 3, w, 3); g.endFill();
+    } });
+    swish();
+    const box = k.hitbox({ dmg: dmg("ZoomDamage"), dx: -70, w: 140, dy: -100, h: 100, life: 4, kind: "body" });
+    const sx = k.x, tr = k.spawnFx("Player_Dash_Trail", sx, k.y - 70 - TRAIL_H / 2);
+    if (tr) { tr.o.setAnimationName("Shade"); tr.o.setOpacity(255); if (tr.o.setZOrder && k.o.getZOrder) tr.o.setZOrder(k.o.getZOrder() - 1); placeTrail(tr, sx, sx); }
+    let f = 0, ft = 0;
+    while ((far - k.x) * dir > 0) {
+      yield; k.x = k.x + dir * k.num("ZoomSpeed") * k.dt; ft += k.dt; if (ft >= 0.04) { ft = 0; f = (f + 1) % 10; } k.show("run", f);
+      if (tr) placeTrail(tr, sx, k.x);
+    }
+    k.x = clamp(k.x); k.dropHit(box);
+    if (tr) trails.push({ r: tr, age: 0 });
+    k.face(-dir);
+    yield* k.idleFor(fast(0.9));
+  }
+  BOSS_MOVES.clawFlurry = clawFlurry; BOSS_MOVES.zoomies = zoomies;
+
   // ---- The director ----------------------------------------------------------------------------------------------------
   const BASE = { 1: ["combo", "lunge", "combo"], 2: ["combo", "lunge", "combo", "lunge"], 3: ["combo", "lunge", "combo", "lunge", "combo"] };
   // Every third move is borrowed: from what the player carries (a bag, each once before any repeats), and as the shadow within from every power there is.
@@ -739,11 +781,11 @@ function shadeAI(k) {
   }
 
   restore();
-  const moves = { knifeThrow, bladeGarden, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
+  const moves = { clawFlurry, zoomies, knifeThrow, bladeGarden, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
   return {
     morphing: () => (morph ? morph.id : null),                              // which boss it is morphed into now (the tests read it)
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
-    canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact", "Knives", "Garden"].indexOf(s) >= 0,
+    canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact", "Knives", "Garden", "Flurry", "Zoomies"].indexOf(s) >= 0,
     cleanup() { lockPlayer = false; flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } for (const s of spears) if (s.fx) k.dropFx(s.fx); spears = []; k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
     // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
