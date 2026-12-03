@@ -13883,7 +13883,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "57b111f6-f46e-4b12-905b-77b3c3ef4123",
+      "persistentUuid": "d5d37797-7d44-4e23-a7e0-040485d4d7c6",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -17082,1007 +17082,6 @@
                       "name": "Eye",
                       "x": 70,
                       "y": 47.5
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "throw",
-          "useMultipleDirections": false,
-          "directions": [
-            {
-              "looping": false,
-              "metadata": "{\"pskl\":{}}",
-              "timeBetweenFrames": 0.056842105263157895,
-              "sprites": [
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_1.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_2.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_3.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_4.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_5.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_6.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_7.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_8.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_9.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_10.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_11.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_12.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_13.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_14.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_15.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_16.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_17.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_18.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
-                    }
-                  ],
-                  "originPoint": {
-                    "name": "origine",
-                    "x": 70,
-                    "y": 79
-                  },
-                  "centerPoint": {
-                    "automatic": true,
-                    "name": "centre",
-                    "x": 0,
-                    "y": 0
-                  },
-                  "customCollisionMask": [
-                    [
-                      {
-                        "x": 60,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 43.5
-                      },
-                      {
-                        "x": 79,
-                        "y": 80
-                      },
-                      {
-                        "x": 60,
-                        "y": 80
-                      }
-                    ]
-                  ]
-                },
-                {
-                  "hasCustomCollisionMask": true,
-                  "image": "assets/Enemies/Shade/throw/Shade_throw_19.png",
-                  "points": [
-                    {
-                      "name": "BloodPoint",
-                      "x": 70,
-                      "y": 58
-                    },
-                    {
-                      "name": "Eye",
-                      "x": 71,
-                      "y": 46
-                    },
-                    {
-                      "name": "Hand",
-                      "x": 71,
-                      "y": 30
                     }
                   ],
                   "originPoint": {
@@ -23093,6 +22092,338 @@
           ]
         }
       ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Shade_Spear",
+      "persistentUuid": "428d0d5d-9d41-4d16-b0bf-068fb45917b6",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Form",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.02,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_6.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_7.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_8.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_9.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_10.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_11.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_12.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_13.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_14.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_15.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_16.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_17.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/fx/spear/Shade_spear_18.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 36,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "objectsFolderStructure": {
@@ -23311,6 +22642,9 @@
           },
           {
             "objectName": "Shade_Glint"
+          },
+          {
+            "objectName": "Shade_Spear"
           }
         ]
       }

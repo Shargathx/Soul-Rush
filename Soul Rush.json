@@ -33686,70 +33686,6 @@
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_1.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_1.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_1.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_2.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_2.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_2.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_3.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_3.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_3.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_4.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_4.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_4.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_5.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_5.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_5.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_6.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_6.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_6.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_7.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_7.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_7.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_8.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_8.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_8.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
         "file": "assets/Player/Dash/dash_trail_shade.png",
         "kind": "image",
         "metadata": "{\"localFilePath\":\"assets/Player/Dash/dash_trail_shade.png\",\"extension\":\".png\"}",
@@ -33870,90 +33806,146 @@
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_9.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_1.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_9.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_9.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_1.png",
         "smoothed": false,
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_10.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_2.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_10.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_10.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_2.png",
         "smoothed": false,
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_11.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_3.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_11.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_11.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_3.png",
         "smoothed": false,
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_12.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_4.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_12.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_12.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_4.png",
         "smoothed": false,
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_13.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_5.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_13.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_13.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_5.png",
         "smoothed": false,
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_14.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_6.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_14.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_14.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_6.png",
         "smoothed": false,
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_15.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_7.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_15.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_15.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_7.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_7.png",
         "smoothed": false,
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_16.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_8.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_16.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_16.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_8.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_8.png",
         "smoothed": false,
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_17.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_9.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_17.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_17.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_9.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_9.png",
         "smoothed": false,
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_18.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_10.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_18.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_18.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_10.png",
         "smoothed": false,
         "userAdded": false
       },
       {
-        "file": "assets/Enemies/Shade/throw/Shade_throw_19.png",
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_11.png",
         "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/throw/Shade_throw_19.png\",\"extension\":\".png\"}",
-        "name": "assets/Enemies/Shade/throw/Shade_throw_19.png",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_11.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_11.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_12.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_12.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_12.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_13.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_13.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_13.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_14.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_14.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_14.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_15.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_15.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_15.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_16.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_16.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_16.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_17.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_17.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_17.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Shade/fx/spear/Shade_spear_18.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Shade/fx/spear/Shade_spear_18.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Shade/fx/spear/Shade_spear_18.png",
         "smoothed": false,
         "userAdded": false
       }
