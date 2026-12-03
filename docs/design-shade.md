@@ -16,7 +16,7 @@
 ## The fight
 
 - Fought in its own scene, `HUB_Shade`, a copy of the hub at max decay; the real hub stays untouched. It has a posture bar like every boss.
-- **3 lives.** Lives 1 and 2 are the visible Shade; its attacks are borrowed from the player's equipped 3 actives (each becomes a telegraphed attack) on top of a fixed base moveset. The player's dodge slot decides how it moves (roll, Flash step crossings, Wraith dash).
+- **3 lives.** Lives 1 and 2 are the visible Shade; its attacks follow the rotation below (the old plan, borrowing the player's equipped 3 actives, is replaced) on top of a fixed base moveset. The player's dodge slot decides how it moves (roll, Flash step crossings, Wraith dash).
 - **Life 3, "the shadow within":** after life 2 it transforms, steals all the player's brand powers and continues. This is meant to be near-impossible to win.
   - The player loses every active, brand passive and dodge power at once; the Shade uses all of them.
   - The brand HP cost is given back: max HP goes to its 0-brand value and the player is healed to it. Curse stacks stay.
@@ -28,6 +28,21 @@
 
 - **Uses:** Projectile return (its gloom bolts can be returned). Roll deflect is out: the Shade has nothing only a roll answers.
 - **Left out on purpose:** Shadow echo (loops, posture climbs too fast; may come back), Riposte, Shadow slash, Metal coat (a player safety net).
+
+## The rotation (re-design agreed 2026-12-03, not built)
+
+The fight is re-designed around the bosses the player has slain. Every dead boss gave the Shade power, and he shows it.
+
+- **One boss per cycle.** The Shade morphs into each slain boss in turn and uses that boss's moves for the length of a cycle, then morphs into the next. The order is fixed; after the last boss it loops, a little faster each loop. A cycle starts at about 15 s (a first guess, tune by play).
+- **Which bosses:** all of them, always (not only the ones the player killed, so the fight is the same every time): Samurai, Leaf Ranger, Fire Knight, Gunslinger, Cat, Bladekeeper. The Necromancer joins the list once its branch is merged.
+- **The morph:** a short violet flash, then the Shade takes the boss's colour tint on his own body. No per-boss sheet for now (that can come later). The morph is a tell: the player learns whose moves are coming.
+- **Moves:** two or three signature attacks per boss, scripted in `tools/bosses/shade.js` in the Shade's own style (violet, his animations, his telegraphs), not the bosses' real event sheets. Why: the Samurai, Leaf Ranger, Fire Knight and Gunslinger are event sheets tied to their own objects, AI state and scenes and cannot be called from `HUB_Shade`; only the Cat and Bladekeeper are kit scripts. The existing borrowed moves (cinder, requiem, gloom spears, phantoms, berserk, pact) stay and are assigned to the boss they fit; the picks below are drafts.
+- **Throughout the whole fight, whatever the cycle:** his deflect/parry and his wraith dash.
+- **Lives and the fakeout stay:** 3 lives, the phase 2 fakeout, the steal of the player's powers and the shadow within. The rotation runs through all three lives.
+
+Draft picks (to settle one boss at a time while building): Samurai (quick-draw cuts, a triple cut, the petal cast), Leaf Ranger (shots, arrow rain, the thorn wall), Cat (pounce, claw slash, the grab), Fire Knight (cinder blade, flame attack), Gunslinger and Bladekeeper (read their moves first).
+
+Open: the cycle length and how much it shrinks per loop; whether a loop or the life changes which moves a boss gives him; whether the morph should one day swap in a tinted boss sheet.
 
 ## Ending (bleak, intended)
 
@@ -54,7 +69,7 @@ If the player wins, the shadow congratulates them on "winning" but consumes them
 
 ## To do
 
-- **Re-design the Shade (2026-12-02):** the fight as a whole needs a re-think (the user will say more); the notes below and the open playtest items are inputs to it.
+- **Re-design the Shade (2026-12-03):** agreed, see "The rotation" above: he morphs through the six bosses in turn, about 15 s each, with his deflect and wraith dash throughout. Not built; one boss per branch.
 - **Get-hit animation reaction (built 2026-12-03, merged into `development`, played and confirmed):** a plain hit makes the Shade flinch (the `hit` animation) only when it is idle (state Neutral, between moves). A plain hit never breaks a move in progress; the dash strike (Q, `JustStaggered`) and the player's Requiem (posture break, so the stun) do. Not while invulnerable or on its knees. Code: `watch()` in `tools/bosses/shade.js`; no cooldown on the flinch yet.
 - **Tweak phase 1 (2026-12-02):** with the parry, phase 1 is too easy: the player can just hit, get deflected, and repeat (guaranteed hit-and-deflect fishing). The parry chance, timing and what follows need tuning. The user will think about it; nothing changed yet.
 - **Spear throw (reworked 2026-12-03, merged into `development`, not played in the engine). Later the same day: the spears leave 0.3 s apart (`SPEAR_FLY_GAP`, so each can be deflected in turn); the hub camera judges wall sides from the walls, so a dash outside the arena no longer throws it (`tools/hub/build.js`); and the player's controls stay locked through the whole phase 2 fakeout (`lockPlayer` in `shade.js` re-locks `ControlsLocked` every frame, because Combat_Shared's "Deathblow finished" event gave them back while it spoke):** the Shade stands in its idle and the spears are objects of their own (`Shade_Spear`, visual only). One spear in life 1, two in life 2, three as the shadow within (`byPhase(1, 2, 3)`); they form almost together, `SPEAR_GAP` 0.1 s apart, stacked above its head. A violet orb (the generator) draws each one tip to tail (0.3 s, then the orb fades, 0.16 s). While it forms and hangs each spear keeps turning (eased) to face the player's CHEST (row 58 of his 80-row frame, from `getY()` and his scale; `getAABBTop` is the whole frame and made the aim fly over his head), so nothing jumps at launch. Each hangs for the hold (`fast(0.4)` s, the yellow eye glint is the tell), then the bolt leaves along the way the spear faced, so the volley flies out 0.1 s apart. The look: a dark shaft with a purple-crimson edge, a slim blade head. Art: `tools/fx/shade_spear.js` (the spear), `shade_throw.js` (the Shade_Spear frames), `gloom_bolt.js` (the bolt); the `SPEAR_*` numbers in `shade.js` must match `shade_throw.js` (a test checks).
