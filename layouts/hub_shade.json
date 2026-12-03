@@ -13883,7 +13883,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "4928aa01-fdff-468a-b4a7-fc1b566b1a1a",
+      "persistentUuid": "25920435-7376-430a-9509-d89d5df50ce1",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -14170,100 +14170,10 @@
           "value": 980
         },
         {
-          "name": "KnifeDamage",
-          "persistentUuid": "03493823-ed81-42ff-a94b-961049cedb6d",
-          "type": "number",
-          "value": 9
-        },
-        {
-          "name": "KnifeSpeed",
-          "persistentUuid": "89b213e5-f0e1-46d8-8bde-f315d009a820",
-          "type": "number",
-          "value": 1100
-        },
-        {
           "name": "GardenDamage",
           "persistentUuid": "81065a09-2015-4a0c-8cc5-bb8f00640475",
           "type": "number",
           "value": 16
-        },
-        {
-          "name": "FlurryDamage",
-          "persistentUuid": "a25c82c0-982c-450c-b6db-724cdeb87356",
-          "type": "number",
-          "value": 8
-        },
-        {
-          "name": "ZoomDamage",
-          "persistentUuid": "bed11414-0eb0-4185-8909-614ee403c153",
-          "type": "number",
-          "value": 12
-        },
-        {
-          "name": "ZoomSpeed",
-          "persistentUuid": "6e0ee8ce-ee04-4216-9d26-0fc842811c8e",
-          "type": "number",
-          "value": 1150
-        },
-        {
-          "name": "PetalDamage",
-          "persistentUuid": "2655401b-e7d6-47be-b827-4167c7d9c55b",
-          "type": "number",
-          "value": 8
-        },
-        {
-          "name": "PetalSpeed",
-          "persistentUuid": "7dc97e82-1fbd-45f0-8f6d-ef2ea363ac74",
-          "type": "number",
-          "value": 850
-        },
-        {
-          "name": "ArrowDamage",
-          "persistentUuid": "c7a02847-9ac2-4c67-8280-1c89c3a14259",
-          "type": "number",
-          "value": 9
-        },
-        {
-          "name": "ArrowSpeed",
-          "persistentUuid": "f447b80d-b3ed-4bf4-bc98-a5939ad1ed60",
-          "type": "number",
-          "value": 1400
-        },
-        {
-          "name": "RainDamage",
-          "persistentUuid": "4ad13628-0d12-4d57-a5ef-cc0ed515f8cf",
-          "type": "number",
-          "value": 10
-        },
-        {
-          "name": "ExplosionDamage",
-          "persistentUuid": "f2a35dc2-b39c-436e-bacd-f67b9efad5cf",
-          "type": "number",
-          "value": 14
-        },
-        {
-          "name": "PelletDamage",
-          "persistentUuid": "634cb794-1981-4cdb-90e8-a2605f4c77c3",
-          "type": "number",
-          "value": 8
-        },
-        {
-          "name": "PelletSpeed",
-          "persistentUuid": "6ffc1244-5496-40dc-a075-2c8ee439bb35",
-          "type": "number",
-          "value": 1100
-        },
-        {
-          "name": "PistolDamage",
-          "persistentUuid": "782bed78-f4fa-4cc0-a136-08e8953a09e7",
-          "type": "number",
-          "value": 8
-        },
-        {
-          "name": "PistolSpeed",
-          "persistentUuid": "4ddeb0d6-e23b-4f5c-aa7b-d0fe97e41d3c",
-          "type": "number",
-          "value": 1250
         },
         {
           "name": "PoisonLock",
