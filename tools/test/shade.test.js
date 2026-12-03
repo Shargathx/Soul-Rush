@@ -203,7 +203,7 @@ module.exports = [
     if (!cs.includes("BRAND ") || !cs.includes("MERCY ") || !cs.includes("__countReadout")) bad.push("the hub's counter is missing");
     return bad;
   }],
-  ["Shade: the gloom bolt is thrown from the spear in its hand (a Hand point on every throw frame, the bolt starts there, below the head), and its art is a thin spear (narrower than 16 px)", () => {
+  ["Shade, the spear throw: a Hand point on every throw frame (the middle of the spear hanging over its head), the bolt is a thin spear that leaves from there, and no pistol cast animation is left", () => {
     const bad = [], sc = load().scenes.find(x => x.name === "HUB_Shade"), o = sc.objects.find(x => x.name === "Shade"), throwAnim = o.animations.find(x => x.name === "throw");
     if (!throwAnim) return ["no throw animation"];
     throwAnim.directions[0].sprites.forEach((f, i) => { if (!f.points.some(p => p.name === "Hand")) bad.push("throw frame " + i + " has no Hand point"); });
@@ -214,7 +214,41 @@ module.exports = [
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
     R.sc.__bossKit.force("gloom");
     let y = null; for (let i = 0; i < 60 * 6 && y === null; i++) { R.clear(); R.frame(); const b = R.sc.list("Gloom_Bolt")[0]; if (b) y = b.y; }
-    if (y === null) bad.push("no bolt was thrown"); else if (!(R.boss.y - y > 10 && R.boss.y - y < 100)) bad.push("the bolt started " + Math.round(R.boss.y - y) + " px above the floor: it should leave the hand, not the head");
+    if (y === null) bad.push("no bolt was thrown"); else if (!(R.boss.y - y > 90 && R.boss.y - y < 170)) bad.push("the bolt started " + Math.round(R.boss.y - y) + " px above the floor: it should leave the spear hanging over its head");
+    return bad;
+  }],
+  ["Shade, the spear throw: the orb draws the spear from the tip back to the tail (the tail end keeps moving back), the spear then hangs complete, and shade.js plays the frames it was cut with", () => {
+    const bad = [], { readPng } = require("../fx/gunslinger_png.js"), kit = require("../fx/shade_throw.js"), root = path.join(__dirname, "..", "..");
+    const sc = load().scenes.find(x => x.name === "HUB_Shade"), o = sc.objects.find(x => x.name === "Shade"), sprites = o.animations.find(x => x.name === "throw").directions[0].sprites;
+    if (sprites.length !== kit.MOTES + 1) bad.push("the throw has " + sprites.length + " frames, shade_throw.js made " + (kit.MOTES + 1));
+    // The leftmost picture pixel above the head (the body starts at row 43) is the tail end of what is drawn: it must only move back, and the tip is there from the first frames.
+    const left = [], right = [];
+    sprites.forEach((s, i) => { const im = readPng(path.join(root, s.image)); let l = 999, r = -1; for (let y = 0; y < 40; y++) for (let x = 0; x < im.w; x++) if (im.data[(y * im.w + x) * 4 + 3] > 120) { l = Math.min(l, x); r = Math.max(r, x); } left.push(l); right.push(r); });
+    for (let i = 2; i < kit.FORM_END; i++) if (left[i] > left[i - 1] + 3) bad.push("frame " + i + ": the drawn spear's tail end moved forward (" + left[i - 1] + " to " + left[i] + ")");
+    if (!(left[kit.FORM_END - 1] < left[1] - 25)) bad.push("the spear should be drawn back along its length (" + left[1] + " to " + left[kit.FORM_END - 1] + ")");
+    if (Math.abs(right[3] - right[kit.HOLD]) > 12) bad.push("the tip should be in place from the start of the draw (" + right[3] + " against " + right[kit.HOLD] + ")");
+    if (left[kit.MOTES] < 999 && right[kit.MOTES] - left[kit.MOTES] > 30) bad.push("the last frame should hold only a few motes, not a spear");
+    const src = fs.readFileSync(path.join(root, "tools", "bosses", "shade.js"), "utf8");
+    for (const [n, v] of [["THROW_FORM_END", kit.FORM_END], ["THROW_HOLD", kit.HOLD], ["THROW_MOTES", kit.MOTES]]) if (!new RegExp(n + " = " + v + "[,;]").test(src)) bad.push("shade.js " + n + " should be " + v + " (tools/fx/shade_throw.js)");
+    const hold = kit.DT.slice(kit.FORM_END - 1, kit.HOLD + 1).reduce((a, b) => a + b, 0);
+    if (hold < 0.5) bad.push("the spear should hang at least half a second after it is drawn (" + hold.toFixed(2) + " s)");
+    return bad;
+  }],
+  ["Shade, the spear throw: it hangs a moment before the bolt leaves, the bolt flies at the player (toward him, down from above its head, turned to fly along its path), and a left-facing Shade throws the other way", () => {
+    const bad = [];
+    for (const side of [1, -1]) {
+      const R = rig(); if (!R) return [];
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.player.x = R.boss.x + side * 450; R.player.y = 657 - 40; R.sc.__bossKit.force("gloom");
+      let bolt = null, t = 0; for (; t < 60 * 6 && !bolt; t++) { R.clear(); R.frame(); bolt = R.sc.list("Gloom_Bolt")[0]; }
+      if (!bolt) { bad.push("no bolt was thrown (side " + side + ")"); continue; }
+      if (t / 60 < 0.7) bad.push("the bolt left after " + (t / 60).toFixed(2) + " s: the spear should be drawn and hang first");
+      const x0 = bolt.x, y0 = bolt.y; for (let i = 0; i < 6; i++) { R.clear(); R.frame(); }
+      if (Math.sign(bolt.x - x0) !== side) bad.push("the bolt flew the wrong way (side " + side + ")");
+      if (!(bolt.y > y0)) bad.push("the bolt should fly down toward the player's chest (side " + side + ")");
+      const ang = ((bolt.angle % 360) + 360) % 360, want = side > 0 ? [0, 50] : [130, 190];
+      if (!(ang >= want[0] && ang <= want[1])) bad.push("the bolt should be turned along its flight, angle " + Math.round(ang) + " (side " + side + ")");
+    }
     return bad;
   }],
   ["Shade: it never backs off to wind up a swing, chained swings follow within a beat, and a wraith dash or a lunge has a fixed length (never across the arena)", () => {

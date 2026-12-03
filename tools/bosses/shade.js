@@ -294,18 +294,26 @@ function shadeAI(k) {
     }
   }
 
-  // Poison stab: gloom bolts of shadow at chest height (one, two in the second life, three as the shadow within). One that lands locks the player's posture for PoisonLock seconds
-  // (it cannot recover; see tick). They can be deflected, and Projectile return sends them back.
+  // Poison stab: gloom bolts, a spear of shadow (one, two in the second life, three as the shadow within). A violet orb draws a spear above its head, tip to tail; it hangs there aimed
+  // at the player (the tell: the glint), then it is gone and the bolt leaves from where it hung, flying straight at the player's chest. One that lands locks the player's posture for
+  // PoisonLock seconds (it cannot recover; see tick). They can be deflected, and Projectile return sends them back. The frames are tools/fx/shade_throw.js: 0-16 the orb draws the
+  // spear, 17 it hangs, 18 the motes (the bolt leaves as they show).
+  const THROW_FORM_END = 16, THROW_HOLD = 17, THROW_MOTES = 18;
   function* gloom() {
     k.setState("Gloom"); k.facePlayer();
     if (k.dist() < 200) yield* wraith(clamp(k.x - k.dirToPlayer() * 220), 0.12);   // crowded: a wraith dash back to get room first
     const n = byPhase(1, 2, 3);
     for (let i = 0; i < n; i++) {
-      k.facePlayer(); const aim = fast(0.4) / (i ? 1.3 : 1); k.telegraph(aim + 0.22);
-      yield* tell(aim, "throw", 0);                                    // the spear is held back over the shoulder with the glint (the tell), then thrown in one sweep
-      yield* k.play("throw", { from: 1, on: { 6: () => {
-        const hand = k.point("Hand");                                // where the spear was in the hand
-        k.shoot({ object: "Gloom_Bolt", x: hand[0], y: hand[1], vx: k.facing * k.num("GloomSpeed"), vy: 0, dmg: dmg("GloomDamage"), anim: "Fly", scale: 2.2, flip: k.facing < 0, life: 3 });
+      k.facePlayer(); const hold = fast(0.4) / (i ? 1.3 : 1), speed = i ? 1.6 : 1;   // (the next bolts of a volley are drawn faster)
+      k.telegraph(k.duration("throw", 0, THROW_FORM_END) / speed + hold);
+      yield* k.play("throw", { to: THROW_FORM_END, speed });             // the orb draws the spear above its head
+      yield* tell(hold, "throw", THROW_HOLD);                           // it hangs, aimed at the player, with the glint
+      yield* k.play("throw", { from: THROW_MOTES, on: { [THROW_MOTES]: () => {
+        const hand = k.point("Hand");                                   // the middle of the spear that hung there
+        const P = k.player(), tx = k.px(), ty = P ? P.getCenterYInScene() : hand[1] + 60;
+        const a = Math.max(-0.1, Math.min(0.8, Math.atan2(ty - hand[1], Math.max(60, Math.abs(tx - hand[0])))));   // radians below level, toward the player
+        const sp = k.num("GloomSpeed");
+        k.shoot({ object: "Gloom_Bolt", x: hand[0], y: hand[1], vx: k.facing * Math.cos(a) * sp, vy: Math.sin(a) * sp, angle: k.facing > 0 ? a * 180 / Math.PI : 180 - a * 180 / Math.PI, dmg: dmg("GloomDamage"), anim: "Fly", scale: 2.2, life: 3 });
         k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40);
       } } });
       if (i < n - 1) yield* k.wait(0.15);
