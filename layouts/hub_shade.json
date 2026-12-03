@@ -13883,7 +13883,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "e265a5bf-7970-4b83-9e57-1522d8a113d7",
+      "persistentUuid": "2d945112-ea60-44e8-a86b-6d5c43a232b1",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -14186,6 +14186,24 @@
           "persistentUuid": "81065a09-2015-4a0c-8cc5-bb8f00640475",
           "type": "number",
           "value": 16
+        },
+        {
+          "name": "FlurryDamage",
+          "persistentUuid": "a25c82c0-982c-450c-b6db-724cdeb87356",
+          "type": "number",
+          "value": 8
+        },
+        {
+          "name": "ZoomDamage",
+          "persistentUuid": "bed11414-0eb0-4185-8909-614ee403c153",
+          "type": "number",
+          "value": 12
+        },
+        {
+          "name": "ZoomSpeed",
+          "persistentUuid": "6e0ee8ce-ee04-4216-9d26-0fc842811c8e",
+          "type": "number",
+          "value": 1150
         },
         {
           "name": "PoisonLock",

@@ -28,6 +28,21 @@ function hubRig(opt) {
   return { frame, progress, replaced, texts, locked, restore: () => { global.PIXI = saved; } };
 }
 
+// The states a morph into boss id goes through (the kit state each frame it changes), found by running up to 8 fights of six morphs until that boss is drawn from the bag.
+function morphStates(rig, id) {
+  for (let tries = 0; tries < 8; tries++) {
+    const M = rig(); for (let i = 0; i < 60 * 30 && M.sc.__bossKit.state !== "Neutral"; i++) M.frame();
+    M.bv.get("Lives").setNumber(3); const max = M.bv.get("MaxHealth").getAsNumber(), K2 = M.sc.__bossKit;
+    for (let n = 0; n < 6; n++) {
+      M.clear(); M.bv.get("LifeHold").setNumber(1); M.bv.get("Lives").setNumber(2); M.bv.get("JustLostLife").setBoolean(true); M.bv.get("Health").setNumber(max); M.frame();
+      for (let i = 0; i < 60 * 10; i++) { M.bv.get("Health").setNumber(max); M.player.x = M.boss.x - 600; M.bv.get("Lives").setNumber(2); M.clear(); M.frame(); }
+      const run = []; for (let i = 0; i < 60 * 16; i++) { M.bv.get("Health").setNumber(max * 0.7); M.player.x = M.boss.x - 600; M.clear(); M.frame(); if (K2.AI.morphing() === id && run[run.length - 1] !== K2.state) run.push(K2.state); }
+      if (run.length) return run;
+    }
+  }
+  return null;
+}
+
 function rig(setup, gd) {
   const sceneJson = load().scenes.find(s => s.name === "HUB_Shade"); if (!sceneJson) return null;
   const sc = new Scene(sceneJson, "HUB_Shade"), OX = arenaOffset(sceneJson);
@@ -678,19 +693,33 @@ module.exports = [
       if (box.at < 60 * 0.6) bad.push("the garden should pause before the blades come (hit at frame " + box.at + ")");
     }
     // 3. a Bladekeeper morph does both moves, the knives first
-    let order = null;
-    for (let tries = 0; tries < 8 && !order; tries++) {
-      const M = rig(); for (let i = 0; i < 60 * 30 && M.sc.__bossKit.state !== "Neutral"; i++) M.frame();
-      M.bv.get("Lives").setNumber(3); const max = M.bv.get("MaxHealth").getAsNumber(), K2 = M.sc.__bossKit, st = [];
-      for (let n = 0; n < 6 && !order; n++) {
-        M.clear(); M.bv.get("LifeHold").setNumber(1); M.bv.get("Lives").setNumber(2); M.bv.get("JustLostLife").setBoolean(true); M.bv.get("Health").setNumber(max); M.frame();
-        for (let i = 0; i < 60 * 10; i++) { M.bv.get("Health").setNumber(max); M.player.x = M.boss.x - 600; M.bv.get("Lives").setNumber(2); M.clear(); M.frame(); }
-        const run = []; for (let i = 0; i < 60 * 16; i++) { M.bv.get("Health").setNumber(max * 0.7); M.player.x = M.boss.x - 600; M.clear(); M.frame(); if (K2.AI.morphing() === "bladekeeper" && run[run.length - 1] !== K2.state) run.push(K2.state); }
-        if (run.length) order = run;
-      }
-    }
+    const order = morphStates(rig, "bladekeeper");
     if (!order) bad.push("a Bladekeeper morph never came up in 8 tries of six morphs");
     else { const a = order.indexOf("Knives"), b = order.indexOf("Garden"); if (a < 0 || b < 0 || a > b) bad.push("a Bladekeeper morph should do the knife throw, then the blade garden, saw " + order.join(", ")); }
+    return bad;
+  }],
+  ["Shade, morph into the Cat: the claw flurry makes 3 shared-deflect cuts that reach both sides, the zoomies pause, then sprint through the player to the far wall; a Cat morph runs both", () => {
+    const bad = [], R = rig(); if (!R) return [];
+    const K = () => R.sc.__bossKit;
+    for (let i = 0; i < 60 * 30 && K().state !== "Neutral"; i++) R.frame();
+    R.bv.get("Lives").setNumber(3); R.boss.x = R.player.x + 130; K().force("clawFlurry");
+    const boxes = new Set(), at = [];
+    for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); if (K().state === "Flurry") for (const h of R.sc.list("EnemyHitbox")) if (!boxes.has(h)) { boxes.add(h); at.push({ i, x: h.x, w: h.w, shared: h.vars.get("SharedDeflect").getAsNumber(), dmg: h.vars.get("Damage").getAsNumber() }); } }
+    if (at.length !== 3) bad.push("the flurry should make 3 cuts, made " + at.length);
+    for (const b of at) { if (b.shared !== 1) bad.push("a flurry cut should share its deflect"); if (Math.abs(b.w - 300) > 2) bad.push("a flurry cut should reach 150 px each side, is " + b.w + " wide"); }
+    if (at.length && at[0].i < 60 * 0.4) bad.push("the flurry needs a readable tell first (first cut at frame " + at[0].i + ")");
+    for (let i = 1; i < at.length; i++) if (at[i].i - at[i - 1].i < 8) bad.push("the flurry cuts should be spread out, not at once");
+    const Z = rig(); for (let i = 0; i < 60 * 30 && Z.sc.__bossKit.state !== "Neutral"; i++) Z.frame();
+    Z.bv.get("Lives").setNumber(3); Z.boss.x = Z.player.x + 500; const x0 = Z.boss.x, wall = Z.OX && Z.sc.__bossKit.CFG ? Z.sc.__bossKit.CFG.minX : null; Z.sc.__bossKit.force("zoomies");
+    let moveAt = null, hitAt = null, pastPlayer = false, endX = x0;
+    for (let i = 0; i < 60 * 8; i++) { Z.clear(); Z.frame(); if (moveAt === null && Math.abs(Z.boss.x - x0) > 20) moveAt = i; if (hitAt === null && Z.sc.list("EnemyHitbox").length) hitAt = i; if (Z.boss.x < Z.player.x - 40) pastPlayer = true; endX = Z.boss.x; }
+    if (hitAt === null) bad.push("the zoomies made no body hitbox");
+    if (moveAt === null || moveAt < 60 * 0.5) bad.push("the zoomies should pause for the bow first (moved at frame " + moveAt + ")");
+    if (!pastPlayer) bad.push("the zoomies should run through the player to the far side");
+    if (wall !== null && Math.abs(endX - wall) > 80) bad.push("the zoomies should end at the far wall, ended " + Math.round(endX) + " (wall " + wall + ")");
+    const order = morphStates(rig, "cat");
+    if (!order) bad.push("a Cat morph never came up");
+    else { const a = order.indexOf("Flurry"), b = order.indexOf("Zoomies"); if (a < 0 || b < 0 || a > b) bad.push("a Cat morph should do the claw flurry, then the zoomies, saw " + order.join(", ")); }
     return bad;
   }],
 ];
