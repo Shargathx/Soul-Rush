@@ -28,6 +28,21 @@ function hubRig(opt) {
   return { frame, progress, replaced, texts, locked, restore: () => { global.PIXI = saved; } };
 }
 
+// The states a morph into boss id goes through (the kit state each frame it changes), found by running up to 8 fights of six morphs until that boss is drawn from the bag.
+function morphStates(rig, id) {
+  for (let tries = 0; tries < 8; tries++) {
+    const M = rig(); for (let i = 0; i < 60 * 30 && M.sc.__bossKit.state !== "Neutral"; i++) M.frame();
+    M.bv.get("Lives").setNumber(3); const max = M.bv.get("MaxHealth").getAsNumber(), K2 = M.sc.__bossKit;
+    for (let n = 0; n < 6; n++) {
+      M.clear(); M.bv.get("LifeHold").setNumber(1); M.bv.get("Lives").setNumber(2); M.bv.get("JustLostLife").setBoolean(true); M.bv.get("Health").setNumber(max); M.frame();
+      for (let i = 0; i < 60 * 10; i++) { M.bv.get("Health").setNumber(max); M.player.x = M.boss.x - 600; M.bv.get("Lives").setNumber(2); M.clear(); M.frame(); }
+      const run = []; for (let i = 0; i < 60 * 16; i++) { M.bv.get("Health").setNumber(max * 0.7); M.player.x = M.boss.x - 600; M.clear(); M.frame(); if (K2.AI.morphing() === id && run[run.length - 1] !== K2.state) run.push(K2.state); }
+      if (run.length) return run;
+    }
+  }
+  return null;
+}
+
 function rig(setup, gd) {
   const sceneJson = load().scenes.find(s => s.name === "HUB_Shade"); if (!sceneJson) return null;
   const sc = new Scene(sceneJson, "HUB_Shade"), OX = arenaOffset(sceneJson);
@@ -679,6 +694,41 @@ module.exports = [
     }
     if (!order) bad.push("a Bladekeeper morph never came up in 8 tries of six morphs");
     else if (order.indexOf("Garden") < 0) bad.push("a Bladekeeper morph should do the blade garden, saw " + order.join(", "));
+    return bad;
+  }],
+  ["Shade, ghost of the Leaf Ranger: the Shade vanishes, a ghost 560 px away shoots 3 arrows at body height at least 0.3 s apart with his own shot animation, then it is gone and the Shade is back (also when cut off); a Leaf Ranger morph is that one move", () => {
+    const bad = [], R = rig(); if (!R) return [];
+    const K = () => R.sc.__bossKit;
+    for (let i = 0; i < 60 * 30 && K().state !== "Neutral"; i++) R.frame();
+    R.bv.get("Lives").setNumber(3); R.player.scale = 2.2; R.player.y = 657 - 80 * 2.2; R.boss.x = R.player.x + 300; K().force("ghostVolley");
+    const seen = new Set(), arrows = []; let ghostSeen = null, hiddenAt = null, invuln = true, backAt = null;
+    for (let i = 0; i < 60 * 8; i++) {
+      R.clear(); R.frame();
+      const gh = R.sc.list("Ghost_Ranger")[0]; if (gh && !ghostSeen) ghostSeen = { x: gh.x, y: gh.y, scale: gh.scale, i };
+      if (R.boss.hidden && hiddenAt === null) hiddenAt = i; if (hiddenAt !== null && !R.boss.hidden && backAt === null) backAt = i;
+      if (R.boss.hidden && !R.bv.get("Invulnerable").getAsBoolean()) invuln = false;
+      for (const b of R.sc.list("Ghost_Arrow")) if (!seen.has(b)) { seen.add(b); const rec = K().shots.find(r => r.o === b) || {}; arrows.push({ i, y: b.y, vy: rec.vy, vx: rec.vx, x: b.x, poison: rec.poison }); }
+    }
+    if (!ghostSeen) bad.push("no ghost appeared");
+    else {
+      if (Math.abs(ghostSeen.x - R.player.x) < 450) bad.push("the ghost should stand far from the player, at " + Math.round(Math.abs(ghostSeen.x - R.player.x)) + " px");
+      if (ghostSeen.scale !== 2) bad.push("the ghost should be drawn at the Ranger's own scale 2, is " + ghostSeen.scale);
+      if (Math.abs(ghostSeen.y - (657 - 124)) > 2) bad.push("the ghost should stand on the floor (his origin 124 px above it)");
+    }
+    if (R.sc.list("Ghost_Ranger").length) bad.push("the ghost should be gone at the end");
+    if (hiddenAt === null || backAt === null) bad.push("the Shade should vanish and come back (hidden at " + hiddenAt + ", back at " + backAt + ")"); else if (R.boss.hidden) bad.push("the Shade should be visible again");
+    if (!invuln) bad.push("the Shade must not be hittable while it is gone");
+    if (arrows.length !== 3) bad.push("the volley should shoot 3 arrows, shot " + arrows.length);
+    for (const a of arrows) { if (a.vy !== 0) bad.push("a ghost arrow should fly flat"); if (a.poison) bad.push("a ghost arrow must not lock posture"); const row = (a.y - R.player.y) / 2.2; if (row < 46 || row > 80) bad.push("a ghost arrow should cross the player's body (rows 46-80), at row " + Math.round(row)); }
+    for (let i = 1; i < arrows.length; i++) if (arrows[i].i - arrows[i - 1].i < 18) bad.push("the arrows should leave at least 0.3 s apart, " + ((arrows[i].i - arrows[i - 1].i) / 60).toFixed(2) + " s");
+    if (arrows.length && arrows[0].i < 60 * 0.6) bad.push("the volley needs a tell: first arrow at frame " + arrows[0].i);
+    // Cut off in the middle (a lost life): the ghost goes, the Shade is back and can be hurt.
+    const C = rig(); for (let i = 0; i < 60 * 30 && C.sc.__bossKit.state !== "Neutral"; i++) C.frame();
+    C.bv.get("Lives").setNumber(3); C.sc.__bossKit.force("ghostVolley"); for (let i = 0; i < 60 * 0.9; i++) { C.clear(); C.frame(); }
+    if (!C.sc.list("Ghost_Ranger").length) bad.push("the cut-off test did not catch the ghost");
+    C.clear(); C.bv.get("LifeHold").setNumber(1); C.bv.get("Lives").setNumber(2); C.bv.get("JustLostLife").setBoolean(true); C.frame(); C.clear(); C.frame();
+    if (C.sc.list("Ghost_Ranger").length) bad.push("a lost life should remove the ghost"); if (C.boss.hidden) bad.push("a lost life should bring the Shade back");
+    const order = morphStates(rig, "ranger"); if (!order) bad.push("a Leaf Ranger morph never came up"); else if (order.indexOf("Ghost") < 0) bad.push("a Leaf Ranger morph should be the ghost volley, saw " + order.join(", "));
     return bad;
   }],
 ];
