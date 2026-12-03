@@ -56,7 +56,7 @@ Build notes: the Shade already has most of the pieces to reuse (spear/bolt shoot
 
 Open: whether life 3 morphs too (left open on purpose);
 
-**Built 2026-12-04 (branch `shade-rotation`, not played):** the morph and the HP bands (`The morph` in `tools/bosses/shade.js`: `BOSSES`, `BOSS_MOVES`, `wantMorph`, `morphTurn`). A new band is noticed between moves (the director), never mid-swing. The tints (a first guess): Samurai pink, Leaf Ranger green, Fire Knight orange, Gunslinger sand, Cat tabby, Bladekeeper steel. **The boss moves are NOT built yet:** `BOSS_MOVES` is empty, so a morph is the colour change with the Shade's own combo as a stand-in until each boss's two moves are added (one per branch step, one boss at a time). Life 3 does not morph (left open).
+**Built 2026-12-04 (branch `shade-rotation`, not played):** the morph and the HP bands (`The morph` in `tools/bosses/shade.js`: `BOSSES`, `BOSS_MOVES`, `wantMorph`, `morphTurn`). A new band is noticed between moves (the director), never mid-swing. The tints (a first guess): Samurai pink, Leaf Ranger green, Fire Knight orange, Gunslinger sand, Cat tabby, Bladekeeper steel. **Boss moves built so far (2026-12-04, not played):** the Bladekeeper's two (`knifeThrow`: 3 flat chest-height knives, a wraith hop back between, small gloom bolts that do not lock posture, `KnifeDamage` 9; `bladeGarden`: the deathblow cut into the floor, a 0.55 s pause with the floor glinting, then violet blades burst 205 px each way, `GardenDamage` 16). The other five bosses are not built: until they are, a morph into them is the colour change with the Shade's own combo as a stand-in (`BOSS_MOVES`). One boss at a time. Life 3 does not morph (left open).
 
 ## Ending (bleak, intended)
 

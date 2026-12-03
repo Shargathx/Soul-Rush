@@ -13883,7 +13883,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "d5d37797-7d44-4e23-a7e0-040485d4d7c6",
+      "persistentUuid": "e265a5bf-7970-4b83-9e57-1522d8a113d7",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -14168,6 +14168,24 @@
           "persistentUuid": "4e16a278-8377-459b-b206-c11b2279f125",
           "type": "number",
           "value": 980
+        },
+        {
+          "name": "KnifeDamage",
+          "persistentUuid": "03493823-ed81-42ff-a94b-961049cedb6d",
+          "type": "number",
+          "value": 9
+        },
+        {
+          "name": "KnifeSpeed",
+          "persistentUuid": "89b213e5-f0e1-46d8-8bde-f315d009a820",
+          "type": "number",
+          "value": 1100
+        },
+        {
+          "name": "GardenDamage",
+          "persistentUuid": "81065a09-2015-4a0c-8cc5-bb8f00640475",
+          "type": "number",
+          "value": 16
         },
         {
           "name": "PoisonLock",

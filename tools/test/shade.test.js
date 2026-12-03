@@ -650,4 +650,47 @@ module.exports = [
     if (seen.size !== 6) bad.push("six morphs should be six different bosses (a shuffled bag), saw " + seen.size);
     return bad;
   }],
+  ["Shade, morph into the Bladekeeper: the knife throw fires 3 flat knives at chest height one after another (no posture lock), the blade garden hits 205 px each way after a pause, and a Bladekeeper morph runs both", () => {
+    const bad = [], R = rig(); if (!R) return [];
+    const K = () => R.sc.__bossKit, wait = n => { for (let i = 0; i < n; i++) { R.clear(); R.frame(); } };
+    for (let i = 0; i < 60 * 30 && K().state !== "Neutral"; i++) R.frame();
+    R.bv.get("Lives").setNumber(3); R.player.setScale ? R.player.setScale(2.2) : (R.player.scale = 2.2); R.player.y = 657 - 80 * 2.2;
+    // 1. knife throw
+    R.boss.x = R.player.x + 700; K().force("knifeThrow");
+    const seen = new Set(), shots = []; let locked = false;
+    for (let i = 0; i < 60 * 8; i++) { R.clear(); R.frame(); for (const b of R.sc.list("Gloom_Bolt")) if (!seen.has(b)) { seen.add(b); shots.push({ i, y: b.y, vy: (K().shots.find(r => r.o === b) || {}).vy, poison: (K().shots.find(r => r.o === b) || {}).poison }); } }
+    if (shots.length !== 3) bad.push("the knife throw should fire 3 knives, fired " + shots.length);
+    for (const sh of shots) {
+      if (sh.vy !== 0) bad.push("a knife should fly flat, vy " + sh.vy);
+      if (sh.poison) bad.push("a knife must not carry the posture lock");
+      const row = (sh.y - R.player.y) / 2.2; if (row < 46 || row > 80) bad.push("a knife should fly through the player's body (frame rows 46-80), at row " + Math.round(row));
+    }
+    for (let i = 1; i < shots.length; i++) if (shots[i].i - shots[i - 1].i < 6) bad.push("the knives should leave one after another");
+    // 2. blade garden
+    const G = rig(); for (let i = 0; i < 60 * 30 && G.sc.__bossKit.state !== "Neutral"; i++) G.frame();
+    G.bv.get("Lives").setNumber(3); G.boss.x = G.player.x + 210; G.sc.__bossKit.force("bladeGarden");
+    let box = null, first = null, states = new Set();
+    for (let i = 0; i < 60 * 6; i++) { G.clear(); G.frame(); states.add(G.sc.__bossKit.state); const hb = G.sc.list("EnemyHitbox"); if (hb.length && !box) { box = { x: hb[0].x, w: hb[0].w, at: i, bx: G.boss.x }; } }
+    if (!box) bad.push("the blade garden never made a hitbox");
+    else {
+      if (Math.abs(box.w - 410) > 2) bad.push("the garden should be 410 px wide (205 each way), is " + box.w);
+      if (Math.abs((box.x + box.w / 2) - box.bx) > 4) bad.push("the garden should be centred on the Shade");
+      if (box.at < 60 * 0.6) bad.push("the garden should pause before the blades come (hit at frame " + box.at + ")");
+    }
+    // 3. a Bladekeeper morph does both moves, the knives first
+    let order = null;
+    for (let tries = 0; tries < 8 && !order; tries++) {
+      const M = rig(); for (let i = 0; i < 60 * 30 && M.sc.__bossKit.state !== "Neutral"; i++) M.frame();
+      M.bv.get("Lives").setNumber(3); const max = M.bv.get("MaxHealth").getAsNumber(), K2 = M.sc.__bossKit, st = [];
+      for (let n = 0; n < 6 && !order; n++) {
+        M.clear(); M.bv.get("LifeHold").setNumber(1); M.bv.get("Lives").setNumber(2); M.bv.get("JustLostLife").setBoolean(true); M.bv.get("Health").setNumber(max); M.frame();
+        for (let i = 0; i < 60 * 10; i++) { M.bv.get("Health").setNumber(max); M.player.x = M.boss.x - 600; M.bv.get("Lives").setNumber(2); M.clear(); M.frame(); }
+        const run = []; for (let i = 0; i < 60 * 16; i++) { M.bv.get("Health").setNumber(max * 0.7); M.player.x = M.boss.x - 600; M.clear(); M.frame(); if (K2.AI.morphing() === "bladekeeper" && run[run.length - 1] !== K2.state) run.push(K2.state); }
+        if (run.length) order = run;
+      }
+    }
+    if (!order) bad.push("a Bladekeeper morph never came up in 8 tries of six morphs");
+    else { const a = order.indexOf("Knives"), b = order.indexOf("Garden"); if (a < 0 || b < 0 || a > b) bad.push("a Bladekeeper morph should do the knife throw, then the blade garden, saw " + order.join(", ")); }
+    return bad;
+  }],
 ];

@@ -311,7 +311,7 @@ function shadeAI(k) {
   function fireSpear(s, x, y) {
     s.fired = true; if (s.fx) { k.dropFx(s.fx); s.fx = null; }
     const sp = k.num("GloomSpeed");
-    k.shoot({ object: "Gloom_Bolt", x, y, vx: Math.cos(s.ang) * sp, vy: Math.sin(s.ang) * sp, angle: s.ang * 180 / Math.PI, dmg: dmg("GloomDamage"), anim: "Fly", scale: 2.2, life: 3 });
+    k.shoot({ object: "Gloom_Bolt", x, y, vx: Math.cos(s.ang) * sp, vy: Math.sin(s.ang) * sp, angle: s.ang * 180 / Math.PI, dmg: dmg("GloomDamage"), anim: "Fly", scale: 2.2, life: 3, poison: true });
     for (let j = 0; j < 5; j++) bit(x, y, k.rand(-90, 90), k.rand(-90, 90), k.rand(0.2, 0.4), k.rand(1.5, 3), 0, 0xd596ff);
     k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40);
   }
@@ -613,7 +613,7 @@ function shadeAI(k) {
   // into a random slain boss (a shuffled bag: all six come up before any repeats), does MORPH_MOVES of that boss's moves, and goes back to normal. The morph is quick: a violet
   // flash and the boss's colour, MORPH_IN s in and MORPH_OUT s out. A normal stun does nothing to it (the state lives here, not in the move: the moves carry on after the stun,
   // a parry or a flinch). A lost life or his death ends it. The shadow within (the last life) does not morph: open in the design.
-  // BOSS_MOVES holds the boss moves built so far, by name; a move not built yet is stood in for by his own combo until it is.
+  // BOSS_MOVES holds the boss moves built so far, by name; a move not built yet is stood in for by his own combo until it is. Built: the Bladekeeper's (knifeThrow, bladeGarden).
   const MORPH_MOVES = 2, MORPH_IN = 0.25, MORPH_OUT = 0.25;
   const BOSSES = {
     samurai: { tint: [255, 150, 190], col: 0xff96be, moves: ["tripleCut", "petals"] },
@@ -657,6 +657,59 @@ function shadeAI(k) {
     yield* morphFlash(0, MORPH_OUT); morph = null; k.tint();
   }
 
+  // ---- The Bladekeeper's moves, for the morph (docs/design-shade.md) -----------------------------------------------------------------
+  // Knife throw: three knives at chest height, one after another, a wraith hop back between them, so the three come from three places (each takes its own deflect). The knife is a
+  // small gloom bolt (it does not lock his posture).
+  function* knifeThrow() {
+    k.setState("Knives"); k.facePlayer();
+    for (let i = 0; i < 3; i++) {
+      k.facePlayer(); const w = fast(i ? 0.22 : 0.4);
+      k.telegraph(w);
+      yield* tell(w, "atk1", 0);
+      k.show("atk1", 1); swish();
+      k.shoot({ object: "Gloom_Bolt", x: k.x + k.facing * 64, y: chestY(), vx: k.facing * k.num("KnifeSpeed"), vy: 0, angle: k.facing > 0 ? 0 : 180, dmg: dmg("KnifeDamage"), anim: "Fly", scale: 1.2, life: 3 });
+      for (let j = 0; j < 3; j++) bit(k.x + k.facing * 64, chestY(), k.rand(-60, 60), k.rand(-60, 60), k.rand(0.15, 0.3), k.rand(1.5, 2.5), 0, 0xd596ff);
+      yield* k.wait(0.12);
+      if (i < 2) yield* wraith(clamp(k.x - k.facing * 90), 0.1);
+    }
+    yield* k.idleFor(fast(0.5));
+  }
+  // Blade garden: the blade is driven into the floor (the deathblow's cut), a long pause with the floor glinting either side, then blades burst out of the floor GARDEN_REACH px each way.
+  const GARDEN_REACH = 205, GARDEN_PAUSE = 0.55, GARDEN_UP = 0.35;
+  function* bladeGarden() {
+    k.setState("Garden"); yield* approach(210, 1.6); k.facePlayer();
+    k.telegraph(fast(GARDEN_PAUSE) + 0.3);
+    yield* k.play("special", { from: 4, to: 7, speed: 0.9 });
+    yield* k.play("special", { from: 8, to: 8 });
+    yield* tell(fast(GARDEN_PAUSE), "special", 8, { extra: (g, u) => {                // the floor glints either side of him where the blades will come
+      for (const side of [-1, 1]) {
+        g.beginFill(0x9a5aff, 0.12 + 0.3 * u); g.drawRect(side > 0 ? k.x + 30 : k.x - GARDEN_REACH, k.y - 10, GARDEN_REACH - 30, 10); g.endFill();
+        for (let i = 0; i < 6; i++) { const q = (u * 1.6 + i / 6) % 1; g.beginFill(0xe3c8ff, (1 - q) * 0.8 * u); g.drawCircle(k.x + side * (30 + (GARDEN_REACH - 30) * ((i * 0.31 + 0.1) % 1)), k.y - 6 - q * 50, 2); g.endFill(); }
+      }
+    } });
+    swish(); clang();
+    k.hitbox({ dmg: dmg("GardenDamage"), dx: -GARDEN_REACH, w: GARDEN_REACH * 2, dy: -118, h: 118, life: 0.5, follow: false, x: k.x - GARDEN_REACH, directional: 0, shared: true });
+    const root = worldRoot(), g = root ? new PIXI.Graphics() : null; if (g) { g.zIndex = 940000; root.addChild(g); marks = g; }
+    const cx = k.x;
+    for (let t = 0; t < GARDEN_UP + 0.25; t += k.dt) {                             // blades shoot up, the farthest a beat after the nearest, and sink again
+      if (g) {
+        g.clear();
+        for (let n = 0; n < 12; n++) for (const side of [-1, 1]) {
+          const off = 40 + n * ((GARDEN_REACH - 40) / 11), u = Math.max(0, Math.min(1, (t - n * 0.012) / GARDEN_UP)), up = u < 0.4 ? u / 0.4 : Math.max(0, 1 - (u - 0.4) / 0.6) * 0.9 + 0.1 * (u < 1 ? 1 : 0), h = 120 * up * (0.8 + 0.2 * ((n * 7) % 3) / 2), x = cx + side * off;
+          if (h < 2) continue;
+          g.beginFill(0xb26bff, 0.92); g.drawPolygon([x - 9, k.y, x, k.y - h, x + 9, k.y]); g.endFill();
+          g.beginFill(0xf4ecff, 0.9); g.drawPolygon([x - 3, k.y, x, k.y - h * 0.9, x + 3, k.y]); g.endFill();
+        }
+      }
+      if (t < 0.15) for (let i = 0; i < 2; i++) bit(cx + k.rand(-GARDEN_REACH, GARDEN_REACH), k.y - 4, k.rand(-30, 30), -k.rand(60, 200), k.rand(0.2, 0.4), k.rand(2, 4));
+      yield;
+    }
+    if (g) { g.destroy(); marks = null; }
+    yield* k.play("special", { from: 9 });
+    yield* k.idleFor(fast(0.9));                                                    // the garden leaves him open
+  }
+  BOSS_MOVES.knifeThrow = knifeThrow; BOSS_MOVES.bladeGarden = bladeGarden;
+
   // ---- The director ----------------------------------------------------------------------------------------------------
   const BASE = { 1: ["combo", "lunge", "combo"], 2: ["combo", "lunge", "combo", "lunge"], 3: ["combo", "lunge", "combo", "lunge", "combo"] };
   // Every third move is borrowed: from what the player carries (a bag, each once before any repeats), and as the shadow within from every power there is.
@@ -686,11 +739,11 @@ function shadeAI(k) {
   }
 
   restore();
-  const moves = { combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
+  const moves = { knifeThrow, bladeGarden, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
   return {
     morphing: () => (morph ? morph.id : null),                              // which boss it is morphed into now (the tests read it)
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
-    canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact"].indexOf(s) >= 0,
+    canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact", "Knives", "Garden"].indexOf(s) >= 0,
     cleanup() { lockPlayer = false; flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } for (const s of spears) if (s.fx) k.dropFx(s.fx); spears = []; k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
     // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
@@ -713,7 +766,7 @@ function shadeAI(k) {
         // lunge (Q, which flags JustStaggered in Combat_Shared) and Requiem (posture break) interrupt a move. Not while it cannot be hurt or is on its knees.
         if (k.state === "Neutral" && !k.flag("Invulnerable") && !k.flag("IsPostureBroken")) k.interrupt(stagger(), "Stagger");
       }
-      if (F && F.hitPlayer && k.shots.some(r => r.object === "Gloom_Bolt" && r.o.getVariables().get("HasHit").getAsBoolean())) { lockLeft = k.num("PoisonLock"); lockHeld = 0; }   // a gloom bolt landed
+      if (F && F.hitPlayer && k.shots.some(r => r.poison && r.o.getVariables().get("HasHit").getAsBoolean())) { lockLeft = k.num("PoisonLock"); lockHeld = 0; }   // a gloom bolt landed
       if (k.pflag("AttackPressed") && k.realDist() < 230 && ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact"].indexOf(k.state) >= 0 && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
         dodgeCount++;
         if (dodgeCount >= dodgeEvery) { k.setFlag("WillDodgeHit", true); dodgeCount = 0; dodgeEvery = Math.floor(k.rand(1, 4)); wantDodge = k.t; }
