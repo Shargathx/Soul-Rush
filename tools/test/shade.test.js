@@ -436,6 +436,32 @@ module.exports = [
     if (hpLost) bad.push("the Shade lost HP in " + hpLost + " reactions");
     return bad;
   }],
+  ["Shade, get-hit reaction: a plain hit flinches it only when it is doing nothing (Neutral); mid-swing a plain hit does not break the move, but the lunge (JustStaggered) and Requiem (posture break) do", () => {
+    const bad = [], R = rig(); if (!R) return [];
+    const K = () => R.sc.__bossKit, wait = (n) => { for (let i = 0; i < n; i++) { R.clear(); R.frame(); } };
+    for (let i = 0; i < 60 * 30 && K().state !== "Neutral"; i++) R.frame();
+    R.boss.x = R.player.x + 130; R.bv.get("Lives").setNumber(3);
+    // 1. idle: a plain hit makes it flinch (the get-hit animation)
+    R.clear(); R.bv.get("JustHitByPlayer").setBoolean(true); R.frame();
+    if (K().state !== "Stagger") bad.push("a plain hit while it is idle should make it flinch (state Stagger), got " + K().state);
+    wait(3); if (R.boss.anim !== "hit") bad.push("the flinch should play the hit animation, got " + R.boss.anim);
+    // 2. mid-swing: a plain hit does not break the move
+    const midSwing = () => { wait(60 * 3); K().force("combo"); wait(2); R.boss.x = R.player.x + 130; return K().state; };
+    if (midSwing() !== "Combo") bad.push("test setup: the combo did not start (" + K().state + ")");
+    R.clear(); R.bv.get("JustHitByPlayer").setBoolean(true); R.frame();
+    if (K().state !== "Combo") bad.push("a plain hit must not break a swing in progress, state became " + K().state);
+    // 3. mid-swing: the lunge (Q) flags JustStaggered and breaks it
+    midSwing(); R.clear(); R.bv.get("JustStaggered").setBoolean(true); R.bv.get("JustHitByPlayer").setBoolean(true); R.frame();
+    if (K().state !== "Stagger") bad.push("the dash strike (JustStaggered) should break a swing, state became " + K().state);
+    // 4. mid-swing: Requiem leaves the posture broken, which stuns it
+    midSwing(); R.clear(); R.bv.get("JustPostureBroken").setBoolean(true); R.bv.get("IsPostureBroken").setBoolean(true); R.frame();
+    if (K().state !== "Stunned") bad.push("Requiem (posture break) should break a swing into the stun, state became " + K().state);
+    // 5. no flinch while it cannot be hurt or is on its knees
+    R.bv.get("IsPostureBroken").setBoolean(false); wait(60 * 3); K().setState("Neutral"); R.bv.get("Invulnerable").setBoolean(true);
+    R.clear(); R.bv.get("JustHitByPlayer").setBoolean(true); R.frame();
+    if (K().state === "Stagger") bad.push("it must not flinch while invulnerable");
+    return bad;
+  }],
   ["Shade: its wraith dash draws the player's speed lines in violet (Player_Dash_Trail, animation Shade), see-through while it crosses, and the lines are gone after they fade; the phase change uses it too, not a roll", () => {
     const bad = [], R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();

@@ -623,7 +623,12 @@ function shadeAI(k) {
     },
     // Dodge decision, the Leaf Ranger's way: every DodgeEvery-th swing near it (2 to 4, re-rolled after each dodge) is dodged by a roll back, so the player can't count it out.
     watch(F) {
-      if (F && F.hit) k.setFlag("JustHitByPlayer", false);
+      if (F && F.hit) {
+        k.setFlag("JustHitByPlayer", false);
+        // Get-hit reaction: a plain hit only makes it flinch when it is doing nothing (Neutral, between moves). A swing, cast or dash in progress is NOT broken by it: only the
+        // lunge (Q, which flags JustStaggered in Combat_Shared) and Requiem (posture break) interrupt a move. Not while it cannot be hurt or is on its knees.
+        if (k.state === "Neutral" && !k.flag("Invulnerable") && !k.flag("IsPostureBroken")) k.interrupt(stagger(), "Stagger");
+      }
       if (F && F.hitPlayer && k.shots.some(r => r.object === "Gloom_Bolt" && r.o.getVariables().get("HasHit").getAsBoolean())) { lockLeft = k.num("PoisonLock"); lockHeld = 0; }   // a gloom bolt landed
       if (k.pflag("AttackPressed") && k.realDist() < 230 && ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact"].indexOf(k.state) >= 0 && !k.flag("WillDodgeHit") && !k.flag("Invulnerable") && k.t - lastDodge >= k.num("DodgeCooldown")) {
         dodgeCount++;
