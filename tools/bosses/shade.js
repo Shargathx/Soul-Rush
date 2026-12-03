@@ -294,30 +294,50 @@ function shadeAI(k) {
     }
   }
 
-  // Poison stab: gloom bolts, a spear of shadow (one, two in the second life, three as the shadow within). A violet orb draws a spear above its head, tip to tail; it hangs there aimed
-  // at the player (the tell: the glint), then it is gone and the bolt leaves from where it hung, flying straight at the player's chest. One that lands locks the player's posture for
-  // PoisonLock seconds (it cannot recover; see tick). They can be deflected, and Projectile return sends them back. The frames are tools/fx/shade_throw.js: 0-16 the orb draws the
-  // spear, 17 it hangs, 18 the motes (the bolt leaves as they show).
-  const THROW_FORM_END = 16, THROW_HOLD = 17, THROW_MOTES = 18;
+  // Poison stab: gloom bolts, spears of shadow: one in the first life, two in the second, three as the shadow within. They form above its head almost together (SPEAR_GAP apart):
+  // a violet orb draws each one tip to tail (the object Shade_Spear, tools/fx/shade_throw.js), and while it forms and hangs it keeps turning to face the player's chest. Each one hangs for
+  // the hold, then the bolt leaves from where it hung, along the way it was facing, so the volley flies out one spear after another. A bolt that lands locks the player's posture
+  // for PoisonLock seconds (it cannot recover; see tick). They can be deflected, and Projectile return sends them back.
+  const SPEAR_DRAW = 0.02, SPEAR_FADE = 0.08, SPEAR_DRAWN = 15, SPEAR_HANG = 17, SPEAR_FORM = SPEAR_DRAWN * SPEAR_DRAW + 2 * SPEAR_FADE, SPEAR_GAP = 0.1;   // (the frames of tools/fx/shade_throw.js)
+  let spears = [];                                                                 // the spears being formed: { i, fx, ang, fired }
+  const spearFrame = age => age < SPEAR_DRAWN * SPEAR_DRAW ? Math.floor(age / SPEAR_DRAW) : age < SPEAR_FORM ? SPEAR_DRAWN + Math.floor((age - SPEAR_DRAWN * SPEAR_DRAW) / SPEAR_FADE) : SPEAR_HANG;
+  // The player's chest: a little below the top of his hurtbox (his sprite's centre is up at the head).
+  function chestY() {
+    const P = k.player(); if (!P) return k.y - 60;
+    if (P.getAABBTop) { const t = P.getAABBTop(), b = P.getAABBBottom(); return t + (b - t) * 0.4; }
+    return P.getCenterYInScene();
+  }
+  function fireSpear(s, x, y) {
+    s.fired = true; if (s.fx) { k.dropFx(s.fx); s.fx = null; }
+    const sp = k.num("GloomSpeed");
+    k.shoot({ object: "Gloom_Bolt", x, y, vx: Math.cos(s.ang) * sp, vy: Math.sin(s.ang) * sp, angle: s.ang * 180 / Math.PI, dmg: dmg("GloomDamage"), anim: "Fly", scale: 2.2, life: 3 });
+    for (let j = 0; j < 5; j++) bit(x, y, k.rand(-90, 90), k.rand(-90, 90), k.rand(0.2, 0.4), k.rand(1.5, 3), 0, 0xd596ff);
+    k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40);
+  }
   function* gloom() {
     k.setState("Gloom"); k.facePlayer();
     if (k.dist() < 200) yield* wraith(clamp(k.x - k.dirToPlayer() * 220), 0.12);   // crowded: a wraith dash back to get room first
-    const n = byPhase(1, 2, 3);
-    for (let i = 0; i < n; i++) {
-      k.facePlayer(); const hold = fast(0.4) / (i ? 1.3 : 1), speed = i ? 1.6 : 1;   // (the next bolts of a volley are drawn faster)
-      k.telegraph(k.duration("throw", 0, THROW_FORM_END) / speed + hold);
-      yield* k.play("throw", { to: THROW_FORM_END, speed });             // the orb draws the spear above its head
-      yield* tell(hold, "throw", THROW_HOLD);                           // it hangs, aimed at the player, with the glint
-      yield* k.play("throw", { from: THROW_MOTES, on: { [THROW_MOTES]: () => {
-        const hand = k.point("Hand");                                   // the middle of the spear that hung there
-        const P = k.player(), tx = k.px(), ty = P ? P.getCenterYInScene() : hand[1] + 60;
-        const a = Math.max(-0.1, Math.min(0.8, Math.atan2(ty - hand[1], Math.max(60, Math.abs(tx - hand[0])))));   // radians below level, toward the player
-        const sp = k.num("GloomSpeed");
-        k.shoot({ object: "Gloom_Bolt", x: hand[0], y: hand[1], vx: k.facing * Math.cos(a) * sp, vy: Math.sin(a) * sp, angle: k.facing > 0 ? a * 180 / Math.PI : 180 - a * 180 / Math.PI, dmg: dmg("GloomDamage"), anim: "Fly", scale: 2.2, life: 3 });
-        k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40);
-      } } });
-      if (i < n - 1) yield* k.wait(0.15);
-    }
+    const n = byPhase(1, 2, 3), hold = fast(0.4), fireAt = SPEAR_FORM + hold;
+    k.telegraph(fireAt);
+    spears = []; for (let i = 0; i < n; i++) spears.push({ i, fx: null, ang: undefined, fired: false });
+    let t = 0;
+    yield* k.idleFor(10, () => {                                        // (it stands in its idle while the spears are made)
+      t += k.dt; k.facePlayer();
+      for (const s of spears) {
+        const age = t - s.i * SPEAR_GAP; if (age < 0 || s.fired) continue;
+        const x = k.x, y = k.y - 105 - 28 * s.i, target = Math.atan2(chestY() - y, k.px() - x);   // stacked above the head, each facing the chest
+        if (s.ang === undefined) s.ang = target; else { let d = target - s.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); s.ang += d * Math.min(1, k.dt * 18); }   // (eased, so it never jerks)
+        if (!s.fx) { s.fx = k.spawnFx("Shade_Spear", x, y); if (s.fx) { s.fx.o.pauseAnimation(); s.fx.o.setAnimationName("Form"); s.fx.o.setScale(2.2); if (s.fx.o.setZOrder && k.o.getZOrder) s.fx.o.setZOrder(k.o.getZOrder() + 1); } }
+        if (s.fx) { s.fx.o.setPosition(x, y); s.fx.o.setAngle(s.ang * 180 / Math.PI); s.fx.o.setAnimationFrame(spearFrame(age)); }
+        if (age >= fireAt) fireSpear(s, x, y);
+      }
+      // The tell: the yellow glint at its eye while the first spear hangs.
+      if (t >= SPEAR_FORM && !glint && !spears[0].fired) { const e = k.point("Eye"); glint = k.fxOnce("Shade_Glint", "Yellow", e[0], e[1]); if (glint) glint.once.dt = Math.max(0.01, hold / glint.once.n); }
+      if (glint) { const e = k.point("Eye"); glint.o.setPosition(e[0], e[1]); if (spears[0].fired) { k.dropFx(glint); glint = null; } }
+      return spears.every(s => s.fired);
+    });
+    if (glint) { k.dropFx(glint); glint = null; }
+    spears = [];
     yield* k.idleFor(byPhase(0.8, 0.6, 0.45));
   }
   // Decoy: it slips away (a roll back) and leaves two phantoms of itself, which come at the player one after the other, then it returns behind him.
@@ -616,7 +636,7 @@ function shadeAI(k) {
   return {
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
     canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact"].indexOf(s) >= 0,
-    cleanup() { flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
+    cleanup() { flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } for (const s of spears) if (s.fx) k.dropFx(s.fx); spears = []; k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
     // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
       tickFx();

@@ -7,7 +7,7 @@ const path = require("path");
 const L = require("./lib.js");
 const { readPng, writePng } = require("../fx/gunslinger_png.js");
 const { shade } = require("../fx/shade_look.js");
-const throwKit = require("../fx/shade_throw.js");   // the spear that forms above its head (frames, timings, where the bolt starts)
+const spearKit = require("../fx/shade_throw.js");   // the spear that forms above its head (Shade_Spear: frames and timings)
 const png = require("./png.js");
 const glint = require("../fx/cat_glint.js");   // the Cat's own eye glint (Yellow), reused for the Shade's tell: same pictures, from the Cat's folder
 
@@ -22,7 +22,6 @@ const ANIMS = [
   ["atk2", "Player_Attack_Two", 0.07],
   ["lunge", "Player_Lunge_Right", 0.05],
   ["deflect", "Player_Deflect_1", 0.07],
-  ["throw", "@throw", throwKit.DT],                      // the gloom bolt: an orb draws a spear above its head tip to tail, it hangs, then it is gone as the bolt leaves (tools/fx/shade_throw.js)
   ["raise", "Player_Deflect_1", 0.08],                 // the blade held up: berserk's roar, the blood pact, the drain
   ["special", "Player_Deathblow", 0.06],               // the big overhead cut
   ["hit", "Player_Death", [0.07, 0.09], false, [0, 1]],
@@ -51,22 +50,15 @@ function cut() {
   const player = project.objects.find(o => o.name === "Player");
   const out = [];
   for (const [name, from, dt, loop, pick] of ANIMS) {
-    const throwing = from === "@throw";
-    const anim = throwing ? null : player.animations.find(a => a.name === from);
-    if (!throwing && !anim) throw new Error("the Player has no animation " + from);
-    const idleSprite = player.animations.find(a => a.name === "Player_Idle").directions[0].sprites[0];
-    const throwImgs = throwing ? throwKit.frames(shade, readPng(path.join(L.ROOT, idleSprite.image))) : null;     // the throw is the idle body with a spear drawn over it
-    const sprites = anim ? anim.directions[0].sprites : null, idx = throwing ? throwImgs.map((_, i) => i) : (pick || sprites.map((_, i) => i));
+    const anim = player.animations.find(a => a.name === from);
+    if (!anim) throw new Error("the Player has no animation " + from);
+    const sprites = anim.directions[0].sprites, idx = pick || sprites.map((_, i) => i);
     fs.mkdirSync(path.join(L.ROOT, DIR + name), { recursive: true });
     const frames = idx.map((si, i) => {
-      const s = throwing ? idleSprite : sprites[si];
-      let img;
-      if (throwing) img = throwImgs[si];                                            // (already in the 140x80 canvas)
-      else {
-        const src = readPng(path.join(L.ROOT, s.image)), dark = shade(src);
-        img = { w: CW, h: CH, data: Buffer.alloc(CW * CH * 4) };
-        for (let y = 0; y < CH; y++) for (let x = 0; x < src.w; x++) dark.data.copy(img.data, (y * CW + x + SHIFT) * 4, (y * src.w + x) * 4, (y * src.w + x) * 4 + 4);
-      }
+      const s = sprites[si];
+      const src = readPng(path.join(L.ROOT, s.image)), dark = shade(src);
+      const img = { w: CW, h: CH, data: Buffer.alloc(CW * CH * 4) };
+      for (let y = 0; y < CH; y++) for (let x = 0; x < src.w; x++) dark.data.copy(img.data, (y * CW + x + SHIFT) * 4, (y * src.w + x) * 4, (y * src.w + x) * 4 + 4);
       const file = DIR + name + "/Shade_" + name + "_" + (i + 1) + ".png";
       writePng(img, path.join(L.ROOT, file));
       // The hurtbox is the player's own for this frame, moved with the picture.
@@ -79,7 +71,6 @@ function cut() {
       points.Eye = en ? [Math.round(ex / en), Math.round(ey / en)] : [Math.round((mask[0] + mask[2]) / 2), mask[1] + 4];
       return { image: file, origin: [CW / 2, CH - 1], mask, points };
     });
-    if (throwing) for (const f of frames) f.points.Hand = throwKit.HAND.slice();      // the middle of the hanging spear: where the bolt starts
     out.push({ name, dt, loop: !!loop, frames });
   }
   return out;
@@ -89,7 +80,7 @@ module.exports = {
   id: "shade", object: "Shade", scene: "HUB_Shade", sheet: "Shade_Boss", template: "hub_area", folder: "Shade",
   name: "The Shade", scale: SCALE, cell: CW, cellH: CH, ground: 657, minX: 1736, maxX: 2776, arenaLeft: 1616, prune: "assets/Enemies/Shade/",   // arenaLeft: where its 1280 px window starts in the hub (shade.scene.js)
   fx: { Shade_Glint: { Yellow: { n: glint.FRAMES, dt: glint.DT } } },
-  start: [2556, 657], projectile: "Gloom_Bolt", points: { Hand: throwKit.HAND, Eye: [74, 42] },
+  start: [2556, 657], projectile: "Gloom_Bolt", points: { Eye: [74, 42] },
   // The fight UI's table (Combat_Shared): the Samurai's fakeout, two marks and then a true form with its own name.
   ui: { fake: true, trueName: "The Shadow Within" },
   music: { file: "assets/Music/cathedral_full.ogg", volume: 22 },   // (the hub's own theme, louder: a placeholder until the fight has its own)
@@ -119,6 +110,11 @@ module.exports = {
     // The tell's eye glint: the Cat's Yellow one (tools/fx/cat_glint.js, its pictures in assets/Enemies/Cat/fx/glint_yellow), visual only.
     const frames = Array.from({ length: glint.FRAMES }, (_, i) => ({ image: "assets/Enemies/Cat/fx/glint_yellow/Cat_glint_yellow_" + (i + 1) + ".png", origin: [glint.W / 2, glint.H / 2], mask: null, points: {} }));
     const gl = L.spriteObject("Shade_Glint", {}, [L.animation("Yellow", frames, glint.DT, false)]);
-    return [[box, "EnemyHitbox"], [gloomBolt, "EnemyHitbox"], [image, null], [gl, null]];
+    // The spear that forms above its head (tools/fx/shade_throw.js): visual only, turned by shade.js to face the player until the bolt takes over.
+    const sdir = "assets/Enemies/Shade/fx/spear/", sf = spearKit.frames();
+    fs.mkdirSync(path.join(L.ROOT, sdir), { recursive: true });
+    const sprites = sf.map((im, i) => { const file = sdir + "Shade_spear_" + (i + 1) + ".png"; writePng(im, path.join(L.ROOT, file)); return { image: file, origin: [spearKit.W / 2, spearKit.H / 2], mask: null, points: {} }; });
+    const spear = L.spriteObject("Shade_Spear", {}, [L.animation("Form", sprites, spearKit.DRAW, false)]);
+    return [[box, "EnemyHitbox"], [gloomBolt, "EnemyHitbox"], [image, null], [gl, null], [spear, null]];
   }
 };
