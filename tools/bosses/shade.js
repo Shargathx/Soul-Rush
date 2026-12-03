@@ -424,6 +424,7 @@ function shadeAI(k) {
   function* recover() { yield* k.play("rise"); yield* k.idleFor(0.2); }
   // A life is gone. The first one: staggered, then it leaps to the far side. The second one is the fakeout (transform).
   function* lifeLost(wasDown) {
+    morph = null; bandDone = 0; k.tint();                                    // a lost life ends a morph; the bands start over
     k.invuln(true); k.clearShots(); k.set("Posture", 0); k.setFlag("IsPostureBroken", false);
     if (lives() <= 1) { yield* transform(wasDown); return; }
     if (wasDown) yield* k.play("rise"); else yield* k.play("hit");
@@ -433,6 +434,7 @@ function shadeAI(k) {
     k.invuln(false); dodgeEvery = 3; dodgeCount = 0;
   }
   function* died(held) {
+    morph = null; k.tint();
     k.invuln(true); k.clearShots(); bars(true);
     k.sfx("assets/Sfx/body_fall_01.wav", 55);
     yield* k.play("death", { onEach: f => { if (f < 7) k.x = clamp(k.x - k.facing * 6); } });     // the whole fall (a kneeling Shade too), and it is thrown back a little
@@ -606,6 +608,55 @@ function shadeAI(k) {
     k.facePlayer(); k.invuln(false); dodgeEvery = 3; dodgeCount = 0;
   }
 
+  // ---- The morph (docs/design-shade.md, "The rotation") ------------------------------------------------------------------
+  // On lives 3 and 2 the Shade mostly fights as himself. When his HP falls into a new band of the life (75-51, 50-26, 25-1 %; a hit that skips a band still gives ONE morph) he morphs
+  // into a random slain boss (a shuffled bag: all six come up before any repeats), does MORPH_MOVES of that boss's moves, and goes back to normal. The morph is quick: a violet
+  // flash and the boss's colour, MORPH_IN s in and MORPH_OUT s out. A normal stun does nothing to it (the state lives here, not in the move: the moves carry on after the stun,
+  // a parry or a flinch). A lost life or his death ends it. The shadow within (the last life) does not morph: open in the design.
+  // BOSS_MOVES holds the boss moves built so far, by name; a move not built yet is stood in for by his own combo until it is.
+  const MORPH_MOVES = 2, MORPH_IN = 0.25, MORPH_OUT = 0.25;
+  const BOSSES = {
+    samurai: { tint: [255, 150, 190], col: 0xff96be, moves: ["tripleCut", "petals"] },
+    ranger: { tint: [150, 255, 170], col: 0x96ffaa, moves: ["arrowVolley", "arrowRain"] },
+    fireknight: { tint: [255, 150, 70], col: 0xff9646, moves: ["fireCombo", "flameWave"] },
+    gunslinger: { tint: [235, 205, 120], col: 0xebcd78, moves: ["shotgun", "pistolFan"] },
+    cat: { tint: [255, 190, 110], col: 0xffbe6e, moves: ["clawFlurry", "zoomies"] },
+    bladekeeper: { tint: [170, 205, 255], col: 0xaacdff, moves: ["knifeThrow", "bladeGarden"] }
+  };
+  const BOSS_MOVES = {};
+  let morph = null, bandDone = 0, morphBag = [];
+  const hpBand = () => { const f = k.num("Health") / Math.max(1, k.num("MaxHealth")) * 100; return f > 75 ? 0 : f > 50 ? 1 : f > 25 ? 2 : 3; };
+  const morphTint = () => morph ? morph.tint.map(v => Math.round(255 + (v - 255) * morph.mix)).join(";") : null;
+  // Is a new band reached, with nothing else going on (a kneeling Shade at the edge of a life does not morph)?
+  function wantMorph() {
+    if (morph || phase() > 2 || k.flag("IsPostureBroken") || k.num("Health") <= 1) return false;
+    const b = hpBand(); if (b <= bandDone) return false;
+    bandDone = b; return true;
+  }
+  function startMorph() {
+    if (!morphBag.length) morphBag = Object.keys(BOSSES).sort(() => Math.random() - 0.5);
+    const id = morphBag.pop(), B = BOSSES[id];
+    morph = { id, tint: B.tint, col: B.col, moves: B.moves, n: 0, mix: 0 };
+  }
+  // The flash: motes of the boss's colour rise off him while the colour comes in (to 1) or goes out (to 0).
+  function* morphFlash(to, secs) {
+    const from = morph.mix;
+    for (let t = 0; t < secs; t += k.dt) {
+      morph.mix = from + (to - from) * Math.min(1, t / secs);
+      for (let i = 0; i < 3; i++) bit(k.x + k.rand(-45, 45), k.y - k.rand(10, 150), k.rand(-50, 50), -k.rand(60, 220), k.rand(0.25, 0.5), k.rand(3, 6), 0, Math.random() < 0.5 ? morph.col : 0xb070ff);
+      yield;
+    }
+    morph.mix = to;
+  }
+  function* bossMove(name) { const m = BOSS_MOVES[name]; yield* (m ? m() : combo()); }
+  // One turn of the morph (one move per call of the director, so the director's pace is kept): flash in, the moves, flash out.
+  function* morphTurn() {
+    k.setState("Morph"); k.facePlayer(); k.setFlag("WillDodgeHit", false);
+    if (morph.n === 0 && morph.mix < 1) { k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40); yield* morphFlash(1, MORPH_IN); }
+    if (morph.n < MORPH_MOVES) { const name = morph.moves[morph.n++]; yield* bossMove(name); yield* k.idleFor(fast(0.25)); return; }
+    yield* morphFlash(0, MORPH_OUT); morph = null; k.tint();
+  }
+
   // ---- The director ----------------------------------------------------------------------------------------------------
   const BASE = { 1: ["combo", "lunge", "combo"], 2: ["combo", "lunge", "combo", "lunge"], 3: ["combo", "lunge", "combo", "lunge", "combo"] };
   // Every third move is borrowed: from what the player carries (a bag, each once before any repeats), and as the shadow within from every power there is.
@@ -623,6 +674,8 @@ function shadeAI(k) {
     if (k.debugIdle) { k.setState("DebugIdle"); k.facePlayer(); yield* k.idleFor(0.1); return; }   // debug idle (Numpad 0): no moves of its own, only the one a debug key starts
     k.setState("Neutral"); k.facePlayer();
     yield* k.idleFor(fast(byPhase(0.4, 0.25, 0.18)));
+    if (!morph && wantMorph()) startMorph();
+    if (morph) { yield* morphTurn(); return; }
     const list = BASE[phase()], every = phase() === 3 ? 2 : 3;
     let pick = (rot % every === every - 1 ? borrowed() : null) || list[rot % list.length]; rot++;
     if (pick === "lunge" && k.dist() < LUNGE_MIN) pick = "combo";               // a lunge is for range: up close it fights with the blade
@@ -635,6 +688,7 @@ function shadeAI(k) {
   restore();
   const moves = { combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
   return {
+    morphing: () => (morph ? morph.id : null),                              // which boss it is morphed into now (the tests read it)
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
     canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact"].indexOf(s) >= 0,
     cleanup() { lockPlayer = false; flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } for (const s of spears) if (s.fx) k.dropFx(s.fx); spears = []; k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
@@ -643,7 +697,7 @@ function shadeAI(k) {
       tickFx();
       if (lockPlayer) { const v = k.pv("ControlsLocked"); if (v) v.setBoolean(true); }
       if (held) { const Q = k.player(); if (Q) { calm(); if (Q.setX) Q.setX(held.x); if (held.look !== undefined && Q.flipX) Q.flipX(held.look < Q.getCenterXInScene());   /* he faces the Shade */ if (held.hit && Q.getAnimationName && Q.getAnimationName() !== "Player_Hit") { Q.setAnimationName("Player_Hit"); Q.playAnimation(); } } }
-      if (rageUntil > 0 && k.t >= rageUntil) { rageUntil = -1; k.tint(); } else if (raging() && ["Neutral", "Combo", "Lunge", "Counter"].indexOf(k.state) >= 0) k.tint("255;130;130");
+      if (rageUntil > 0 && k.t >= rageUntil) { rageUntil = -1; k.tint(); } else if (raging() && ["Neutral", "Combo", "Lunge", "Counter"].indexOf(k.state) >= 0) k.tint("255;130;130"); else if (morph) k.tint(morphTint());      // the morph's colour (an interrupt clears the tint, so it is put back every frame)
       const P = k.player(), post = k.pv("Posture");
       if (lockLeft > 0 && P && post) {
         lockLeft -= k.dt; lockHeld = Math.max(lockHeld, post.getAsNumber()); post.setNumber(lockHeld);

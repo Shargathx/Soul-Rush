@@ -56,6 +56,8 @@ Build notes: the Shade already has most of the pieces to reuse (spear/bolt shoot
 
 Open: whether life 3 morphs too (left open on purpose);
 
+**Built 2026-12-04 (branch `shade-rotation`, not played):** the morph and the HP bands (`The morph` in `tools/bosses/shade.js`: `BOSSES`, `BOSS_MOVES`, `wantMorph`, `morphTurn`). A new band is noticed between moves (the director), never mid-swing. The tints (a first guess): Samurai pink, Leaf Ranger green, Fire Knight orange, Gunslinger sand, Cat tabby, Bladekeeper steel. **The boss moves are NOT built yet:** `BOSS_MOVES` is empty, so a morph is the colour change with the Shade's own combo as a stand-in until each boss's two moves are added (one per branch step, one boss at a time). Life 3 does not morph (left open).
+
 ## Ending (bleak, intended)
 
 If the player wins, the shadow congratulates them on "winning" but consumes them anyway, since most of their strength came from the shadow. A redeeming path may be added later.

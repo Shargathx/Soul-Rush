@@ -603,5 +603,51 @@ module.exports = [
     const v = load().project.objects.length ? load().scenes.find(s => s.name === "HUB_Shade").objects.find(o => o.name === "Shade").variables.find(x => x.name === "NoMercy") : null;
     if (!v || v.value !== 1) bad.push("the Shade should start with NoMercy 1");
     return bad;
-  }]
+  }],
+  ["Shade, morph: entering a new HP band (75-51, 50-26, 25-1) gives ONE morph into a boss colour that ends by itself; a skipped band still gives one; the shadow within does not morph; a lost life ends it; a stun does not", () => {
+    const bad = [];
+    const mk = lives => { const R = rig(); if (!R) return null; const K = R.sc.__bossKit; for (let i = 0; i < 60 * 30 && K.state !== "Neutral"; i++) R.frame(); R.bv.get("Lives").setNumber(lives); R.boss.x = R.player.x + 500; return R; };
+    const isMorph = R => !!R.sc.__bossKit.AI.morphing();
+    // Hold HP at pct for secs seconds and count the morphs (a morph is a stretch of frames in a boss colour), keeping the player out of reach so nothing else happens.
+    const hold = (R, pct, secs, seen) => { let n = 0, was = false, longest = 0, run = 0; const max = R.bv.get("MaxHealth").getAsNumber();
+      for (let i = 0; i < 60 * secs; i++) { R.bv.get("Health").setNumber(max * pct / 100); R.player.x = R.boss.x - 600; R.clear(); R.frame(); const m = isMorph(R); if (m && !was) n++; if (m) { run++; longest = Math.max(longest, run); if (seen) seen.add(R.sc.__bossKit.AI.morphing()); } else run = 0; was = m; }
+      return { n, longest: longest / 60, after: isMorph(R) }; };
+    const R = mk(3); if (!R) return [];
+    const full = R.bv.get("MaxHealth").getAsNumber();
+    let r = hold(R, 100, 6); if (r.n) bad.push("a full-HP Shade should not morph, did " + r.n + " times");
+    r = hold(R, 80, 6); if (r.n) bad.push("80% is still the first band (100-76): no morph, did " + r.n);
+    r = hold(R, 70, 14); if (r.n !== 1) bad.push("entering 75-51 should give exactly one morph, got " + r.n); if (r.after) bad.push("the morph should have ended by itself within 14 s"); if (r.longest > 12) bad.push("a morph should be short, lasted " + r.longest.toFixed(1) + " s");
+    r = hold(R, 40, 14); if (r.n !== 1) bad.push("entering 50-26 should give one more morph, got " + r.n);
+    r = hold(R, 10, 14); if (r.n !== 1) bad.push("entering 25-1 should give one more morph, got " + r.n);
+    r = hold(R, 10, 10); if (r.n) bad.push("staying in the same band must not morph again, did " + r.n);
+    // A hit that skips bands: 100% straight to 20% is one morph, and the bands passed are used up.
+    const S = mk(3); r = hold(S, 20, 14); if (r.n !== 1) bad.push("skipping from 100% to 20% should give ONE morph, got " + r.n);
+    r = hold(S, 20, 8); if (r.n) bad.push("a skipped band must not give a second morph later, did " + r.n);
+    // The shadow within (the last life) does not morph.
+    const L = mk(1); L.bv.get("TrueForm").setNumber(1); r = hold(L, 20, 10); if (r.n) bad.push("the shadow within should not morph, did " + r.n);
+    // A lost life ends a morph at once, and the bands start over.
+    const M = mk(3); hold(M, 70, 1.2); if (!isMorph(M)) bad.push("the test did not catch the morph in progress");
+    M.clear(); M.bv.get("LifeHold").setNumber(1); M.bv.get("Lives").setNumber(2); M.bv.get("JustLostLife").setBoolean(true); M.bv.get("Health").setNumber(full); M.frame(); M.clear(); M.frame();
+    if (isMorph(M)) bad.push("a lost life should end the morph and its colour");
+    for (let i = 0; i < 60 * 8; i++) { M.bv.get("Health").setNumber(full); M.player.x = M.boss.x - 600; M.clear(); M.frame(); }
+    r = hold(M, 70, 14); if (r.n !== 1) bad.push("after a lost life the first band should morph again, got " + r.n);
+    // A stun (posture break) does not end the morph: the colour stays while he kneels, and the moves carry on after it.
+    const U = mk(3); hold(U, 70, 1.2); if (!isMorph(U)) bad.push("the stun test did not catch a morph");
+    U.bv.get("IsPostureBroken").setBoolean(true); U.bv.get("JustPostureBroken").setBoolean(true); U.clear(); U.bv.get("JustPostureBroken").setBoolean(true); U.frame(); U.clear();
+    for (let i = 0; i < 60 * 1; i++) { U.bv.get("Health").setNumber(full * 0.7); U.clear(); U.frame(); }
+    if (U.sc.__bossKit.state !== "Stunned") bad.push("the posture break should have stunned it, state " + U.sc.__bossKit.state);
+    if (!isMorph(U)) bad.push("a stun should not end the morph"); else if (!U.boss.color || U.boss.color === "255;255;255") bad.push("a stunned morph should keep the boss colour");
+    U.bv.get("IsPostureBroken").setBoolean(false); U.clear(); U.bv.get("JustRecovered").setBoolean(true); U.frame();
+    let done = false; for (let i = 0; i < 60 * 14 && !done; i++) { U.bv.get("Health").setNumber(full * 0.7); U.player.x = U.boss.x - 600; U.clear(); U.frame(); done = !isMorph(U) && U.sc.__bossKit.state === "Neutral"; }
+    if (!done) bad.push("after the stun the morph should finish and he should go back to normal");
+    // The bag: six morphs in a row are six different bosses.
+    const B = mk(3), seen = new Set();
+    for (let n = 0; n < 6; n++) {
+      B.clear(); B.bv.get("LifeHold").setNumber(1); B.bv.get("Lives").setNumber(2); B.bv.get("JustLostLife").setBoolean(true); B.bv.get("Health").setNumber(full); B.frame();
+      for (let i = 0; i < 60 * 10; i++) { B.bv.get("Health").setNumber(full); B.player.x = B.boss.x - 600; B.bv.get("Lives").setNumber(2); B.clear(); B.frame(); }
+      hold(B, 70, 14, seen);
+    }
+    if (seen.size !== 6) bad.push("six morphs should be six different bosses (a shuffled bag), saw " + seen.size);
+    return bad;
+  }],
 ];
