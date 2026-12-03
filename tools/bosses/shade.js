@@ -771,7 +771,7 @@ function shadeAI(k) {
   }
 
   restore();
-  const moves = { ghostVolley, bladeGarden, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
+  const moves = { ghostVolley, bladeGarden, morph: function* () { if (!morph) startMorph(); while (morph) yield* morphTurn(); }, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
   return {
     morphing: () => (morph ? morph.id : null),                              // which boss it is morphed into now (the tests read it)
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
