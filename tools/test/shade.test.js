@@ -252,8 +252,8 @@ module.exports = [
     for (const side of [1, -1]) {
       const R = rig(); if (!R) return [];
       for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
-      R.player.x = R.boss.x + side * 450; R.sc.__bossKit.force("gloom");
-      const chest = () => R.player.getAABBTop() + (R.player.getAABBBottom() - R.player.getAABBTop()) * 0.4;
+      R.player.x = R.boss.x + side * 450; R.player.scale = 2.2; R.player.y = 657 - 80 * 2.2; R.sc.__bossKit.force("gloom");   // standing on the floor, drawn at his real size
+      const chest = () => R.player.getY() + 58 * R.player.getScaleX();   // the sprite frame's chest row, not the AABB (that is the whole frame)
       const diff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
       let prev = null, maxStep = 0, tracked = false, bolt = null;
       for (let i = 0; i < 60 * 4 && !bolt; i++) {
@@ -270,8 +270,30 @@ module.exports = [
       if (!bolt) { bad.push("no bolt (side " + side + ")"); continue; }
       if (maxStep > 12) bad.push("the spear turned " + maxStep.toFixed(1) + " degrees in one frame: it should follow smoothly (side " + side + ")");
       if (!tracked) bad.push("the spear never settled on the player's chest after he jumped (side " + side + ")");
+      const yAtPlayer = bolt.y + (R.player.x - bolt.x) * Math.tan(bolt.angle / rad);       // where its line crosses him: it must be inside his body (rows 43 to 80 of his frame), not over his head
+      if (!(yAtPlayer > R.player.y + 46 * 2.2 && yAtPlayer < R.player.y + 80 * 2.2)) bad.push("the bolt's line crosses the player at " + Math.round(yAtPlayer - R.player.y) + " px below the top of his frame; his body is " + Math.round(43 * 2.2) + " to " + Math.round(80 * 2.2) + " (side " + side + ")");
       const want = Math.atan2(chest() - bolt.y, R.player.x - bolt.x) * rad;
       if (diff(bolt.angle, want) > 12) bad.push("the bolt left at " + Math.round(bolt.angle) + " degrees, the chest was at " + Math.round(want) + " (side " + side + ")");
+    }
+    return bad;
+  }],
+  ["Hub camera (HUB_Area and HUB_Shade): a dash that carries the player past a wall for a frame does not throw the camera across the map (a wall's side comes from the walls, not from where he stands)", () => {
+    const bad = [];
+    for (const name of ["HUB_Area", "HUB_Shade"]) {
+      const sc = load().scenes.find(x => x.name === name); let code = null;
+      walk(sc.events, e => { if (!code && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("Camera follow.")) code = codeOf(e); });
+      if (!code) { bad.push(name + ": no camera script"); continue; }
+      const fn = new Function("runtimeScene", "gdjs", code);
+      const wall = (x, h) => ({ getX: () => x, getWidth: () => 64, getHeight: () => h }), walls = [wall(0, 1000), wall(3000, 1000), wall(0, 40)];   // two tall walls and a floor strip
+      const camAt = px => { let cam = null; const player = { getCenterXInScene: () => px };
+        const layers = {}, layer = n => layers[n] || (layers[n] = { setCameraX(v) { this.x = v; }, setCameraY() {}, setCameraZoom() {}, getCameraX() { return this.x; } });
+        const scene = { getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? walls : [], hasLayer: () => true, getLayer: layer, getName: () => name, getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }) };
+        fn(scene, {}); return layer("").x; };
+      const mid = camAt(1500), atLeft = camAt(70), atRight = camAt(2990);
+      if (mid !== 1500) bad.push(name + ": the camera should follow the player in the middle (" + mid + ")");
+      if (atLeft !== 64 + 640) bad.push(name + ": at the left wall the camera should stop at " + (64 + 640) + ", it is " + atLeft);
+      for (const [px, want, side] of [[-60, 64 + 640, "left"], [20, 64 + 640, "left"], [3070, 3000 - 640, "right"], [3200, 3000 - 640, "right"]]) { const c = camAt(px); if (c !== want) bad.push(name + ": with the player at " + px + " (past the " + side + " wall) the camera is at " + c + ", it should stay at " + want); }
+      if (atRight !== 3000 - 640) bad.push(name + ": at the right wall the camera should stop at " + (3000 - 640) + ", it is " + atRight);
     }
     return bad;
   }],
