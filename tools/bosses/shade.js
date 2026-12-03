@@ -29,6 +29,7 @@ function shadeAI(k) {
     for (const n of ["ComboStep", "LungeLeft", "KnockLeft"]) if (pv.has(n)) pv.get(n).setNumber(0);
     const pb = Q.getBehavior && Q.getBehavior("PlatformerObject"); if (pb && pb.setCurrentSpeed) pb.setCurrentSpeed(0);
   }
+  let lockPlayer = false;                                   // the player's controls stay locked all through the fakeout (tick() locks them every frame: the player's own deathblow finishing gives them back in Combat_Shared)
   let held = null;                                          // the player held where he stands during the fakeout: { x, hit } (hit: in his Player_Hit pose), applied in tick()
   let dodgeCount = 0, dodgeEvery = 3, lastDodge = -99, wantDodge = 0, rot = 0;
 
@@ -296,9 +297,9 @@ function shadeAI(k) {
 
   // Poison stab: gloom bolts, spears of shadow: one in the first life, two in the second, three as the shadow within. They form above its head almost together (SPEAR_GAP apart):
   // a violet orb draws each one tip to tail (the object Shade_Spear, tools/fx/shade_throw.js), and while it forms and hangs it keeps turning to face the player's chest. Each one hangs for
-  // the hold, then the bolt leaves from where it hung, along the way it was facing, so the volley flies out one spear after another. A bolt that lands locks the player's posture
+  // the hold, then the bolt leaves from where it hung, along the way it was facing, so the volley flies out one spear after another, SPEAR_FLY_GAP (0.3 s) apart, enough time to deflect each in turn. A bolt that lands locks the player's posture
   // for PoisonLock seconds (it cannot recover; see tick). They can be deflected, and Projectile return sends them back.
-  const SPEAR_DRAW = 0.02, SPEAR_FADE = 0.08, SPEAR_DRAWN = 15, SPEAR_HANG = 17, SPEAR_FORM = SPEAR_DRAWN * SPEAR_DRAW + 2 * SPEAR_FADE, SPEAR_GAP = 0.1;   // (the frames of tools/fx/shade_throw.js)
+  const SPEAR_DRAW = 0.02, SPEAR_FADE = 0.08, SPEAR_DRAWN = 15, SPEAR_HANG = 17, SPEAR_FORM = SPEAR_DRAWN * SPEAR_DRAW + 2 * SPEAR_FADE, SPEAR_GAP = 0.1, SPEAR_FLY_GAP = 0.3;   // (the frames of tools/fx/shade_throw.js; GAP: one starts forming this long after the one before, FLY_GAP: one leaves this long after the one before)
   let spears = [];                                                                 // the spears being formed: { i, fx, ang, fired }
   const spearFrame = age => age < SPEAR_DRAWN * SPEAR_DRAW ? Math.floor(age / SPEAR_DRAW) : age < SPEAR_FORM ? SPEAR_DRAWN + Math.floor((age - SPEAR_DRAWN * SPEAR_DRAW) / SPEAR_FADE) : SPEAR_HANG;
   // The player's chest, from his sprite: the frame is 80 rows tall with the head at row 43 and the feet at row 80, so row 58 is the chest. (getAABBTop would NOT do: it gave the
@@ -329,7 +330,7 @@ function shadeAI(k) {
         if (s.ang === undefined) s.ang = target; else { let d = target - s.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); s.ang += d * Math.min(1, k.dt * 18); }   // (eased, so it never jerks)
         if (!s.fx) { s.fx = k.spawnFx("Shade_Spear", x, y); if (s.fx) { s.fx.o.pauseAnimation(); s.fx.o.setAnimationName("Form"); s.fx.o.setScale(2.2); if (s.fx.o.setZOrder && k.o.getZOrder) s.fx.o.setZOrder(k.o.getZOrder() + 1); } }
         if (s.fx) { s.fx.o.setPosition(x, y); s.fx.o.setAngle(s.ang * 180 / Math.PI); s.fx.o.setAnimationFrame(spearFrame(age)); }
-        if (age >= fireAt) fireSpear(s, x, y);
+        if (t >= fireAt + s.i * SPEAR_FLY_GAP) fireSpear(s, x, y);   // they leave one after another, SPEAR_FLY_GAP apart (the later ones hang a little longer)
       }
       // The tell: the yellow glint at its eye while the first spear hangs.
       if (t >= SPEAR_FORM && !glint && !spears[0].fired) { const e = k.point("Eye"); glint = k.fxOnce("Shade_Glint", "Yellow", e[0], e[1]); if (glint) glint.once.dt = Math.max(0.01, hold / glint.once.n); }
@@ -546,7 +547,7 @@ function shadeAI(k) {
   function* transform(wasDown) {
     const lock = b => { const v = k.pv("ControlsLocked"); if (v) v.setBoolean(b); };
     k.set("BarMode", 1); bars(false);                                         // the marks go: "Dead" for the card
-    lock(true); k.set("Health", 0.01);
+    lock(true); lockPlayer = true; k.set("Health", 0.01);
     { const Q = k.player(); held = { x: Q ? Q.getX() : 0, hit: false, look: k.x }; calm(); }                // the player stands where he is until the drain is over
     // It falls. The card (Combat_Shared) says it is over.
     yield* k.play("death", { onEach: f => { if (f < 7) k.x = clamp(k.x - k.facing * 5); } });
@@ -601,7 +602,7 @@ function shadeAI(k) {
     }
     calm(); held = null; { const Q = k.player(); if (Q && Q.setAnimationName) { Q.setAnimationName("Player_Idle"); Q.playAnimation(); } }
     yield* k.wait(0.3);
-    k.set("BarMode", 0); lock(false);                                         // the last mark comes up, under its true name
+    k.set("BarMode", 0); lockPlayer = false; lock(false);                    // the last mark comes up, under its true name
     k.facePlayer(); k.invuln(false); dodgeEvery = 3; dodgeCount = 0;
   }
 
@@ -636,10 +637,11 @@ function shadeAI(k) {
   return {
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
     canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact"].indexOf(s) >= 0,
-    cleanup() { flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } for (const s of spears) if (s.fx) k.dropFx(s.fx); spears = []; k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
+    cleanup() { lockPlayer = false; flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } for (const s of spears) if (s.fx) k.dropFx(s.fx); spears = []; k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
     // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
       tickFx();
+      if (lockPlayer) { const v = k.pv("ControlsLocked"); if (v) v.setBoolean(true); }
       if (held) { const Q = k.player(); if (Q) { calm(); if (Q.setX) Q.setX(held.x); if (held.look !== undefined && Q.flipX) Q.flipX(held.look < Q.getCenterXInScene());   /* he faces the Shade */ if (held.hit && Q.getAnimationName && Q.getAnimationName() !== "Player_Hit") { Q.setAnimationName("Player_Hit"); Q.playAnimation(); } } }
       if (rageUntil > 0 && k.t >= rageUntil) { rageUntil = -1; k.tint(); } else if (raging() && ["Neutral", "Combo", "Lunge", "Counter"].indexOf(k.state) >= 0) k.tint("255;130;130");
       const P = k.player(), post = k.pv("Posture");

@@ -226,7 +226,7 @@ module.exports = [
     if (right[kit.HANG_FRAME] - left[kit.HANG_FRAME] < 40) bad.push("the last frame should be the whole spear");
     return bad;
   }],
-  ["Shade, the spears: one in the first life, two in the second, three as the shadow within; they form almost together, each bolt leaves 0.1 s after the one before, and each leaves along the way its spear was facing", () => {
+  ["Shade, the spears: one in the first life, two in the second, three as the shadow within; they form almost together, each bolt leaves 0.3 s after the one before, and each leaves along the way its spear was facing", () => {
     const bad = [];
     for (const [lives, want] of [[3, 1], [2, 2], [1, 3]]) {
       const R = rig(); if (!R) return [];
@@ -241,7 +241,7 @@ module.exports = [
       }
       if (frames.length !== want) { bad.push("lives " + lives + ": " + frames.length + " bolts, expected " + want); continue; }
       if (maxSpears !== want) bad.push("lives " + lives + ": " + maxSpears + " spears were formed at once, expected " + want);
-      for (let j = 1; j < frames.length; j++) { const gap = (frames[j] - frames[j - 1]) / 60; if (gap < 0.06 || gap > 0.16) bad.push("lives " + lives + ": bolt " + (j + 1) + " left " + gap.toFixed(2) + " s after the one before (about 0.1 expected)"); }
+      for (let j = 1; j < frames.length; j++) { const gap = (frames[j] - frames[j - 1]) / 60; if (gap < 0.24 || gap > 0.36) bad.push("lives " + lives + ": bolt " + (j + 1) + " left " + gap.toFixed(2) + " s after the one before (about 0.3 expected: time to deflect each)"); }
       if (frames[0] / 60 < 0.7) bad.push("the first bolt left after " + (frames[0] / 60).toFixed(2) + " s: the spear should be drawn and hang first");
       if (spearAtLaunch && Math.abs(((spearAtLaunch.bolt - spearAtLaunch.spear + 540) % 360) - 180) > 12) bad.push("the bolt left at " + Math.round(spearAtLaunch.bolt) + " degrees but its spear faced " + Math.round(spearAtLaunch.spear));
     }
@@ -295,6 +295,25 @@ module.exports = [
       for (const [px, want, side] of [[-60, 64 + 640, "left"], [20, 64 + 640, "left"], [3070, 3000 - 640, "right"], [3200, 3000 - 640, "right"]]) { const c = camAt(px); if (c !== want) bad.push(name + ": with the player at " + px + " (past the " + side + " wall) the camera is at " + c + ", it should stay at " + want); }
       if (atRight !== 3000 - 640) bad.push(name + ": at the right wall the camera should stop at " + (3000 - 640) + ", it is " + atRight);
     }
+    return bad;
+  }],
+  ["Shade, the fakeout: the player's controls stay locked from the moment the second life is lost until the siphon is over, even when something gives them back (the player's own deathblow finishing does, in Combat_Shared)", () => {
+    const R = rig(); if (!R) return [];
+    const bad = [], locked = () => R.pv.get("ControlsLocked").getAsBoolean();
+    for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+    R.bv.get("LifeHold").setNumber(1); R.bv.get("Lives").setNumber(1); R.bv.get("JustLostLife").setBoolean(true); R.frame();
+    let sawSpeech = false, freed = 0, frames = 0;
+    for (let i = 0; i < 60 * 25 && R.bv.get("TrueForm").getAsNumber() !== 1; i++) {
+      R.pv.get("ControlsLocked").setBoolean(false);                 // "Deathblow finished: give control back", every frame
+      R.clear(); R.frame(); frames++;
+      if (R.boss.anim === "rise") sawSpeech = true;
+      if (!locked()) freed++;
+    }
+    if (R.bv.get("TrueForm").getAsNumber() !== 1) return ["never became the shadow within"];
+    if (!sawSpeech) bad.push("the Shade never rose to speak");
+    if (freed) bad.push("the player's controls were free in " + freed + " of " + frames + " frames of the fakeout (the Shade's fall, its speech and the drain)");
+    for (let i = 0; i < 60 * 4 && locked(); i++) { R.clear(); R.frame(); }
+    if (locked()) bad.push("the controls should come back when the siphon is over");
     return bad;
   }],
   ["Shade: it never backs off to wind up a swing, chained swings follow within a beat, and a wraith dash or a lunge has a fixed length (never across the arena)", () => {
