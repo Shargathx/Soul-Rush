@@ -617,7 +617,7 @@ function shadeAI(k) {
   const MORPH_MOVES = 2, MORPH_IN = 0.25, MORPH_OUT = 0.25;
   const BOSSES = {
     samurai: { tint: [255, 150, 190], col: 0xff96be, moves: ["tripleCut", "petals"] },
-    ranger: { tint: [150, 255, 170], col: 0x96ffaa, moves: ["arrowVolley", "arrowRain"] },
+    ranger: { tint: [150, 255, 170], col: 0x96ffaa, moves: ["ghostVolley"], ghost: true },
     fireknight: { tint: [255, 150, 70], col: 0xff9646, moves: ["fireCombo", "flameWave"] },
     gunslinger: { tint: [235, 205, 120], col: 0xebcd78, moves: ["shotgun", "pistolFan"] },
     cat: { tint: [255, 190, 110], col: 0xffbe6e, moves: ["clawFlurry", "zoomies"] },
@@ -636,7 +636,7 @@ function shadeAI(k) {
   function startMorph() {
     if (!morphBag.length) morphBag = Object.keys(BOSSES).sort(() => Math.random() - 0.5);
     const id = morphBag.pop(), B = BOSSES[id];
-    morph = { id, tint: B.tint, col: B.col, moves: B.moves, n: 0, mix: 0 };
+    morph = { id, tint: B.tint, col: B.col, moves: B.moves, ghost: !!B.ghost, n: 0, mix: 0 };
   }
   // The flash: motes of the boss's colour rise off him while the colour comes in (to 1) or goes out (to 0).
   function* morphFlash(to, secs) {
@@ -652,9 +652,9 @@ function shadeAI(k) {
   // One turn of the morph (one move per call of the director, so the director's pace is kept): flash in, the moves, flash out.
   function* morphTurn() {
     k.setState("Morph"); k.facePlayer(); k.setFlag("WillDodgeHit", false);
-    if (morph.n === 0 && morph.mix < 1) { k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40); yield* morphFlash(1, MORPH_IN); }
+    if (!morph.ghost && morph.n === 0 && morph.mix < 1) { k.sfxPick(["assets/Sfx/dashswoosh.mp3"], 40); yield* morphFlash(1, MORPH_IN); }
     if (morph.n < morph.moves.length) { const name = morph.moves[morph.n++]; yield* bossMove(name); yield* k.idleFor(fast(0.25)); return; }
-    yield* morphFlash(0, MORPH_OUT); morph = null; k.tint();
+    if (!morph.ghost) yield* morphFlash(0, MORPH_OUT); morph = null; k.tint();
   }
 
   // ---- The Bladekeeper's moves, for the morph (docs/design-shade.md) -----------------------------------------------------------------
@@ -694,6 +694,54 @@ function shadeAI(k) {
   }
   BOSS_MOVES.bladeGarden = bladeGarden;
 
+  // ---- Ghost summons (docs/design-shade.md): the Shade vanishes, a ghost of a slain boss (the boss's own frames, translucent violet) does one of that boss's attacks, then it is gone and the Shade is back.
+  // The attack's shots and hitboxes are the Shade's (this script), fired on the frame of the boss's own animation where its attack leaves.
+  let ghost = null;
+  const GHOST_ALPHA = 200, GHOST_FADE = 0.25;
+  function ghostSet(g, a) { g.a = a; g.o.setOpacity(Math.round(a)); }
+  function* ghostFadeTo(g, to, secs) { const from = g.a; for (let t = 0; t < secs; t += k.dt) { ghostSet(g, from + (to - from) * Math.min(1, t / secs)); yield; } ghostSet(g, to); }
+  // The Shade dissolves where it stands (motes rise off it) and, later, forms again at x.
+  function* shadeAway() {
+    k.invuln(true); k.clearHits();
+    for (let t = 0; t < GHOST_FADE; t += k.dt) { k.o.setOpacity(Math.round(255 * (1 - t / GHOST_FADE))); k.show("idle", 0); for (let i = 0; i < 2; i++) bit(k.x + k.rand(-45, 45), k.y - k.rand(10, 150), k.rand(-50, 50), -k.rand(60, 200), k.rand(0.25, 0.5), k.rand(3, 6)); yield; }
+    k.o.hide(true); k.o.setOpacity(255);
+  }
+  function* shadeBack(x) {
+    k.x = clamp(x); k.facePlayer(); k.o.hide(false); k.o.setOpacity(0);
+    for (let t = 0; t < GHOST_FADE; t += k.dt) { k.o.setOpacity(Math.round(255 * t / GHOST_FADE)); k.show("idle", 0); yield; }
+    k.o.setOpacity(255); k.invuln(false);
+  }
+  // Step a ghost's animation from frame a to frame b, DT s per frame; on[f] runs as frame f is shown.
+  function* ghostFrames(g, anim, a, b, dt, on) {
+    g.o.setAnimationName(anim); g.o.pauseAnimation();
+    for (let f = a; f <= b; f++) { g.o.setAnimationFrame(f); if (on && on[f]) on[f](); for (let t = 0; t < dt; t += k.dt) yield; }
+  }
+  // Leaf Ranger: his volley. The ghost stands 560 px from the player on the side with room and shoots three arrows with his own shot animation (Ranger_2_atk: the arrow leaves on frame 8): the
+  // first after the whole draw (a glint at his eye while he draws), the next two after a short re-draw, so they leave about 0.35 s apart, each at the height of the player's body.
+  const RANGER_DT = 0.07, RANGER_RELEASE = 8, RANGER_UP = 124;
+  function* ghostVolley() {
+    k.setState("Ghost"); k.facePlayer();
+    const px = k.realX(), side = k.CFG.maxX - px > px - k.CFG.minX ? 1 : -1, gx = clamp(px + side * 560), dir = gx > px ? -1 : 1;
+    yield* shadeAway();
+    const g = k.spawnFx("Ghost_Ranger", gx, k.y - RANGER_UP); if (!g) { yield* shadeBack(k.x); return; }
+    ghost = g; g.o.setScale(2); g.o.flipX(dir < 0); g.o.setColor("205;175;255"); g.o.setAnimationName("shot"); g.o.pauseAnimation(); g.o.setAnimationFrame(0); ghostSet(g, 0);
+    if (g.o.setZOrder && k.o.getZOrder) g.o.setZOrder(k.o.getZOrder());
+    k.set("AimX", gx);                                                              // the arrows come from the ghost: a deflect has to face it
+    k.telegraph(GHOST_FADE + RANGER_RELEASE * RANGER_DT);
+    yield* ghostFadeTo(g, GHOST_ALPHA, GHOST_FADE);
+    const e = [gx + dir * 14, k.y - 150]; glint = k.fxOnce("Shade_Glint", "Yellow", e[0], e[1]); if (glint) glint.once.dt = Math.max(0.01, (RANGER_RELEASE - 1) * RANGER_DT / glint.once.n);
+    const loose = () => { swish(); k.shoot({ object: "Ghost_Arrow", x: gx + dir * 64, y: k.y - 64, vx: dir * k.num("GhostArrowSpeed"), vy: 0, dmg: dmg("GhostArrowDamage"), anim: dir > 0 ? "FlyR" : "FlyL", scale: 2, life: 3 }); };
+    for (let i = 0; i < 3; i++) {
+      yield* ghostFrames(g, "shot", i ? 4 : 0, RANGER_RELEASE, RANGER_DT, { [RANGER_RELEASE]: loose });
+      if (glint) { k.dropFx(glint); glint = null; }
+    }
+    yield* ghostFrames(g, "shot", RANGER_RELEASE + 1, 14, RANGER_DT);
+    yield* ghostFadeTo(g, 0, GHOST_FADE); k.dropFx(g); ghost = null; k.set("AimX", -1);
+    yield* shadeBack(gx);
+    yield* k.idleFor(fast(0.6));
+  }
+  BOSS_MOVES.ghostVolley = ghostVolley;
+
   // ---- The director ----------------------------------------------------------------------------------------------------
   const BASE = { 1: ["combo", "lunge", "combo"], 2: ["combo", "lunge", "combo", "lunge"], 3: ["combo", "lunge", "combo", "lunge", "combo"] };
   // Every third move is borrowed: from what the player carries (a bag, each once before any repeats), and as the shadow within from every power there is.
@@ -723,12 +771,12 @@ function shadeAI(k) {
   }
 
   restore();
-  const moves = { bladeGarden, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
+  const moves = { ghostVolley, bladeGarden, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
   return {
     morphing: () => (morph ? morph.id : null),                              // which boss it is morphed into now (the tests read it)
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
     canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact", "Garden"].indexOf(s) >= 0,
-    cleanup() { lockPlayer = false; flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } for (const s of spears) if (s.fx) k.dropFx(s.fx); spears = []; k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
+    cleanup() { if (ghost) { k.dropFx(ghost); ghost = null; k.o.hide(false); k.invuln(false); k.set("AimX", -1); } lockPlayer = false; flames = []; if (marks) { marks.destroy(); marks = null; } if (glint) { k.dropFx(glint); glint = null; } for (const s of spears) if (s.fx) k.dropFx(s.fx); spears = []; k.set("AimX", -1); dropPhantoms(); k.o.setOpacity(255); if (!raging()) k.tint(); },
     // Each frame: berserk's red while it lasts, and the posture lock a gloom bolt put on the player (his posture holds at its highest until the time is up).
     tick() {
       tickFx();

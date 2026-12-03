@@ -12,6 +12,21 @@ const png = require("./png.js");
 const glint = require("../fx/cat_glint.js");   // the Cat's own eye glint (Yellow), reused for the Shade's tell: same pictures, from the Cat's folder
 
 const DIR = "assets/Enemies/Shade/";
+// Copy some animations of an object of another scene as a new object: the same pictures and origin points, no collision mask. wanted: [animation name in the source, name here].
+function copyAnimations(layoutFile, objectName, wanted) {
+  const src = JSON.parse(fs.readFileSync(path.join(L.ROOT, "layouts", layoutFile), "utf8")).objects.find(o => o.name === objectName);
+  if (!src) throw new Error(objectName + " is not in " + layoutFile);
+  return wanted.map(([from, to, loop]) => {
+    const a = src.animations.find(x => x.name === from); if (!a) throw new Error(objectName + " has no animation " + from);
+    const dir = a.directions[0];
+    return L.animation(to, dir.sprites.map(s => ({ image: s.image, origin: [s.originPoint.x, s.originPoint.y], mask: null, points: {} })), dir.timeBetweenFrames, !!loop);
+  });
+}
+function ghostObjects(hitVars) {
+  const ranger = L.spriteObject("Ghost_Ranger", {}, copyAnimations("leaf_ranger_fight.json", "Leaf_Ranger", [["Ranger_idle", "idle", true], ["Ranger_2_atk", "shot"]]));
+  const arrow = L.spriteObject("Ghost_Arrow", Object.assign({}, hitVars, { IsMelee: false }), copyAnimations("leaf_ranger_fight.json", "Ranger_Arrow", [["FlyR", "FlyR"], ["FlyL", "FlyL"]]));
+  return [[ranger, null], [arrow, "EnemyHitbox"]];
+}
 const CW = 140, CH = 80, SHIFT = 15, SCALE = 2.2;     // canvas, how far the frame moves right (body centre 54.5 -> 69.5), drawn size
 // [our name, the Player animation it comes from, seconds per frame (or a list), loop, which of its frames (default all)]
 const ANIMS = [
@@ -41,7 +56,7 @@ const VARS = {
   // The parry (the Sekiro way): how often its reaction to a swing is a parry and not a wraith dash, and the posture it costs the player.
   ParryChance: 0.7, ParryPosture: 10,
   // The borrowed powers: cinder's ember bursts, the requiem cut, the poison gloom bolt (and how long it locks the player's posture), the pact's price in its own HP, berserk's length.
-  CinderDamage: 14, RequiemDamage: 35, GloomDamage: 12, PhantomDamage: 14, GloomSpeed: 980, GardenDamage: 16, PoisonLock: 5, PactCost: 14, BerserkTime: 7,
+  CinderDamage: 14, RequiemDamage: 35, GloomDamage: 12, PhantomDamage: 14, GloomSpeed: 980, GardenDamage: 16, GhostArrowDamage: 10, GhostArrowSpeed: 1100, PoisonLock: 5, PactCost: 14, BerserkTime: 7,
   RunSpeed: 460, LungeSpeed: 1500, DodgeCooldown: 1.6
 };
 
@@ -115,6 +130,9 @@ module.exports = {
     fs.mkdirSync(path.join(L.ROOT, sdir), { recursive: true });
     const sprites = sf.map((im, i) => { const file = sdir + "Shade_spear_" + (i + 1) + ".png"; writePng(im, path.join(L.ROOT, file)); return { image: file, origin: [spearKit.W / 2, spearKit.H / 2], mask: null, points: {} }; });
     const spear = L.spriteObject("Shade_Spear", {}, [L.animation("Form", sprites, spearKit.DRAW, false)]);
-    return [[box, "EnemyHitbox"], [gloomBolt, "EnemyHitbox"], [image, null], [gl, null], [spear, null]];
+    // The ghosts of the slain bosses (docs/design-shade.md, "ghost summons"): the boss's own frames on an object of their own (visual only, not in the Enemy group), copied from the boss's fight scene,
+    // and the projectile they shoot. Built one boss at a time; so far the Leaf Ranger (Ghost_Ranger: his idle and his shot, Ranger_2_atk, whose arrow leaves on frame 8; Ghost_Arrow: his arrow).
+    const ghosts = ghostObjects(hitVars);
+    return [[box, "EnemyHitbox"], [gloomBolt, "EnemyHitbox"], [image, null], [gl, null], [spear, null]].concat(ghosts);
   }
 };
