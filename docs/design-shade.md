@@ -41,7 +41,18 @@ The fight is re-designed around the bosses the player has slain. Every dead boss
 - **Throughout the whole fight, morphed or not:** his deflect/parry and his wraith dash.
 - **Lives and the fakeout stay:** 3 lives, the phase 2 fakeout, the steal of the player's powers and the shadow within. The rotation runs through all three lives.
 
-Draft picks for the moves a morph uses (to settle one boss at a time while building): Samurai (quick-draw cuts, a triple cut, the petal cast), Leaf Ranger (shots, arrow rain, the thorn wall), Cat (pounce, claw slash, the grab), Fire Knight (cinder blade, flame attack), Gunslinger and Bladekeeper (read their moves first).
+**Proposed moves per boss (2026-12-04, to approve).** Two per morph: the first is the boss's signature (the tell that says who it is), the second a follow-up. All in the Shade's violet style, with a telegraph, deflectable unless noted. Nothing needs the boss's own objects or sheet.
+
+| Boss | Signature | Follow-up | Skipped on purpose |
+| --- | --- | --- | --- |
+| Samurai | Triple quickdraw cut: three cuts in a row, 0.35 s apart | Petal cast: a fan of petals (deflectable) | The grab (the Shade has none), the Thousand Cuts (too big for a few seconds) |
+| Leaf Ranger | Aimed arrow volley: 3 quick arrows | Arrow rain: arrows fall around the player | Snares, thorn wall, perch lasers (objects and a perch of their own) |
+| Fire Knight | Combo with the explosion: slash, spin, rising cut, then the ground blasts in front | Flame wave: the blade slams down, a flame runs out (not melee) | Overheat and Heat (a meter of its own) |
+| Gunslinger | Shotgun blast: 5 pellets in a half-circle, short range | Pistol fan: a shot, then 2 to 3 more fanned out; a deflected bullet can hurt him | Sniper and smoke, grenades (arc, fuse, heal: can be added later) |
+| Cat | Claw flurry: rears up and scratches 3 times (one deflect stops all three) | Zoomies: a sprint through the player to the far wall (roll it) | Burrow (a mound object), the maul, bleed |
+| Bladekeeper | Knife throw: 3 knives with a hop back between | Blade garden: blade into the floor, a pause, blades burst 200 px each way | Trap, guard, air strike |
+
+Build notes: the Shade already has most of the pieces to reuse (spear/bolt shooting for arrows, knives and pellets; the Requiem crescent for the flame wave; his lunge and wraith dash for the Samurai cuts, the zoomies and the Cat's run-through). New: the petal fan, the arrow rain, the ground blast, the blade garden, the fanned pistol shots. The moves are from `docs/gameplay-spec.md`, `tools/bosses/README.md` and the Fire Knight's and Gunslinger's event comments; the Samurai's and Leaf Ranger's own sheets were not read, so check their move names when building.
 
 Open: whether life 3 morphs too (left open on purpose);
 
