@@ -28,15 +28,15 @@ function hubRig(opt) {
   return { frame, progress, replaced, texts, locked, restore: () => { global.PIXI = saved; } };
 }
 
-// The states a morph into boss id goes through (the kit state each frame it changes), found by running up to 8 fights of six morphs until that boss is drawn from the bag.
-function morphStates(rig, id) {
+// The states a summon into boss id goes through (the kit state each frame it changes), found by running up to 8 fights of six summons until that boss is drawn from the bag.
+function summonStates(rig, id) {
   for (let tries = 0; tries < 8; tries++) {
     const M = rig(); for (let i = 0; i < 60 * 30 && M.sc.__bossKit.state !== "Neutral"; i++) M.frame();
     M.bv.get("Lives").setNumber(3); const max = M.bv.get("MaxHealth").getAsNumber(), K2 = M.sc.__bossKit;
     for (let n = 0; n < 6; n++) {
       M.clear(); M.bv.get("LifeHold").setNumber(1); M.bv.get("Lives").setNumber(2); M.bv.get("JustLostLife").setBoolean(true); M.bv.get("Health").setNumber(max); M.frame();
       for (let i = 0; i < 60 * 10; i++) { M.bv.get("Health").setNumber(max); M.player.x = M.boss.x - 600; M.bv.get("Lives").setNumber(2); M.clear(); M.frame(); }
-      const run = []; for (let i = 0; i < 60 * 16; i++) { M.bv.get("Health").setNumber(max * 0.7); M.player.x = M.boss.x - 600; M.clear(); M.frame(); if (K2.AI.morphing() === id && run[run.length - 1] !== K2.state) run.push(K2.state); }
+      const run = []; for (let i = 0; i < 60 * 16; i++) { M.bv.get("Health").setNumber(max * 0.7); M.player.x = M.boss.x - 600; M.clear(); M.frame(); if (K2.AI.summoning() === id && run[run.length - 1] !== K2.state) run.push(K2.state); }
       if (run.length) return run;
     }
   }
@@ -619,53 +619,53 @@ module.exports = [
     if (!v || v.value !== 1) bad.push("the Shade should start with NoMercy 1");
     return bad;
   }],
-  ["Shade, morph: entering a new HP band (75-51, 50-26, 25-1) gives ONE morph into a boss colour that ends by itself; a skipped band still gives one; the shadow within does not morph; a lost life ends it; a stun does not", () => {
+  ["Shade, summon: entering a new HP band (75-51, 50-26, 25-1) gives ONE summon that ends by itself; a skipped band still gives one; the shadow within does not summon; a lost life ends it; a stun does not", () => {
     const bad = [];
     const mk = lives => { const R = rig(); if (!R) return null; const K = R.sc.__bossKit; for (let i = 0; i < 60 * 30 && K.state !== "Neutral"; i++) R.frame(); R.bv.get("Lives").setNumber(lives); R.boss.x = R.player.x + 500; return R; };
-    const isMorph = R => !!R.sc.__bossKit.AI.morphing();
-    // Hold HP at pct for secs seconds and count the morphs (a morph is a stretch of frames in a boss colour), keeping the player out of reach so nothing else happens.
+    const isSummon = R => !!R.sc.__bossKit.AI.summoning();
+    // Hold HP at pct for secs seconds and count the summons (a summon is a stretch of frames with a boss summoned), keeping the player out of reach so nothing else happens.
     const hold = (R, pct, secs, seen) => { let n = 0, was = false, longest = 0, run = 0; const max = R.bv.get("MaxHealth").getAsNumber();
-      for (let i = 0; i < 60 * secs; i++) { R.bv.get("Health").setNumber(max * pct / 100); R.player.x = R.boss.x - 600; R.clear(); R.frame(); const m = isMorph(R); if (m && !was) n++; if (m) { run++; longest = Math.max(longest, run); if (seen) seen.add(R.sc.__bossKit.AI.morphing()); } else run = 0; was = m; }
-      return { n, longest: longest / 60, after: isMorph(R) }; };
+      for (let i = 0; i < 60 * secs; i++) { R.bv.get("Health").setNumber(max * pct / 100); R.player.x = R.boss.x - 600; R.clear(); R.frame(); const m = isSummon(R); if (m && !was) n++; if (m) { run++; longest = Math.max(longest, run); if (seen) seen.add(R.sc.__bossKit.AI.summoning()); } else run = 0; was = m; }
+      return { n, longest: longest / 60, after: isSummon(R) }; };
     const R = mk(3); if (!R) return [];
     const full = R.bv.get("MaxHealth").getAsNumber();
-    let r = hold(R, 100, 6); if (r.n) bad.push("a full-HP Shade should not morph, did " + r.n + " times");
-    r = hold(R, 80, 6); if (r.n) bad.push("80% is still the first band (100-76): no morph, did " + r.n);
-    r = hold(R, 70, 14); if (r.n !== 1) bad.push("entering 75-51 should give exactly one morph, got " + r.n); if (r.after) bad.push("the morph should have ended by itself within 14 s"); if (r.longest > 12) bad.push("a morph should be short, lasted " + r.longest.toFixed(1) + " s");
-    r = hold(R, 40, 14); if (r.n !== 1) bad.push("entering 50-26 should give one more morph, got " + r.n);
-    r = hold(R, 10, 14); if (r.n !== 1) bad.push("entering 25-1 should give one more morph, got " + r.n);
-    r = hold(R, 10, 10); if (r.n) bad.push("staying in the same band must not morph again, did " + r.n);
-    // A hit that skips bands: 100% straight to 20% is one morph, and the bands passed are used up.
-    const S = mk(3); r = hold(S, 20, 14); if (r.n !== 1) bad.push("skipping from 100% to 20% should give ONE morph, got " + r.n);
-    r = hold(S, 20, 8); if (r.n) bad.push("a skipped band must not give a second morph later, did " + r.n);
-    // The shadow within (the last life) does not morph.
-    const L = mk(1); L.bv.get("TrueForm").setNumber(1); r = hold(L, 20, 10); if (r.n) bad.push("the shadow within should not morph, did " + r.n);
-    // A lost life ends a morph at once, and the bands start over.
-    const M = mk(3); hold(M, 70, 1.2); if (!isMorph(M)) bad.push("the test did not catch the morph in progress");
+    let r = hold(R, 100, 6); if (r.n) bad.push("a full-HP Shade should not summon, did " + r.n + " times");
+    r = hold(R, 80, 6); if (r.n) bad.push("80% is still the first band (100-76): no summon, did " + r.n);
+    r = hold(R, 70, 14); if (r.n !== 1) bad.push("entering 75-51 should give exactly one summon, got " + r.n); if (r.after) bad.push("the summon should have ended by itself within 14 s"); if (r.longest > 12) bad.push("a summon should be short, lasted " + r.longest.toFixed(1) + " s");
+    r = hold(R, 40, 14); if (r.n !== 1) bad.push("entering 50-26 should give one more summon, got " + r.n);
+    r = hold(R, 10, 14); if (r.n !== 1) bad.push("entering 25-1 should give one more summon, got " + r.n);
+    r = hold(R, 10, 10); if (r.n) bad.push("staying in the same band must not summon again, did " + r.n);
+    // A hit that skips bands: 100% straight to 20% is one summon, and the bands passed are used up.
+    const S = mk(3); r = hold(S, 20, 14); if (r.n !== 1) bad.push("skipping from 100% to 20% should give ONE summon, got " + r.n);
+    r = hold(S, 20, 8); if (r.n) bad.push("a skipped band must not give a second summon later, did " + r.n);
+    // The shadow within (the last life) does not summon.
+    const L = mk(1); L.bv.get("TrueForm").setNumber(1); r = hold(L, 20, 10); if (r.n) bad.push("the shadow within should not summon, did " + r.n);
+    // A lost life ends a summon at once, and the bands start over.
+    const M = mk(3); hold(M, 70, 1.2); if (!isSummon(M)) bad.push("the test did not catch the summon in progress");
     M.clear(); M.bv.get("LifeHold").setNumber(1); M.bv.get("Lives").setNumber(2); M.bv.get("JustLostLife").setBoolean(true); M.bv.get("Health").setNumber(full); M.frame(); M.clear(); M.frame();
-    if (isMorph(M)) bad.push("a lost life should end the morph and its colour");
+    if (isSummon(M)) bad.push("a lost life should end the summon");
     for (let i = 0; i < 60 * 8; i++) { M.bv.get("Health").setNumber(full); M.player.x = M.boss.x - 600; M.clear(); M.frame(); }
-    r = hold(M, 70, 14); if (r.n !== 1) bad.push("after a lost life the first band should morph again, got " + r.n);
-    // A stun (posture break) does not end the morph: the colour stays while he kneels, and the moves carry on after it.
-    const U = mk(3); hold(U, 70, 1.2); if (!isMorph(U)) bad.push("the stun test did not catch a morph");
+    r = hold(M, 70, 14); if (r.n !== 1) bad.push("after a lost life the first band should summon again, got " + r.n);
+    // A stun (posture break) does not end the summon: the colour stays while he kneels, and the moves carry on after it.
+    const U = mk(3); hold(U, 70, 1.2); if (!isSummon(U)) bad.push("the stun test did not catch a summon");
     U.bv.get("IsPostureBroken").setBoolean(true); U.bv.get("JustPostureBroken").setBoolean(true); U.clear(); U.bv.get("JustPostureBroken").setBoolean(true); U.frame(); U.clear();
     for (let i = 0; i < 60 * 1; i++) { U.bv.get("Health").setNumber(full * 0.7); U.clear(); U.frame(); }
     if (U.sc.__bossKit.state !== "Stunned") bad.push("the posture break should have stunned it, state " + U.sc.__bossKit.state);
-    if (!isMorph(U)) bad.push("a stun should not end the morph"); else if (!U.boss.color || U.boss.color === "255;255;255") bad.push("a stunned morph should keep the boss colour");
+    if (!isSummon(U)) bad.push("a stun should not end the summon");;
     U.bv.get("IsPostureBroken").setBoolean(false); U.clear(); U.bv.get("JustRecovered").setBoolean(true); U.frame();
-    let done = false; for (let i = 0; i < 60 * 14 && !done; i++) { U.bv.get("Health").setNumber(full * 0.7); U.player.x = U.boss.x - 600; U.clear(); U.frame(); done = !isMorph(U) && U.sc.__bossKit.state === "Neutral"; }
-    if (!done) bad.push("after the stun the morph should finish and he should go back to normal");
-    // The bag: six morphs in a row are six different bosses.
+    let done = false; for (let i = 0; i < 60 * 14 && !done; i++) { U.bv.get("Health").setNumber(full * 0.7); U.player.x = U.boss.x - 600; U.clear(); U.frame(); done = !isSummon(U) && U.sc.__bossKit.state === "Neutral"; }
+    if (!done) bad.push("after the stun the summon should finish and he should go back to normal");
+    // The bag: two summons in a row are the two different bosses built so far.
     const B = mk(3), seen = new Set();
     for (let n = 0; n < 6; n++) {
       B.clear(); B.bv.get("LifeHold").setNumber(1); B.bv.get("Lives").setNumber(2); B.bv.get("JustLostLife").setBoolean(true); B.bv.get("Health").setNumber(full); B.frame();
       for (let i = 0; i < 60 * 10; i++) { B.bv.get("Health").setNumber(full); B.player.x = B.boss.x - 600; B.bv.get("Lives").setNumber(2); B.clear(); B.frame(); }
       hold(B, 70, 14, seen);
     }
-    if (seen.size !== 6) bad.push("six morphs should be six different bosses (a shuffled bag), saw " + seen.size);
+    if (seen.size !== 2) bad.push("two summons should be the two different bosses built so far (a shuffled bag), saw " + seen.size);
     return bad;
   }],
-  ["Shade, morph into the Bladekeeper: the blade garden hits 205 px each way after a pause, and a Bladekeeper morph runs it", () => {
+  ["Shade, summon into the Bladekeeper: the blade garden hits 205 px each way after a pause, and a Bladekeeper summon runs it", () => {
     const bad = [], R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
     R.bv.get("Lives").setNumber(3);
@@ -680,7 +680,7 @@ module.exports = [
       if (Math.abs((box.x + box.w / 2) - box.bx) > 4) bad.push("the garden should be centred on the Shade");
       if (box.at < 60 * 0.6) bad.push("the garden should pause before the blades come (hit at frame " + box.at + ")");
     }
-    // a Bladekeeper morph does the garden
+    // a Bladekeeper summon does the garden
     let order = null;
     for (let tries = 0; tries < 8 && !order; tries++) {
       const M = rig(); for (let i = 0; i < 60 * 30 && M.sc.__bossKit.state !== "Neutral"; i++) M.frame();
@@ -688,15 +688,15 @@ module.exports = [
       for (let n = 0; n < 6 && !order; n++) {
         M.clear(); M.bv.get("LifeHold").setNumber(1); M.bv.get("Lives").setNumber(2); M.bv.get("JustLostLife").setBoolean(true); M.bv.get("Health").setNumber(max); M.frame();
         for (let i = 0; i < 60 * 10; i++) { M.bv.get("Health").setNumber(max); M.player.x = M.boss.x - 600; M.bv.get("Lives").setNumber(2); M.clear(); M.frame(); }
-        const run = []; for (let i = 0; i < 60 * 16; i++) { M.bv.get("Health").setNumber(max * 0.7); M.player.x = M.boss.x - 600; M.clear(); M.frame(); if (K2.AI.morphing() === "bladekeeper" && run[run.length - 1] !== K2.state) run.push(K2.state); }
+        const run = []; for (let i = 0; i < 60 * 16; i++) { M.bv.get("Health").setNumber(max * 0.7); M.player.x = M.boss.x - 600; M.clear(); M.frame(); if (K2.AI.summoning() === "bladekeeper" && run[run.length - 1] !== K2.state) run.push(K2.state); }
         if (run.length) order = run;
       }
     }
-    if (!order) bad.push("a Bladekeeper morph never came up in 8 tries of six morphs");
-    else if (order.indexOf("Garden") < 0) bad.push("a Bladekeeper morph should do the blade garden, saw " + order.join(", "));
+    if (!order) bad.push("a Bladekeeper summon never came up in 8 tries of six summons");
+    else if (order.indexOf("Garden") < 0) bad.push("a Bladekeeper summon should do the blade garden, saw " + order.join(", "));
     return bad;
   }],
-  ["Shade, ghost of the Leaf Ranger: the Shade vanishes, a ghost 560 px away shoots 3 arrows at body height at least 0.3 s apart with his own shot animation, then it is gone and the Shade is back (also when cut off); a Leaf Ranger morph is that one move", () => {
+  ["Shade, ghost of the Leaf Ranger: the Shade vanishes, a ghost 560 px away shoots 3 arrows at body height at least 0.3 s apart with his own shot animation, then it is gone and the Shade is back (also when cut off); a Leaf Ranger summon is that one move", () => {
     const bad = [], R = rig(); if (!R) return [];
     const K = () => R.sc.__bossKit;
     for (let i = 0; i < 60 * 30 && K().state !== "Neutral"; i++) R.frame();
@@ -728,7 +728,7 @@ module.exports = [
     if (!C.sc.list("Ghost_Ranger").length) bad.push("the cut-off test did not catch the ghost");
     C.clear(); C.bv.get("LifeHold").setNumber(1); C.bv.get("Lives").setNumber(2); C.bv.get("JustLostLife").setBoolean(true); C.frame(); C.clear(); C.frame();
     if (C.sc.list("Ghost_Ranger").length) bad.push("a lost life should remove the ghost"); if (C.boss.hidden) bad.push("a lost life should bring the Shade back");
-    const order = morphStates(rig, "ranger"); if (!order) bad.push("a Leaf Ranger morph never came up"); else if (order.indexOf("Ghost") < 0) bad.push("a Leaf Ranger morph should be the ghost volley, saw " + order.join(", "));
+    const order = summonStates(rig, "ranger"); if (!order) bad.push("a Leaf Ranger summon never came up"); else if (order.indexOf("Ghost") < 0) bad.push("a Leaf Ranger summon should be the ghost volley, saw " + order.join(", "));
     return bad;
   }],
 ];
