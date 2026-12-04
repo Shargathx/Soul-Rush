@@ -9,6 +9,7 @@ const { readPng, writePng } = require("../fx/gunslinger_png.js");
 const { shade } = require("../fx/shade_look.js");
 const spearKit = require("../fx/shade_throw.js");   // the spear that forms above its head (Shade_Spear: frames and timings)
 const png = require("./png.js");
+const slashKit = require("../fx/cat_slash.js");   // the Cat's red claw streaks, for its ghost's claws
 const glint = require("../fx/cat_glint.js");   // the Cat's own eye glint (Yellow), reused for the Shade's tell: same pictures, from the Cat's folder
 
 const DIR = "assets/Enemies/Shade/";
@@ -43,6 +44,18 @@ function copyAnimations(layoutFile, objectName, wanted) {
     }), dir.timeBetweenFrames, !!loop);
   });
 }
+// The pellet is the pistol parry's tracer (tools/powers/runtime.js) as a picture: a white-hot streak (orange glow, gold, white core) that thins to a tail behind a bright head, flying to the right.
+function tracerFrame() {
+  const W = 40, H = 11, img = { w: W, h: H, data: Buffer.alloc(W * H * 4) }, cy = 5;
+  const put = (x, y, c, a) => { if (y < 0 || y >= H) return; const p = (y * W + x) * 4; img.data[p] = c[0]; img.data[p + 1] = c[1]; img.data[p + 2] = c[2]; img.data[p + 3] = Math.max(img.data[p + 3], Math.round(255 * a)); };
+  for (let x = 0; x < W; x++) {
+    const t = x / (W - 1), fade = 0.15 + 0.85 * t;
+    for (const [half, col, al] of [[1 + 3.6 * t, [240, 128, 40], 0.45], [0.6 + 1.7 * t, [255, 214, 90], 0.85], [0.5 + 0.5 * t, [255, 252, 230], 1]])
+      for (let y = Math.ceil(cy - half); y <= Math.floor(cy + half); y++) put(x, y, col, al * fade);
+  }
+  const file = DIR + "ghost/Ghost_Pellet.png"; fs.mkdirSync(path.join(L.ROOT, DIR + "ghost"), { recursive: true }); png.encode(img, path.join(L.ROOT, file));
+  return { image: file, origin: [W / 2, cy], mask: null, points: {} };
+}
 function ghostObjects(hitVars) {
   const ranger = L.spriteObject("Ghost_Ranger", {}, copyAnimations("leaf_ranger_fight.json", "Leaf_Ranger", [["Ranger_idle", "idle", true], ["Ranger_2_atk", "shot"]]));
   const arrow = L.spriteObject("Ghost_Arrow", Object.assign({}, hitVars, { IsMelee: false }), copyAnimations("leaf_ranger_fight.json", "Ranger_Arrow", [["FlyR", "FlyR"], ["FlyL", "FlyL"]]));
@@ -50,10 +63,13 @@ function ghostObjects(hitVars) {
   const samurai = L.spriteObject("Ghost_Samurai", {}, copyAnimations("samurai_fight.json", "Samurai_NPC", [["Idle", "idle", true], ["Samurai_Dash_QuickDraw", "draw"], ["Samurai_Passing_Dash_Attack", "pass"]]));
   const knight = L.spriteObject("Ghost_FireKnight", {}, copyAnimations("fire_knight_fight.json", "Fire_Knight", [["FK_idle", "idle", true], ["FK_sp_atk", "blast"]]));
   const gunslinger = L.spriteObject("Ghost_Gunslinger", {}, copyAnimations("gunslinger.json", "Gunslinger_NPC", [["idle", "idle", true], ["attack_shotgun", "shotgun"]]));
-  const pellet = L.spriteObject("Ghost_Pellet", Object.assign({}, hitVars, { IsMelee: false }), copyAnimations("gunslinger.json", "Bullet", [["Bullet", "Fly", true]]));
+  const pellet = L.spriteObject("Ghost_Pellet", Object.assign({}, hitVars, { IsMelee: false }), [L.animation("Fly", [tracerFrame()], 1, true)]);
   const cat = L.spriteObject("Ghost_Cat", {}, copyAnimations("cat_fight.json", "Cat", [["idle", "idle", true], ["pounce", "pounce"], ["atk1", "atk1"], ["atk2", "atk2"], ["atk3", "atk3"]]));
   const keeper = L.spriteObject("Ghost_Bladekeeper", {}, copyAnimations("bladekeeper_fight.json", "Bladekeeper", [["idle", "idle", true], ["jump", "jump"], ["airAtk", "dive"]]));
-  return [[ranger, null], [arrow, "EnemyHitbox"], [samurai, null], [knight, null], [gunslinger, null], [pellet, "EnemyHitbox"], [cat, null], [keeper, null]];
+  // the Cat's slash pictures (already cut for the Cat, see tools/fx/cat_slash.js): visual only
+  const slashFrames = kind => Array.from({ length: slashKit.FRAMES }, (_, i) => ({ image: "assets/Enemies/Cat/fx/slash_" + kind.toLowerCase() + "/Cat_slash_" + kind.toLowerCase() + "_" + (i + 1) + ".png", origin: [slashKit.W / 2, slashKit.H / 2], mask: null, points: {} }));
+  const slashObj = L.spriteObject("Shade_Slash", {}, slashKit.kinds.map(kind => L.animation(kind, slashFrames(kind), slashKit.DT, false)));
+  return [[slashObj, null], [ranger, null], [arrow, "EnemyHitbox"], [samurai, null], [knight, null], [gunslinger, null], [pellet, "EnemyHitbox"], [cat, null], [keeper, null]];
 }
 const CW = 140, CH = 80, SHIFT = 15, SCALE = 2.2;     // canvas, how far the frame moves right (body centre 54.5 -> 69.5), drawn size
 // [our name, the Player animation it comes from, seconds per frame (or a list), loop, which of its frames (default all)]
@@ -122,7 +138,7 @@ function cut() {
 module.exports = {
   id: "shade", object: "Shade", scene: "HUB_Shade", sheet: "Shade_Boss", template: "hub_area", folder: "Shade",
   name: "The Shade", scale: SCALE, cell: CW, cellH: CH, ground: 657, minX: 1736, maxX: 2776, arenaLeft: 1616, prune: "assets/Enemies/Shade/",   // arenaLeft: where its 1280 px window starts in the hub (shade.scene.js)
-  fx: { Shade_Glint: { Yellow: { n: glint.FRAMES, dt: glint.DT } } },
+  fx: { Shade_Glint: { Yellow: { n: glint.FRAMES, dt: glint.DT }, Red: { n: glint.FRAMES, dt: glint.DT } }, Shade_Slash: Object.fromEntries(slashKit.kinds.map(kind => [kind, { n: slashKit.FRAMES, dt: slashKit.DT }])) },
   start: [2556, 657], projectile: "Gloom_Bolt", points: { Eye: [74, 42] },
   // The fight UI's table (Combat_Shared): the Samurai's fakeout, two marks and then a true form with its own name.
   ui: { fake: true, trueName: "The Shadow Within" },
@@ -152,7 +168,8 @@ module.exports = {
     const image = L.spriteObject("Shade_Image", {}, anims.filter(a => keep.includes(a.name)).map(a => L.animation(a.name, a.frames, a.dt, a.loop)));
     // The tell's eye glint: the Cat's Yellow one (tools/fx/cat_glint.js, its pictures in assets/Enemies/Cat/fx/glint_yellow), visual only.
     const frames = Array.from({ length: glint.FRAMES }, (_, i) => ({ image: "assets/Enemies/Cat/fx/glint_yellow/Cat_glint_yellow_" + (i + 1) + ".png", origin: [glint.W / 2, glint.H / 2], mask: null, points: {} }));
-    const gl = L.spriteObject("Shade_Glint", {}, [L.animation("Yellow", frames, glint.DT, false)]);
+    const redFrames = frames.map(f => Object.assign({}, f, { image: f.image.replace("glint_yellow/Cat_glint_yellow_", "glint_red/Cat_glint_red_") }));   // (the Cat's red one: a danger)
+    const gl = L.spriteObject("Shade_Glint", {}, [L.animation("Yellow", frames, glint.DT, false), L.animation("Red", redFrames, glint.DT, false)]);
     // The spear that forms above its head (tools/fx/shade_throw.js): visual only, turned by shade.js to face the player until the bolt takes over.
     const sdir = "assets/Enemies/Shade/fx/spear/", sf = spearKit.frames();
     fs.mkdirSync(path.join(L.ROOT, sdir), { recursive: true });

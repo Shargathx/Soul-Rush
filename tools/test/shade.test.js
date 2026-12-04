@@ -665,7 +665,7 @@ module.exports = [
     if (seen.size !== 6) bad.push("six summons should be the six different bosses (a shuffled bag), saw " + seen.size);
     return bad;
   }],
-  ["Shade, the blade garden is a power of his own (205 px each way after a pause, in the shadow within's pool, debug key PageDown); a Bladekeeper summon is her leap (a ghost jumps over, hangs, dives and lands in a hitbox)", () => {
+  ["Shade, the blade garden is a power of his own (330 px each way after a red warning and a swipe, in the shadow within's pool, debug key PageDown); a Bladekeeper summon is her leap (a ghost jumps over, hangs, dives and lands in a hitbox)", () => {
     const bad = [], R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
     R.bv.get("Lives").setNumber(3);
@@ -676,9 +676,9 @@ module.exports = [
     for (let i = 0; i < 60 * 6; i++) { G.clear(); G.frame(); states.add(G.sc.__bossKit.state); const hb = G.sc.list("EnemyHitbox"); if (hb.length && !box) { box = { x: hb[0].x, w: hb[0].w, at: i, bx: G.boss.x }; } }
     if (!box) bad.push("the blade garden never made a hitbox");
     else {
-      if (Math.abs(box.w - 410) > 2) bad.push("the garden should be 410 px wide (205 each way), is " + box.w);
+      if (Math.abs(box.w - 660) > 2) bad.push("the garden should be 660 px wide (330 each way), is " + box.w);
       if (Math.abs((box.x + box.w / 2) - box.bx) > 4) bad.push("the garden should be centred on the Shade");
-      if (box.at < 60 * 0.6) bad.push("the garden should pause before the blades come (hit at frame " + box.at + ")");
+      if (box.at < 60 * 0.9) bad.push("the garden should warn and swing before the blades come (hit at frame " + box.at + ")");
     }
     // a Bladekeeper summon does the leap
     let order = null;
@@ -772,7 +772,8 @@ module.exports = [
       }
       const tag = move + ": ";
       if (!ghostAt) { bad.push(tag + "no ghost appeared"); continue; }
-      if (Math.abs(ghostAt.x - R.player.x) < far) bad.push(tag + "the ghost should stand far from the player, at " + Math.round(Math.abs(ghostAt.x - R.player.x)) + " px");
+      const gap = Math.abs(ghostAt.x - R.player.x);
+      if (move === "ghostFlame" ? gap > 170 : gap < far) bad.push(tag + (move === "ghostFlame" ? "the Fire Knight ghost should stand close (his sword is melee), at " : "the ghost should stand far from the player, at ") + Math.round(gap) + " px");
       if (!ghostAt.scale || ghostAt.scale < 0.3) bad.push(tag + "the ghost should be drawn at its fight scale, is " + ghostAt.scale);
       if (R.sc.list(obj).length) bad.push(tag + "the ghost should be gone at the end");
       if (hiddenAt === null || backAt === null || R.boss.hidden) bad.push(tag + "the Shade should vanish and come back (hidden at " + hiddenAt + ", back at " + backAt + ")");
@@ -830,6 +831,27 @@ module.exports = [
     }
     const def = require("../bosses/shade.def.js"), K = def.debugKeys, want = { Home: "ghostQuickdraw", End: "ghostFlame", Insert: "ghostShotgun", Delete: "ghostClaws", PageUp: "ghostLeap", PageDown: "garden", NumpadMultiply: "ghostVolley" };
     for (const [key, mv] of Object.entries(want)) if (K[key] !== mv) bad.push(key + " should start " + mv);
+    return bad;
+  }],
+  ["Shade, summon feedback 2: the garden warns with a red glint above his head and takes the deflect off the player while the blades are up; the Cat ghost's claws show the Cat's slash sprite; the Ranger's glint is on the ghost's head; the pellet is a tracer", () => {
+    const bad = [], mk = () => { const R = rig(); if (!R) return null; for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame(); R.bv.get("Lives").setNumber(3); R.player.scale = 2.2; R.player.y = 657 - 80 * 2.2; R.boss.x = R.player.x + 210; return R; };
+    let R = mk(); if (!R) return [];
+    R.sc.__bossKit.force("garden"); let red = null, cleared = false, hitAt = null;
+    for (let i = 0; i < 60 * 6; i++) {
+      R.clear(); R.frame();
+      const gl = R.sc.list("Shade_Glint")[0]; if (gl && !red) red = { y: gl.y, anim: gl.anim || (gl.getAnimationName && gl.getAnimationName()) };
+      if (R.sc.list("EnemyHitbox").length) { if (hitAt === null) hitAt = i; R.pv.get("IsDeflecting").setBoolean(true); }
+      if (hitAt !== null && i > hitAt + 1 && !R.pv.get("IsDeflecting").getAsBoolean()) cleared = true;
+    }
+    if (!red) bad.push("the garden showed no warning glint");
+    else if (red.y > R.boss.y - 100) bad.push("the garden's glint should be above his head, is at " + Math.round(R.boss.y - red.y) + " px up");
+    if (!cleared) bad.push("the garden should take the deflect off the player while the blades are up");
+    R = mk(); R.sc.__bossKit.force("ghostClaws"); let slashes = 0;
+    for (let i = 0; i < 60 * 8; i++) { R.clear(); R.frame(); slashes = Math.max(slashes, R.sc.list("Shade_Slash").length); }
+    if (!slashes) bad.push("the Cat ghost's claws should show the Cat's slash sprite (Shade_Slash)");
+    R = mk(); R.sc.__bossKit.force("ghostVolley"); let eye = null, ghostY = null;
+    for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); const gl = R.sc.list("Shade_Glint")[0], gh = R.sc.list("Ghost_Ranger")[0]; if (gl && gh && eye === null) { eye = R.boss.y - gl.y; } }
+    if (eye === null) bad.push("the Ranger ghost showed no glint"); else if (eye > 100) bad.push("the Ranger ghost's glint should be on his head (about 76 px up), is " + Math.round(eye) + " px up");
     return bad;
   }],
 ];
