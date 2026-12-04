@@ -13889,7 +13889,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Shade",
-      "persistentUuid": "3dbc470b-5320-47c6-a537-f97da2583f72",
+      "persistentUuid": "726b5a06-de5a-4157-ac03-486c863caa44",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -14222,6 +14222,12 @@
           "persistentUuid": "bc3283f9-86a4-457c-a7ff-e3b73df2776e",
           "type": "number",
           "value": 9
+        },
+        {
+          "name": "GhostDiveDamage",
+          "persistentUuid": "741ff23e-e80d-44b9-abff-9cd19cec87c2",
+          "type": "number",
+          "value": 15
         },
         {
           "name": "PoisonLock",
@@ -22483,7 +22489,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Ghost_Ranger",
-      "persistentUuid": "f1b11a4d-10c6-4568-b9f4-04e9c9325056",
+      "persistentUuid": "ef748433-5176-45b5-bab6-0cc7c3bfc89b",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [],
@@ -22501,7 +22507,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_1.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22518,7 +22524,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_2.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22535,7 +22541,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_3.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22552,7 +22558,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_4.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22569,7 +22575,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_5.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22586,7 +22592,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_6.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22603,7 +22609,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_7.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22620,7 +22626,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_8.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22637,7 +22643,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_9.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_9.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22654,7 +22660,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_10.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_10.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22671,7 +22677,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_11.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_11.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22688,7 +22694,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/idle/Leaf_Ranger_idle_12.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/idle_12.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22718,7 +22724,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_1.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22735,7 +22741,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_2.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22752,7 +22758,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_3.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22769,7 +22775,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_4.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22786,7 +22792,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_5.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22803,7 +22809,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_6.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22820,7 +22826,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_7.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22837,7 +22843,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_8.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22854,7 +22860,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_9.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_9.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22871,7 +22877,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_10.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_10.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22888,7 +22894,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_11.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_11.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22905,7 +22911,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_12.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_12.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22922,7 +22928,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_13.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_13.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22939,7 +22945,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_14.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_14.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22956,7 +22962,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/2_atk/Leaf_Ranger_2_atk_15.png",
+                  "image": "assets/Enemies/Shade/ghost/Leaf_Ranger/shot_15.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -22981,7 +22987,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Ghost_Arrow",
-      "persistentUuid": "ffd89436-d7a2-42e7-a7a7-033c96656417",
+      "persistentUuid": "13694884-3c0f-4e17-a938-e74ecd6b10b7",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -23048,7 +23054,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/fx/arrow/arrow_R1.png",
+                  "image": "assets/Enemies/Shade/ghost/Ranger_Arrow/FlyR_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23078,7 +23084,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Leaf_Ranger/fx/arrow/arrow_L1.png",
+                  "image": "assets/Enemies/Shade/ghost/Ranger_Arrow/FlyL_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23103,7 +23109,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Ghost_Samurai",
-      "persistentUuid": "cb1e24cf-7bd6-418a-a95f-6932448cd307",
+      "persistentUuid": "6a22919e-4420-46e4-96fc-a31d5508d918",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [],
@@ -23121,7 +23127,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Samurai/NewSprite14.png",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/idle_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23138,7 +23144,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Samurai/NewSprite15.png",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/idle_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23155,7 +23161,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Samurai/NewSprite16.png",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/idle_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23172,7 +23178,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Samurai/NewSprite17.png",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/idle_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23189,7 +23195,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Samurai/NewSprite18.png",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/idle_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23206,7 +23212,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Samurai/NewSprite19.png",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/idle_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23223,7 +23229,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Samurai/NewSprite20.png",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/idle_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23240,7 +23246,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Samurai/NewSprite21.png",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/idle_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23257,7 +23263,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Samurai/NewSprite22.png",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/idle_9.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23274,7 +23280,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Samurai/NewSprite23.png",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/idle_10.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23304,7 +23310,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC8",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23321,7 +23327,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC9",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23338,7 +23344,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC10",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23355,7 +23361,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC11",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23372,7 +23378,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC12",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23389,7 +23395,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC13",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23406,7 +23412,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC14",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23423,7 +23429,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC15",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23440,7 +23446,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC16",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_9.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23457,7 +23463,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC17",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_10.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23474,7 +23480,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC18",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_11.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23491,7 +23497,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC19",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_12.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23508,7 +23514,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC20",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_13.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23525,7 +23531,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC21",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_14.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23542,7 +23548,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC22",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_15.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23559,7 +23565,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC23",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_16.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23576,7 +23582,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_NPC24",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/draw_17.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23606,7 +23612,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23623,7 +23629,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack2",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23640,7 +23646,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack3",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23657,7 +23663,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack4",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23674,7 +23680,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack5",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23691,7 +23697,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack6",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23708,7 +23714,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack7",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23725,7 +23731,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack8",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23742,7 +23748,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack9",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_9.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23759,7 +23765,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack10",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_10.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23776,7 +23782,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Samurai_Dash_Attack11",
+                  "image": "assets/Enemies/Shade/ghost/Samurai_NPC/pass_11.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23801,7 +23807,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Ghost_FireKnight",
-      "persistentUuid": "6cf71130-ce14-4a09-890e-19577c47e35e",
+      "persistentUuid": "4884d83c-064a-48a2-b54a-4f41cf078b9b",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [],
@@ -23819,7 +23825,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_1.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/idle_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23836,7 +23842,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_2.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/idle_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23853,7 +23859,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_3.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/idle_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23870,7 +23876,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_4.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/idle_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23887,7 +23893,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_5.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/idle_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23904,7 +23910,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_6.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/idle_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23921,7 +23927,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_7.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/idle_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23938,7 +23944,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/idle/Fire_Knight_idle_8.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/idle_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23968,7 +23974,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_1.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -23985,7 +23991,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_2.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24002,7 +24008,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_3.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24019,7 +24025,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_4.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24036,7 +24042,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_5.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24053,7 +24059,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_6.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24070,7 +24076,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_7.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24087,7 +24093,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_8.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24104,7 +24110,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_9.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_9.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24121,7 +24127,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_10.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_10.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24138,7 +24144,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_11.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_11.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24155,7 +24161,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_12.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_12.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24172,7 +24178,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_13.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_13.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24189,7 +24195,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_14.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_14.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24206,7 +24212,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_15.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_15.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24223,7 +24229,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_16.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_16.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24240,7 +24246,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_17.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_17.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24257,7 +24263,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Fire_Knight/sp_atk/Fire_Knight_sp_atk_18.png",
+                  "image": "assets/Enemies/Shade/ghost/Fire_Knight/blast_18.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24282,7 +24288,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Ghost_Gunslinger",
-      "persistentUuid": "f1bbeedf-0f6b-49da-bae2-ca030c96e295",
+      "persistentUuid": "f359a885-61a6-4271-9a79-fd9bdda1e519",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [],
@@ -24300,7 +24306,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24317,7 +24323,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle2",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24334,7 +24340,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle3",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24351,7 +24357,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle4",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24368,7 +24374,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle5",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24385,7 +24391,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle6",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24402,7 +24408,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle7",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24419,7 +24425,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle8",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24436,7 +24442,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle9",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_9.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24453,7 +24459,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle10",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_10.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24470,7 +24476,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle11",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_11.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24487,7 +24493,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle12",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_12.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24504,7 +24510,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle13",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_13.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24521,7 +24527,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle14",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_14.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24538,7 +24544,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle15",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_15.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24555,7 +24561,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle16",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_16.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24572,7 +24578,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle17",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_17.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24589,7 +24595,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle18",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_18.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24606,7 +24612,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle19",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_19.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24623,7 +24629,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle20",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_20.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24640,7 +24646,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle21",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_21.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24657,7 +24663,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle22",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_22.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24674,7 +24680,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle23",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_23.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24691,7 +24697,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle24",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_24.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24708,7 +24714,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle25",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_25.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24725,7 +24731,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "idle26",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/idle_26.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24755,7 +24761,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun149",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24772,7 +24778,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun150",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24789,7 +24795,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun151",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24806,7 +24812,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun152",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24823,7 +24829,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun153",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24840,7 +24846,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun154",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24857,7 +24863,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun155",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24874,7 +24880,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun156",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24891,7 +24897,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun157",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_9.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24908,7 +24914,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun158",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_10.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24925,7 +24931,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun159",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_11.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24942,7 +24948,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun160",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_12.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24959,7 +24965,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun161",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_13.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24976,7 +24982,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun162",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_14.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -24993,7 +24999,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun163",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_15.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25010,7 +25016,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun164",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_16.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25027,7 +25033,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun165",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_17.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25044,7 +25050,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun166",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_18.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25061,7 +25067,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun167",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_19.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25078,7 +25084,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun168",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_20.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25095,7 +25101,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun169",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_21.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25112,7 +25118,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun170",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_22.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25129,7 +25135,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "attack_shotgun171",
+                  "image": "assets/Enemies/Shade/ghost/Gunslinger_NPC/shotgun_23.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25154,7 +25160,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Ghost_Pellet",
-      "persistentUuid": "1818e96f-bb2f-4cc9-b7c0-2c5c194e78ee",
+      "persistentUuid": "0cc0a1d2-a627-482e-8342-b78e8f921d37",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -25221,7 +25227,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Bullet",
+                  "image": "assets/Enemies/Shade/ghost/Bullet/Fly_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25238,7 +25244,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Bullet2",
+                  "image": "assets/Enemies/Shade/ghost/Bullet/Fly_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25255,7 +25261,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Bullet3",
+                  "image": "assets/Enemies/Shade/ghost/Bullet/Fly_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25272,7 +25278,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "Bullet4",
+                  "image": "assets/Enemies/Shade/ghost/Bullet/Fly_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25297,7 +25303,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Ghost_Cat",
-      "persistentUuid": "3d182973-1725-47ca-87b7-677ea2fd408a",
+      "persistentUuid": "5a7fd1ff-3646-4c33-a7cc-1ac7c00cc871",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [],
@@ -25315,7 +25321,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/idle/Cat_idle_1.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/idle_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25332,7 +25338,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/idle/Cat_idle_2.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/idle_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25349,7 +25355,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/idle/Cat_idle_3.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/idle_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25366,7 +25372,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/idle/Cat_idle_4.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/idle_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25383,7 +25389,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/idle/Cat_idle_5.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/idle_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25400,7 +25406,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/idle/Cat_idle_6.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/idle_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25417,7 +25423,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/idle/Cat_idle_7.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/idle_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25434,7 +25440,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/idle/Cat_idle_8.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/idle_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25464,7 +25470,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/pounce/Cat_pounce_1.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/pounce_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25481,7 +25487,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/pounce/Cat_pounce_2.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/pounce_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25498,7 +25504,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/pounce/Cat_pounce_3.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/pounce_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25515,7 +25521,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/pounce/Cat_pounce_4.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/pounce_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25532,7 +25538,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/pounce/Cat_pounce_5.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/pounce_5.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25549,7 +25555,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/pounce/Cat_pounce_6.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/pounce_6.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25566,7 +25572,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/pounce/Cat_pounce_7.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/pounce_7.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25583,7 +25589,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/pounce/Cat_pounce_8.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/pounce_8.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25613,7 +25619,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk1/Cat_atk1_1.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk1_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25630,7 +25636,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk1/Cat_atk1_2.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk1_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25647,7 +25653,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk1/Cat_atk1_3.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk1_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25664,7 +25670,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk1/Cat_atk1_4.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk1_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25694,7 +25700,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk2/Cat_atk2_1.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk2_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25711,7 +25717,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk2/Cat_atk2_2.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk2_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25728,7 +25734,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk2/Cat_atk2_3.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk2_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25745,7 +25751,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk2/Cat_atk2_4.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk2_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25775,7 +25781,7 @@
               "sprites": [
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk3/Cat_atk3_1.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk3_1.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25792,7 +25798,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk3/Cat_atk3_2.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk3_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25809,7 +25815,7 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk3/Cat_atk3_3.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk3_3.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -25826,12 +25832,676 @@
                 },
                 {
                   "hasCustomCollisionMask": false,
-                  "image": "assets/Enemies/Cat/atk3/Cat_atk3_4.png",
+                  "image": "assets/Enemies/Shade/ghost/Cat/atk3_4.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
                     "x": 16,
                     "y": 32
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Ghost_Bladekeeper",
+      "persistentUuid": "05585ecc-1f56-4a8f-ba54-81105f99be56",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "idle",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/idle_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/idle_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/idle_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/idle_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/idle_5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/idle_6.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/idle_7.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/idle_8.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "jump",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.045,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_6.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_7.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_8.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_9.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_10.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_11.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_12.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_13.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_14.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_15.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_16.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_17.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_18.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_19.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/jump_20.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "dive",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.06,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/dive_1.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/dive_2.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/dive_3.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/dive_4.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/dive_5.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/dive_6.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/dive_7.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Shade/ghost/Bladekeeper/dive_8.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 144,
+                    "y": 127
                   },
                   "centerPoint": {
                     "automatic": true,
@@ -26088,6 +26758,9 @@
           },
           {
             "objectName": "Ghost_Cat"
+          },
+          {
+            "objectName": "Ghost_Bladekeeper"
           }
         ]
       }

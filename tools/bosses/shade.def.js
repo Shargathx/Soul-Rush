@@ -13,13 +13,34 @@ const glint = require("../fx/cat_glint.js");   // the Cat's own eye glint (Yello
 
 const DIR = "assets/Enemies/Shade/";
 // Copy some animations of an object of another scene as a new object: the same pictures and origin points, no collision mask. wanted: [animation name in the source, name here].
+// The ghosts are purple (they are shades of the bosses, not the bosses): every frame is recoloured here, its brightness mapped onto a violet ramp (dark to light), the alpha kept, and the
+// pure reds of the Gunslinger and the Samurai (eyes, the blade's glint: tells) left alone. Written to assets/Enemies/Shade/ghost/<source object>/.
+const KEEP_RED = ["Gunslinger_NPC", "Samurai_NPC"];   // (their red glints are tells)
+const RAMP = [[0, [40, 20, 90]], [0.5, [150, 100, 225]], [1, [250, 240, 255]]];
+function violet(im, keepRed) {
+  const out = { w: im.w, h: im.h, data: Buffer.from(im.data) };
+  for (let i = 0; i < out.data.length; i += 4) {
+    const r = out.data[i], g = out.data[i + 1], b = out.data[i + 2]; if (out.data[i + 3] === 0) continue;
+    if (keepRed && r > 200 && g < 90 && b < 90) continue;
+    const t = (0.299 * r + 0.587 * g + 0.114 * b) / 255, hi = t < 0.5 ? 1 : 2, a = RAMP[hi - 1], c = RAMP[hi], u = (t - a[0]) / (c[0] - a[0]);
+    for (let q = 0; q < 3; q++) out.data[i + q] = Math.round(a[1][q] + (c[1][q] - a[1][q]) * u);
+  }
+  return out;
+}
+let RES = null;
+function resFile(name) { if (!RES) { RES = {}; for (const r of L.readJson("Soul Rush.json").resources.resources) RES[r.name] = r.file; } return RES[name] || name; }
 function copyAnimations(layoutFile, objectName, wanted) {
   const src = JSON.parse(fs.readFileSync(path.join(L.ROOT, "layouts", layoutFile), "utf8")).objects.find(o => o.name === objectName);
   if (!src) throw new Error(objectName + " is not in " + layoutFile);
   return wanted.map(([from, to, loop]) => {
     const a = src.animations.find(x => x.name === from); if (!a) throw new Error(objectName + " has no animation " + from);
     const dir = a.directions[0];
-    return L.animation(to, dir.sprites.map(s => ({ image: s.image, origin: [s.originPoint.x, s.originPoint.y], mask: null, points: {} })), dir.timeBetweenFrames, !!loop);
+    const folder = DIR + "ghost/" + objectName + "/"; fs.mkdirSync(path.join(L.ROOT, folder), { recursive: true });
+    return L.animation(to, dir.sprites.map((s, i) => {
+      const file = folder + to + "_" + (i + 1) + ".png";
+      png.encode(violet(png.decode(path.join(L.ROOT, resFile(s.image))), KEEP_RED.includes(objectName)), path.join(L.ROOT, file));
+      return { image: file, origin: [s.originPoint.x, s.originPoint.y], mask: null, points: {} };
+    }), dir.timeBetweenFrames, !!loop);
   });
 }
 function ghostObjects(hitVars) {
@@ -31,7 +52,8 @@ function ghostObjects(hitVars) {
   const gunslinger = L.spriteObject("Ghost_Gunslinger", {}, copyAnimations("gunslinger.json", "Gunslinger_NPC", [["idle", "idle", true], ["attack_shotgun", "shotgun"]]));
   const pellet = L.spriteObject("Ghost_Pellet", Object.assign({}, hitVars, { IsMelee: false }), copyAnimations("gunslinger.json", "Bullet", [["Bullet", "Fly", true]]));
   const cat = L.spriteObject("Ghost_Cat", {}, copyAnimations("cat_fight.json", "Cat", [["idle", "idle", true], ["pounce", "pounce"], ["atk1", "atk1"], ["atk2", "atk2"], ["atk3", "atk3"]]));
-  return [[ranger, null], [arrow, "EnemyHitbox"], [samurai, null], [knight, null], [gunslinger, null], [pellet, "EnemyHitbox"], [cat, null]];
+  const keeper = L.spriteObject("Ghost_Bladekeeper", {}, copyAnimations("bladekeeper_fight.json", "Bladekeeper", [["idle", "idle", true], ["jump", "jump"], ["airAtk", "dive"]]));
+  return [[ranger, null], [arrow, "EnemyHitbox"], [samurai, null], [knight, null], [gunslinger, null], [pellet, "EnemyHitbox"], [cat, null], [keeper, null]];
 }
 const CW = 140, CH = 80, SHIFT = 15, SCALE = 2.2;     // canvas, how far the frame moves right (body centre 54.5 -> 69.5), drawn size
 // [our name, the Player animation it comes from, seconds per frame (or a list), loop, which of its frames (default all)]
@@ -62,7 +84,7 @@ const VARS = {
   // The parry (the Sekiro way): how often its reaction to a swing is a parry and not a wraith dash, and the posture it costs the player.
   ParryChance: 0.7, ParryPosture: 10,
   // The borrowed powers: cinder's ember bursts, the requiem cut, the poison gloom bolt (and how long it locks the player's posture), the pact's price in its own HP, berserk's length.
-  CinderDamage: 14, RequiemDamage: 35, GloomDamage: 12, PhantomDamage: 14, GloomSpeed: 980, GardenDamage: 16, GhostArrowDamage: 10, GhostArrowSpeed: 1100, QuickdrawDamage: 16, GhostFlameDamage: 12, GhostPelletDamage: 9, GhostPelletSpeed: 1100, GhostClawDamage: 9, PoisonLock: 5, PactCost: 14, BerserkTime: 7,
+  CinderDamage: 14, RequiemDamage: 35, GloomDamage: 12, PhantomDamage: 14, GloomSpeed: 980, GardenDamage: 16, GhostArrowDamage: 10, GhostArrowSpeed: 1100, QuickdrawDamage: 16, GhostFlameDamage: 12, GhostPelletDamage: 9, GhostPelletSpeed: 1100, GhostClawDamage: 9, GhostDiveDamage: 15, PoisonLock: 5, PactCost: 14, BerserkTime: 7,
   RunSpeed: 460, LungeSpeed: 1500, DodgeCooldown: 1.6
 };
 
@@ -116,7 +138,7 @@ module.exports = {
     { find: 'const can = Math.round(num(bv, "Lives")) <= 1 &&', replace: 'const can = Math.round(num(bv, "Lives")) <= 1 && !(bv.has("NoMercy") && num(bv, "NoMercy") === 1) &&', has: "NoMercy" },
     { find: 'if (runtimeScene.getName() === HUB) return;', replace: 'if (runtimeScene.getName() === HUB || runtimeScene.getName() === "HUB_Shade") return; // (the Shade has its own ending, tools/bosses/shade.js)', has: "HUB_Shade" }
   ],
-  debugKeys: { Numpad1: "combo", Numpad2: "lunge", Numpad3: "wraith", Numpad4: "cinder", Numpad5: "requiem", Numpad6: "gloom", Numpad7: "phantoms", Numpad8: "berserk", Numpad9: "pact", NumpadAdd: "dodge", Add: "dodge", Numpad0: "toggleIdle", NumpadMultiply: "ghostVolley", Multiply: "ghostVolley", NumpadDivide: "summon", Divide: "summon" },
+  debugKeys: { Numpad1: "combo", Numpad2: "lunge", Numpad3: "wraith", Numpad4: "cinder", Numpad5: "requiem", Numpad6: "gloom", Numpad7: "phantoms", Numpad8: "berserk", Numpad9: "pact", NumpadAdd: "dodge", Add: "dodge", Numpad0: "toggleIdle", NumpadMultiply: "ghostVolley", Multiply: "ghostVolley", NumpadDivide: "summon", Divide: "summon", Home: "ghostQuickdraw", End: "ghostFlame", Insert: "ghostShotgun", Delete: "ghostClaws", PageUp: "ghostLeap", PageDown: "garden" },
   summary: "The Shade: the player's own shadow, three lives. Slash combos, a lunge and a roll through; its attacks borrow the powers the player has equipped. After the second life it fakes its defeat, takes every power from the player and fights on as the shadow within.",
   extras(anims) {
     const hitVars = { Damage: 0, HasHit: false, IsMelee: true, Life: 0, Kind: "", SharedDeflect: 0, Directional: 1, PostureScale: 1 };

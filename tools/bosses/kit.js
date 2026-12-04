@@ -225,6 +225,7 @@ function makeKit(scene, CFG, defineAI) {
   // Start one of the boss's moves now (debug keys, tests): it replaces whatever is running, and the director takes over after.
   k.force = function (name) {
     const m = AI.moves && AI.moves[name]; if (!m) return false;
+    if (AI.forceOk && !AI.forceOk(name)) return false;                         // (a boss can refuse: the Shade's ghost summons cannot be cut into)
     k.interrupt((function* () { yield* m(); })(), name); return true;
   };
   // Debug: while debugIdle is on (Numpad 0), a boss whose director honours it (the Cat and the Bladekeeper) stands in its idle and makes no move of its own; a debug
