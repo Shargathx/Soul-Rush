@@ -731,4 +731,28 @@ module.exports = [
     const order = summonStates(rig, "ranger"); if (!order) bad.push("a Leaf Ranger summon never came up"); else if (order.indexOf("Ghost") < 0) bad.push("a Leaf Ranger summon should be the ghost volley, saw " + order.join(", "));
     return bad;
   }],
+  ["Shade, ghost hand-over: a purple mist is drawn as the Shade goes and as the ghost forms and leaves, and the ghost wears the one shared ghost tint", () => {
+    const bad = [], saved = global.PIXI; let circles = 0;
+    const G = function () { this.destroy = () => {}; };
+    for (const m of ["beginFill", "endFill", "drawRoundedRect", "drawPolygon", "drawRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawCircle = function () { circles++; return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); if (!R) return [];
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.bv.get("Lives").setNumber(3); R.sc.__bossKit.force("ghostVolley");
+      let atGone = null, tint = null, atEnd = 0;
+      for (let i = 0; i < 60 * 8; i++) {
+        R.clear(); R.frame();
+        if (R.boss.hidden && atGone === null) atGone = circles;
+        const gh = R.sc.list("Ghost_Ranger")[0]; if (gh && tint === null) tint = gh.color || gh.tint || null;
+      }
+      atEnd = circles;
+      if (atGone === null) bad.push("the Shade never vanished");
+      else if (atGone < 20) bad.push("the Shade should dissolve into a mist (puffs drawn by the time it is gone: " + atGone + ")");
+      if (atEnd - (atGone || 0) < 40) bad.push("the ghost should form out of, and leave in, a mist (puffs after the Shade was gone: " + (atEnd - (atGone || 0)) + ")");
+      if (tint !== null && String(tint) !== "205;175;255") bad.push("the ghost should wear the shared ghost tint 205;175;255, wears " + tint);
+    } finally { global.PIXI = saved; }
+    return bad;
+  }],
 ];
