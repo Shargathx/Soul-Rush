@@ -734,8 +734,8 @@ module.exports = [
   ["Shade, ghost hand-over: a purple mist is drawn as the Shade goes and as the ghost forms and leaves, and the ghost wears the one shared ghost tint", () => {
     const bad = [], saved = global.PIXI; let circles = 0;
     const G = function () { this.destroy = () => {}; };
-    for (const m of ["beginFill", "endFill", "drawRoundedRect", "drawPolygon", "drawRect", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
-    G.prototype.drawCircle = function () { circles++; return this; };
+    for (const m of ["beginFill", "endFill", "drawRoundedRect", "drawPolygon", "drawCircle", "lineStyle", "clear", "addChild"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawRect = function () { circles++; return this; };                  // (the mist is square pixel blocks)
     global.PIXI = Object.assign({}, saved, { Graphics: G });
     try {
       const R = rig(); if (!R) return [];
@@ -853,6 +853,25 @@ module.exports = [
     R = mk(); R.sc.__bossKit.force("ghostVolley"); let eye = null, ghostY = null;
     for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); const gl = R.sc.list("Shade_Glint")[0], gh = R.sc.list("Ghost_Ranger")[0]; if (gl) eye = 1; }
     if (eye !== null) bad.push("the Ranger ghost's volley is a normal attack: it should show no glint");
+    return bad;
+  }],
+  ["Shade, summon feedback 4: a morph throws only the square-block mist (no floor-spark wave: the sparks' burst and the mist's burst were once one name), and the Gunslinger ghost's pellets trail the pistol parry's streak", () => {
+    const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "bosses", "shade.js"), "utf8");
+    if ((src.match(/function burst\(/g) || []).length !== 1) bad.push("two functions are called burst: the later one overrides the mist's and every morph throws floor sparks in a band");
+    if (!/function mistBurst\(/.test(src)) bad.push("the mist's burst should be mistBurst");
+    const saved = global.PIXI; let polys = 0;
+    const G = function () { this.destroy = () => {}; };
+    for (const m of ["beginFill", "endFill", "drawRoundedRect", "drawCircle", "lineStyle", "clear", "addChild", "drawRect"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawPolygon = function () { polys++; return this; };
+    global.PIXI = Object.assign({}, saved, { Graphics: G });
+    try {
+      const R = rig(); if (!R) return bad; const K = R.sc.__bossKit;
+      for (let i = 0; i < 60 * 30 && K.state !== "Neutral"; i++) R.frame();
+      R.bv.get("Lives").setNumber(3); R.player.scale = 2.2; R.player.y = 657 - 80 * 2.2; R.boss.x = R.player.x + 300; K.force("ghostShotgun");
+      let trailed = false;
+      for (let i = 0; i < 60 * 8; i++) { R.clear(); polys = 0; R.frame(); if (R.sc.list("Ghost_Pellet").length >= 3 && polys >= 3 * 3 * 6) trailed = true; }
+      if (!trailed) bad.push("flying pellets should each draw a three-layer, six-piece streak behind them (saw at most " + polys + " quads in a frame)");
+    } finally { global.PIXI = saved; }
     return bad;
   }],
 ];
