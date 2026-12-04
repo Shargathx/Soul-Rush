@@ -623,7 +623,7 @@ function shadeAI(k) {
   // shadow within (the last life) does not summon: open in the design. Bosses with no summon built yet are not in BOSSES, so they never come up.
   const BOSSES = {
     ranger: { moves: ["ghostVolley"] },
-    bladekeeper: { moves: ["bladeGarden"] },
+    bladekeeper: { moves: ["ghostLeap"] },
     samurai: { moves: ["ghostQuickdraw"] },
     fireknight: { moves: ["ghostFlame"] },
     gunslinger: { moves: ["ghostShotgun"] },
@@ -651,10 +651,10 @@ function shadeAI(k) {
     if (summon && summon.n >= summon.moves.length) summon = null;                 // (a move cut off counts as done: the next turn finds nothing left)
   }
 
-  // ---- The Bladekeeper's move, for the summons (docs/design-shade.md) -----------------------------------------------------------------
+  // ---- The blade garden: the Shade's own power (the Bladekeeper's special, no longer her summon: hers is the leap) ----------------------------------------------------
   // Blade garden: the blade is driven into the floor (the deathblow's cut), a long pause with the floor glinting either side, then blades burst out of the floor GARDEN_REACH px each way.
   const GARDEN_REACH = 205, GARDEN_PAUSE = 0.55, GARDEN_UP = 0.35;
-  function* bladeGarden() {
+  function* garden() {
     k.setState("Garden"); yield* approach(210, 1.6); k.facePlayer();
     k.telegraph(fast(GARDEN_PAUSE) + 0.3);
     yield* k.play("special", { from: 4, to: 7, speed: 0.9 });
@@ -686,7 +686,6 @@ function shadeAI(k) {
     yield* k.play("special", { from: 9 });
     yield* k.idleFor(fast(0.9));                                                    // the garden leaves him open
   }
-  BOSS_MOVES.bladeGarden = bladeGarden;
 
   // ---- Ghost summons (docs/design-shade.md): the Shade vanishes, a ghost of a slain boss (the boss's own frames, translucent violet) does one of that boss's attacks, then it is gone and the Shade is back.
   // The attack's shots and hitboxes are the Shade's (this script), fired on the frame of the boss's own animation where its attack leaves.
@@ -743,7 +742,8 @@ function shadeAI(k) {
     samurai: { obj: "Ghost_Samurai", scale: 8 / 3, native: 1, up: 76, cc: 45.5, W: 96, ox0: 52.5 },
     fireknight: { obj: "Ghost_FireKnight", scale: 2, native: 1, up: 126, cc: 129.5, W: 288, ox0: 144 },
     gunslinger: { obj: "Ghost_Gunslinger", scale: 0.543, native: -1, up: 139, cc: 197, W: 256, ox0: 0 },
-    cat: { obj: "Ghost_Cat", scale: 7, native: 1, up: 0, cc: 14.5, W: 32, ox0: 16 }
+    cat: { obj: "Ghost_Cat", scale: 7, native: 1, up: 0, cc: 14.5, W: 32, ox0: 16 },
+    bladekeeper: { obj: "Ghost_Bladekeeper", scale: 2, native: 1, up: 0, cc: 142, W: 288, ox0: 144 }
   };
   function ghostPlace(g, bx) {
     const S = g.spec, sgn = g.sgn;
@@ -801,10 +801,11 @@ function shadeAI(k) {
 
   // Fire Knight: the flame wave. The ghost stands 300 px away and lights his sword (FK_sp_atk), swings it over and the ground erupts in front of him on frame 12: the Shade's own flame wave
   // (fireWave) runs out from there along the floor, so each flame can be deflected or rolled.
-  const FLAME_RELEASE = 12, FLAME_DT = 0.07, FLAME_DIST = 300;
+  const FLAME_RELEASE = 12, FLAME_DT = 0.07, FLAME_DIST = 300, FLAME_BURST = 170;
   function* ghostFlame() {
     const L = ghostLane(FLAME_DIST), g = yield* ghostArrive(GHOSTS.fireknight, L, "blast", 0, FLAME_RELEASE * FLAME_DT); if (!g) return;
-    const release = () => { k.x = L.gx; k.facing = L.dir; swish(); fireWave(dmg("GhostFlameDamage")); };
+    // the eruption itself hurts too (the sword's burst in front of the ghost), and the wave runs on from it
+    const release = () => { k.x = L.gx; k.facing = L.dir; swish(); k.hitbox({ dmg: dmg("GhostFlameDamage"), dx: 0, w: FLAME_BURST, dy: -130, h: 130, life: 0.25, follow: false, x: L.dir > 0 ? L.gx : L.gx - FLAME_BURST, directional: 1 }); fireWave(dmg("GhostFlameDamage")); };
     yield* ghostFrames(g, "blast", 0, 17, FLAME_DT, { [FLAME_RELEASE]: release });
     yield* k.wait(0.45);                                                               // the wave is still running out
     yield* ghostLeave(g);
@@ -849,10 +850,30 @@ function shadeAI(k) {
   }
   BOSS_MOVES.ghostClaws = ghostClaws;
 
+  // Bladekeeper: her leap (her air strike). The ghost starts 420 px away, leaps up in an arc to hang above the player's side (her jump frames), hangs a moment (airAtk, the tell), then dives
+  // blade first at where the player stands and lands in a slash: a hitbox where she lands, on the frame the dive ends.
+  const LEAP_DIST = 420, LEAP_H = 250, LEAP_UP = 0.5, LEAP_HANG = 0.6, LEAP_DIVE = 0.34, LEAP_BOX = 150;
+  function* ghostLeap() {
+    const L = ghostLane(LEAP_DIST), g = yield* ghostArrive(GHOSTS.bladekeeper, L, "jump", 0, LEAP_UP + LEAP_HANG + LEAP_DIVE); if (!g) return;
+    const y0 = g.o.getY(), from = g.bx, over = clamp(L.px + L.side * 140);
+    g.o.setAnimationName("jump"); g.o.pauseAnimation();
+    for (let t = 0; t < LEAP_UP; t += k.dt) { const u = Math.min(1, t / LEAP_UP); ghostMove(g, from + (over - from) * u); g.o.setY(y0 - LEAP_H * Math.sin(u * Math.PI / 2)); g.o.setAnimationFrame(1 + Math.min(8, Math.floor(u * 9))); yield; }
+    ghostMove(g, over); g.o.setY(y0 - LEAP_H); ghostFace(g, over > L.px ? -1 : 1); g.o.setAnimationName("dive"); g.o.pauseAnimation(); k.set("AimX", over);
+    for (let t = 0; t < LEAP_HANG; t += k.dt) { g.o.setAnimationFrame(t < LEAP_HANG * 0.5 ? 0 : 1); g.o.setY(y0 - LEAP_H + Math.sin(t * 14) * 4); yield; }
+    const tx = clamp(k.realX()), sy = g.o.getY(); ghostFace(g, tx > over ? 1 : -1);
+    swish();
+    for (let t = 0; t < LEAP_DIVE; t += k.dt) { const u = Math.min(1, t / LEAP_DIVE); ghostMove(g, over + (tx - over) * u); g.o.setY(sy + (y0 - sy) * u * u); g.o.setAnimationFrame(2 + Math.min(3, Math.floor(u * 4))); yield; }
+    ghostMove(g, tx); g.o.setY(y0); k.set("AimX", tx); clang();
+    k.hitbox({ dmg: dmg("GhostDiveDamage"), dx: 0, w: LEAP_BOX, dy: -100, h: 100, life: 0.2, follow: false, x: tx - LEAP_BOX / 2, directional: 0 });
+    yield* ghostFrames(g, "dive", 6, 7, 0.12);
+    yield* ghostLeave(g);
+  }
+  BOSS_MOVES.ghostLeap = ghostLeap;
+
   // ---- The director ----------------------------------------------------------------------------------------------------
   const BASE = { 1: ["combo", "lunge", "combo"], 2: ["combo", "lunge", "combo", "lunge"], 3: ["combo", "lunge", "combo", "lunge", "combo"] };
   // Every third move is borrowed: from what the player carries (a bag, each once before any repeats), and as the shadow within from every power there is.
-  const ALL = ["cinder", "requiem", "gloom", "phantoms", "berserk", "pact"];
+  const ALL = ["cinder", "requiem", "gloom", "phantoms", "berserk", "pact", "garden"];
   let bag = [];
   function borrowed() {
     const pool = phase() === 3 ? ALL : (known || []);
@@ -860,7 +881,7 @@ function shadeAI(k) {
     bag = bag.filter(n => pool.includes(n)); if (!bag.length) bag = pool.slice().sort(() => Math.random() - 0.5);
     return bag.pop();
   }
-  const MOVE = { combo, lunge: () => lunge(false), cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact };
+  const MOVE = { combo, lunge: () => lunge(false), cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, garden };
   function* director() {
     if (k.state === "Intro") yield* intro();
     if (k.debugIdle) { k.setState("DebugIdle"); k.facePlayer(); yield* k.idleFor(0.1); return; }   // debug idle (Numpad 0): no moves of its own, only the one a debug key starts
@@ -879,8 +900,9 @@ function shadeAI(k) {
   }
 
   restore();
-  const moves = { ghostVolley, ghostQuickdraw, ghostFlame, ghostShotgun, ghostClaws, bladeGarden, summon: function* () { if (!summon) startSummon(); while (summon) yield* summonTurn(); }, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
+  const moves = { ghostVolley, ghostQuickdraw, ghostFlame, ghostShotgun, ghostClaws, ghostLeap, garden, summon: function* () { if (!summon) startSummon(); while (summon) yield* summonTurn(); }, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
   return {
+    forceOk: () => !(ghost || k.state === "Ghost"),                         // a debug key cannot cut into a ghost summon (it would leave the Shade hidden)
     summoning: () => (summon ? summon.id : null),                           // which boss is summoned now (the tests read it)
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
     canStagger: s => ["Neutral", "Combo", "Lunge", "Cinder", "Gloom", "Pact", "Garden"].indexOf(s) >= 0,

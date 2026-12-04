@@ -665,13 +665,13 @@ module.exports = [
     if (seen.size !== 6) bad.push("six summons should be the six different bosses (a shuffled bag), saw " + seen.size);
     return bad;
   }],
-  ["Shade, summon into the Bladekeeper: the blade garden hits 205 px each way after a pause, and a Bladekeeper summon runs it", () => {
+  ["Shade, the blade garden is a power of his own (205 px each way after a pause, in the shadow within's pool, debug key PageDown); a Bladekeeper summon is her leap (a ghost jumps over, hangs, dives and lands in a hitbox)", () => {
     const bad = [], R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
     R.bv.get("Lives").setNumber(3);
     // 2. blade garden
     const G = rig(); for (let i = 0; i < 60 * 30 && G.sc.__bossKit.state !== "Neutral"; i++) G.frame();
-    G.bv.get("Lives").setNumber(3); G.boss.x = G.player.x + 210; G.sc.__bossKit.force("bladeGarden");
+    G.bv.get("Lives").setNumber(3); G.boss.x = G.player.x + 210; G.sc.__bossKit.force("garden");
     let box = null, first = null, states = new Set();
     for (let i = 0; i < 60 * 6; i++) { G.clear(); G.frame(); states.add(G.sc.__bossKit.state); const hb = G.sc.list("EnemyHitbox"); if (hb.length && !box) { box = { x: hb[0].x, w: hb[0].w, at: i, bx: G.boss.x }; } }
     if (!box) bad.push("the blade garden never made a hitbox");
@@ -680,7 +680,7 @@ module.exports = [
       if (Math.abs((box.x + box.w / 2) - box.bx) > 4) bad.push("the garden should be centred on the Shade");
       if (box.at < 60 * 0.6) bad.push("the garden should pause before the blades come (hit at frame " + box.at + ")");
     }
-    // a Bladekeeper summon does the garden
+    // a Bladekeeper summon does the leap
     let order = null;
     for (let tries = 0; tries < 8 && !order; tries++) {
       const M = rig(); for (let i = 0; i < 60 * 30 && M.sc.__bossKit.state !== "Neutral"; i++) M.frame();
@@ -693,7 +693,7 @@ module.exports = [
       }
     }
     if (!order) bad.push("a Bladekeeper summon never came up in 8 tries of six summons");
-    else if (order.indexOf("Garden") < 0) bad.push("a Bladekeeper summon should do the blade garden, saw " + order.join(", "));
+    else if (order.indexOf("Ghost") < 0 || order.indexOf("Garden") >= 0) bad.push("a Bladekeeper summon should be a ghost leap, not the garden, saw " + order.join(", "));
     return bad;
   }],
   ["Shade, ghost of the Leaf Ranger: the Shade vanishes, a ghost 560 px away shoots 3 arrows at body height at least 0.3 s apart with his own shot animation, then it is gone and the Shade is back (also when cut off); a Leaf Ranger summon is that one move", () => {
@@ -798,6 +798,38 @@ module.exports = [
       C.clear(); C.bv.get("LifeHold").setNumber(1); C.bv.get("Lives").setNumber(2); C.bv.get("JustLostLife").setBoolean(true); C.frame(); C.clear(); C.frame();
       if (C.sc.list(obj).length) bad.push(move + ": a lost life should remove the ghost"); if (C.boss.hidden) bad.push(move + ": a lost life should bring the Shade back");
     }
+    return bad;
+  }],
+  ["Shade, ghost leap and the rest: the Bladekeeper's ghost hits where it lands, the Fire Knight's eruption hits as well as its wave, and a debug key cannot cut into a summon in progress", () => {
+    const bad = [], mk = () => { const R = rig(); for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame(); R.bv.get("Lives").setNumber(3); R.player.scale = 2.2; R.player.y = 657 - 80 * 2.2; R.boss.x = R.player.x + 300; return R; };
+    for (const [move, obj, name] of [["ghostLeap", "Ghost_Bladekeeper", "Bladekeeper"], ["ghostFlame", "Ghost_FireKnight", "Fire Knight"]]) {
+      const R = mk(), K = R.sc.__bossKit; K.force(move); let ghostSeen = false, hit = 0, early = 0;
+      for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); if (R.sc.list(obj).length) ghostSeen = true; const n = R.sc.list("EnemyHitbox").filter(h => !(h.name || "").match(/Flame/)).length; if (n) hit++; }
+      if (!ghostSeen) bad.push("the " + name + " ghost never appeared");
+      if (!hit) bad.push("the " + name + " ghost never made a hitbox");
+    }
+    // the softlock: / (summon), and any other forced move, is ignored while a ghost is out, so the Shade is never left hidden
+    const R = mk(), K = R.sc.__bossKit; K.force("ghostQuickdraw");
+    for (let i = 0; i < 40; i++) { R.clear(); R.frame(); }
+    for (const m of ["summon", "summon", "ghostVolley", "combo", "ghostClaws"]) { if (K.force(m)) bad.push("force(" + m + ") should be refused during a ghost summon"); R.frame(); }
+    for (let i = 0; i < 60 * 8; i++) { R.clear(); R.frame(); }
+    if (R.boss.hidden) bad.push("the Shade is still hidden after the summon");
+    if (R.sc.list("Ghost_Samurai").length) bad.push("the ghost is still there after the summon");
+    if (!K.force("combo")) bad.push("a debug key should work again once the summon is over");
+    return bad;
+  }],
+  ["Shade, ghosts are purple: every ghost sheet is recoloured at build time (violet, no orange or olive left), and a debug key is bound to each boss's ghost", () => {
+    const bad = [], fs = require("fs"), path = require("path"), root = path.join(__dirname, "..", "..");
+    const png = require("../bosses/png.js"), dir = path.join(root, "assets", "Enemies", "Shade", "ghost");
+    const sheets = fs.readdirSync(dir).filter(d => fs.statSync(path.join(dir, d)).isDirectory());
+    for (const need of ["Leaf_Ranger", "Samurai_NPC", "Fire_Knight", "Gunslinger_NPC", "Cat", "Bladekeeper", "Ranger_Arrow", "Bullet"]) if (!sheets.includes(need)) bad.push("no recoloured sheet for " + need);
+    for (const d of sheets) for (const f of fs.readdirSync(path.join(dir, d)).slice(0, 3)) {
+      const im = png.decode(path.join(dir, d, f)); let px = 0, off = 0;
+      for (let i = 0; i < im.data.length; i += 4) { if (im.data[i + 3] < 20) continue; const r = im.data[i], g = im.data[i + 1], b = im.data[i + 2]; if (r > 200 && g < 90 && b < 90) continue; px++; if (!(b >= r - 2 && b >= g)) off++; }
+      if (off > px * 0.02) bad.push(d + "/" + f + " is not purple (" + off + " of " + px + " pixels have more red or green than blue)");
+    }
+    const def = require("../bosses/shade.def.js"), K = def.debugKeys, want = { Home: "ghostQuickdraw", End: "ghostFlame", Insert: "ghostShotgun", Delete: "ghostClaws", PageUp: "ghostLeap", PageDown: "garden", NumpadMultiply: "ghostVolley" };
+    for (const [key, mv] of Object.entries(want)) if (K[key] !== mv) bad.push(key + " should start " + mv);
     return bad;
   }],
 ];

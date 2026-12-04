@@ -17,7 +17,7 @@ const BOSSES = [
     attacks: ["combo", "throw", "roll", "guard", "air", "trap", "garden"],
     states: ["Intro", "Neutral", "Stunned", "LifeLost", "Dead"] },
   { scene: "HUB_Shade", boss: "Shade", sheet: "Shade_Boss", lives: 3, label: "The Shade", noGround: true,
-    moves: ["combo", "lunge", "wraith", "cinder", "requiem", "gloom", "phantoms", "berserk", "pact", "ghostVolley", "ghostQuickdraw", "ghostFlame", "ghostShotgun", "ghostClaws", "bladeGarden", "summon", "dodge", "stagger", "lifeLost"],
+    moves: ["combo", "lunge", "wraith", "cinder", "requiem", "gloom", "phantoms", "berserk", "pact", "ghostVolley", "ghostQuickdraw", "ghostFlame", "ghostShotgun", "ghostClaws", "ghostLeap", "garden", "summon", "dodge", "stagger", "lifeLost"],
     attacks: ["combo", "lunge", "cinder", "requiem", "gloom", "phantoms", "pact"], dodgeEvery: [1, 3],   // (the Shade reacts to the 1st to 3rd swing: it parries)
     states: ["Bow", "Neutral", "Stunned", "LifeLost", "Dead"] }
 ].filter(b => load().scenes.some(s => s.name === b.scene)).map(b => Object.assign(b, { ox: arenaOffset(load().scenes.find(s => s.name === b.scene)) }));   // ox: where the arena's window starts (0, or the middle of the hub)
@@ -110,7 +110,7 @@ for (const B of BOSSES) tests.push([B.label + ": the debug keys start its moves 
   const bad = [], code = codeOf(load().sheets.find(s => s.name === B.sheet).events.find(e => e.type === "BuiltinCommonInstructions::JsCode")), keys = JSON.parse(code.match(/const KEYS = (\{.*\});/)[1]);
   if (!/wasKeyJustPressed/.test(code)) bad.push("no debug keys in the script");
   for (const [key, move] of Object.entries(keys)) {
-    if (!/^(Numpad[0-9]|NumpadAdd|Add|NumpadMultiply|Multiply|NumpadDivide|Divide)$/.test(key)) bad.push(key + " is not a number pad key (the DEBUG_KEYS gate in Combat_Shared only switches off the number pad, F2 to F10 and the like)");
+    if (!/^(Numpad[0-9]|NumpadAdd|Add|NumpadMultiply|Multiply|NumpadDivide|Divide|Home|End|Insert|Delete|PageUp|PageDown)$/.test(key)) bad.push(key + " is not a key the DEBUG_KEYS gate in Combat_Shared switches off");
     if (move !== "loseLife" && move !== "toggleIdle" && !B.moves.includes(move)) bad.push(key + " starts " + move + ", which is not a move");
   }
   if (keys.Numpad0 !== "toggleIdle") bad.push("Numpad0 should toggle idle");
