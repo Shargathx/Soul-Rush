@@ -65,11 +65,14 @@ function ghostObjects(hitVars) {
   const gunslinger = L.spriteObject("Ghost_Gunslinger", {}, copyAnimations("gunslinger.json", "Gunslinger_NPC", [["idle", "idle", true], ["attack_shotgun", "shotgun"]]));
   const pellet = L.spriteObject("Ghost_Pellet", Object.assign({}, hitVars, { IsMelee: false }), [L.animation("Fly", [tracerFrame()], 1, true)]);
   const cat = L.spriteObject("Ghost_Cat", {}, copyAnimations("cat_fight.json", "Cat", [["idle", "idle", true], ["pounce", "pounce"], ["atk1", "atk1"], ["atk2", "atk2"], ["atk3", "atk3"]]));
+  // The red warning (the Samurai's grab warning, 20x20, four frames): above the one whose attack cannot be deflected.
+  const warnFrames = [1, 2, 3, 2].map(n => ({ image: "assets/Enemies/Samurai/Grab/Grab_Warning" + n + ".png", origin: [0, 0], mask: null, points: {} }));
+  const warning = L.spriteObject("Shade_Warning", {}, [L.animation("Warning", warnFrames, 0.08, true)]);
   const keeper = L.spriteObject("Ghost_Bladekeeper", {}, copyAnimations("bladekeeper_fight.json", "Bladekeeper", [["idle", "idle", true], ["jump", "jump"], ["airAtk", "dive"]]));
   // the Cat's slash pictures (already cut for the Cat, see tools/fx/cat_slash.js): visual only
   const slashFrames = kind => Array.from({ length: slashKit.FRAMES }, (_, i) => ({ image: "assets/Enemies/Cat/fx/slash_" + kind.toLowerCase() + "/Cat_slash_" + kind.toLowerCase() + "_" + (i + 1) + ".png", origin: [slashKit.W / 2, slashKit.H / 2], mask: null, points: {} }));
   const slashObj = L.spriteObject("Shade_Slash", {}, slashKit.kinds.map(kind => L.animation(kind, slashFrames(kind), slashKit.DT, false)));
-  return [[slashObj, null], [ranger, null], [arrow, "EnemyHitbox"], [samurai, null], [knight, null], [gunslinger, null], [pellet, "EnemyHitbox"], [cat, null], [keeper, null]];
+  return [[warning, null], [slashObj, null], [ranger, null], [arrow, "EnemyHitbox"], [samurai, null], [knight, null], [gunslinger, null], [pellet, "EnemyHitbox"], [cat, null], [keeper, null]];
 }
 const CW = 140, CH = 80, SHIFT = 15, SCALE = 2.2;     // canvas, how far the frame moves right (body centre 54.5 -> 69.5), drawn size
 // [our name, the Player animation it comes from, seconds per frame (or a list), loop, which of its frames (default all)]
@@ -115,7 +118,8 @@ function cut() {
     fs.mkdirSync(path.join(L.ROOT, DIR + name), { recursive: true });
     const frames = idx.map((si, i) => {
       const s = sprites[si];
-      const src = readPng(path.join(L.ROOT, s.image)), dark = shade(src);
+      const m0 = s.customCollisionMask && s.customCollisionMask[0] && s.customCollisionMask[0].length === 4 ? s.customCollisionMask[0] : null;
+      const src = readPng(path.join(L.ROOT, s.image)), dark = shade(src, m0 ? [m0[0].x, m0[0].y, m0[2].x, m0[2].y] : null);
       const img = { w: CW, h: CH, data: Buffer.alloc(CW * CH * 4) };
       for (let y = 0; y < CH; y++) for (let x = 0; x < src.w; x++) dark.data.copy(img.data, (y * CW + x + SHIFT) * 4, (y * src.w + x) * 4, (y * src.w + x) * 4 + 4);
       const file = DIR + name + "/Shade_" + name + "_" + (i + 1) + ".png";

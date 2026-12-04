@@ -761,9 +761,9 @@ module.exports = [
       const R = rig(); if (!R) return []; const K = R.sc.__bossKit;
       for (let i = 0; i < 60 * 30 && K.state !== "Neutral"; i++) R.frame();
       R.bv.get("Lives").setNumber(3); R.player.scale = 2.2; R.player.y = 657 - 80 * 2.2; R.boss.x = R.player.x + 300; K.force(move);
-      let ghostAt = null, hiddenAt = null, backAt = null, invuln = true; const boxes = new Set(), pellets = new Set(), vs = [];
+      let ghostAt = null, hiddenAt = null, backAt = null, invuln = true; const boxes = new Set(), pellets = new Set(), vs = []; let sawWarn = false;
       for (let i = 0; i < 60 * 9; i++) {
-        R.clear(); R.frame();
+        R.clear(); R.frame(); if (R.sc.list("Shade_Warning").length) sawWarn = true;
         const gh = R.sc.list(obj)[0]; if (gh && !ghostAt) ghostAt = { x: gh.x, scale: gh.scale, i };
         if (R.boss.hidden && hiddenAt === null) hiddenAt = i; if (hiddenAt !== null && !R.boss.hidden && backAt === null) backAt = i;
         if (R.boss.hidden && !R.bv.get("Invulnerable").getAsBoolean()) invuln = false;
@@ -779,13 +779,14 @@ module.exports = [
       if (hiddenAt === null || backAt === null || R.boss.hidden) bad.push(tag + "the Shade should vanish and come back (hidden at " + hiddenAt + ", back at " + backAt + ")");
       if (!invuln) bad.push(tag + "the Shade must not be hittable while it is gone");
       if (move === "ghostQuickdraw" && boxes.size !== 2) bad.push(tag + "two cuts expected, " + boxes.size + " hitboxes");
-      if (move === "ghostClaws" && boxes.size !== 3) bad.push(tag + "three claw swipes expected, " + boxes.size + " hitboxes");
+      if (move === "ghostClaws" && boxes.size !== 2) bad.push(tag + "two claw swipes (the Cat's own A combo) expected, " + boxes.size + " hitboxes");
       if (move === "ghostFlame" && !boxes.size) bad.push(tag + "the flame wave made no hitbox");
       if (move === "ghostShotgun") {
         if (pellets.size !== 5) bad.push(tag + "5 pellets expected, " + pellets.size);
         const toward = vs.filter(v => (R.player.x - ghostAt.x) * v[0] > 0).length;
         if (toward !== vs.length) bad.push(tag + "every pellet should fly toward the player");
-        if (vs.length && Math.max(...vs.map(v => v[1])) - Math.min(...vs.map(v => v[1])) < 300) bad.push(tag + "the pellets should fan out (vertical speeds " + vs.map(v => Math.round(v[1])).join(", ") + ")");
+        if (vs.length && Math.max(...vs.map(v => v[1])) - Math.min(...vs.map(v => v[1])) > 120) bad.push(tag + "every pellet should be aimed at the player (vertical speeds " + vs.map(v => Math.round(v[1])).join(", ") + ")");
+        if (!sawWarn) bad.push(tag + "the Gunslinger ghost should show the red warning (Shade_Warning) before it fires");
       }
     }
     return bad;
@@ -839,19 +840,19 @@ module.exports = [
     R.sc.__bossKit.force("garden"); let red = null, cleared = false, hitAt = null;
     for (let i = 0; i < 60 * 6; i++) {
       R.clear(); R.frame();
-      const gl = R.sc.list("Shade_Glint")[0]; if (gl && !red) red = { y: gl.y, anim: gl.anim || (gl.getAnimationName && gl.getAnimationName()) };
+      const gl = R.sc.list("Shade_Warning")[0]; if (gl && !red) red = { y: gl.y, anim: gl.anim || (gl.getAnimationName && gl.getAnimationName()) };
       if (R.sc.list("EnemyHitbox").length) { if (hitAt === null) hitAt = i; R.pv.get("IsDeflecting").setBoolean(true); }
       if (hitAt !== null && i > hitAt + 1 && !R.pv.get("IsDeflecting").getAsBoolean()) cleared = true;
     }
-    if (!red) bad.push("the garden showed no warning glint");
-    else if (red.y > R.boss.y - 100) bad.push("the garden's glint should be above his head, is at " + Math.round(R.boss.y - red.y) + " px up");
+    if (!red) bad.push("the garden showed no warning symbol (Shade_Warning)");
+    else if (red.y > R.boss.y - 100) bad.push("the garden's warning should be above his head, is at " + Math.round(R.boss.y - red.y) + " px up");
     if (!cleared) bad.push("the garden should take the deflect off the player while the blades are up");
     R = mk(); R.sc.__bossKit.force("ghostClaws"); let slashes = 0;
     for (let i = 0; i < 60 * 8; i++) { R.clear(); R.frame(); slashes = Math.max(slashes, R.sc.list("Shade_Slash").length); }
     if (!slashes) bad.push("the Cat ghost's claws should show the Cat's slash sprite (Shade_Slash)");
     R = mk(); R.sc.__bossKit.force("ghostVolley"); let eye = null, ghostY = null;
-    for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); const gl = R.sc.list("Shade_Glint")[0], gh = R.sc.list("Ghost_Ranger")[0]; if (gl && gh && eye === null) { eye = R.boss.y - gl.y; } }
-    if (eye === null) bad.push("the Ranger ghost showed no glint"); else if (eye > 100) bad.push("the Ranger ghost's glint should be on his head (about 76 px up), is " + Math.round(eye) + " px up");
+    for (let i = 0; i < 60 * 3; i++) { R.clear(); R.frame(); const gl = R.sc.list("Shade_Glint")[0], gh = R.sc.list("Ghost_Ranger")[0]; if (gl) eye = 1; }
+    if (eye !== null) bad.push("the Ranger ghost's volley is a normal attack: it should show no glint");
     return bad;
   }],
 ];
