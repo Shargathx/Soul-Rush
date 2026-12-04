@@ -44,14 +44,14 @@ The fight is built around the bosses the player has slain. Every dead boss gave 
 | --- | --- | --- |
 | Leaf Ranger | built (not played) | `ghostVolley`: the ghost forms 560 px from the player on the side with room, draws and shoots 3 arrows with his own shot animation (`Ranger_2_atk`, the arrow leaves on frame 8; the next two after a short re-draw, about 0.35 s apart), each flat at body height (`Ghost_Arrow`, `GhostArrowDamage` 10, `GhostArrowSpeed` 1100; a yellow glint at his eye while he draws). Not built: his arrow rain (its damage is in his event sheet, so it needs a look first) |
 | Bladekeeper | built (the Shade himself, no ghost) | `bladeGarden`: the deathblow cut into the floor, a 0.55 s pause with the floor glinting, then violet blades burst 205 px each way (`GardenDamage` 16). Could become her ghost later |
-| Samurai | to build | ghost with his own attack frames (`Samurai_Attack`, `Samurai_Dash_QuickDraw`, the petal animations): a triple quickdraw cut, a petal cast |
-| Fire Knight | to build | `FK_1_atk` to `FK_3_atk` (slash, spin, rising cut and the ground blast), `FK_sp_atk` (the flame wave) |
-| Gunslinger | to build | `attack_shotgun` (frame 15: 5 pellets over 60 degrees, short range), `attack_pistol` (frame 6: a shot, then fanned ones) |
-| Cat | to build | its own sheet: the claw flurry, the zoomies |
+| Samurai | built 2026-12-04 (not played) | `ghostQuickdraw`: the ghost forms 460 px away and crouches with a hand on the hilt (`Samurai_Dash_QuickDraw` frames 3-8, 0.55 s: the tell), then dashes through the player to the far side (`Samurai_Passing_Dash_Attack`) with one hitbox over the whole lane for a moment (`QuickdrawDamage` 16), turns, and does it once more. Not built: the petal cast |
+| Fire Knight | built 2026-12-04 (not played) | `ghostFlame`: the ghost stands 300 px away and plays `FK_sp_atk`; on frame 12 (the ground erupts) the Shade's own `fireWave` runs out along the floor from him (`GhostFlameDamage` 12). Not built: the slash, spin and rising cut |
+| Gunslinger | built 2026-12-04 (not played) | `ghostShotgun`: 380 px away, 0.4 s ready, red eyes on frames 12-13 (the tell), fires on frame 14: 5 pellets (`Ghost_Pellet`, `GhostPelletDamage` 9, speed 1100) in a 60 degree fan aimed at the player's chest, 0.45 s of flight (short range). His sheet faces left, so he is flipped when the player is on his right. Not built: the pistol |
+| Cat | built 2026-12-04 (not played) | `ghostClaws`: the ghost pounces 360 px over to just in front of the player (`pounce`, an arc, 0.55 s), lands and claws three times (`atk1` to `atk3`, a hitbox on each swipe's middle frame, `GhostClawDamage` 9). Not built: the zoomies |
 
 Open: whether the shadow within summons too; whether the Bladekeeper's should be a ghost; the pellet and shot damage (the balance test wants at least 8 per damage variable).
 
-Debug keys (Shade): Numpad * the Leaf Ranger ghost volley, Numpad / a summon of a random built boss.
+Debug keys (Shade): Numpad * the Leaf Ranger ghost volley, Numpad / a summon of a random built boss (the bag: six presses give all six). The new ghosts have no key of their own yet. Placement of every ghost (floor line, which way it faces, where its body sits: `GHOSTS` in `shade.js`) is worked out from the sheets and tested in Node only; it needs a look in the engine.
 
 ## Ending (bleak, intended)
 

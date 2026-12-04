@@ -25,7 +25,13 @@ function copyAnimations(layoutFile, objectName, wanted) {
 function ghostObjects(hitVars) {
   const ranger = L.spriteObject("Ghost_Ranger", {}, copyAnimations("leaf_ranger_fight.json", "Leaf_Ranger", [["Ranger_idle", "idle", true], ["Ranger_2_atk", "shot"]]));
   const arrow = L.spriteObject("Ghost_Arrow", Object.assign({}, hitVars, { IsMelee: false }), copyAnimations("leaf_ranger_fight.json", "Ranger_Arrow", [["FlyR", "FlyR"], ["FlyL", "FlyL"]]));
-  return [[ranger, null], [arrow, "EnemyHitbox"]];
+  // The other four (docs/design-shade.md): each is the boss's own sheet from its fight scene, and shade.js (GHOSTS) knows how big it is drawn and where its body sits in the frame.
+  const samurai = L.spriteObject("Ghost_Samurai", {}, copyAnimations("samurai_fight.json", "Samurai_NPC", [["Idle", "idle", true], ["Samurai_Dash_QuickDraw", "draw"], ["Samurai_Passing_Dash_Attack", "pass"]]));
+  const knight = L.spriteObject("Ghost_FireKnight", {}, copyAnimations("fire_knight_fight.json", "Fire_Knight", [["FK_idle", "idle", true], ["FK_sp_atk", "blast"]]));
+  const gunslinger = L.spriteObject("Ghost_Gunslinger", {}, copyAnimations("gunslinger.json", "Gunslinger_NPC", [["idle", "idle", true], ["attack_shotgun", "shotgun"]]));
+  const pellet = L.spriteObject("Ghost_Pellet", Object.assign({}, hitVars, { IsMelee: false }), copyAnimations("gunslinger.json", "Bullet", [["Bullet", "Fly", true]]));
+  const cat = L.spriteObject("Ghost_Cat", {}, copyAnimations("cat_fight.json", "Cat", [["idle", "idle", true], ["pounce", "pounce"], ["atk1", "atk1"], ["atk2", "atk2"], ["atk3", "atk3"]]));
+  return [[ranger, null], [arrow, "EnemyHitbox"], [samurai, null], [knight, null], [gunslinger, null], [pellet, "EnemyHitbox"], [cat, null]];
 }
 const CW = 140, CH = 80, SHIFT = 15, SCALE = 2.2;     // canvas, how far the frame moves right (body centre 54.5 -> 69.5), drawn size
 // [our name, the Player animation it comes from, seconds per frame (or a list), loop, which of its frames (default all)]
@@ -56,7 +62,7 @@ const VARS = {
   // The parry (the Sekiro way): how often its reaction to a swing is a parry and not a wraith dash, and the posture it costs the player.
   ParryChance: 0.7, ParryPosture: 10,
   // The borrowed powers: cinder's ember bursts, the requiem cut, the poison gloom bolt (and how long it locks the player's posture), the pact's price in its own HP, berserk's length.
-  CinderDamage: 14, RequiemDamage: 35, GloomDamage: 12, PhantomDamage: 14, GloomSpeed: 980, GardenDamage: 16, GhostArrowDamage: 10, GhostArrowSpeed: 1100, PoisonLock: 5, PactCost: 14, BerserkTime: 7,
+  CinderDamage: 14, RequiemDamage: 35, GloomDamage: 12, PhantomDamage: 14, GloomSpeed: 980, GardenDamage: 16, GhostArrowDamage: 10, GhostArrowSpeed: 1100, QuickdrawDamage: 16, GhostFlameDamage: 12, GhostPelletDamage: 9, GhostPelletSpeed: 1100, GhostClawDamage: 9, PoisonLock: 5, PactCost: 14, BerserkTime: 7,
   RunSpeed: 460, LungeSpeed: 1500, DodgeCooldown: 1.6
 };
 

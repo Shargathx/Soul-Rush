@@ -655,14 +655,14 @@ module.exports = [
     U.bv.get("IsPostureBroken").setBoolean(false); U.clear(); U.bv.get("JustRecovered").setBoolean(true); U.frame();
     let done = false; for (let i = 0; i < 60 * 14 && !done; i++) { U.bv.get("Health").setNumber(full * 0.7); U.player.x = U.boss.x - 600; U.clear(); U.frame(); done = !isSummon(U) && U.sc.__bossKit.state === "Neutral"; }
     if (!done) bad.push("after the stun the summon should finish and he should go back to normal");
-    // The bag: two summons in a row are the two different bosses built so far.
+    // The bag: six summons in a row are the six different bosses built (every boss before any repeats).
     const B = mk(3), seen = new Set();
     for (let n = 0; n < 6; n++) {
       B.clear(); B.bv.get("LifeHold").setNumber(1); B.bv.get("Lives").setNumber(2); B.bv.get("JustLostLife").setBoolean(true); B.bv.get("Health").setNumber(full); B.frame();
       for (let i = 0; i < 60 * 10; i++) { B.bv.get("Health").setNumber(full); B.player.x = B.boss.x - 600; B.bv.get("Lives").setNumber(2); B.clear(); B.frame(); }
       hold(B, 70, 14, seen);
     }
-    if (seen.size !== 2) bad.push("two summons should be the two different bosses built so far (a shuffled bag), saw " + seen.size);
+    if (seen.size !== 6) bad.push("six summons should be the six different bosses (a shuffled bag), saw " + seen.size);
     return bad;
   }],
   ["Shade, summon into the Bladekeeper: the blade garden hits 205 px each way after a pause, and a Bladekeeper summon runs it", () => {
@@ -753,6 +753,51 @@ module.exports = [
       if (atEnd - (atGone || 0) < 40) bad.push("the ghost should form out of, and leave in, a mist (puffs after the Shade was gone: " + (atEnd - (atGone || 0)) + ")");
       if (tint !== null && String(tint) !== "205;175;255") bad.push("the ghost should wear the shared ghost tint 205;175;255, wears " + tint);
     } finally { global.PIXI = saved; }
+    return bad;
+  }],
+  ["Shade, ghosts of the Samurai, the Fire Knight, the Gunslinger and the Cat: the Shade vanishes (and cannot be hurt) behind a ghost of the boss's own sheet far from the player, the attack comes, then the ghost is gone and the Shade is back", () => {
+    const bad = [];
+    for (const [move, obj, far] of [["ghostQuickdraw", "Ghost_Samurai", 250], ["ghostFlame", "Ghost_FireKnight", 200], ["ghostShotgun", "Ghost_Gunslinger", 250], ["ghostClaws", "Ghost_Cat", 200]]) {
+      const R = rig(); if (!R) return []; const K = R.sc.__bossKit;
+      for (let i = 0; i < 60 * 30 && K.state !== "Neutral"; i++) R.frame();
+      R.bv.get("Lives").setNumber(3); R.player.scale = 2.2; R.player.y = 657 - 80 * 2.2; R.boss.x = R.player.x + 300; K.force(move);
+      let ghostAt = null, hiddenAt = null, backAt = null, invuln = true; const boxes = new Set(), pellets = new Set(), vs = [];
+      for (let i = 0; i < 60 * 9; i++) {
+        R.clear(); R.frame();
+        const gh = R.sc.list(obj)[0]; if (gh && !ghostAt) ghostAt = { x: gh.x, scale: gh.scale, i };
+        if (R.boss.hidden && hiddenAt === null) hiddenAt = i; if (hiddenAt !== null && !R.boss.hidden && backAt === null) backAt = i;
+        if (R.boss.hidden && !R.bv.get("Invulnerable").getAsBoolean()) invuln = false;
+        if (backAt === null) for (const b of R.sc.list("Shade_Hitbox")) boxes.add(b);                  // (only until he is back: then his own moves start again)
+        for (const b of R.sc.list("Ghost_Pellet")) if (!pellets.has(b)) { pellets.add(b); const rec = K.shots.find(r => r.o === b); if (rec) vs.push([rec.vx, rec.vy]); }
+      }
+      const tag = move + ": ";
+      if (!ghostAt) { bad.push(tag + "no ghost appeared"); continue; }
+      if (Math.abs(ghostAt.x - R.player.x) < far) bad.push(tag + "the ghost should stand far from the player, at " + Math.round(Math.abs(ghostAt.x - R.player.x)) + " px");
+      if (!ghostAt.scale || ghostAt.scale < 0.3) bad.push(tag + "the ghost should be drawn at its fight scale, is " + ghostAt.scale);
+      if (R.sc.list(obj).length) bad.push(tag + "the ghost should be gone at the end");
+      if (hiddenAt === null || backAt === null || R.boss.hidden) bad.push(tag + "the Shade should vanish and come back (hidden at " + hiddenAt + ", back at " + backAt + ")");
+      if (!invuln) bad.push(tag + "the Shade must not be hittable while it is gone");
+      if (move === "ghostQuickdraw" && boxes.size !== 2) bad.push(tag + "two cuts expected, " + boxes.size + " hitboxes");
+      if (move === "ghostClaws" && boxes.size !== 3) bad.push(tag + "three claw swipes expected, " + boxes.size + " hitboxes");
+      if (move === "ghostFlame" && !boxes.size) bad.push(tag + "the flame wave made no hitbox");
+      if (move === "ghostShotgun") {
+        if (pellets.size !== 5) bad.push(tag + "5 pellets expected, " + pellets.size);
+        const toward = vs.filter(v => (R.player.x - ghostAt.x) * v[0] > 0).length;
+        if (toward !== vs.length) bad.push(tag + "every pellet should fly toward the player");
+        if (vs.length && Math.max(...vs.map(v => v[1])) - Math.min(...vs.map(v => v[1])) < 300) bad.push(tag + "the pellets should fan out (vertical speeds " + vs.map(v => Math.round(v[1])).join(", ") + ")");
+      }
+    }
+    return bad;
+  }],
+  ["Shade, a ghost summon cut off by a lost life: every one of the four new ghosts goes, the Shade is back and can be hurt", () => {
+    const bad = [];
+    for (const [move, obj] of [["ghostQuickdraw", "Ghost_Samurai"], ["ghostFlame", "Ghost_FireKnight"], ["ghostShotgun", "Ghost_Gunslinger"], ["ghostClaws", "Ghost_Cat"]]) {
+      const C = rig(); if (!C) return []; for (let i = 0; i < 60 * 30 && C.sc.__bossKit.state !== "Neutral"; i++) C.frame();
+      C.bv.get("Lives").setNumber(3); C.sc.__bossKit.force(move); for (let i = 0; i < 60 * 0.9; i++) { C.clear(); C.frame(); }
+      if (!C.sc.list(obj).length) { bad.push(move + ": the cut-off test did not catch the ghost"); continue; }
+      C.clear(); C.bv.get("LifeHold").setNumber(1); C.bv.get("Lives").setNumber(2); C.bv.get("JustLostLife").setBoolean(true); C.frame(); C.clear(); C.frame();
+      if (C.sc.list(obj).length) bad.push(move + ": a lost life should remove the ghost"); if (C.boss.hidden) bad.push(move + ": a lost life should bring the Shade back");
+    }
     return bad;
   }],
 ];
