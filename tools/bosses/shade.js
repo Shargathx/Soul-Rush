@@ -623,7 +623,11 @@ function shadeAI(k) {
   // shadow within (the last life) does not summon: open in the design. Bosses with no summon built yet are not in BOSSES, so they never come up.
   const BOSSES = {
     ranger: { moves: ["ghostVolley"] },
-    bladekeeper: { moves: ["bladeGarden"] }
+    bladekeeper: { moves: ["bladeGarden"] },
+    samurai: { moves: ["ghostQuickdraw"] },
+    fireknight: { moves: ["ghostFlame"] },
+    gunslinger: { moves: ["ghostShotgun"] },
+    cat: { moves: ["ghostClaws"] }
   };
   const BOSS_MOVES = {};
   let summon = null, bandDone = 0, summonBag = [];
@@ -732,6 +736,119 @@ function shadeAI(k) {
   }
   BOSS_MOVES.ghostVolley = ghostVolley;
 
+  // ---- The other four ghosts: the Samurai, the Fire Knight, the Gunslinger and the Cat. Each is the boss's own sheet (copied by ghostObjects in shade.def.js) at the scale of its fight scene.
+  // spec: scale = how big it is drawn, native = which way the sheet faces (1 right, -1 left), up = from the origin point down to the floor under the feet (at scale),
+  // cc = the body's centre column in the frame, W = the frame's width, ox0 = the origin point's column. ghostPlace puts the BODY CENTRE at x whichever way it is flipped.
+  const GHOSTS = {
+    samurai: { obj: "Ghost_Samurai", scale: 8 / 3, native: 1, up: 76, cc: 45.5, W: 96, ox0: 52.5 },
+    fireknight: { obj: "Ghost_FireKnight", scale: 2, native: 1, up: 126, cc: 129.5, W: 288, ox0: 144 },
+    gunslinger: { obj: "Ghost_Gunslinger", scale: 0.543, native: -1, up: 139, cc: 197, W: 256, ox0: 0 },
+    cat: { obj: "Ghost_Cat", scale: 7, native: 1, up: 0, cc: 14.5, W: 32, ox0: 16 }
+  };
+  function ghostPlace(g, bx) {
+    const S = g.spec, sgn = g.sgn;
+    g.o.setX(bx - (S.cc - S.ox0) * S.scale * sgn);
+    if (g.o.getCenterXInScene) g.o.setX(g.o.getX() + bx - (g.o.getCenterXInScene() + sgn * (S.cc - S.W / 2) * S.scale));   // (the engine knows where a flipped sprite's centre is)
+    g.bx = bx;
+  }
+  function ghostMake(S, bx, dir, anim, frame) {
+    const g = k.spawnFx(S.obj, bx, k.y - S.up); if (!g) return null;
+    g.spec = S; g.sgn = dir === S.native ? 1 : -1; ghost = g;
+    g.o.setScale(S.scale); g.o.flipX(g.sgn < 0); g.o.setColor(GHOST_TINT); g.o.setAnimationName(anim); g.o.pauseAnimation(); g.o.setAnimationFrame(frame || 0);
+    if (g.o.setZOrder && k.o.getZOrder) g.o.setZOrder(k.o.getZOrder());
+    ghostPlace(g, bx); ghostSet(g, 0); return g;
+  }
+  function ghostFace(g, dir) { g.sgn = dir === g.spec.native ? 1 : -1; g.o.flipX(g.sgn < 0); ghostPlace(g, g.bx); }
+  // Where a ghost stands: DIST px from the player on the side with room, and which way it faces to look at him.
+  function ghostLane(dist) { const px = k.realX(), side = k.CFG.maxX - px > px - k.CFG.minX ? 1 : -1, gx = clamp(px + side * dist); return { px, side, gx, dir: gx > px ? -1 : 1 }; }
+  // The Shade goes (in mist), the ghost forms out of it: returns the ghost, or null (the Shade is back at once).
+  function* ghostArrive(S, L, anim, frame, tellSecs) {
+    k.setState("Ghost"); k.facePlayer();
+    yield* shadeAway();
+    const g = ghostMake(S, L.gx, L.dir, anim, frame); if (!g) { yield* shadeBack(k.x); return null; }
+    k.set("AimX", L.gx); k.telegraph(GHOST_FADE + tellSecs);                         // the attacks come from the ghost: a deflect has to face it
+    yield* ghostFadeTo(g, GHOST_ALPHA, GHOST_FADE, L.gx);
+    return g;
+  }
+  function* ghostLeave(g) {
+    const bx = g.bx; yield* ghostFadeTo(g, 0, GHOST_FADE, bx); k.dropFx(g); ghost = null; k.set("AimX", -1);
+    yield* shadeBack(bx); yield* k.idleFor(fast(0.6));
+  }
+
+  // Samurai: two quick draws. The ghost crouches with a hand on the hilt (the red glint of the blade), then dashes through where the player stands to the far side and cuts (Samurai_Passing_Dash_Attack),
+  // then turns and does it again. The cut covers the whole lane the dash crosses for a moment: roll through it, jump it, or deflect it facing the ghost.
+  const QD_HOLD = 0.55, QD_DASH = 0.16, QD_DIST = 460;
+  function* ghostQuickdraw() {
+    const L = ghostLane(QD_DIST), g = yield* ghostArrive(GHOSTS.samurai, L, "draw", 3, QD_HOLD); if (!g) return;
+    let dir = L.dir;
+    for (let pass = 0; pass < 2; pass++) {
+      k.set("AimX", g.bx); k.telegraph(QD_HOLD);
+      yield* ghostFrames(g, "draw", 3, 8, QD_HOLD / 6);                              // down in the stance; the blade's red glint at the end is the tell
+      const from = g.bx, to = clamp(2 * k.realX() - from);
+      k.hitbox({ dmg: dmg("QuickdrawDamage"), dx: 0, w: Math.max(40, Math.abs(to - from)), dy: -118, h: 118, life: QD_DASH + 0.1, follow: false, x: Math.min(from, to), directional: 1 });
+      swish(); clang();
+      g.o.setAnimationName("pass"); g.o.pauseAnimation();
+      for (let t = 0; t < QD_DASH; t += k.dt) { ghostMove(g, from + (to - from) * Math.min(1, t / QD_DASH)); g.o.setAnimationFrame(Math.min(3, Math.floor(t / QD_DASH * 4))); yield; }
+      ghostMove(g, to);
+      yield* ghostFrames(g, "pass", 4, 10, 0.06);                                    // the follow-through, sheathing
+      dir = -dir; ghostFace(g, dir);
+      if (pass === 0) yield* k.wait(0.25);
+    }
+    yield* ghostLeave(g);
+  }
+  function ghostMove(g, bx) { ghostPlace(g, bx); }
+  BOSS_MOVES.ghostQuickdraw = ghostQuickdraw;
+
+  // Fire Knight: the flame wave. The ghost stands 300 px away and lights his sword (FK_sp_atk), swings it over and the ground erupts in front of him on frame 12: the Shade's own flame wave
+  // (fireWave) runs out from there along the floor, so each flame can be deflected or rolled.
+  const FLAME_RELEASE = 12, FLAME_DT = 0.07, FLAME_DIST = 300;
+  function* ghostFlame() {
+    const L = ghostLane(FLAME_DIST), g = yield* ghostArrive(GHOSTS.fireknight, L, "blast", 0, FLAME_RELEASE * FLAME_DT); if (!g) return;
+    const release = () => { k.x = L.gx; k.facing = L.dir; swish(); fireWave(dmg("GhostFlameDamage")); };
+    yield* ghostFrames(g, "blast", 0, 17, FLAME_DT, { [FLAME_RELEASE]: release });
+    yield* k.wait(0.45);                                                               // the wave is still running out
+    yield* ghostLeave(g);
+  }
+  BOSS_MOVES.ghostFlame = ghostFlame;
+
+  // Gunslinger: the shotgun. The ghost stands 380 px away, raises it (his eyes go red on frames 12 and 13: the tell) and fires on frame 14: five pellets in a 60 degree cone (short range),
+  // aimed at the player's chest, so at this distance one or two reach him.
+  const SG_FIRE = 14, SG_DT = 0.07, SG_DIST = 380, SG_MUZZLE = 83, SG_UP = 76, SG_PELLETS = 5, SG_SPREAD = 60;
+  function* ghostShotgun() {
+    const L = ghostLane(SG_DIST), g = yield* ghostArrive(GHOSTS.gunslinger, L, "shotgun", 0, 0.4 + (SG_FIRE - 11) * SG_DT); if (!g) return;
+    const fire = () => {
+      const mx = L.gx + L.dir * SG_MUZZLE, my = k.y - SG_UP, base = Math.atan2(chestY() - my, L.px - mx);
+      swish(); k.sfx("assets/Sfx/deflect_clash_lower_echo.wav", 55);
+      for (let i = 0; i < SG_PELLETS; i++) {
+        const a = base + (i / (SG_PELLETS - 1) - 0.5) * SG_SPREAD * Math.PI / 180, v = k.num("GhostPelletSpeed");
+        k.shoot({ object: "Ghost_Pellet", x: mx, y: my, vx: Math.cos(a) * v, vy: Math.sin(a) * v, dmg: dmg("GhostPelletDamage"), life: 0.45, angle: a * 180 / Math.PI });
+      }
+    };
+    yield* k.wait(0.4);
+    yield* ghostFrames(g, "shotgun", 11, 18, SG_DT, { [SG_FIRE]: fire });
+    yield* ghostLeave(g);
+  }
+  BOSS_MOVES.ghostShotgun = ghostShotgun;
+
+  // Cat: the claw flurry. The ghost pounces from 360 px away over to just in front of the player (its pounce animation, an arc), lands and claws three times (atk1 to atk3), a claw hitbox in front
+  // on the middle frame of each swipe.
+  const CAT_DIST = 360, POUNCE_T = 0.55, CLAW_DT = 0.07, CLAW_GAP = 0.1, CLAW_REACH = 170;
+  function* ghostClaws() {
+    const L = ghostLane(CAT_DIST), g = yield* ghostArrive(GHOSTS.cat, L, "pounce", 0, POUNCE_T + 0.3); if (!g) return;
+    const land = clamp(L.px + L.side * 110), from = g.bx, y0 = g.o.getY();
+    g.o.setAnimationName("pounce"); g.o.pauseAnimation();
+    for (let t = 0; t < POUNCE_T; t += k.dt) { const u = Math.min(1, t / POUNCE_T); ghostMove(g, from + (land - from) * u); g.o.setY(y0 - 4 * 170 * u * (1 - u)); g.o.setAnimationFrame(Math.min(7, Math.floor(u * 8))); yield; }
+    ghostMove(g, land); g.o.setY(y0); k.set("AimX", land);
+    for (const anim of ["atk1", "atk2", "atk3"]) {
+      const claw = () => { swish(); k.hitbox({ dmg: dmg("GhostClawDamage"), dx: 0, w: CLAW_REACH, dy: -110, h: 110, life: 0.14, follow: false, x: L.dir > 0 ? land - 10 : land + 10 - CLAW_REACH, directional: 1 }); };
+      k.telegraph(CLAW_DT * 2);
+      yield* ghostFrames(g, anim, 0, 3, CLAW_DT, { 1: claw });
+      yield* k.wait(CLAW_GAP);
+    }
+    yield* ghostLeave(g);
+  }
+  BOSS_MOVES.ghostClaws = ghostClaws;
+
   // ---- The director ----------------------------------------------------------------------------------------------------
   const BASE = { 1: ["combo", "lunge", "combo"], 2: ["combo", "lunge", "combo", "lunge"], 3: ["combo", "lunge", "combo", "lunge", "combo"] };
   // Every third move is borrowed: from what the player carries (a bag, each once before any repeats), and as the shadow within from every power there is.
@@ -762,7 +879,7 @@ function shadeAI(k) {
   }
 
   restore();
-  const moves = { ghostVolley, bladeGarden, summon: function* () { if (!summon) startSummon(); while (summon) yield* summonTurn(); }, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
+  const moves = { ghostVolley, ghostQuickdraw, ghostFlame, ghostShotgun, ghostClaws, bladeGarden, summon: function* () { if (!summon) startSummon(); while (summon) yield* summonTurn(); }, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
   return {
     summoning: () => (summon ? summon.id : null),                           // which boss is summoned now (the tests read it)
     director, idle, died, lifeLost, stunned, recover, stagger, dodge, moves,
