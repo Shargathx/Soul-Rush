@@ -199,9 +199,12 @@ function shadeAI(k) {
   // Violet petals (the Shade's version of the petal step's pink ones): a drifting bit with a little gravity, a fade and a diamond shape. The fade-out lifts them off the Shade,
   // the re-forming sends them rushing in to where it appears.
   const PETAL = [0x9a5aff, 0xb26bff, 0xe3c8ff, 0x6a3ab8];
-  // Purple mist (the summon hand-over): soft round puffs that swell, drift up and fade, laid over a body so it is hidden as it goes and the ghost forms out of them.
-  const MIST = [0x8a4fe0, 0xa070f0, 0xc4a3ff];
-  function mist(x, n) { for (let i = 0; i < n; i++) puffs.push({ x: x + k.rand(-40, 40), y: k.y - k.rand(15, 170), vx: k.rand(-25, 25), vy: -k.rand(15, 60), t: 0, life: k.rand(0.45, 0.8), r0: k.rand(14, 24), r1: k.rand(34, 54), col: MIST[Math.floor(k.rand(0, MIST.length))] }); }
+  // Purple mist (the summon hand-over), in pixel art: hard-edged square blocks on a PIX grid, a few flat purples, no soft edges. A burst (burst) throws a lot of them out from the body at once, the way
+  // the Shade "explodes" into it and the ghost does; mist adds a few more per frame while it fades. Blocks shrink in steps and flicker out at the end.
+  const MIST = [0x4a2490, 0x6a3ab8, 0x8a4fe0, 0xa070f0, 0xc4a3ff, 0xe3c8ff], PIX = 4;
+  const mistCol = () => MIST[Math.floor(k.rand(0, MIST.length))], mistSize = (a, b) => PIX * Math.floor(k.rand(a, b));
+  function mist(x, n) { for (let i = 0; i < n; i++) puffs.push({ x: x + k.rand(-45, 45), y: k.y - k.rand(10, 170), vx: k.rand(-70, 70), vy: -k.rand(40, 170), drag: 1, t: 0, life: k.rand(0.2, 0.4), s: mistSize(1.5, 4.5), col: mistCol() }); }
+  function burst(x, n) { for (let i = 0; i < n; i++) { const a = k.rand(0, Math.PI * 2), sp = k.rand(150, 560); puffs.push({ x: x + k.rand(-20, 20), y: k.y - 75 + k.rand(-55, 55), vx: Math.cos(a) * sp * 1.1, vy: Math.sin(a) * sp * 0.8 - 60, drag: 5, t: 0, life: k.rand(0.25, 0.5), s: mistSize(1.5, 5.5), col: mistCol() }); } }
   function bit(x, y, vx, vy, life, size, g, col) { bits.push({ x, y, vx, vy, t: 0, life, size, g: g || 0, col: col !== undefined ? col : PETAL[Math.floor(k.rand(0, PETAL.length))] }); }
   // Cinder's flame wave: it lights up beyond the blade (WARN s: a glow on the floor, the tell), then a front of fire runs forward along the floor from there, a hitbox riding on it
   // (as the Fire Knight's flames move out from him), flames standing up behind the front and fading, embers flying off. The wave is advanced and drawn in tickFx.
@@ -287,8 +290,10 @@ function shadeAI(k) {
     }
     for (const m of puffs.slice()) {
       m.t += k.dt; if (m.t >= m.life) { puffs.splice(puffs.indexOf(m), 1); continue; }
-      const u = m.t / m.life; m.x += m.vx * k.dt; m.y += m.vy * k.dt;
-      g.beginFill(m.col, 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.15))); g.drawCircle(m.x, m.y, m.r0 + (m.r1 - m.r0) * u); g.endFill();
+      const u = m.t / m.life, d = Math.max(0, 1 - (m.drag || 0) * k.dt); m.vx *= d; m.vy *= d; m.x += m.vx * k.dt; m.y += m.vy * k.dt;
+      if (u > 0.7 && (Math.floor(m.t * 40) & 1)) continue;                              // flickers out
+      const s = Math.max(PIX, Math.round(m.s * (1 - u * 0.7) / PIX) * PIX);
+      g.beginFill(m.col, 1); g.drawRect(Math.round(m.x / PIX) * PIX, Math.round(m.y / PIX) * PIX, s, s); g.endFill();
     }
     for (const b of bits.slice()) {
       b.t += k.dt; if (b.t >= b.life) { bits.splice(bits.indexOf(b), 1); continue; }
@@ -653,27 +658,28 @@ function shadeAI(k) {
 
   // ---- The blade garden: the Shade's own power (the Bladekeeper's special, no longer her summon: hers is the leap) ----------------------------------------------------
   // Blade garden: the blade is driven into the floor (the deathblow's cut), a long pause with the floor glinting either side, then blades burst out of the floor GARDEN_REACH px each way.
-  const GARDEN_REACH = 205, GARDEN_PAUSE = 0.55, GARDEN_UP = 0.35;
+  // A red glint above his head (the warning, the Cat's red one: a danger), then the cut into the floor, a very short beat, and then violet blades burst out of the floor outward from him, the
+  // nearest first, GARDEN_REACH px each way. It cannot be deflected (the deflect is taken off the player while the blades are up: a roll or a jump clears it).
+  const GARDEN_REACH = 330, GARDEN_WARN = 0.6, GARDEN_DELAY = 0.12, GARDEN_UP = 0.35, GARDEN_BLADES = 18;
   function* garden() {
     k.setState("Garden"); yield* approach(210, 1.6); k.facePlayer();
-    k.telegraph(fast(GARDEN_PAUSE) + 0.3);
+    const warn = fast(GARDEN_WARN);
+    k.telegraph(warn + 0.3 + GARDEN_DELAY);
+    glint = k.fxOnce("Shade_Glint", "Red", k.x, k.y - 150); if (glint) glint.once.dt = Math.max(0.01, warn / glint.once.n);
+    for (let t = 0; t < warn; t += k.dt) { k.show("special", 3); yield; }
+    if (glint) { k.dropFx(glint); glint = null; }
     yield* k.play("special", { from: 4, to: 7, speed: 0.9 });
-    yield* k.play("special", { from: 8, to: 8 });
-    yield* tell(fast(GARDEN_PAUSE), "special", 8, { extra: (g, u) => {                // the floor glints either side of him where the blades will come
-      for (const side of [-1, 1]) {
-        g.beginFill(0x9a5aff, 0.12 + 0.3 * u); g.drawRect(side > 0 ? k.x + 30 : k.x - GARDEN_REACH, k.y - 10, GARDEN_REACH - 30, 10); g.endFill();
-        for (let i = 0; i < 6; i++) { const q = (u * 1.6 + i / 6) % 1; g.beginFill(0xe3c8ff, (1 - q) * 0.8 * u); g.drawCircle(k.x + side * (30 + (GARDEN_REACH - 30) * ((i * 0.31 + 0.1) % 1)), k.y - 6 - q * 50, 2); g.endFill(); }
-      }
-    } });
     swish(); clang();
-    k.hitbox({ dmg: dmg("GardenDamage"), dx: -GARDEN_REACH, w: GARDEN_REACH * 2, dy: -118, h: 118, life: 0.5, follow: false, x: k.x - GARDEN_REACH, directional: 0, shared: true });
+    for (let t = 0; t < GARDEN_DELAY; t += k.dt) { k.show("special", 8); yield; }
+    k.hitbox({ dmg: dmg("GardenDamage"), dx: -GARDEN_REACH, w: GARDEN_REACH * 2, dy: -118, h: 118, life: 0.4, follow: false, x: k.x - GARDEN_REACH, directional: 0, shared: true });
     const root = worldRoot(), g = root ? new PIXI.Graphics() : null; if (g) { g.zIndex = 940000; root.addChild(g); marks = g; }
     const cx = k.x;
     for (let t = 0; t < GARDEN_UP + 0.25; t += k.dt) {                             // blades shoot up, the farthest a beat after the nearest, and sink again
+      if (Math.abs(k.realX() - cx) < GARDEN_REACH + 20) for (const n of ["IsDeflecting", "DeflectQueued"]) { const v = k.pv(n); if (v) v.setBoolean(false); }   // no deflect: only a roll (or a jump) answers it
       if (g) {
         g.clear();
-        for (let n = 0; n < 12; n++) for (const side of [-1, 1]) {
-          const off = 40 + n * ((GARDEN_REACH - 40) / 11), u = Math.max(0, Math.min(1, (t - n * 0.012) / GARDEN_UP)), up = u < 0.4 ? u / 0.4 : Math.max(0, 1 - (u - 0.4) / 0.6) * 0.9 + 0.1 * (u < 1 ? 1 : 0), h = 120 * up * (0.8 + 0.2 * ((n * 7) % 3) / 2), x = cx + side * off;
+        for (let n = 0; n < GARDEN_BLADES; n++) for (const side of [-1, 1]) {
+          const off = 40 + n * ((GARDEN_REACH - 40) / (GARDEN_BLADES - 1)), u = Math.max(0, Math.min(1, (t - n * 0.012) / GARDEN_UP)), up = u < 0.4 ? u / 0.4 : Math.max(0, 1 - (u - 0.4) / 0.6) * 0.9 + 0.1 * (u < 1 ? 1 : 0), h = 120 * up * (0.8 + 0.2 * ((n * 7) % 3) / 2), x = cx + side * off;
           if (h < 2) continue;
           g.beginFill(0xb26bff, 0.92); g.drawPolygon([x - 9, k.y, x, k.y - h, x + 9, k.y]); g.endFill();
           g.beginFill(0xf4ecff, 0.9); g.drawPolygon([x - 3, k.y, x, k.y - h * 0.9, x + 3, k.y]); g.endFill();
@@ -690,17 +696,17 @@ function shadeAI(k) {
   // ---- Ghost summons (docs/design-shade.md): the Shade vanishes, a ghost of a slain boss (the boss's own frames, translucent violet) does one of that boss's attacks, then it is gone and the Shade is back.
   // The attack's shots and hitboxes are the Shade's (this script), fired on the frame of the boss's own animation where its attack leaves.
   let ghost = null;
-  const GHOST_ALPHA = 200, GHOST_FADE = 0.35, GHOST_TINT = "205;175;255";   // every ghost is tinted with GHOST_TINT, whoever it is
+  const GHOST_ALPHA = 200, GHOST_FADE = 0.2, GHOST_TINT = "205;175;255";   // every ghost is tinted with GHOST_TINT, whoever it is
   function ghostSet(g, a) { g.a = a; g.o.setOpacity(Math.round(a)); }
   function* ghostFadeTo(g, to, secs, mx) { const from = g.a; for (let t = 0; t < secs; t += k.dt) { if (mx !== undefined) mist(mx, 3); ghostSet(g, from + (to - from) * Math.min(1, t / secs)); yield; } ghostSet(g, to); }
   // The Shade dissolves where it stands (motes rise off it) and, later, forms again at x.
   function* shadeAway() {
-    k.invuln(true); k.clearHits();
+    k.invuln(true); k.clearHits(); burst(k.x, 50);
     for (let t = 0; t < GHOST_FADE; t += k.dt) { k.o.setOpacity(Math.round(255 * Math.pow(1 - t / GHOST_FADE, 1.5))); k.show("idle", 0); mist(k.x, 3); yield; }
     k.o.hide(true); k.o.setOpacity(255);
   }
   function* shadeBack(x) {
-    k.x = clamp(x); k.facePlayer(); k.o.hide(false); k.o.setOpacity(0);
+    k.x = clamp(x); k.facePlayer(); k.o.hide(false); k.o.setOpacity(0); burst(k.x, 40);
     for (let t = 0; t < GHOST_FADE; t += k.dt) { k.o.setOpacity(Math.round(255 * Math.pow(t / GHOST_FADE, 0.7))); k.show("idle", 0); mist(k.x, 3); yield; }
     k.o.setOpacity(255); k.invuln(false);
   }
@@ -722,7 +728,8 @@ function shadeAI(k) {
     k.set("AimX", gx);                                                              // the arrows come from the ghost: a deflect has to face it
     k.telegraph(GHOST_FADE + RANGER_RELEASE * RANGER_DT);
     yield* ghostFadeTo(g, GHOST_ALPHA, GHOST_FADE, gx);
-    const e = [gx + dir * 14, k.y - 150]; glint = k.fxOnce("Shade_Glint", "Yellow", e[0], e[1]); if (glint) glint.once.dt = Math.max(0.01, (RANGER_RELEASE - 1) * RANGER_DT / glint.once.n);
+    const e = [gx + dir * 10, k.y - 76];                                            // (the ghost's head in his first frame of the draw: 76 px above the floor)
+    glint = k.fxOnce("Shade_Glint", "Yellow", e[0], e[1]); if (glint) glint.once.dt = Math.max(0.01, (RANGER_RELEASE - 1) * RANGER_DT / glint.once.n);
     const loose = () => { swish(); k.shoot({ object: "Ghost_Arrow", x: gx + dir * 64, y: k.y - 64, vx: dir * k.num("GhostArrowSpeed"), vy: 0, dmg: dmg("GhostArrowDamage"), anim: dir > 0 ? "FlyR" : "FlyL", scale: 2, life: 3 }); };
     for (let i = 0; i < 3; i++) {
       yield* ghostFrames(g, "shot", i ? 4 : 0, RANGER_RELEASE, RANGER_DT, { [RANGER_RELEASE]: loose });
@@ -766,12 +773,13 @@ function shadeAI(k) {
     k.setState("Ghost"); k.facePlayer();
     yield* shadeAway();
     const g = ghostMake(S, L.gx, L.dir, anim, frame); if (!g) { yield* shadeBack(k.x); return null; }
+    burst(L.gx, 50);
     k.set("AimX", L.gx); k.telegraph(GHOST_FADE + tellSecs);                         // the attacks come from the ghost: a deflect has to face it
     yield* ghostFadeTo(g, GHOST_ALPHA, GHOST_FADE, L.gx);
     return g;
   }
   function* ghostLeave(g) {
-    const bx = g.bx; yield* ghostFadeTo(g, 0, GHOST_FADE, bx); k.dropFx(g); ghost = null; k.set("AimX", -1);
+    const bx = g.bx; burst(bx, 50); yield* ghostFadeTo(g, 0, GHOST_FADE, bx); k.dropFx(g); ghost = null; k.set("AimX", -1);
     yield* shadeBack(bx); yield* k.idleFor(fast(0.6));
   }
 
@@ -799,9 +807,9 @@ function shadeAI(k) {
   function ghostMove(g, bx) { ghostPlace(g, bx); }
   BOSS_MOVES.ghostQuickdraw = ghostQuickdraw;
 
-  // Fire Knight: the flame wave. The ghost stands 300 px away and lights his sword (FK_sp_atk), swings it over and the ground erupts in front of him on frame 12: the Shade's own flame wave
+  // Fire Knight: the flame wave. The ghost stands close (130 px: his sword is a melee one) and lights his sword (FK_sp_atk), swings it over and the ground erupts in front of him on frame 12: the Shade's own flame wave
   // (fireWave) runs out from there along the floor, so each flame can be deflected or rolled.
-  const FLAME_RELEASE = 12, FLAME_DT = 0.07, FLAME_DIST = 300, FLAME_BURST = 170;
+  const FLAME_RELEASE = 12, FLAME_DT = 0.07, FLAME_DIST = 130, FLAME_BURST = 240;
   function* ghostFlame() {
     const L = ghostLane(FLAME_DIST), g = yield* ghostArrive(GHOSTS.fireknight, L, "blast", 0, FLAME_RELEASE * FLAME_DT); if (!g) return;
     // the eruption itself hurts too (the sword's burst in front of the ghost), and the wave runs on from it
@@ -841,7 +849,8 @@ function shadeAI(k) {
     for (let t = 0; t < POUNCE_T; t += k.dt) { const u = Math.min(1, t / POUNCE_T); ghostMove(g, from + (land - from) * u); g.o.setY(y0 - 4 * 170 * u * (1 - u)); g.o.setAnimationFrame(Math.min(7, Math.floor(u * 8))); yield; }
     ghostMove(g, land); g.o.setY(y0); k.set("AimX", land);
     for (const anim of ["atk1", "atk2", "atk3"]) {
-      const claw = () => { swish(); k.hitbox({ dmg: dmg("GhostClawDamage"), dx: 0, w: CLAW_REACH, dy: -110, h: 110, life: 0.14, follow: false, x: L.dir > 0 ? land - 10 : land + 10 - CLAW_REACH, directional: 1 }); };
+      const kind = { atk1: "Horizontal", atk2: "Diagonal", atk3: "CrossX" }[anim];
+      const claw = () => { swish(); k.fxOnce("Shade_Slash", kind, land + L.dir * 80, k.y - 75, L.dir < 0); k.hitbox({ dmg: dmg("GhostClawDamage"), dx: 0, w: CLAW_REACH, dy: -110, h: 110, life: 0.14, follow: false, x: L.dir > 0 ? land - 10 : land + 10 - CLAW_REACH, directional: 1 }); };
       k.telegraph(CLAW_DT * 2);
       yield* ghostFrames(g, anim, 0, 3, CLAW_DT, { 1: claw });
       yield* k.wait(CLAW_GAP);
