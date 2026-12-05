@@ -110,7 +110,7 @@ for (const B of BOSSES) tests.push([B.label + ": the debug keys start its moves 
   const bad = [], code = codeOf(load().sheets.find(s => s.name === B.sheet).events.find(e => e.type === "BuiltinCommonInstructions::JsCode")), keys = JSON.parse(code.match(/const KEYS = (\{.*\});/)[1]);
   if (!/wasKeyJustPressed/.test(code)) bad.push("no debug keys in the script");
   for (const [key, move] of Object.entries(keys)) {
-    if (!/^(Numpad[0-9]|Num[0-9]|NumpadAdd|Add|NumpadMultiply|Multiply|NumpadDivide|Divide|Home|End|Insert|Delete|PageUp|PageDown)$/.test(key)) bad.push(key + " is not a key the DEBUG_KEYS gate in Combat_Shared switches off");
+    if (!/^(Numpad[0-9]|NumpadAdd|Add|NumpadMultiply|Multiply|NumpadDivide|Divide|Home|End|Insert|Delete|PageUp|PageDown)$/.test(key)) bad.push(key + " is not a key the DEBUG_KEYS gate in Combat_Shared switches off");
     if (move !== "loseLife" && move !== "toggleIdle" && !B.moves.includes(move)) bad.push(key + " starts " + move + ", which is not a move");
   }
   if (keys.Numpad0 !== "toggleIdle") bad.push("Numpad0 should toggle idle");

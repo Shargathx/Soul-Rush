@@ -152,9 +152,7 @@ module.exports = {
   makeScene: (...a) => require("./shade.scene.js").makeScene(...a),
   // Combat_Shared already knows the Shade: no mercy on it (tools/mercy/mercy.js refuses the spare for NoMercy 1), and its own scripts "Boss beaten" (no automatic
   // fade back to the hub: it has its own ending) and "Arena lift" (HUB_Shade's camera script centres it) skip HUB_Shade. tools/test/shade.test.js checks all three.
-  debugKeys: { Numpad1: "combo", Numpad2: "lunge", Numpad3: "wraith", Numpad4: "cinder", Numpad5: "requiem", Numpad6: "gloom", Numpad7: "phantoms", Numpad8: "berserk", Numpad9: "pact", NumpadAdd: "dodge", Add: "dodge", Numpad0: "toggleIdle", NumpadMultiply: "ghostVolley", Multiply: "ghostVolley", NumpadDivide: "summon", Divide: "summon", Home: "ghostQuickdraw", End: "ghostFlame", Insert: "ghostShotgun", Delete: "ghostClaws", PageUp: "ghostLeap", PageDown: "garden",
-    // TEMPORARY laptop keys (the number row, no Home/PageDown/numpad): remove when the user has a full keyboard
-    Num1: "ghostVolley", Num2: "ghostQuickdraw", Num3: "ghostFlame", Num4: "ghostShotgun", Num5: "ghostClaws", Num6: "ghostLeap", Num7: "garden", Num8: "summon", Num9: "toggleIdle" },
+  debugKeys: { Numpad1: "combo", Numpad2: "lunge", Numpad3: "wraith", Numpad4: "cinder", Numpad5: "requiem", Numpad6: "gloom", Numpad7: "phantoms", Numpad8: "berserk", Numpad9: "pact", NumpadAdd: "dodge", Add: "dodge", Numpad0: "toggleIdle", NumpadMultiply: "ghostVolley", Multiply: "ghostVolley", NumpadDivide: "summon", Divide: "summon", Home: "ghostQuickdraw", End: "ghostFlame", Insert: "ghostShotgun", Delete: "ghostClaws", PageUp: "ghostLeap", PageDown: "garden" },
   summary: "The Shade: the player's own shadow, three lives. Slash combos, a lunge and a roll through; its attacks borrow the powers the player has equipped. After the second life it fakes its defeat, takes every power from the player and fights on as the shadow within.",
   extras(anims) {
     const hitVars = { Damage: 0, HasHit: false, IsMelee: true, Life: 0, Kind: "", SharedDeflect: 0, Directional: 1, PostureScale: 1 };

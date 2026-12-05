@@ -89,7 +89,7 @@ exports. Several large unused music files are also tracked in git (the 40 MB hub
 - **Many tests match text patterns** inside the events JSON (quotes, parameter order). They broke twice this session from escaping alone. A
   small helper to find an event by comment and read its conditions would be sturdier.
 - **Branches.** Everything from this session is on `feedback-2026-11-13` and nothing is pushed. `development` is behind it.
-- **Stray files (fixed 2026-12-05: it was unused, removed).** `gunslinger_door.png` sits at the project root; `assets/new TBA` is empty as it should be.
+- **Stray files (2026-12-05: kept on purpose, it may be used later).** `gunslinger_door.png` sits at the project root; `assets/new TBA` is empty as it should be.
 - **README and `DEBUG_KEYS.md`** are current for the keys that exist; the README's gate description still lists only the old key groups.
 
 ## After the review: the tutorial split and prune (2026-11-14)
