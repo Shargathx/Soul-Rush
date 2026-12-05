@@ -120,11 +120,11 @@ const CINDER_HIT = "Cinder blade, the hit: while Player.CinderLeft runs, a sword
 L.removeBlocks(hit.events, "Cinder blade,");
 hit.events.push(L.comment(CINDER_HIT), L.standard([L.cond("NumberObjectVariable", ["Player", "CinderLeft", ">", "0"])], [set("Player", "BurnLeft", "=", "Player.Variable(BurnTime)")], []));
 
-// 3c2. Pistol parry: the bang, then the hit on the boss (after the player's hit, for the same reason as Petal step's flinch). Posture stops 1 short of the
-// maximum: it never breaks him. Its recovery timer is reset, so what the shot adds stays for a moment.
+// 3c2. Pistol parry: the bang, then the hit on the boss (after the player's hit, for the same reason as Petal step's flinch). A timed shot may fill the bar to the
+// maximum and break him (2026-12-05). Its recovery timer is reset, so what the shot adds stays for a moment.
 const BANG = "Pistol parry, the bang: the shot has fired (Player.PistolFire).";
 const SHOT = "Pistol parry, the hit (Player.PistolHit): a boss that can be hurt and is not on its knees flinches (JustStaggered: what it was doing stops). No HP damage, and no posture: that takes a timed shot (the next event). A small spark.";
-const TIMED = "Pistol parry, a TIMED hit (Player.PistolTimed: the shot landed within PistolWindow before the strike, the deflect's rule): the boss gains PistolPostureFrac of its posture bar, never to the maximum, so the shot cannot break it, with the clash, a hit-stop and a harder shake. (A Gunslinger has no flinch: the script has already spoiled his shot.)";
+const TIMED = "Pistol parry, a TIMED hit (Player.PistolTimed: the shot landed within PistolWindow before the strike, the deflect's rule): the boss gains PistolPostureFrac of its posture bar, up to the maximum, so a timed shot that fills the bar BREAKS it (the regen timer is reset first, or the recovery event takes a hair off the full bar), with the clash, a hit-stop and a harder shake. (A Gunslinger has no flinch: the script has already spoiled his shot.)";
 const SHOT_CLEAR = "Pistol parry: clear the requests.";
 L.removeBlocks(cs.events, "Pistol parry");
 const flagged = name => L.cond("NumberObjectVariable", ["Player", name, "=", "1"]);
@@ -139,7 +139,7 @@ cs.events.splice(cs.events.indexOf(hit) + 1, 0,
     L.act("AnimatableCapability::AnimatableBehavior::SetIndex", ["Deflect_Spark", "Animation", "=", "RandomInRange(0, 2)"])],
     [L.jsEvent("// The new spark is drawn additively, as in Combat_Shared's deflect.\nfor (const s of runtimeScene.getObjects(\"Deflect_Spark\")) if (!s.__lit) { s.__lit = true; s.setBlendMode(1); }")]),
   L.comment(TIMED), L.standard([flagged("PistolTimed"), ...hurtable()], [
-    set("Enemy", "Posture", "=", "max(" + posture + ", min(" + posture + " + " + most + " * Player.Variable(PistolPostureFrac), " + most + " - 1))"),
+    set("Enemy", "Posture", "=", "min(" + posture + " + " + most + " * Player.Variable(PistolPostureFrac), " + most + ")"),
     L.act("ResetObjectTimer", ["Enemy", "\"PostureRegenTimer\""]),
     L.act("PlaySound", ["", "assets/Sfx/deflect_clash_mid_echo.wav", "", "51", ""]),
     set("Player", "HitStopLeft", "=", "max(Player.Variable(HitStopLeft), Player.Variable(HitStopDeflect))"),
@@ -343,5 +343,20 @@ const found = { start: 0, cost: 0, iframe: 0, move: 0 };
   }
 })(pm.events);
 if (found.start !== 1 || found.cost !== 1 || found.iframe !== 1 || found.move !== 2) throw new Error("the roll events were not all found: " + JSON.stringify(found));
+// 3b. The player's posture break: he falls to his knees (Player_Pet: 3 frames, stand, half way, kneeling, not looping, so it holds the kneel) for the stun and stands
+// up when it ends. Until 2026-12-05 he just stood in the idle pose.
+{
+  const isBreak = e => (e.conditions || []).some(c => c.type.value === "BooleanObjectVariable" && c.parameters[1] === "IsPostureBroken" && c.parameters[2] === "True");
+  const setName = (e, to) => (e.actions || []).some(x => x.type.value === "AnimatableCapability::AnimatableBehavior::SetName" && (x.parameters[3] = to, true));
+  const start = pm.events.find(e => isBreak(e) && e.conditions.some(c => c.type.value === "BuiltinCommonInstructions::Once") && (e.actions || []).some(x => JSON.stringify(x.parameters).includes("Player_Idle") || JSON.stringify(x.parameters).includes("Player_Pet")));
+  const end = pm.events.find(e => isBreak(e) && e.conditions.some(c => c.type.value === "CompareObjectTimer" && JSON.stringify(c.parameters).includes("StunTimer")));
+  if (!start || !end) throw new Error("the player's posture break events were not found");
+  setName(start, '"Player_Pet"');
+  if (!end.actions.some(x => JSON.stringify(x.parameters).includes("Player_Idle"))) end.actions.push(L.act("AnimatableCapability::AnimatableBehavior::SetName", ["Player", "Animation", "=", '"Player_Idle"']));
+  L.removeBlocks(pm.events, "Player kneel:");
+  pm.events.splice(pm.events.indexOf(end) + 1, 0, L.comment("Player kneel: while his posture is broken he stays on his knees (Player_Pet); anything that set another pose (a hit, an attack's end) is put back."),
+    L.standard([L.cond("BooleanObjectVariable", ["Player", "IsPostureBroken", "True", ""]), L.cond("AnimatableCapability::AnimatableBehavior::Name", ["Player", "Animation", "!=", '"Player_Pet"'])], [
+      L.act("AnimatableCapability::AnimatableBehavior::SetName", ["Player", "Animation", "=", '"Player_Pet"']), L.act("AnimatableCapability::AnimatableBehavior::PlayAnimation", ["Player", "Animation"])], []));
+}
 L.writeJson("externalEvents/player_movement.json", pm);
 console.log("Powers and the dodge written (R, Blood pact, the dodge numbers, debug keys X and C).");

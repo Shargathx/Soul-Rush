@@ -142,7 +142,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     // the length of the shot (Player_Pistol, tools/fx/player_pistol.js, its frames stepped by hand so the arm SNAPS: the shot at 0.03 s, 0.31 s in all) and fires.
     // A boss that can be hurt FLINCHES (JustStaggered, like a lunge). POSTURE only comes from a TIMED shot, the deflect's rule: the shot must land no more than
     // PistolWindow s before the boss's strike (for a shot or a cast: before it lets go; strikeIn() below knows every wind-up). A timed shot adds
-    // PistolPostureFrac of the posture bar (more than a deflect's 14 of 80), never enough to break it, and cuts the attack off even where a flinch cannot
+    // PistolPostureFrac of the posture bar (more than a deflect's 14 of 80), up to the full bar, so a timed shot that fills it BREAKS him, and cuts the attack off even where a flinch cannot
     // (the Cat's and the Bladekeeper's unflinching moves, the Leaf Ranger's air arrows, every Gunslinger shot). No HP damage. It does not stop anything already
     // in the air. It never cuts another action short; a hit before it fires spoils it. Cooldown 10 s.
     pistol_parry: {
@@ -197,7 +197,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
     },
     // Flame attack (the Fire Knight's mercy gift): a HEAVY swing like his own Flame Wave. THE WAY HE IS FACING (like Pistol parry), he winds up his second
     // combo swing slowly (Player_Attack_Two, stepped by hand: locked, no deflect) and on the strike, FLAME_STRIKE s in, the ground in front of him erupts
-    // in a wave of fire FlameRange px long. A boss that can be hurt and stands in it (Player.FlameFire, events in Combat_Shared): FlameDamageMult times
+    // in a wave of fire FlameRange px long. A boss that can be hurt and stands in it WHEN THE WAVE REACHES HIM, not at the swing (Player.FlameFire, events in Combat_Shared): FlameDamageMult times
     // AttackDamage of HP, FlamePostureFrac of its posture bar (never to the maximum: it cannot break him), a flinch unless it is on its knees, and it
     // BURNS (BurnLeft, as Cinder blade). It never cuts another action short; a hit before the strike spoils it. Cooldown 16 s.
     flame_attack: {
@@ -601,7 +601,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   }
   // Flame attack's sequence (see its entry above). Like Pistol parry's, it stands before Berserk's block, which shuts deflecting again after this one has opened it.
   if (st.flame) {
-    const q = st.flame, STRIKE = 0.3, END = 0.62, WAVE = 0.5, TONGUES = 9, scale = player.getScaleX();
+    const q = st.flame, STRIKE = 0.3, END = 0.62, WAVE = 0.85, TONGUES = 9, TONGUE_GAP = 0.05, TONGUE_HIT = 0.08, scale = player.getScaleX();
     // Player_Attack_Two stepped by hand: a slow wind-up (frames 0 to 2), the strike on frame 3 at STRIKE s, the follow-through on 4. Its last frame is never
     // shown, so the movement sheet's "Player_Attack_Two finished" event stays out of it.
     const FRAME_AT = [0, 0.12, 0.24, STRIKE, 0.44];
@@ -631,10 +631,16 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       q.struck = true; q.at = q.age;
       const ahead = (pn("BossX") - player.getCenterXInScene()) * q.dir;
       q.hit = pn("BossVulnerable") === 1 && ahead >= -20 && ahead <= pn("FlameRange") + 40;
-      if (q.hit) pv.get("FlameFire").setNumber(1); else { st.msg = "The flames miss"; st.msgLeft = 1.2; }
       const x0 = player.getCenterXInScene() + q.dir * 24, step = pn("FlameRange") / TONGUES;
-      for (let i = 0; i < TONGUES; i++) q.tongues.push({ x: x0 + q.dir * (i + 0.5) * step, delay: i * 0.03, h: rnd(80, 120) * (1 - i * 0.03), w: rnd(15, 20) });
+      // The hit waits for the wave: it lands when the tongue under the boss rises, not at the swing (it used to hit at once, wherever he stood).
+      if (q.hit) q.fireAt = q.at + Math.max(0, Math.min(TONGUES - 1, Math.floor((ahead - 24) / step))) * TONGUE_GAP + TONGUE_HIT; else { st.msg = "The flames miss"; st.msgLeft = 1.2; }
+      for (let i = 0; i < TONGUES; i++) q.tongues.push({ x: x0 + q.dir * (i + 0.5) * step, delay: i * TONGUE_GAP, h: rnd(80, 120) * (1 - i * 0.03), w: rnd(15, 20) });
       if (typeof PIXI !== "undefined" && PIXI.Graphics) { try { q.gfx = new PIXI.Graphics(); q.gfx.zIndex = 1000003; runtimeScene.getLayer("").getRenderer().getRendererObject().addChild(q.gfx); } catch (e) { q.gfx = null; } }
+    }
+    if (q.fireAt !== undefined && q.age >= q.fireAt) {                             // The wave has reached him: if he can still be hurt and is still in it, the flames hit.
+      q.fireAt = undefined;
+      const now = (pn("BossX") - player.getCenterXInScene()) * q.dir;
+      if (pn("BossVulnerable") === 1 && now >= -20 && now <= pn("FlameRange") + 40) pv.get("FlameFire").setNumber(1); else { st.msg = "The flames miss"; st.msgLeft = 1.2; }
     }
     if (q.gfx) {                                                                    // The wave: tongues of fire leap up one after another away from him, and fall.
       const g = q.gfx; g.clear();

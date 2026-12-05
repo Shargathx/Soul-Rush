@@ -635,8 +635,17 @@ module.exports = [
     s = make("flame_attack"); s.run(2); s.frame(["r"]);
     if (!s.b("ControlsLocked") || !s.b("DeflectDisabled") || s.anim() !== "Player_Attack_Two") bad.push("the Flame attack must lock him in Player_Attack_Two, deflect off");
     s.run(12); if (s.n("FlameFire") !== 0) bad.push("the flames come out too early (before 0.3 s)");
-    s.run(8); if (s.n("FlameFire") !== 1) bad.push("a boss ahead and in reach must be hit at 0.3 s (FlameFire 1)");
+    s.run(8); if (s.n("FlameFire") !== 0) bad.push("the hit must not land at the swing (0.3 s): the wave has not reached a boss 200 px away yet");
+    s.run(30); if (s.n("FlameFire") !== 1) bad.push("a boss ahead and in reach must be hit when the wave reaches him (FlameFire 1)");
     s.run(30); if (s.b("ControlsLocked") || s.b("DeflectDisabled") || s.anim() !== "Player_Idle") bad.push("after the swing he must be free and idle again");
+    { // The hit comes with the wave: a boss at the foot of the player is hit sooner than one at the far end, and one that steps out of the wave before it arrives is missed.
+      const when = x => { const q = make("flame_attack", {}, x); q.run(2); q.frame(["r"]); let n = 0; while (q.n("FlameFire") !== 1 && n < 90) { q.frame(); n++; } return n; };
+      const near = when(430), far = when(400 + 224);
+      if (!(near < far)) bad.push("the flames must reach a near boss before a far one (near " + near + " frames, far " + far + ")");
+      if (!(far >= 20)) bad.push("a boss at the far end is hit when the wave gets there, not at the swing (" + far + " frames)");
+      const q = make("flame_attack", {}, 600); q.run(2); q.frame(["r"]); q.run(20); q.set("BossX", 1500); q.run(40); if (q.n("FlameFire") !== 0) bad.push("a boss that has left the wave when it arrives is not hit");
+      const v = make("flame_attack", {}, 600); v.run(2); v.frame(["r"]); v.run(20); v.set("BossVulnerable", 0); v.run(40); if (v.n("FlameFire") !== 0) bad.push("a boss that cannot be hurt when the wave arrives is not hit");
+    }
     if (s.frames.includes(5)) bad.push("the Flame attack must never show Player_Attack_Two's last frame (the movement sheet would end the attack)");
     for (const [why, over, x, face] of [["behind him", {}, 300, false], ["out of reach", {}, 900, false], ["facing away", {}, 600, true], ["a boss that cannot be hurt", { BossVulnerable: 0 }, 600, false]]) {
       s = make("flame_attack", over, x); s.face(face); s.run(2); s.frame(["r"]); s.run(25); if (s.n("FlameFire") !== 0) bad.push("the Flame attack must miss " + why);
@@ -1175,7 +1184,7 @@ module.exports = [
     if (paid !== 3) bad.push("the three attack starts (fresh, after Attack_One, after Attack_Two) must need and spend AttackStaminaCost, got " + paid);
     let drop = false; walk(pm.events, e => { const c = JSON.stringify(e.conditions || []); if (c.includes('"AllowCombo","True"') && c.includes("AttackStaminaCost") && JSON.stringify(e.actions || []).includes('"AllowCombo","False"')) drop = true; }); if (!drop) bad.push("a saved attack press that the stamina cannot pay for must be dropped");
     // posture decay: the delay and the rate are per boss, the rate between Empty (0 HP) and Full (full HP)
-    let regen = null; walk(cs.events, e => { if (JSON.stringify(e.actions || []).includes("PostureRegenFull") && JSON.stringify(e.actions).includes("TimeDelta")) regen = e; });
+    let regen = null; walk(cs.events, e => { if (JSON.stringify(e.actions || []).includes("PostureRegenFull") && JSON.stringify(e.actions).includes("TimeDelta") && !JSON.stringify(e.conditions).includes("StabFree")) regen = e; });
     if (!regen) return bad.concat("the enemy posture decay must use PostureRegenFull and PostureRegenEmpty");
     if (!JSON.stringify(regen.conditions).includes("PostureRegenDelay")) bad.push("the enemy posture decay must wait PostureRegenDelay");
     const rate = (o, hp) => { const v = n => (o.variables.find(x => x.name === n) || {}).value; return v("PostureRegenEmpty") + (v("PostureRegenFull") - v("PostureRegenEmpty")) * Math.min(1, Math.max(0, hp / Math.max(1, v("MaxHealth")))); };
@@ -2980,7 +2989,7 @@ module.exports = [
     const at = f => cs.events.findIndex(f), text = e => JSON.stringify(e), std = e => e.type === "BuiltinCommonInstructions::Standard";
     const strike = at(e => std(e) && text(e.conditions).includes('"RequiemFire"') && text(e.actions).includes('"RequiemBreak"'));
     const apply = at(e => std(e) && text(e.conditions).includes('"RequiemBreak"') && text(e.actions).includes("MaxPosture"));
-    const regen = at(e => std(e) && text(e).includes("PostureRegenEmpty"));
+    const regen = at(e => std(e) && text(e).includes("PostureRegenEmpty") && !text(e).includes("StabFree"));
     const brk = at(e => std(e) && (e.actions || []).some(a => a.parameters[0] === "Enemy" && a.parameters[1] === "IsPostureBroken" && a.parameters[2] === "True"));
     if (!(strike >= 0 && apply > strike && regen > apply && brk > regen)) return ["expected the strike, then its effect, then posture recovery, then the posture break; got " + [strike, apply, regen, brk]];
     if (cs.events[strike].actions.some(a => a.parameters[0] === "Enemy")) bad.push("the slash itself must not change anything on the boss");
@@ -3576,7 +3585,7 @@ module.exports = [
       if (a.includes('"Posture"')) bad.push("a shot adds no posture unless it is timed");
       const t = cs.events.find(ev => ev.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(ev.conditions || []).includes('"PistolTimed","=","1"'));
       const ta = JSON.stringify((t && t.actions) || []), tc = JSON.stringify((t && t.conditions) || []);
-      if (!ta.includes("PistolPostureFrac") || !ta.includes("Enemy.Variable(MaxPosture) - 1")) bad.push("a timed shot adds PistolPostureFrac of the bar and stops 1 short of it");
+      if (!ta.includes("PistolPostureFrac") || ta.includes("Enemy.Variable(MaxPosture) - 1") || !ta.includes("min(Enemy.Variable(Posture) + Enemy.Variable(MaxPosture) * Player.Variable(PistolPostureFrac), Enemy.Variable(MaxPosture))")) bad.push("a timed shot adds PistolPostureFrac of the bar and may fill it to the maximum: that breaks the boss");
       if (!ta.includes("PostureRegenTimer")) bad.push("the posture recovery timer is reset");
       if (!tc.includes("Invulnerable") || !tc.includes("IsPostureBroken")) bad.push("the timed hit skips an invulnerable or kneeling boss");
       const pl2 = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")).objects.find(o => o.name === "Player");
@@ -4029,4 +4038,37 @@ module.exports = [
     if (threw !== "run x first") bad.push("insertAfter should throw the given message when the anchor is missing");
     return bad;
   }],
+  ["Poison stab wears off: if the enemy was not hit while it lasted (its posture never rose), its posture recovers at once, with no new delay; a hit during it (or after it) brings the usual delay back; the free recovery never adds to the usual one", () => {
+    const bad = [], { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), text = e => JSON.stringify(e);
+    const at = f => cs.events.findIndex(e => e.type === "BuiltinCommonInstructions::Standard" && f(text(e.conditions || []), text(e.actions || [])));
+    const start = at((c, a) => c.includes('"StabFire","=","1"') && a.includes("StabPoisonTime"));
+    if (!(start >= 0) || !["StabLive\",\"=\",\"1", "StabHit\",\"=\",\"0", "StabFree\",\"=\",\"0", "StabMark\",\"=\",\"Enemy.Variable(Posture)"].every(s => text(cs.events[start].actions).includes(s))) bad.push("a new poison clears StabHit and StabFree, sets StabLive and marks the posture");
+    const watch = at((c, a) => c.includes('"StabPoison",">","0"') && c.includes('"Enemy","Posture",">"') && a.includes('"StabHit","=","1"'));
+    const tick = at((c, a) => c.includes('"StabPoison",">","0"') && a.includes("PostureRegenTimer") && a.includes('"StabPoison","-","TimeDelta()"'));
+    const ended = at((c, a) => c.includes('"StabLive","=","1"') && c.includes('"StabPoison","<=","0"') && a.includes("1 - Player.Variable(StabHit)"));
+    const rise = at((c, a) => c.includes('"StabFree","=","1"') && c.includes('"Enemy","Posture",">"') && a.includes('"StabFree","=","0"'));
+    const free = at((c, a) => c.includes('"StabFree","=","1"') && c.includes("PostureRegenDelay") && a.includes("PostureRegenEmpty"));
+    if ([watch, tick, ended, rise, free].some(i => i < 0)) return ["missing: " + JSON.stringify({ watch, tick, ended, rise, free })];
+    if (!(watch < tick && tick < ended && ended < rise && rise < free)) bad.push("order: the watch, the tick, the worn-off check, the end of the free recovery, then the free recovery; got " + [watch, tick, ended, rise, free]);
+    const fc = text(cs.events[free].conditions);
+    if (!fc.includes('"<="')) bad.push("the free recovery runs only while the usual one would not (timer <= delay), or the two add up");
+    if (!fc.includes('"IsPostureBroken","False"') || !fc.includes('"Posture",">","0"')) bad.push("the free recovery needs posture above 0 and no posture break");
+    if (!text(cs.events[tick].actions).includes('"StabMark","=","Enemy.Variable(Posture)"')) bad.push("the tick marks the posture it saw, so only a rise counts as a hit");
+    return bad;
+  }],
+
+  ["The player's posture break: he falls to his knees (Player_Pet, which holds its last frame) for the stun and a hit or another pose cannot stand him up; the animation is Player_Idle again when the stun ends", () => {
+    const bad = [], { sheets } = load(), pm = sheets.find(x => x.name === "Player_Movement"), text = e => JSON.stringify(e);
+    const start = pm.events.find(e => text(e.conditions || []).includes('"IsPostureBroken","True"') && text(e.conditions).includes("Once") && text(e.actions || []).includes("posture_broken"));
+    if (!start || !text(start.actions).includes('"SetName"') && !text(start.actions).includes("SetName")) return ["the posture break start event is missing"];
+    if (!text(start.actions).includes("Player_Pet") || text(start.actions).includes("Player_Idle")) bad.push("the break starts the kneel (Player_Pet), not the idle pose");
+    const hold = pm.events.find(e => text(e.conditions || []).includes('"IsPostureBroken","True"') && text(e.conditions).includes("Player_Pet"));
+    if (!hold || !text(hold.actions).includes("Player_Pet")) bad.push("while broken, any other pose is put back to Player_Pet");
+    const end = pm.events.find(e => text(e.conditions || []).includes("StunTimer") && text(e.actions || []).includes('"IsPostureBroken","False"'));
+    if (!end || !text(end.actions).includes("Player_Idle")) bad.push("when the stun ends he stands up (Player_Idle)");
+    const pet = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "Soul Rush.json"), "utf8")).objects.find(o => o.name === "Player").animations.find(a => a.name === "Player_Pet");
+    if (!pet || pet.directions[0].looping) bad.push("Player_Pet must exist and not loop (it holds the kneel)");
+    return bad;
+  }],
 ];
+

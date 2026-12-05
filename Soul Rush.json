@@ -38475,6 +38475,30 @@
           "persistentUuid": "ba526f69-48ce-4478-9510-7248b9445655",
           "type": "number",
           "value": 0
+        },
+        {
+          "name": "StabLive",
+          "persistentUuid": "05dc65ae-b03f-4eba-b62f-619b6127a080",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "StabHit",
+          "persistentUuid": "45be5b77-f09f-4ede-bee4-880b7638f46d",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "StabFree",
+          "persistentUuid": "2a4a1039-d41f-4629-9df2-241941396ef3",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "StabMark",
+          "persistentUuid": "70c1456f-1b07-4179-95ac-33acadb2c67f",
+          "type": "number",
+          "value": 0
         }
       ],
       "effects": [],
