@@ -20,7 +20,7 @@ The **Shade** (`shade.def.js`, `shade.js`, `shade.scene.js`, `docs/design-shade.
 
 | File | What it is |
 | --- | --- |
-| `kit.js` | The runtime both bosses share (see below). Joined into each boss's one script event. |
+| `kit.js` | The runtime the script bosses share (see below). Defined once, as the "Boss kit:" script at the end of Combat_Shared (`kitblock.js` writes it); each boss's own script event takes it from there (`gdjs.__soulRushBossKit`). |
 | `cat.js`, `bladekeeper.js` | One boss's moves, written as generator functions, and its director (which move next). |
 | `cat.def.js`, `bladekeeper.def.js` | What the build needs: the animations (which sheet rows or pack folders, frame times), the object variables (HP, damage, speeds), the extra objects (hitbox, knife, trap, mound), the music, the debug keys. |
 | `build.js`, `lib.js` | Cuts the frames, builds the objects, clones the arena template into a scene, writes the sheet, registers images and sounds, adds the boss to the fight UI's name table. Safe to run again. |
@@ -103,4 +103,4 @@ Copy `cat.def.js` and `cat.js`, add the name to `NAMES` in `build.js`, give it a
 - **Cat opening:** 1.5 s of standing still, a hiss, then it runs over (to bait an attack) and skids; the hidden ending is unchanged.
 - **Bladekeeper guard (armor):** out of the rotation. After a connected hit she may guard: 10% after the 1st, 25% after the 2nd, 55% after the 3rd, 85% after the 4th or later (`GUARD_CHANCE` in `bladekeeper.js`; the count restarts after a guard or 5 s without a hit).
 
-A change to a boss's code alone (`kit.js`, `cat.js`, `bladekeeper.js`): `node tools/bosses/script.js cat` rebuilds only its script event and needs no source art (`build.js` does, from `assets (raw)`). A changed number in a `.def.js` also has to reach the boss object in the scene.
+A change to a boss's code alone (`kit.js`, `cat.js`, `bladekeeper.js`): `node tools/bosses/script.js cat` rebuilds only its script event (and the shared kit in Combat_Shared) and needs no source art (`build.js` does, from `assets (raw)`). A changed number in a `.def.js` also has to reach the boss object in the scene.

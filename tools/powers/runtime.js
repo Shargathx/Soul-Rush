@@ -17,70 +17,17 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // In the middle of something: an attack or a saved follow-up, a lunge, a roll or dash, a deflect, a hit reaction, or rooted. The petal powers never cut these short.
   const midAction = () => ["IsAttacking", "AllowCombo", "IsLunging", "IsRolling", "IsDeflecting", "IsHurt", "IsRooted"].some(pb);
   // Pistol parry's clock: the seconds until the boss's coming strike (the blow, or the moment a shot or cast is let go), or null when none is winding up.
-  // Worked out from each event-sheet boss's own state, step, animation frame and timers; the kit bosses say it themselves (their kit sets __strikeIn).
-  // What no parry can answer is left out: grabs, the protected sequences (they are invulnerable anyway), the Ranger's perch.
+  // Every boss says it itself, as boss.__strikeIn (-1: none): the kit bosses from their kit, the event-sheet bosses from a script in their own sheet
+  // (tools/powers/clocks). What no parry can answer (grabs, the protected sequences, the Ranger's perch) they leave out.
   // THE BOSSES, the one list: the kit bosses (tools/bosses/kit.js: they handle a decoy's flinch and their strike clock themselves) and the event-sheet
   // bosses. A new boss goes in here, and every power below finds it through currentBoss().
   const KIT_BOSSES = ["Cat", "Bladekeeper", "Shade"], SHEET_BOSSES = ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Fire_Knight"];
   const bossOf = n => (runtimeScene.getObjects(n) || [])[0];
   const currentBoss = () => KIT_BOSSES.concat(SHEET_BOSSES).map(bossOf).find(o => o);
   const illusion = () => { const r = bossOf("Leaf_Ranger"); return !!r && !!r.getVariables && r.getVariables().get("AIState").getAsString() === "Illusion"; };   // her own decoys (tools/ranger)
-  const strikeIn = function () {
-    const read = o => { const v = o.getVariables(); return { n: k => v.get(k).getAsNumber(), s: k => v.get(k).getAsString(), b: k => v.get(k).getAsBoolean(),
-      f: () => o.getAnimationFrame(), t: name => (o.getTimerElapsedTimeInSeconds ? o.getTimerElapsedTimeInSeconds(name) || 0 : 0) }; };
-    for (const name of KIT_BOSSES) { const o = bossOf(name); if (o) return o.__strikeIn >= 0 ? o.__strikeIn : null; }
-    let o = bossOf("Samurai_NPC");
-    if (o) {
-      const q = read(o), state = q.s("AIState"), step = q.n("SkillStep"), frames = (to, dt) => Math.max(0, to - q.f()) * dt;
-      if (state === "Attacking") { const sub = q.n("AttackSubState"); return sub === 1 || sub === 2 ? frames(3, 0.08) + q.n("SwingPause") : sub === 3 ? Math.max(0, q.n("SwingPause") - q.t("PauseTimer")) : null; }
-      if (state === "FlashOut" && q.s("DashType") === "strike") return frames(4, 0.04) + 0.12;
-      if (state === "PassingStrike" && step === 1) return frames(2, 0.06);
-      if (state === "WallSlash" && step === 1) return frames(10, 0.08);
-      if (state === "Quickdraw") return step === 1 ? frames(7, 0.08) : step === 2 && q.n("TripleLeft") > 0 ? Math.max(0, q.n("TripleGap") - q.t("TripleTimer")) : null;
-      if (state === "MirrorCut" && step === 2) return frames(7, 0.08);
-      if ((state === "PetalCast" || state === "MirrorPetal") && step === 1) return frames(q.n("PetalSpawnFrame"), 0.08);
-      if ((state === "TornadoCast" && step === 1) || (state === "MirrorTornado" && step === 2)) return frames(20, 0.08);
-      if (state === "Cross" && step === 7 && q.n("CrossSamDone") === 0) { const left = q.n(q.n("CrossUseMirror") === 1 ? "CrossSamAt" : "CrossSoloAt") - q.t("CrossTimer"); return left >= 0 ? left : null; }
-      return null;
-    }
-    o = bossOf("Leaf_Ranger");
-    if (o) {
-      const q = read(o), state = q.s("AIState"), step = q.n("Step"), frames = (to, dt) => Math.max(0, to - q.f()) * dt;
-      if (state === "Shot") return step === 10 ? Math.max(0, q.n("Hold") - q.n("StateT")) + 0.07 : step !== 0 ? null : q.n("Hold") > 0 ? frames(7, 0.07) + q.n("Hold") + 0.07 : frames(8, 0.07);
-      if (state === "Stab" && step === 0) return frames(5, 0.06);
-      if (state === "Rain") return step === 0 ? frames(9, 0.07) + q.n("RainDelay") : step === 1 ? Math.max(0, q.n("RainDelay") - q.n("StateT")) : null;
-      if (state === "Beam" && step === 0) return frames(9, 0.08);
-      if (state === "Grasp" && step === 0) return Math.max(0, q.n("GraspDelay") - q.n("StateT"));
-      if (state === "Air" && step === 1 && q.s("AirKind") !== "") return frames(6, 0.06);
-      return null;
-    }
-    o = bossOf("Gunslinger_NPC");
-    if (o) {
-      const q = read(o);
-      if (q.b("AIPaused") || q.b("IsPostureBroken") || q.b("IsDashing")) return null;
-      if (q.b("StunSniperActive")) return q.b("StunSniperShotDone") ? null : Math.max(0, 2.32 - q.t("StunSniperAttackTimer"));
-      if (q.n("FanShotsLeft") > 0) return Math.max(0, q.n("FanNextGap") - q.t("FanTimer"));
-      const anim = o.getAnimationName ? o.getAnimationName() : "";
-      if (["attack_pistol", "attack_shotgun", "attack_sniper"].indexOf(anim) < 0 || q.b("HasFired")) return null;
-      return Math.max(0, q.n("WeaponFireTime") - q.n("WeaponAnimTime")) / Math.max(0.1, q.n("GunAnimSpeedNow"));
-    }
-    return null;
-  };
-  // A timed shot on the two bosses a flinch cannot stop by itself.
-  const cutOff = function () {
-    const ranger = bossOf("Leaf_Ranger");
-    if (ranger) {                                                    // His air shot: the arrow is never loosed and he comes down.
-      const v = ranger.getVariables();
-      if (v.get("AIState").getAsString() === "Air" && v.get("Step").getAsNumber() === 1) { v.get("AirKind").setString(""); v.get("Step").setNumber(3); v.get("StateT").setNumber(0); ranger.setAnimationName("Ranger_jump_down"); }
-    }
-    const gun = bossOf("Gunslinger_NPC");
-    if (gun) {                                                       // He has no flinch: the shot he was lining up is lost.
-      const v = gun.getVariables();
-      if (v.get("StunSniperActive").getAsBoolean()) v.get("StunSniperShotDone").setBoolean(true);
-      else if (v.get("FanShotsLeft").getAsNumber() > 0) { v.get("FanShotsLeft").setNumber(0); v.get("HasFired").setBoolean(true); }
-      else { v.get("WeaponAnimTime").setNumber(0); v.get("HasFired").setBoolean(false); if (gun.setAnimationFrame) gun.setAnimationFrame(0); }   // He starts his wind-up over.
-    }
-  };
+  const strikeIn = function () { const o = currentBoss(); return o && o.__strikeIn >= 0 ? o.__strikeIn : null; };
+  // A timed shot on a boss a flinch cannot stop by itself (the Leaf Ranger's air arrow, the Gunslinger's shots): the boss says what it does (__parryCut).
+  const cutOff = function () { const o = currentBoss(); if (o && typeof o.__parryCut === "function") o.__parryCut(); };
   // The powers. use(): returns a message to show, or "" when it did nothing.
   const POWER = {
     // Poison stab (the Leaf Ranger's kill power): a SEMI-RANGED arrow stab (StabRange 420 px: an emergency posture stop). Within StabRange px of a boss that can be hurt, the player lunges an arrow into him (a short

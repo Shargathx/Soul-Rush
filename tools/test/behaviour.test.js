@@ -3463,6 +3463,7 @@ module.exports = [
 
   ["Pistol parry (the Gunslinger's mercy gift): R is refused mid-action, on a boss that cannot be hurt or out of range; otherwise a locked 0.31 s hipshot (Player_Pistol) the way he faces (a miss if the boss is behind), the shot at 0.03 s, then the controls come back; a hit before the shot spoils it; 10 s cooldown; the events flinch the boss and add part of its posture bar without ever filling it", () => {
     const code = script("Combat_Shared", "const POWER = {"), bad = [];
+    const clocks = [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"]].map(([where, boss]) => script(where, 'getObjects("' + boss + '") || [])[0];\nif (o && !o.__strikeClock)'));
     if (!require("../powers/powers.js").POWERS.find(p => p.id === "pistol_parry").built) bad.push("Pistol parry must be built in the registry");
     const make = (over, scene_, others) => {
       const G = vars({ LoadoutSlot1: "pistol_parry", LoadoutSlot2: "", LoadoutSlot3: "" });
@@ -3476,6 +3477,7 @@ module.exports = [
       const scene = { getName: () => scene_ || "Samurai_Fight", getObjects: n => n === "Player" ? [player] : (others && others[n]) || [], getElapsedTime: FRAME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
         getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
       const fn = scriptFn(code);
+      for (const c of clocks) scriptFn(c)(scene, gd);   // each event-sheet boss's own sheet hangs its strike clock on it (tools/powers/clocks)
       const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
       return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), pv, seen, active: () => !!(scene.__powers && scene.__powers.pistol) };
     };
@@ -4002,6 +4004,16 @@ module.exports = [
         const links = []; walk(sc.events, e => { if (e.type === "BuiltinCommonInstructions::Link") links.push(e.target); });
         if (!(links.indexOf("Combat_Shared") >= 0 && links.indexOf("Combat_Shared") < links.indexOf(name))) bad.push(sc.name + " must link Combat_Shared before " + name);
       }
+    }
+    return bad;
+  }],
+
+  ["Pistol parry asks the boss (boss.__strikeIn, boss.__parryCut): the Samurai, Leaf Ranger and Gunslinger say it from their own sheets (tools/powers/clocks), and runtime.js reads none of their insides", () => {
+    const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8");
+    for (const inside of ["AttackSubState", "SwingPause", "TripleGap", "CrossSamAt", "RainDelay", "GraspDelay", "AirKind", "FanShotsLeft", "StunSniperActive", "WeaponFireTime"])
+      if (src.includes(inside)) bad.push("runtime.js reads " + inside + ": a boss's clock belongs in its own sheet (tools/powers/clocks)");
+    for (const [where, boss] of [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"]]) {
+      try { const c = script(where, "tools/powers/clocks/") || ""; if (!c) bad.push(where + " has no clock"); } catch (e) { bad.push(where + ": " + e.message); }
     }
     return bad;
   }],
