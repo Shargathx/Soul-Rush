@@ -150,14 +150,8 @@ module.exports = {
   vars: VARS, cut, sfx: {},
   ai: "shade.js", aiFn: "shadeAI",
   makeScene: (...a) => require("./shade.scene.js").makeScene(...a),
-  // Combat_Shared: no mercy on the Shade (the hold-E spare needs NoMercy not 1), and no automatic fade back to the hub when it dies (it has its own ending).
-  patches: [
-    // The arena lift sets the camera to the middle of a 1280 px screen (x 640), right for the arena scenes but not for HUB_Shade, a window in the middle of the hub whose own
-    // camera script already centres it (and whose floor ends at the screen's bottom edge, so there is nothing to lift into): HUB_Shade is left alone, like the hub.
-    { find: 'if (runtimeScene.getName() === "HUB_Area") return;', replace: 'if (runtimeScene.getName() === "HUB_Area" || runtimeScene.getName() === "HUB_Shade") return;', has: "HUB_Shade" },
-    { find: 'const can = Math.round(num(bv, "Lives")) <= 1 &&', replace: 'const can = Math.round(num(bv, "Lives")) <= 1 && !(bv.has("NoMercy") && num(bv, "NoMercy") === 1) &&', has: "NoMercy" },
-    { find: 'if (runtimeScene.getName() === HUB) return;', replace: 'if (runtimeScene.getName() === HUB || runtimeScene.getName() === "HUB_Shade") return; // (the Shade has its own ending, tools/bosses/shade.js)', has: "HUB_Shade" }
-  ],
+  // Combat_Shared already knows the Shade: no mercy on it (tools/mercy/mercy.js refuses the spare for NoMercy 1), and its own scripts "Boss beaten" (no automatic
+  // fade back to the hub: it has its own ending) and "Arena lift" (HUB_Shade's camera script centres it) skip HUB_Shade. tools/test/shade.test.js checks all three.
   debugKeys: { Numpad1: "combo", Numpad2: "lunge", Numpad3: "wraith", Numpad4: "cinder", Numpad5: "requiem", Numpad6: "gloom", Numpad7: "phantoms", Numpad8: "berserk", Numpad9: "pact", NumpadAdd: "dodge", Add: "dodge", Numpad0: "toggleIdle", NumpadMultiply: "ghostVolley", Multiply: "ghostVolley", NumpadDivide: "summon", Divide: "summon", Home: "ghostQuickdraw", End: "ghostFlame", Insert: "ghostShotgun", Delete: "ghostClaws", PageUp: "ghostLeap", PageDown: "garden",
     // TEMPORARY laptop keys (the number row, no Home/PageDown/numpad): remove when the user has a full keyboard
     Num1: "ghostVolley", Num2: "ghostQuickdraw", Num3: "ghostFlame", Num4: "ghostShotgun", Num5: "ghostClaws", Num6: "ghostLeap", Num7: "garden", Num8: "summon", Num9: "toggleIdle" },

@@ -106,15 +106,6 @@ for (const id of ids) {
     }
     if (e.events && visit(e.events)) return true;
   } })(cs.events);
-  // Changes this boss needs in Combat_Shared's own scripts (a line containing `find` gets `replace` in its place, unless it already has `has`).
-  for (const p of spec.patches || []) {
-    let n = 0;
-    (function visit(list) { for (const e of list) {
-      if (e.type === "BuiltinCommonInstructions::JsCode" && Array.isArray(e.inlineCode)) e.inlineCode = e.inlineCode.map(l => { if (l.includes(p.find) && !l.includes(p.has)) { n++; return l.replace(p.find, p.replace); } return l; });
-      if (e.events) visit(e.events);
-    } })(cs.events);
-    if (!n && !JSON.stringify(cs.events).includes(p.has)) throw new Error(spec.name + ": no line of Combat_Shared contains " + p.find);
-  }
   L.writeJson("externalEvents/combat_shared.json", cs);
   console.log(spec.scene + ": " + anims.length + " animations, " + anims.reduce((n, a) => n + a.frames.length, 0) + " frames, " + objects.length + " objects");
 }

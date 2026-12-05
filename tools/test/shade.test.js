@@ -614,7 +614,10 @@ module.exports = [
   ["Shade: no mercy (the hold-E spare is refused for NoMercy 1) and no automatic fade to the hub when it dies", () => {
     const bad = [], cs = JSON.stringify(load().sheets.find(s => s.name === "Combat_Shared").events);
     if (!/NoMercy/.test(cs)) bad.push("Combat_Shared does not check NoMercy");
-    if (!/HUB_Shade/.test(cs)) bad.push("Combat_Shared's victory event does not leave HUB_Shade alone");
+    if (!/NoMercy/.test(require("fs").readFileSync(require("path").join(__dirname, "..", "mercy", "mercy.js"), "utf8"))) bad.push("tools/mercy/mercy.js must check NoMercy itself (a rebuild of the mercy event would drop it otherwise)");
+    // Combat_Shared's own (hand-made) scripts skip HUB_Shade: the victory fade (it has its own ending) and the arena lift (its camera script centres it).
+    const scripts = []; walk(load().sheets.find(s => s.name === "Combat_Shared").events, e => { if (e.type === "BuiltinCommonInstructions::JsCode") scripts.push(codeOf(e)); });
+    for (const head of ["// Boss beaten:", "// Arena lift:"]) { const c = scripts.find(x => x.startsWith(head)); if (!c || !/getName\(\) === "HUB_Shade"\) return;/.test(c)) bad.push(head.slice(3) + " should return at once in HUB_Shade"); }
     const v = load().project.objects.length ? load().scenes.find(s => s.name === "HUB_Shade").objects.find(o => o.name === "Shade").variables.find(x => x.name === "NoMercy") : null;
     if (!v || v.value !== 1) bad.push("the Shade should start with NoMercy 1");
     return bad;
