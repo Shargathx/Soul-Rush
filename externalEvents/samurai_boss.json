@@ -4401,14 +4401,13 @@
         },
         {
           "type": {
-            "inverted": true,
-            "value": "Distance"
+            "inverted": false,
+            "value": "BuiltinCommonInstructions::CompareNumbers"
           },
           "parameters": [
-            "Samurai_NPC",
-            "Player",
-            "Samurai_NPC.Variable(PetalMinRange)",
-            ""
+            "sqrt(pow(Player.Variable(SeenX) - Samurai_NPC.CenterX(), 2) + pow(Player.Variable(SeenY) - Samurai_NPC.CenterY(), 2))",
+            ">",
+            "Samurai_NPC.Variable(PetalMinRange)"
           ]
         },
         {
@@ -5114,14 +5113,13 @@
         },
         {
           "type": {
-            "inverted": true,
-            "value": "Distance"
+            "inverted": false,
+            "value": "BuiltinCommonInstructions::CompareNumbers"
           },
           "parameters": [
-            "Samurai_NPC",
-            "Player",
-            "250",
-            ""
+            "sqrt(pow(Player.Variable(SeenX) - Samurai_NPC.CenterX(), 2) + pow(Player.Variable(SeenY) - Samurai_NPC.CenterY(), 2))",
+            ">",
+            "250"
           ]
         },
         {
@@ -5751,14 +5749,13 @@
         },
         {
           "type": {
-            "inverted": true,
-            "value": "Distance"
+            "inverted": false,
+            "value": "BuiltinCommonInstructions::CompareNumbers"
           },
           "parameters": [
-            "Samurai_NPC",
-            "Player",
-            "300",
-            ""
+            "sqrt(pow(Player.Variable(SeenX) - Samurai_NPC.CenterX(), 2) + pow(Player.Variable(SeenY) - Samurai_NPC.CenterY(), 2))",
+            ">",
+            "300"
           ]
         },
         {
@@ -5834,14 +5831,13 @@
         },
         {
           "type": {
-            "inverted": true,
-            "value": "Distance"
+            "inverted": false,
+            "value": "BuiltinCommonInstructions::CompareNumbers"
           },
           "parameters": [
-            "Samurai_NPC",
-            "Player",
-            "300",
-            ""
+            "sqrt(pow(Player.Variable(SeenX) - Samurai_NPC.CenterX(), 2) + pow(Player.Variable(SeenY) - Samurai_NPC.CenterY(), 2))",
+            ">",
+            "300"
           ]
         },
         {
@@ -5951,13 +5947,13 @@
         },
         {
           "type": {
-            "value": "Distance"
+            "inverted": false,
+            "value": "BuiltinCommonInstructions::CompareNumbers"
           },
           "parameters": [
-            "Samurai_NPC",
-            "Player",
-            "300",
-            ""
+            "sqrt(pow(Player.Variable(SeenX) - Samurai_NPC.CenterX(), 2) + pow(Player.Variable(SeenY) - Samurai_NPC.CenterY(), 2))",
+            "<=",
+            "300"
           ]
         },
         {
@@ -6106,13 +6102,13 @@
         },
         {
           "type": {
-            "value": "Distance"
+            "inverted": false,
+            "value": "BuiltinCommonInstructions::CompareNumbers"
           },
           "parameters": [
-            "Samurai_NPC",
-            "Player",
-            "300",
-            ""
+            "sqrt(pow(Player.Variable(SeenX) - Samurai_NPC.CenterX(), 2) + pow(Player.Variable(SeenY) - Samurai_NPC.CenterY(), 2))",
+            "<=",
+            "300"
           ]
         },
         {
@@ -33502,13 +33498,13 @@
           "conditions": [
             {
               "type": {
-                "value": "Distance"
+                "inverted": false,
+                "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
-                "Samurai_NPC",
-                "Player",
-                "50",
-                ""
+                "sqrt(pow(Player.Variable(SeenX) - Samurai_NPC.CenterX(), 2) + pow(Player.Variable(SeenY) - Samurai_NPC.CenterY(), 2))",
+                "<=",
+                "50"
               ]
             }
           ],
@@ -33760,7 +33756,7 @@
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
-                "Player.PointX(\"Center\")",
+                "Player.Variable(SeenX)",
                 ">",
                 "Samurai_NPC.PointX(\"Position\")"
               ]
@@ -33808,7 +33804,7 @@
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
-                "Player.PointX(\"Center\")",
+                "Player.Variable(SeenX)",
                 "<",
                 "Samurai_NPC.PointX(\"Position\")"
               ]
@@ -33865,13 +33861,13 @@
           "conditions": [
             {
               "type": {
-                "value": "Distance"
+                "inverted": false,
+                "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
-                "Samurai_NPC",
-                "Player",
-                "Samurai_NPC.Variable(AttackRange)",
-                ""
+                "sqrt(pow(Player.Variable(SeenX) - Samurai_NPC.CenterX(), 2) + pow(Player.Variable(SeenY) - Samurai_NPC.CenterY(), 2))",
+                "<=",
+                "Samurai_NPC.Variable(AttackRange)"
               ]
             }
           ],

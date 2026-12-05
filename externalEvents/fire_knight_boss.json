@@ -2200,13 +2200,13 @@
         },
         {
           "type": {
-            "value": "Distance"
+            "inverted": false,
+            "value": "BuiltinCommonInstructions::CompareNumbers"
           },
           "parameters": [
-            "Fire_Knight",
-            "Player",
-            "220",
-            ""
+            "sqrt(pow(Player.Variable(SeenX) - Fire_Knight.CenterX(), 2) + pow(Player.Variable(SeenY) - Fire_Knight.CenterY(), 2))",
+            "<=",
+            "220"
           ]
         },
         {

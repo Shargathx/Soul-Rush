@@ -4070,5 +4070,20 @@ module.exports = [
     if (!pet || pet.directions[0].looping) bad.push("Player_Pet must exist and not loop (it holds the kneel)");
     return bad;
   }],
-];
+  ["Decoy and the event-sheet bosses: a boss's chase and its distance checks (when to walk in, strike, dash, cast) read where he believes the player is, not the real player: no PointX(Center) of the Player is left in the Samurai's sheet, and the Distance conditions that remain are the dodges and the grab", () => {
+    const bad = [], fs = require("fs"), path = require("path"), root = path.join(__dirname, "..", "..");
+    const read = f => fs.readFileSync(path.join(root, f), "utf8");
+    const sam = read("externalEvents/samurai_boss.json");
+    if (sam.includes('Player.PointX(\\"Center\\")')) bad.push("the Samurai's chase still reads the real player's PointX(Center)");
+    for (const [f, most] of [["externalEvents/samurai_boss.json", 4], ["layouts/gunslinger.json", 0], ["externalEvents/fire_knight_boss.json", 0]]) {
+      const j = JSON.parse(read(f)); let n = 0, conv = 0;
+      (function w(a) { for (const e of a) { for (const c of e.conditions || []) { if (c.type.value === "Distance" && c.parameters[1] === "Player") n++; if (JSON.stringify(c).includes("sqrt(pow(Player.Variable(SeenX)")) conv++; } if (e.events) w(e.events); } })(j.events || []);
+      if (n > most) bad.push(f + ": " + n + " Distance conditions still measure to the real player (at most " + most + ")");
+      if (most < 4 && conv < 1) bad.push(f + ": its distance checks should go through the decoy");
+      if (f.includes("samurai") && conv < 5) bad.push("the Samurai's distance checks should go through the decoy, found " + conv);
+    }
+    return bad;
+  }],
 
+
+];

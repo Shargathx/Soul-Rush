@@ -276,9 +276,22 @@ for (const spec of LURES) {
   const sheet = L.readJson(spec.file), list = sheet.events;
   L.removeBlocks(list, ["Decoy (lure):", "Pistol parry clock:"]);   // (the clock, 3g below, goes back right after the decoy script)
   let aimed = 0;
+  // A "distance between the boss and the Player" condition (when to chase, to strike, to dash, to cast) measures to the REAL player, so the boss ignored a decoy
+  // there (the Samurai walked on to the player; 2026-12-05). It becomes a comparison with where he believes the player is. Not the ones that answer the player's
+  // own attack (the boss dodging a lunge or a hit: WillDodgeHit, LungeDodgeChecked): those keep the real player.
+  const distances = e => {
+    if (!(e.conditions || []).some(c => c.type.value === "Distance" && c.parameters[1] === "Player")) return;
+    if (JSON.stringify(e.actions || []).match(/WillDodgeHit|LungeDodgeChecked/)) return;
+    e.conditions = e.conditions.map(c => {
+      if (c.type.value !== "Distance" || c.parameters[1] !== "Player") return c;
+      aimed++;
+      const o = c.parameters[0], d = c.parameters[2];
+      return L.cond("BuiltinCommonInstructions::CompareNumbers", ["sqrt(pow(Player.Variable(SeenX) - " + o + ".CenterX(), 2) + pow(Player.Variable(SeenY) - " + o + ".CenterY(), 2))", c.type.inverted ? ">" : "<=", d]);
+    });
+  };
   const swap = items => { for (const it of items || []) {
     it.parameters = it.parameters.map(p => {
-      let q = p.split("Player.CenterX()").join("Player.Variable(SeenX)");
+      let q = p.split("Player.CenterX()").join("Player.Variable(SeenX)").split("Player.PointX(\"Center\")").join("Player.Variable(SeenX)");   // (the Samurai's chase reads PointX("Center"))
       if (spec.y) q = q.split("Player.CenterY()").join("Player.Variable(SeenY)").split("Player.X()").join("(Player.Variable(SeenX) - Player.Width() / 2)");
       if (q !== p) aimed++;
       return q;
@@ -290,7 +303,7 @@ for (const spec of LURES) {
     for (const e of events) {
       if (e.type === "BuiltinCommonInstructions::Comment") { note = String(e.comment); continue; }
       const real = realParent || spec.real.some(start => note.startsWith(start));
-      if (!real) { swap(e.conditions); swap(e.actions); }
+      if (!real) { swap(e.conditions); swap(e.actions); distances(e); }
       if (e.events) aim(e.events, real);
     }
   })(list, false);
