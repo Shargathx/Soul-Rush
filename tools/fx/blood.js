@@ -115,6 +115,24 @@ function wire(count) {
   const f = path.join(ROOT, "externalEvents", "combat_shared.json");
   const S = JSON.parse(fs.readFileSync(f, "utf8"));
   let done = false;
+  // A previous run's events: found by their first comment, wherever that list is (other events make BloodSprite too, such as the grab's blood
+  // from tools/fx/grab_blood.js, so the first BloodSprite event of the sheet is not necessarily ours).
+  const ours = list => {
+    const first = list.findIndex(x => x.type === "BuiltinCommonInstructions::Comment" && /^Blood, the roll/.test(x.comment));
+    if (first >= 0) {
+      let last = first;
+      // Up to the last event of ours: comments in between count, a comment after it opens someone else's block.
+      for (let k = first + 1; k < list.length; k++) {
+        if (list[k].type === "BuiltinCommonInstructions::Comment") { if (/^Blood, /.test(list[k].comment)) continue; break; }
+        if (!/"BloodSprite"|BloodRoll|BloodSize/.test(JSON.stringify(list[k].actions || []))) break;
+        last = k;
+      }
+      list.splice(first, last - first + 1, ...events(count));
+      return true;
+    }
+    return list.some(e => e.events && ours(e.events));
+  };
+  if (ours(S.events)) done = true;
   const visit = list => {
     for (let i = 0; i < list.length; i++) {
       const e = list[i];
