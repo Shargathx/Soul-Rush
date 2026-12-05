@@ -48,8 +48,11 @@ The checks don't run GDevelop itself, so game feel and engine behaviour still ne
   edits to generated parts get lost on the next build.
 - The generated parts of `Combat_Shared` (the brand budget, perfect deflects, composure, brand passives, debug counts, powers,
   controller and mercy scripts) each have a `build.js` in their own `tools/` folder. `node tools/build_shared.js` runs them all in
-  the one order that reproduces the sheet. `HUB_Shade` is a copy of the hub made by `node tools/bosses/build.js shade`: rerun it
-  after a hub rebuild.
+  the one order that reproduces the sheet.
+- `HUB_Shade` is the Shade's fight scene, separate from the hub (`HUB_Area`): it borrows the hub's decor, camera and
+  lights, but drops everything to talk to or enter, and has the fight's own bars and boss. `node tools/bosses/build.js shade`
+  makes it (`tools/bosses/shade.scene.js`); changes to the hub do not reach it until that is run again, and the hub itself is
+  never touched.
 - The Fire Knight fight (his object, the `Fire_Knight_Fight` scene on the Moonlit Ruins arena, and the
   `Fire_Knight_Boss` sheet) is built by `tools/fire_knight/build.js`. Rerunning it rebuilds the scene and sheet from
   scratch, so tune his numbers in its `FK_VARS` list. His mercy farewell is in `tools/mercy/mercy.js`.
