@@ -58,4 +58,48 @@ function sceneContext(scene) {
   return { objects, groups, sceneVars, isObject: n => objects.has(n) || groups.has(n), members: n => groups.has(n) ? groups.get(n) : objects.has(n) ? [n] : [] };
 }
 
-module.exports = { ROOT, load, walk, instructions, codeOf, scenesLinking, sceneContext, readJson, exists };
+// ---- Stand-ins for running the project's own scripts in Node (the behaviour tests) ----------------------------------------
+// The script event whose code contains `marker`, from the scene or sheet named `where`.
+function script(where, marker) {
+  const { scenes, sheets } = load();
+  const src = scenes.concat(sheets).find(x => x.name === where);
+  if (!src) throw new Error(where + " not found");
+  let code = null;
+  walk(src.events, e => { if (!code && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes(marker)) code = codeOf(e); });
+  if (!code) throw new Error("no script containing \"" + marker + "\" in " + where);
+  return code;
+}
+// A variable container with GDevelop's interface.
+function vars(init = {}) {
+  const m = {};
+  const make = (v) => ({ v, kids: {}, getAsNumber() { return Number(this.v) || 0; }, setNumber(x) { this.v = x; }, getAsString() { return String(this.v); }, setString(x) { this.v = x; },
+    getAsBoolean() { return !!this.v; }, setBoolean(x) { this.v = x; }, getAllChildren() { return this.kids; }, removeChild(k) { delete this.kids[k]; }, getChild(k) { return this.kids[k] || (this.kids[k] = make(0)); } });
+  for (const k in init) m[k] = make(init[k]);
+  return { has: k => k in m, get: k => m[k] || (m[k] = make(0)) };
+}
+// A stand-in object with the methods these scripts use.
+function obj(name, props = {}) {
+  const vs = vars(props.vars || {});
+  return Object.assign({
+    name, x: 0, y: 0, w: 36, h: 32, s: 1, hidden: false, layer: "", text: "", anim: "", t: 0, op: 255,
+    getX() { return this.x; }, getY() { return this.y; }, setX(v) { this.x = v; }, setY(v) { this.y = v; }, getWidth() { return this.w * this.s; }, getHeight() { return this.h; },
+    getCenterXInScene() { return this.x; }, setScale(v) { this.s = v; }, hide(h) { this.hidden = h; }, isHidden() { return this.hidden; }, setLayer(l) { this.layer = l; }, getLayer() { return this.layer; },
+    getZOrder() { return 1; }, setZOrder() {}, setOpacity(o) { this.op = o; }, getOpacity() { return this.op; }, getText() { return this.text; }, setText(t) { this.text = t; }, setCharacterSize() {},
+    setWrapping() {}, setWrappingWidth() {}, getBehavior() { return null; }, setAnimationFrame() {}, setAnimationName(n) { this.anim = n; this.t = 0; },
+    hasAnimationEnded() { return /idle|caw/.test(this.anim) ? false : this.t > (this.anim.startsWith("hop") ? 0.48 : 1.12); }, getVariables() { return vs; }
+  }, props.extra || {});
+}
+// A script event's code as a function of (runtimeScene, gdjs), as GDevelop calls it.
+const scriptFn = code => new Function("runtimeScene", "gdjs", code);
+// One frame at 60 fps, for a stand-in scene's getElapsedTime (milliseconds), and a time manager that says the same.
+const FRAME = () => 1000 / 60;
+const TIME = () => ({ getElapsedTime: FRAME, getTimeScale: () => 1 });
+// A stand-in scene's getLayer whose renderer draws into `root` (a PIXI container stand-in).
+const layerOf = root => () => ({ getRenderer: () => ({ getRendererObject: () => root }) });
+
+// A PIXI stand-in that takes anything: every Container and Text is a proxy whose every method returns another; a Graphics counts its drawPolygon calls (n).
+const anything = () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : (k === "anchor" || k === "scale" ? anything() : () => anything())), set: (t, k, v) => { t[k] = v; return true; } });
+const pixiStandIn = () => ({ Container: function () { return anything(); }, Text: function () { return anything(); },
+  Graphics: function () { this.n = 0; this.clear = () => { this.n = 0; }; this.beginFill = () => {}; this.drawPolygon = () => { this.n++; }; this.drawRect = () => {}; this.endFill = () => {}; this.addChild = () => {}; } });
+
+module.exports = { ROOT, load, walk, instructions, codeOf, scenesLinking, sceneContext, readJson, exists, script, vars, obj, scriptFn, FRAME, TIME, layerOf, pixiStandIn };
