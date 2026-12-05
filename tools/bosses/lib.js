@@ -9,7 +9,7 @@ const yellow = { b: 109, g: 230, r: 255, textB: 0, textG: 0, textR: 0 };
 const comment = text => ({ type: "BuiltinCommonInstructions::Comment", color: yellow, comment: text });
 const jsEvent = text => ({ type: "BuiltinCommonInstructions::JsCode", inlineCode: text.replace(/\r\n/g, "\n").split("\n"), parameterObjects: "", useStrict: true, eventsSheetExpanded: false });
 const link = target => ({ type: "BuiltinCommonInstructions::Link", include: { includeConfig: 0 }, target });
-const cond = (type, parameters) => ({ type: { inverted: false, value: type }, parameters });
+const cond = (type, parameters, inverted) => ({ type: { inverted: !!inverted, value: type }, parameters });
 const act = (type, parameters) => ({ type: { value: type }, parameters });
 const standard = (conditions, actions, events) => ({ type: "BuiltinCommonInstructions::Standard", conditions, actions, events: events || [] });
 

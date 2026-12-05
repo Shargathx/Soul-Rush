@@ -79,10 +79,7 @@ function register(effects) {
   fs.writeFileSync(pf, JSON.stringify(P, null, 2) + "\n");
 }
 
-const yellow = { b: 109, g: 230, r: 255, textB: 0, textG: 0, textR: 0 };
-const comment = text => ({ type: "BuiltinCommonInstructions::Comment", color: yellow, comment: text });
-const cond = (type, params, inverted) => ({ type: { inverted: !!inverted, value: type }, parameters: params });
-const act = (type, params) => ({ type: { value: type }, parameters: params });
+const { comment, cond, act } = require("../bosses/lib.js");
 
 function events(count) {
   const fromLeft = cond("BuiltinCommonInstructions::CompareNumbers", ["Player.CenterX()", "<", "Enemy.CenterX()"]);

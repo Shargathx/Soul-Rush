@@ -5,17 +5,16 @@
 // Usage: node tools/arenas/build.js [project folder]. Safe to run again after editing arenas.js.
 const fs = require("fs");
 const path = require("path");
-const crypto = require("crypto");
+const L = require("../bosses/lib.js");
 const ARENAS = require("./arenas.js");
 const ambientSource = fs.readFileSync(path.join(__dirname, "ambient.js"), "utf8").replace(/\r\n/g, "\n").replace(/\nif \(typeof module[^\n]*\n?$/, "\n");
 const root = process.argv[2] || path.join(__dirname, "..", "..");
 const P = f => path.join(root, f);
 const load = f => JSON.parse(fs.readFileSync(P(f), "utf8"));
 const save = (f, d) => fs.writeFileSync(P(f), JSON.stringify(d, null, 2).replace(/\n/g, "\r\n") + "\r\n");
-const uuid = () => crypto.randomUUID();
+const uuid = L.uuid;
 const pngSize = f => { const b = fs.readFileSync(P(f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-const comment = text => ({ type: "BuiltinCommonInstructions::Comment", color: { b: 109, g: 230, r: 255, textB: 0, textG: 0, textR: 0 }, comment: text });
-const c = (type, params) => ({ type: { value: type }, parameters: params });
+const comment = L.comment, c = L.act;
 const FLOOR_Z = 1000;
 const ARENA_PREFIX = /^(Forest|Ruins|Cliffs|Grave)_/; // Cliffs stays here so its old objects get cleaned up.
 const OUR_COMMENT = /^(Arena test:|Arena:|Template:|Scene start: hide the red Invisible_Wall)/;
