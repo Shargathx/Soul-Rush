@@ -158,7 +158,9 @@ module.exports = {
     { find: 'const can = Math.round(num(bv, "Lives")) <= 1 &&', replace: 'const can = Math.round(num(bv, "Lives")) <= 1 && !(bv.has("NoMercy") && num(bv, "NoMercy") === 1) &&', has: "NoMercy" },
     { find: 'if (runtimeScene.getName() === HUB) return;', replace: 'if (runtimeScene.getName() === HUB || runtimeScene.getName() === "HUB_Shade") return; // (the Shade has its own ending, tools/bosses/shade.js)', has: "HUB_Shade" }
   ],
-  debugKeys: { Numpad1: "combo", Numpad2: "lunge", Numpad3: "wraith", Numpad4: "cinder", Numpad5: "requiem", Numpad6: "gloom", Numpad7: "phantoms", Numpad8: "berserk", Numpad9: "pact", NumpadAdd: "dodge", Add: "dodge", Numpad0: "toggleIdle", NumpadMultiply: "ghostVolley", Multiply: "ghostVolley", NumpadDivide: "summon", Divide: "summon", Home: "ghostQuickdraw", End: "ghostFlame", Insert: "ghostShotgun", Delete: "ghostClaws", PageUp: "ghostLeap", PageDown: "garden" },
+  debugKeys: { Numpad1: "combo", Numpad2: "lunge", Numpad3: "wraith", Numpad4: "cinder", Numpad5: "requiem", Numpad6: "gloom", Numpad7: "phantoms", Numpad8: "berserk", Numpad9: "pact", NumpadAdd: "dodge", Add: "dodge", Numpad0: "toggleIdle", NumpadMultiply: "ghostVolley", Multiply: "ghostVolley", NumpadDivide: "summon", Divide: "summon", Home: "ghostQuickdraw", End: "ghostFlame", Insert: "ghostShotgun", Delete: "ghostClaws", PageUp: "ghostLeap", PageDown: "garden",
+    // TEMPORARY laptop keys (the number row, no Home/PageDown/numpad): remove when the user has a full keyboard
+    Num1: "ghostVolley", Num2: "ghostQuickdraw", Num3: "ghostFlame", Num4: "ghostShotgun", Num5: "ghostClaws", Num6: "ghostLeap", Num7: "garden", Num8: "summon", Num9: "toggleIdle" },
   summary: "The Shade: the player's own shadow, three lives. Slash combos, a lunge and a roll through; its attacks borrow the powers the player has equipped. After the second life it fakes its defeat, takes every power from the player and fights on as the shadow within.",
   extras(anims) {
     const hitVars = { Damage: 0, HasHit: false, IsMelee: true, Life: 0, Kind: "", SharedDeflect: 0, Directional: 1, PostureScale: 1 };
