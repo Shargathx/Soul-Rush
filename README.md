@@ -24,7 +24,7 @@ The project is saved as separate files, so changes show up clearly in git:
 node tools/test/run.js
 ```
 
-This runs the project checks in about a second. It checks that files exist and are registered, and looks for event
+This runs the project checks in about a minute. It checks that files exist and are registered, and looks for event
 mistakes GDevelop accepts silently (unknown instructions, undeclared variables, a known `Or` picking trap). It also
 simulates key scripts to catch features that quietly broke. Details are in `tools/test/README.md`.
 
@@ -46,6 +46,10 @@ The checks don't run GDevelop itself, so game feel and engine behaviour still ne
 - Generated content has a source: the hub is built by `tools/hub/build.js` from `tools/hub/hub.js` (see
   `tools/hub/README.md`), and arena backdrops come from `tools/arenas/`. Edit the source and rerun the script; hand
   edits to generated parts get lost on the next build.
+- The generated parts of `Combat_Shared` (the brand budget, perfect deflects, composure, brand passives, debug counts, powers,
+  controller and mercy scripts) each have a `build.js` in their own `tools/` folder. `node tools/build_shared.js` runs them all in
+  the one order that reproduces the sheet. `HUB_Shade` is a copy of the hub made by `node tools/bosses/build.js shade`: rerun it
+  after a hub rebuild.
 - The Fire Knight fight (his object, the `Fire_Knight_Fight` scene on the Moonlit Ruins arena, and the
   `Fire_Knight_Boss` sheet) is built by `tools/fire_knight/build.js`. Rerunning it rebuilds the scene and sheet from
   scratch, so tune his numbers in its `FK_VARS` list. His mercy farewell is in `tools/mercy/mercy.js`.

@@ -1,7 +1,7 @@
 # Project checks
 
 ```
-node tools/test/run.js            # everything (about 1 s)
+node tools/test/run.js            # everything (about a minute)
 node tools/test/run.js crow       # only tests whose name contains "crow"
 node tools/test/run.js --accept   # after using a new, real GDevelop instruction: record it as known
 node tools/test/selftest.js       # proves the checks still catch known bugs (GDevelop closed)
