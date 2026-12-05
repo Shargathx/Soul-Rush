@@ -834,7 +834,8 @@ module.exports = [
     const bad = [], fs = require("fs"), path = require("path"), root = path.join(__dirname, "..", "..");
     const png = require("../bosses/png.js"), dir = path.join(root, "assets", "Enemies", "Shade", "ghost");
     const sheets = fs.readdirSync(dir).filter(d => fs.statSync(path.join(dir, d)).isDirectory());
-    for (const need of ["Leaf_Ranger", "Samurai_NPC", "Fire_Knight", "Gunslinger_NPC", "Cat", "Bladekeeper", "Ranger_Arrow", "Bullet"]) if (!sheets.includes(need)) bad.push("no recoloured sheet for " + need);
+    for (const need of ["Leaf_Ranger", "Samurai_NPC", "Fire_Knight", "Gunslinger_NPC", "Cat", "Bladekeeper", "Ranger_Arrow"]) if (!sheets.includes(need)) bad.push("no recoloured sheet for " + need);
+    if (!fs.existsSync(path.join(dir, "Ghost_Pellet.png"))) bad.push("no Ghost_Pellet.png (the Gunslinger ghost's tracer, drawn by shade.def.js in place of a recoloured bullet)");
     for (const d of sheets) for (const f of fs.readdirSync(path.join(dir, d)).slice(0, 3)) {
       const im = png.decode(path.join(dir, d, f)); let px = 0, off = 0;
       for (let i = 0; i < im.data.length; i += 4) { if (im.data[i + 3] < 20) continue; const r = im.data[i], g = im.data[i + 1], b = im.data[i + 2]; if (r > 200 && g < 90 && b < 90) continue; px++; if (!(b >= r - 2 && b >= g)) off++; }

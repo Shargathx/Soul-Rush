@@ -537,6 +537,7 @@ tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown rea
     const x = make(opt); x.frame(); x.dodge(); if (x.made() !== 0) bad.push(label + ": no afterimage");
   }
   const b = make({ scene: "Bladekeeper_Fight", boss: "Bladekeeper" }); b.frame(); b.dodge(); if (b.made() !== 1) bad.push("the Bladekeeper can be fooled too");
+  const sh = make({ scene: "HUB_Shade", boss: "Shade" }); sh.frame(); sh.dodge(); if (sh.made() !== 1) bad.push("the Shade can be fooled too");
   const lr = make({ scene: "Leaf_Ranger_Fight", boss: "Leaf_Ranger" }); lr.frame(); lr.dodge(); if (lr.made() !== 1) bad.push("the Leaf Ranger can be fooled too");
   for (const [scene, boss, state] of [["Samurai_Fight", "Samurai_NPC", "AggroReady"], ["Fire_Knight_Fight", "Fire_Knight", "Neutral"]]) { const x = make({ scene, boss, state }); x.frame(); x.dodge(); if (x.made() !== 1) bad.push("the " + boss + " can be fooled too"); }
   for (const state of ["Overgrowth", "PerchStun", "Rally"]) { const x = make({ scene: "Leaf_Ranger_Fight", boss: "Leaf_Ranger", state }); x.frame(); x.dodge(); if (x.made() !== 0) bad.push("the Ranger in " + state + ": no afterimage"); }
