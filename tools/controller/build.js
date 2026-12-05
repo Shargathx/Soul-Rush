@@ -11,11 +11,7 @@ const PROMPTS_COMMENT = "Controller prompts: while the controller is in use, the
 const read = f => fs.readFileSync(path.join(__dirname, f), "utf8").replace(/\r\n/g, "\n").replace(/\n+$/, "");
 
 const cs = L.readJson("externalEvents/combat_shared.json");
-// Drop earlier copies (each comment and the script after it).
-for (let i = cs.events.length - 1; i >= 0; i--) {
-  const e = cs.events[i];
-  if (e.type === "BuiltinCommonInstructions::Comment" && /^Controller( prompts)?:/.test(String(e.comment))) cs.events.splice(i, 2);
-}
+L.removeBlocks(cs.events, /^Controller( prompts)?:/);   // earlier copies (each comment and the script after it)
 const at = cs.events.findIndex(e => e.type === "BuiltinCommonInstructions::JsCode" && Array.isArray(e.inlineCode) && e.inlineCode.some(l => /const DEBUG_KEYS = /.test(l)));
 if (at < 0) throw new Error("the debug-key switch is not in Combat_Shared");
 cs.events.splice(at + 1, 0, L.comment(PAD_COMMENT), L.jsEvent(read("pad.js")), L.comment(PROMPTS_COMMENT), L.jsEvent(read("prompts.js")));

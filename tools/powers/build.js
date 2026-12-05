@@ -48,14 +48,11 @@ L.writeJson("Soul Rush.json", project);
 
 // 2. The script events in Combat_Shared.
 const cs = L.readJson("externalEvents/combat_shared.json");
-const isComment = (e, start) => e.type === "BuiltinCommonInstructions::Comment" && String(e.comment).startsWith(start);
-for (const start of ["Powers:", "Dodge:", "Dash effects:"]) for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], start)) cs.events.splice(i, 2);
-const at = cs.events.findIndex(e => isComment(e, "Composure:"));
-if (at < 0) throw new Error("run tools/composure/build.js first");
-cs.events.splice(at + 2, 0,
+L.removeBlocks(cs.events, ["Powers:", "Dodge:", "Dash effects:"]);
+L.insertAfter(cs.events, "Composure:", [
   L.comment(POWERS_COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "runtime.js"), "utf8")),
   L.comment(DODGE_COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "dodge.js"), "utf8")),
-  L.comment(FX_COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "dashfx.js"), "utf8")));
+  L.comment(FX_COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "dashfx.js"), "utf8"))], "run tools/composure/build.js first");
 
 // 3b. Berserk's part of the player's hit: more health damage (never posture) and faster rally, as child events of the hit event, so they happen only on a hit that counts.
 const BERSERK_HIT = "Berserk, the hit: while Player.BerserkLeft runs, the sword takes BerserkDamageMult times AttackDamage of health in all (this adds the part above the usual hit). Never any posture.";
@@ -64,7 +61,7 @@ const BERSERK_RALLY = "Berserk, rally: the hit wins back BerserkRallyBonus of Ma
 const findHit = list => { for (const e of list) { if (e.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(e.conditions).includes("HasHitThisSwing") && JSON.stringify(e.actions).includes("JustHitByPlayer")) return e; if (e.events) { const r = findHit(e.events); if (r) return r; } } return null; };
 const hit = findHit(cs.events);
 if (!hit) throw new Error("the player's hit event is not in Combat_Shared");
-for (let i = hit.events.length - 1; i >= 0; i--) if (isComment(hit.events[i], "Berserk,")) hit.events.splice(i, 2);
+L.removeBlocks(hit.events, "Berserk,");
 const raging = () => L.cond("NumberObjectVariable", ["Player", "BerserkLeft", ">", "0"]);
 const set = (obj, name, op, v) => L.act("SetNumberObjectVariable", [obj, name, op, v]);
 const extra = of => set("Enemy", "Health", "-", "Player.Variable(" + of + ") * (Player.Variable(BerserkDamageMult) - 1)");
@@ -82,7 +79,7 @@ hit.events.splice(rallyAt + 1, 0,
 // bonus saved with the win.
 const PETAL_FIRE = "Petal step, the boss: he has stepped behind it (Player.PetalFire): it flinches and is confused (JustStaggered, like a lunge), unless it cannot be hurt now or is on its knees (a flinch would break a protected sequence or the stun).";
 const PETAL_CLEAR = "Petal step: clear the request.";
-for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Petal step")) cs.events.splice(i, 2);
+L.removeBlocks(cs.events, "Petal step");
 const asked = () => L.cond("NumberObjectVariable", ["Player", "PetalFire", "=", "1"]);
 const hitAt = cs.events.indexOf(hit);
 if (hitAt < 0) throw new Error("the player's hit event is not a top level event any more");
@@ -120,7 +117,7 @@ if (saves !== 1) throw new Error("the Boss beaten script was not found once (" +
 
 // 3b2. Cinder blade's part of the player's hit: a hit that counts while Player.CinderLeft runs sets the boss burning, as a child event of the hit event.
 const CINDER_HIT = "Cinder blade, the hit: while Player.CinderLeft runs, a sword or lunge hit that counts sets the boss burning for BurnTime s (Player.BurnLeft; the burn event after this one takes the HP).";
-for (let i = hit.events.length - 1; i >= 0; i--) if (isComment(hit.events[i], "Cinder blade,")) hit.events.splice(i, 2);
+L.removeBlocks(hit.events, "Cinder blade,");
 hit.events.push(L.comment(CINDER_HIT), L.standard([L.cond("NumberObjectVariable", ["Player", "CinderLeft", ">", "0"])], [set("Player", "BurnLeft", "=", "Player.Variable(BurnTime)")], []));
 
 // 3c2. Pistol parry: the bang, then the hit on the boss (after the player's hit, for the same reason as Petal step's flinch). Posture stops 1 short of the
@@ -129,7 +126,7 @@ const BANG = "Pistol parry, the bang: the shot has fired (Player.PistolFire).";
 const SHOT = "Pistol parry, the hit (Player.PistolHit): a boss that can be hurt and is not on its knees flinches (JustStaggered: what it was doing stops). No HP damage, and no posture: that takes a timed shot (the next event). A small spark.";
 const TIMED = "Pistol parry, a TIMED hit (Player.PistolTimed: the shot landed within PistolWindow before the strike, the deflect's rule): the boss gains PistolPostureFrac of its posture bar, never to the maximum, so the shot cannot break it, with the clash, a hit-stop and a harder shake. (A Gunslinger has no flinch: the script has already spoiled his shot.)";
 const SHOT_CLEAR = "Pistol parry: clear the requests.";
-for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Pistol parry")) cs.events.splice(i, 2);
+L.removeBlocks(cs.events, "Pistol parry");
 const flagged = name => L.cond("NumberObjectVariable", ["Player", name, "=", "1"]);
 const hurtable = () => [L.cond("BooleanObjectVariable", ["Enemy", "Invulnerable", "False", ""]), L.cond("BooleanObjectVariable", ["Enemy", "IsPostureBroken", "False", ""])];
 const posture = "Enemy.Variable(Posture)", most = "Enemy.Variable(MaxPosture)";
@@ -156,7 +153,7 @@ const ZOOM_CLEAR = "Zoomies: clear the request.";
 const ZOOM_STUN = "Zoomies, the stun: a boss that is not on its knees flinches (JustStaggered: what it was doing stops). The power's script cuts off what a flinch cannot.";
 const ZOOM_BLEED = "Zoomies, bleeding: while Player.BleedLeft runs, a boss that can be hurt and is not on its knees loses BleedDPS HP a second. It never takes the last point: bleeding cannot end a life.";
 const ZOOM_BLEED_TIME = "Zoomies, bleeding: its time runs out.";
-for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Zoomies")) cs.events.splice(i, 2);
+L.removeBlocks(cs.events, "Zoomies");
 cs.events.splice(cs.events.indexOf(hit) + 1, 0,
   L.comment(ZOOM_HIT), L.standard([flagged("ZoomiesFire"), L.cond("BooleanObjectVariable", ["Enemy", "Invulnerable", "False", ""])], [
     set("Enemy", "Health", "-", "Player.Variable(AttackDamage) * Player.Variable(ZoomiesDamageMult)"),
@@ -178,7 +175,7 @@ const FLAME_POSTURE = "Flame attack, the posture and the flinch: a boss that is 
 const FLAME_CLEAR = "Flame attack: clear the request.";
 const BURN = "Burning: while Player.BurnLeft runs, a boss that can be hurt and is not on its knees loses BurnDPS HP a second. It never takes the last point: burning cannot end a life.";
 const BURN_TIME = "Burning: its time runs out.";
-for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Flame attack") || isComment(cs.events[i], "Burning")) cs.events.splice(i, 2);
+L.removeBlocks(cs.events, ["Flame attack", "Burning"]);
 cs.events.splice(cs.events.indexOf(hit) + 1, 0,
   L.comment(FLAME_HIT), L.standard([flagged("FlameFire"), L.cond("BooleanObjectVariable", ["Enemy", "Invulnerable", "False", ""])], [
     set("Enemy", "Health", "-", "Player.Variable(AttackDamage) * Player.Variable(FlameDamageMult)"), set("Player", "BurnLeft", "=", "Player.Variable(BurnTime)"),
@@ -203,6 +200,7 @@ const unshielded = () => L.cond("NumberObjectVariable", ["Player", "PetalShield"
 const caught = () => [set("Player", "PetalSoak", "=", "1"), set("Player", "PetalShield", "=", "1"), set("Player", "PetalGuardLeft", "=", "0"),
   L.act("SetBooleanObjectVariable", ["Player", "IsGrabbed", "True", ""]), L.act("SetBooleanObjectVariable", ["Player", "IsHurt", "False", ""])];
 const copyConds = e => JSON.parse(JSON.stringify(e.conditions));
+const isComment = L.isComment;
 const without = list => { for (let i = list.length - 1; i >= 0; i--) { if (isComment(list[i], CATCH)) list.splice(i, 2); else if (list[i].events) without(list[i].events); } };
 // Finds the one event that has the action (object, variable, operator, value) and hands it to place(list, index, event).
 const before = (events, action, what, place) => { let n = 0; (function walk(list) { for (let i = 0; i < list.length; i++) { const e = list[i];
@@ -241,7 +239,7 @@ for (const [what, action, spend] of [
 // swing into the vines) and the debug cloud at his feet. (The swing he may dodge uses a Distance condition, and the bramble and snare use collisions.)
 const SEEN_COMMENT = "Decoy: where the Leaf Ranger believes the player is (Player.SeenX), which his aiming reads. Source: tools/powers/rangerlure.js.";
 const REAL = ["It hit: an entangle arrow", "It hit: a poison arrow", "Thorn wall trap", "Debug, page 2, Numpad 6"];
-for (let i = ranger.events.length - 1; i >= 0; i--) if (isComment(ranger.events[i], "Decoy:")) ranger.events.splice(i, 2);
+L.removeBlocks(ranger.events, "Decoy:");
 let aimed = 0;
 (function aim(list) {
   let note = "";
@@ -276,7 +274,7 @@ const LURES = [
 const lureSource = fs.readFileSync(path.join(__dirname, "bosslure.js"), "utf8").replace(/\r\n/g, "\n").split("\n").filter(l => !/^\/\//.test(l)).join("\n");
 for (const spec of LURES) {
   const sheet = L.readJson(spec.file), list = sheet.events;
-  for (let i = list.length - 1; i >= 0; i--) if (isComment(list[i], "Decoy (lure):")) list.splice(i, 2);
+  L.removeBlocks(list, "Decoy (lure):");
   let aimed = 0;
   const swap = items => { for (const it of items || []) {
     it.parameters = it.parameters.map(p => {

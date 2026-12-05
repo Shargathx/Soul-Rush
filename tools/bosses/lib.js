@@ -30,8 +30,37 @@ function keepIds(before, data) {
 const writeJson = (rel, data) => {
   const file = path.join(ROOT, rel);
   try { keepIds(JSON.parse(fs.readFileSync(file, "utf8")), data); } catch (e) { /* a new file: nothing to keep */ }
-  fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+  // Windows sometimes holds a file for a moment (a virus scan, a file watcher): try again for about a second before giving up.
+  const text = JSON.stringify(data, null, 2) + "\n";
+  for (let tries = 0; ; tries++) {
+    try { fs.writeFileSync(file, text); return; } catch (e) {
+      if (tries >= 10 || !["UNKNOWN", "EBUSY", "EPERM"].includes(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    }
+  }
 };
+
+// Event sheets built in pieces: each build script owns a few blocks of a sheet (a comment, then the event(s) it opens), found by the comment's start.
+// isComment: is `e` a comment starting with `start` (a string, or a RegExp tested on the whole comment)?
+const isComment = (e, start) => e.type === "BuiltinCommonInstructions::Comment" && (start instanceof RegExp ? start.test(String(e.comment)) : String(e.comment).startsWith(start));
+// Drop every block of `list` whose comment starts with one of `starts` (one, or a list): the comment and the size - 1 events after it. Returns how many went.
+function removeBlocks(list, starts, size) {
+  let n = 0;
+  for (let i = list.length - 1; i >= 0; i--) if ([].concat(starts).some(s => isComment(list[i], s))) { list.splice(i, size || 2); n++; }
+  return n;
+}
+// Where the block opened by the comment `start` is; throws `missing` (what to run first) when it is not there.
+function commentIndex(list, start, missing) {
+  const i = list.findIndex(e => isComment(e, start));
+  if (i < 0) throw new Error(missing || "no event in this sheet opens with the comment " + JSON.stringify(start));
+  return i;
+}
+// Put `events` right after the block (a comment and one event) opened by the comment `anchor`. Returns the anchor's index.
+function insertAfter(list, anchor, events, missing) {
+  const at = commentIndex(list, anchor, missing);
+  list.splice(at + 2, 0, ...events);
+  return at;
+}
 
 // A GDevelop variable list from { name: value }: numbers, booleans and strings keep their type.
 const variables = obj => Object.keys(obj).map(name => {
@@ -91,4 +120,4 @@ function addToFolder(tree, folderName, objectNames) {
   for (const n of objectNames) if (!f.children.some(c => c.objectName === n)) f.children.push({ objectName: n });
 }
 
-module.exports = { ROOT, uuid, keepIds, comment, jsEvent, link, cond, act, standard, readJson, writeJson, variables, animation, spriteObject, instance, pngSize, registerImages, registerSplit, registerListed, addToFolder };
+module.exports = { ROOT, uuid, keepIds, isComment, removeBlocks, commentIndex, insertAfter, comment, jsEvent, link, cond, act, standard, readJson, writeJson, variables, animation, spriteObject, instance, pngSize, registerImages, registerSplit, registerListed, addToFolder };

@@ -3997,4 +3997,16 @@ module.exports = [
     for (const l of lists) bad.push("a list of bosses typed out again (use currentBoss()): " + l.trim().slice(0, 100));
     return bad;
   }],
+
+  ["Build helpers (tools/bosses/lib.js): removeBlocks drops each comment and the events it opens, insertAfter puts new events after an anchor's block and refuses a missing anchor", () => {
+    const bad = [], L = require("../bosses/lib.js"), ev = n => ({ type: "BuiltinCommonInstructions::Standard", n });
+    const list = [L.comment("Anchor: a"), ev(1), L.comment("Mine: old"), ev(2), L.comment("Other"), ev(3), L.comment("Mine: older"), ev(4)];
+    if (L.removeBlocks(list, "Mine:") !== 2 || list.length !== 4 || list.some(e => e.n === 2 || e.n === 4)) bad.push("removeBlocks should drop both Mine blocks and nothing else");
+    if (L.removeBlocks(list, /^Oth/) !== 1 || list.length !== 2) bad.push("removeBlocks should take a RegExp");
+    const at = L.insertAfter(list, "Anchor:", [L.comment("Mine: new"), ev(5)]);
+    if (at !== 0 || list[2].comment !== "Mine: new" || list[3].n !== 5) bad.push("insertAfter should put the block after the anchor's comment and event");
+    let threw = ""; try { L.insertAfter(list, "Nowhere:", [], "run x first"); } catch (e) { threw = e.message; }
+    if (threw !== "run x first") bad.push("insertAfter should throw the given message when the anchor is missing");
+    return bad;
+  }],
 ];

@@ -23,7 +23,7 @@ const player = project.objects.find(o => o.name === "Player");
 for (const v of L.variables({ PerfectFraction: 0.33, PerfectFractionNow: 0.33, PerfectCount: 0, PerfectMeleeCount: 0, PerfectForced: 0 })) if (!player.variables.some(x => x.name === v.name)) player.variables.push(v);
 L.writeJson("Soul Rush.json", project);
 
-const isComment = (e, start) => e.type === "BuiltinCommonInstructions::Comment" && String(e.comment).startsWith(start);
+const isComment = L.isComment;
 const hasCond = (e, text) => JSON.stringify(e.conditions || []).includes(text);
 
 // 2. The child events, under each deflect event.
@@ -32,7 +32,7 @@ function addChildren(events, deflectEvent, melee) {
   if (!timer) throw new Error("a deflect event has no DeflectTimer condition");
   const cmp = (op) => { const c = JSON.parse(JSON.stringify(timer)); c.parameters[2] = op; c.parameters[3] = PERFECT; return c; };
   const kids = deflectEvent.events;
-  for (let i = kids.length - 1; i >= 0; i--) if (isComment(kids[i], "Perfect deflect:") || isComment(kids[i], "Perfect melee deflect:")) kids.splice(i, 3);
+  L.removeBlocks(kids, ["Perfect deflect:", "Perfect melee deflect:"], 3);
   const plus = L.act("SetNumberObjectVariable", ["Player", "PerfectCount", "+", "1"]);
   kids.push(L.comment(DEFLECT_COMMENT),
     L.standard([cmp("<=")], [plus], []),
@@ -59,15 +59,12 @@ addChildren(gs.events, bullet);
 L.writeJson("layouts/gunslinger.json", gs);
 
 // 3. The mark script, after the Brand budget script (a comment and a script event).
-for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Perfect deflect mark:")) cs.events.splice(i, 2);
-const budget = cs.events.findIndex(e => isComment(e, "Brand budget:"));
-if (budget < 0) throw new Error("run tools/budget/build.js first (the Brand budget script is the anchor)");
-cs.events.splice(budget + 2, 0, L.comment(MARK_COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "perfect.js"), "utf8")));
+L.removeBlocks(cs.events, "Perfect deflect mark:");
+L.insertAfter(cs.events, "Brand budget:", [L.comment(MARK_COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "perfect.js"), "utf8"))], "run tools/budget/build.js first (the Brand budget script is the anchor)");
 
 // 4. Debug key P, right after the L key event (a comment and an event), and P behind the gate.
-for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Debug, P:")) cs.events.splice(i, 2);
-const lKey = cs.events.findIndex(e => isComment(e, "Debug, L:"));
-if (lKey < 0) throw new Error("the L key event is not in Combat_Shared");
+L.removeBlocks(cs.events, "Debug, P:");
+const lKey = L.commentIndex(cs.events, "Debug, L:", "the L key event is not in Combat_Shared");
 cs.events.splice(lKey + 2, 0, L.comment(KEY_COMMENT), L.standard(
   [L.cond("KeyFromTextJustPressed", ["", "\"p\""])],
   [L.act("SetNumberObjectVariable", ["Player", "PerfectForced", "=", `1 - ${P}(PerfectForced)`])], []));
