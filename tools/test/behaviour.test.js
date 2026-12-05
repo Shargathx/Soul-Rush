@@ -3998,6 +3998,17 @@ module.exports = [
     return bad;
   }],
 
+  ["No event expression uses a ternary (a ? b : c): GDevelop expressions have none, so such a condition or action never works", () => {
+    const bad = [], { scenes, sheets } = load();
+    for (const s of scenes.concat(sheets)) walk(s.events || [], e => {
+      for (const i of (e.conditions || []).concat(e.actions || [])) for (const p of i.parameters || []) {
+        const bare = String(p).replace(/"(?:[^"\\]|\\.)*"/g, '""');   // text inside quotes may hold anything
+        if (/\?[^:]*:/.test(bare)) bad.push(s.name + ": " + i.type.value + "(" + String(p).slice(0, 80) + ")");
+      }
+    });
+    return bad;
+  }],
+
   ["Build helpers (tools/bosses/lib.js): removeBlocks drops each comment and the events it opens, insertAfter puts new events after an anchor's block and refuses a missing anchor", () => {
     const bad = [], L = require("../bosses/lib.js"), ev = n => ({ type: "BuiltinCommonInstructions::Standard", n });
     const list = [L.comment("Anchor: a"), ev(1), L.comment("Mine: old"), ev(2), L.comment("Other"), ev(3), L.comment("Mine: older"), ev(4)];

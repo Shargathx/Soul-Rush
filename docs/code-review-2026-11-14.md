@@ -10,7 +10,7 @@ parts. The hub, the Gunslinger and the Fire Knight work were only scanned, not r
    `Insert`, `Delete`, `PageUp`, `PageDown` and `LAlt`. The Leaf Ranger sheet also reads `Add`, `Subtract`, `Multiply` and `Divide`
    (the names GDevelop gives the numpad's operator keys, alongside `NumpadAdd` and so on). Those four are not in the gate, so in a demo build
    the Leaf Ranger's debug shortcuts for them would still fire. Add them to the regex, and to the key list in the gate test.
-2. **A ternary in an expression, in the Gunslinger scene** (`abs(Gunslinger_NPC.X() - (Player.CenterX() < 628 ? 1037 - ... : 220))`).
+2. **Fixed 2026-12-05 (the event was a duplicate of the two per-side events above it, removed; a test now refuses any ternary): a ternary in an expression, in the Gunslinger scene** (`abs(Gunslinger_NPC.X() - (Player.CenterX() < 628 ? 1037 - ... : 220))`).
    GDevelop expressions have no `? :`. GDevelop already flagged it as an invalid parameter, and an invalid expression compiles to 0 with no
    error, so that condition does not do what it says. Work for piperal; it is the only ternary in the project.
 3. **The Gunslinger's own deflect event ignores the new rules.** It reads no `FacingOk` and no `PostureScale`, and its bullets have no `Directional`
@@ -89,7 +89,7 @@ exports. Several large unused music files are also tracked in git (the 40 MB hub
 - **Many tests match text patterns** inside the events JSON (quotes, parameter order). They broke twice this session from escaping alone. A
   small helper to find an event by comment and read its conditions would be sturdier.
 - **Branches.** Everything from this session is on `feedback-2026-11-13` and nothing is pushed. `development` is behind it.
-- **Stray files.** `gunslinger_door.png` sits at the project root; `assets/new TBA` is empty as it should be.
+- **Stray files (fixed 2026-12-05: it was unused, removed).** `gunslinger_door.png` sits at the project root; `assets/new TBA` is empty as it should be.
 - **README and `DEBUG_KEYS.md`** are current for the keys that exist; the README's gate description still lists only the old key groups.
 
 ## After the review: the tutorial split and prune (2026-11-14)
