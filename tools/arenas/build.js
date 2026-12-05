@@ -3,6 +3,8 @@
 // - Each arena also becomes a fight-ready template scene: Template_<Id>, a copy of the Leaf Ranger
 //   fight without the boss (player, HUD, floor, walls, shared combat and movement events).
 // Usage: node tools/arenas/build.js [project folder]. Safe to run again after editing arenas.js.
+// CAUTION (2026-12-05): the arena scenes have been changed in the editor since this last ran (the templates' grid and snap, floor sizes, the
+// order of the scenes in the project). Running it now undoes those changes: bring them into arenas.js and this script first, or check the diff.
 const fs = require("fs");
 const path = require("path");
 const L = require("../bosses/lib.js");

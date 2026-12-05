@@ -2,6 +2,7 @@
 // only happens at 6 brands, so the hub's own scripts already dress it that way). tools/bosses/build.js calls makeScene.
 // What it keeps of the hub: the camera, the walls' rules, the ambience and the lights. What it drops: the gates, the keeper, the altar and every other
 // thing to talk to, the music (the fight has its own) and the crows and cats. The hub itself is not touched.
+// HUB_Shade is a scene of its own, for the fight: the hub is only its starting point. Later changes to the hub reach it only when this runs again.
 //
 // The arena is a 1280 px window in the middle of the hub: the tall walls are moved to its edges, and the hub's camera script (which stops at the walls) then
 // holds the screen still on it, like the other fights. ARENA_LEFT is the window's left edge in the hub's own coordinates.
