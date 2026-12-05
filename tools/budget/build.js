@@ -29,15 +29,13 @@ L.writeJson("Soul Rush.json", project);
 
 // 2 and 3. The events.
 const cs = L.readJson("externalEvents/combat_shared.json");
-const isComment = (e, start) => e.type === "BuiltinCommonInstructions::Comment" && String(e.comment).startsWith(start);
+const isComment = L.isComment;
 const setNum = (e, name, op) => (e.actions || []).find(a => a.type.value === "SetNumberObjectVariable" && a.parameters[1] === name && (!op || a.parameters[2] === op));
 const walk = (events, fn) => { for (const e of events) { fn(e); if (e.events) walk(e.events, fn); } };
 
 // The script event: replace an earlier copy, then put it right after the scene start event (a comment and a standard event).
-for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Brand budget:")) cs.events.splice(i, 2);
-const start = cs.events.findIndex(e => isComment(e, "Scene start: remember"));
-if (start < 0) throw new Error("the scene start event is not in Combat_Shared");
-cs.events.splice(start + 2, 0, L.comment(SCRIPT_COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "budget.js"), "utf8")));
+L.removeBlocks(cs.events, "Brand budget:");
+L.insertAfter(cs.events, "Scene start: remember", [L.comment(SCRIPT_COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "budget.js"), "utf8"))], "the scene start event is not in Combat_Shared");
 
 let changed = { life: false, removal: false, alt: false, sacrifice: false };
 walk(cs.events, e => {
@@ -74,7 +72,7 @@ for (const e of cs.events) {
   if (isComment(e, "Curse removal:")) e.comment = "Curse removal: the deathblow sets Player.DeathblowLanded. This clears ONE curse stack and gives its max HP back (the brands' loss stays), refills HP, and clears rally.";
 }
 // The sacrificed HP event goes right after the curse removal event (its comment, then the event).
-for (let k = cs.events.length - 1; k >= 0; k--) if (isComment(cs.events[k], "Sacrificed HP:")) cs.events.splice(k, 2);
+L.removeBlocks(cs.events, "Sacrificed HP:");
 const removalAt = cs.events.findIndex(x => isComment(x, "Curse removal:"));
 if (removalAt >= 0) {
   cs.events.splice(removalAt + 2, 0, L.comment(SACRIFICE_COMMENT), L.standard(

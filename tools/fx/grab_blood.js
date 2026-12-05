@@ -7,7 +7,7 @@
 // Usage: node tools/fx/grab_blood.js   (close GDevelop first; safe to run again; fixes both the fight's Samurai sheet and the tutorial's copy)
 const L = require("../bosses/lib.js");
 
-const isComment = (e, start) => e.type === "BuiltinCommonInstructions::Comment" && String(e.comment).startsWith(start);
+const isComment = L.isComment;
 const walk = (list, f) => { for (const e of list) { f(e); if (e.events) walk(e.events, f); } };
 
 // The player's blood events, from his own hit in Combat_Shared.
@@ -32,7 +32,7 @@ for (const file of ["externalEvents/samurai_boss.json", "externalEvents/tutorial
         const ev = list[i + 1];
         ev.actions = ev.actions.filter(a => !(a.type.value === "Create" && a.parameters[1] === "BloodSprite" && a.parameters[2] === "Player.CenterX()"));
         ev.events = ev.events || [];
-        for (let k = ev.events.length - 1; k >= 0; k--) if (isComment(ev.events[k], "Grab blood:")) ev.events.splice(k, 4);       // The comment, the roll and the two splashes (a rerun replaces them).
+        L.removeBlocks(ev.events, "Grab blood:", 4);       // The comment, the roll and the two splashes (a rerun replaces them).
         ev.events.push(L.comment("Grab blood: the stab's blood, as for every other hit (tools/fx/grab_blood.js): one of the 9 splashes at a random size, flying away from the Samurai, starting on the middle of the player's body (not the middle of his frame, which is above his head). Children of the stab event, so it happens once."),
           copy(roll), ...bloods.map(copy));
         n++;

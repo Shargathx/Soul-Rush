@@ -36,13 +36,9 @@ player.variables.find(v => v.name === "StabRange").value = 420;                 
 L.writeJson("Soul Rush.json", project);
 
 const cs = L.readJson("externalEvents/combat_shared.json");
-const isComment = (e, start) => e.type === "BuiltinCommonInstructions::Comment" && String(e.comment).startsWith(start);
-for (let i = cs.events.length - 1; i >= 0; i--) {
-  if (isComment(cs.events[i], "Brand passives:") || isComment(cs.events[i], "Shadow echo") || isComment(cs.events[i], "Boss position:") || isComment(cs.events[i], "Boss info for") || isComment(cs.events[i], "Requiem") || isComment(cs.events[i], "Poison stab") || isComment(cs.events[i], "Metal coat") || isComment(cs.events[i], "Projectile return")) cs.events.splice(i, 2);
-  else if (isComment(cs.events[i], "Riposte:")) cs.events.splice(i, 2);
-}
-const comp = cs.events.findIndex(e => isComment(e, "Composure:"));
-if (comp < 0) throw new Error("run tools/composure/build.js first");
+const isComment = L.isComment;
+L.removeBlocks(cs.events, ["Brand passives:", "Shadow echo", "Boss position:", "Boss info for", "Requiem", "Poison stab", "Metal coat", "Projectile return", "Riposte:"]);
+const comp = L.commentIndex(cs.events, "Composure:", "run tools/composure/build.js first");
 const flag = (name, v) => L.cond("NumberObjectVariable", ["Player", name, "=", String(v)]);
 const vulnerable = () => L.cond("BooleanObjectVariable", ["Enemy", "Invulnerable", "False", ""]);
 // The hit effects of a shadow's cut: the player's own hit sound (one of hit_1 to hit_5 at volume 85) and blood (one of the 9 splashes, flying away from the
@@ -105,8 +101,7 @@ cs.events.splice(comp + 2, 0,
   if (!gate.inlineCode.some(l => l.includes("|x|c|g|y|u)$/"))) throw new Error("the debug gate was not updated");
 }
 // Metal coat goes in front of "Player loses a life:" (so the life is never lost).
-const lifeAt = cs.events.findIndex(e => isComment(e, "Player loses a life:"));
-if (lifeAt < 0) throw new Error("the Player loses a life event was not found");
+const lifeAt = L.commentIndex(cs.events, "Player loses a life:", "the Player loses a life event was not found");
 const heal = () => [
   L.act("SetNumberObjectVariable", ["Player", "Health", "=", `${P}(MaxHealth) * ${P}(MetalCoatHeal)`]),
   L.act("SetNumberObjectVariable", ["Player", "PendingRally", "=", "0"]), L.act("SetNumberObjectVariable", ["Player", "MaxRally", "=", "0"]), L.act("SetNumberObjectVariable", ["Player", "Posture", "=", "0"]),
@@ -139,7 +134,7 @@ const BREAK_COMMENT = "Metal coat, the grab breaks: the player's metal coat just
 const BLOCK_COMMENT = "Roll deflect: the grab would connect, but the player's sword is up in the PERFECT window of a deflect (brand 5, Player.RollDeflectOn): the grab is blocked and whiffs (he is left over-reached for the punish window), the boss takes deflect posture, with the clash and a spark.";
 const COUNTER_GRAB_COMMENT = "Petal counter, the grab: it would connect while the counter stands, so it closes on petals: the grab whiffs (and its cooldown starts) and the player vanishes (the script, from PetalSoak). (He cannot be deflecting in the stance, so the sword's block above does not meet it.)";
 (function put(list) {
-  for (let i = list.length - 1; i >= 0; i--) if (isComment(list[i], "Roll deflect:") || isComment(list[i], "Metal coat") || isComment(list[i], "Petal counter")) list.splice(i, 2);
+  L.removeBlocks(list, ["Roll deflect:", "Metal coat", "Petal counter"]);
   const at = list.findIndex(e => isComment(e, "Grab connects:"));
   if (at >= 0) {
     const grab = list[at + 1], base = (without) => JSON.parse(JSON.stringify(grab.conditions.filter(c => !(c.type.value === "BooleanObjectVariable" && c.parameters[0] === "Player" && c.parameters[1] === "Iframe" && c.parameters[2] === without))));

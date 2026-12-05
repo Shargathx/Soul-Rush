@@ -39,15 +39,11 @@ L.writeJson("layouts/gunslinger.json", gsGrace);
 
 // 3 and 4. The events in Combat_Shared.
 const cs = L.readJson("externalEvents/combat_shared.json");
-const isComment = (e, start) => e.type === "BuiltinCommonInstructions::Comment" && String(e.comment).startsWith(start);
-for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], "Composure:")) cs.events.splice(i, 2);
-const budget = cs.events.findIndex(e => isComment(e, "Brand budget:"));
-if (budget < 0) throw new Error("run tools/budget/build.js first");
-cs.events.splice(budget + 2, 0, L.comment(COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "composure.js"), "utf8")));
+L.removeBlocks(cs.events, "Composure:");
+L.insertAfter(cs.events, "Brand budget:", [L.comment(COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "composure.js"), "utf8"))], "run tools/budget/build.js first");
 
-for (const start of ["Debug, O:", "Debug, B:"]) for (let i = cs.events.length - 1; i >= 0; i--) if (isComment(cs.events[i], start)) cs.events.splice(i, 2);
-const pKey = cs.events.findIndex(e => isComment(e, "Debug, P:"));
-if (pKey < 0) throw new Error("run tools/perfect/build.js first");
+L.removeBlocks(cs.events, ["Debug, O:", "Debug, B:"]);
+const pKey = L.commentIndex(cs.events, "Debug, P:", "run tools/perfect/build.js first");
 // (Debug keys O and B are in the debug counts script now, tools/debugcounts: the counts are global variables, which events here do not use.)
 
 const gate = cs.events.find(e => e.type === "BuiltinCommonInstructions::JsCode" && (e.inlineCode || []).some(l => /const DEBUG_KEYS/.test(l)));

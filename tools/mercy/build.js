@@ -8,11 +8,7 @@ const COMMENT = "Mercy: holding E at a kneeling boss's last stun spares it inste
 const code = fs.readFileSync(path.join(__dirname, "mercy.js"), "utf8").replace(/\r\n/g, "\n");
 
 const cs = L.readJson("externalEvents/combat_shared.json");
-// Drop an earlier copy (the comment and the script after it).
-for (let i = cs.events.length - 1; i >= 0; i--) {
-  const e = cs.events[i];
-  if (e.type === "BuiltinCommonInstructions::Comment" && String(e.comment).startsWith("Mercy:")) cs.events.splice(i, 2);
-}
+L.removeBlocks(cs.events, "Mercy:");   // an earlier copy (the comment and the script after it)
 const at = cs.events.findIndex(e => e.type === "BuiltinCommonInstructions::JsCode" && Array.isArray(e.inlineCode) && e.inlineCode.some(l => /const BOSSES = \{/.test(l)));
 if (at < 0) throw new Error("the fight UI event is not in Combat_Shared");
 cs.events.splice(at + 1, 0, L.comment(COMMENT), L.jsEvent(code));
