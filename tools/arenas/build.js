@@ -3,8 +3,8 @@
 // - Each arena also becomes a fight-ready template scene: Template_<Id>, a copy of the Leaf Ranger
 //   fight without the boss (player, HUD, floor, walls, shared combat and movement events).
 // Usage: node tools/arenas/build.js [project folder]. Safe to run again after editing arenas.js.
-// CAUTION (2026-12-05): the arena scenes have been changed in the editor since this last ran (the templates' grid and snap, floor sizes, the
-// order of the scenes in the project). Running it now undoes those changes: bring them into arenas.js and this script first, or check the diff.
+// What the editor owns is kept: a template that exists keeps its own instances (floor, walls, player, HUD) and editor settings, and the
+// arena's folder, objects and the scene list keep their places. Only the arena pieces and the events are rebuilt.
 const fs = require("fs");
 const path = require("path");
 const L = require("../bosses/lib.js");
@@ -27,8 +27,9 @@ const pruneFolders = (folder, keep) => { folder.children = (folder.children || [
   if (ch.objectName !== undefined) return keep(ch.objectName);
   pruneFolders(ch, keep); return ch.children.length > 0; }); };
 
-// Removes everything a previous run of this script added (all arenas, any version).
+// Removes everything a previous run of this script added (all arenas, any version). Returns where its objects and folder were, so the new ones go back there.
 function cleanScene(d) {
+  const at = { object: d.objects.findIndex(o => ARENA_PREFIX.test(o.name)), folder: d.objectsFolderStructure.children.findIndex(ch => /^Arena /.test(ch.folderName || "")) };
   d.objects = d.objects.filter(o => !ARENA_PREFIX.test(o.name));
   d.instances = d.instances.filter(i => !ARENA_PREFIX.test(i.name));
   d.objectsGroups = d.objectsGroups.filter(g => !g.name.startsWith("Arena_"));
@@ -37,16 +38,17 @@ function cleanScene(d) {
     if (e.comment && OUR_COMMENT.test(e.comment)) d.events.splice(k, 2);
   }
   pruneFolders(d.objectsFolderStructure, n => !ARENA_PREFIX.test(n));
+  return at;
 }
 
-// Adds one arena: its objects (in a folder), instances behind the floor, and its ambience event.
-function addArena(d, arena, insertAt) {
-  const folder = { folderName: "Arena " + arena.name, children: [] };
+// Adds one arena: its objects (in a folder), instances behind the floor, and its ambience event. `at` (from cleanScene): where the objects and folder were.
+function addArena(d, arena, insertAt, at) {
+  const folder = { folderName: "Arena " + arena.name, children: [] }, objects = [];
   let z = 100;
   for (const it of arena.items) {
     const [w, h] = pngSize(it.img);
     const sx = it.sx || it.scale || 1, sy = it.sy || it.scale || 1;
-    d.objects.push({
+    objects.push({
       adaptCollisionMaskAutomatically: true, assetStoreId: "", name: it.name, persistentUuid: uuid(), type: "Sprite", updateIfNotVisible: false,
       variables: [], effects: [], behaviors: [],
       animations: [{ name: "", useMultipleDirections: false, directions: [{ looping: false, timeBetweenFrames: 0.08, sprites: [{
@@ -56,11 +58,13 @@ function addArena(d, arena, insertAt) {
     folder.children.push({ objectName: it.name });
     z++;
     for (const [x, y] of it.at) d.instances.push({
-      angle: 0, customSize: true, depth: 1, height: Math.round(h * sy), keepRatio: false, layer: "Background", name: it.name,
+      angle: 0, customSize: true, depth: 1, height: Math.round(h * sy), layer: "Background", name: it.name,   // (no keepRatio: GDevelop leaves false out)
       persistentUuid: uuid(), width: Math.round(w * sx), x, y, zOrder: z, numberProperties: [], stringProperties: [], initialVariables: []
     });
   }
-  d.objectsFolderStructure.children.push(folder);
+  const place = (list, i, items) => list.splice(i >= 0 && i <= list.length ? i : list.length, 0, ...items);
+  place(d.objects, at ? at.object : -1, objects);
+  place(d.objectsFolderStructure.children, at ? at.folder : -1, [folder]);
   for (const i of d.instances) if (i.name === "Ground_Stuff") i.zOrder = FLOOR_Z;
   const spec = { id: arena.id, name: arena.name, ambient: arena.ambient,
     items: arena.items.filter(it => it.anim || it.alpha !== undefined).map(it => ({ name: it.name, alpha: it.alpha, anim: it.anim })),
@@ -124,7 +128,7 @@ const p = load("Soul Rush.json");
 const LEAF = "layouts/leaf_ranger_fight.json";
 const leaf = load(LEAF);
 const leafBefore = JSON.parse(JSON.stringify(leaf));
-cleanScene(leaf);
+const leafAt = cleanScene(leaf);
 const oldBg = ["BG_1", "BG_2", "BG_3", "BG_4"];
 leaf.objects = leaf.objects.filter(o => !oldBg.includes(o.name));
 leaf.instances = leaf.instances.filter(i => !oldBg.includes(i.name));
@@ -158,7 +162,7 @@ base.events = base.events.filter((e, k, all) => {
   return true;
 });
 
-addArena(leaf, arena("Forest"), bossComment);
+addArena(leaf, arena("Forest"), bossComment, leafAt);
 keepUuids(leaf, leafBefore);
 save(LEAF, leaf);
 
@@ -170,20 +174,24 @@ for (const a of ARENAS) {
   freshUuids(t);
   t.name = name; t.mangledName = mangle(name); t.title = "";
   t.events.unshift(comment("Template: a fight-ready " + a.name + " arena with no boss. To make a new fight, duplicate this scene, add the boss objects, put them in the Enemy and EnemyHitbox groups, and link the boss's events sheet at the end."));
-  addArena(t, a, t.events.length);
-  const file = "layouts/" + name.toLowerCase() + ".json";
-  keepUuids(t, loadIfExists(file));
+  const file = "layouts/" + name.toLowerCase() + ".json", old = loadIfExists(file);
+  // The editor owns a template once it exists: its own instances (floor, walls, player, HUD) and editor settings stay; the arena pieces are rebuilt.
+  if (old) { t.instances = old.instances.filter(i => !ARENA_PREFIX.test(i.name)); t.uiSettings = old.uiSettings; }
+  addArena(t, a, t.events.length, old ? { object: old.objects.findIndex(o => ARENA_PREFIX.test(o.name)), folder: old.objectsFolderStructure.children.findIndex(ch => /^Arena /.test(ch.folderName || "")) } : null);
+  keepUuids(t, old);
   save(file, t);
   templates.push(name);
 }
 
 // 4. Project: scene list, Templates folder, resources, and no more ArenaChoice.
 const ref = n => "/layouts/" + n.toLowerCase();
-p.layouts = p.layouts.filter(l => !(l.referenceTo || "").startsWith("/layouts/template_"));
-for (const n of templates) p.layouts.push({ __REFERENCE_TO_SPLIT_OBJECT: true, referenceTo: ref(n) });
+// The templates keep their places in the scene list (new ones go at the end).
+for (const n of templates) if (!p.layouts.some(l => l.referenceTo === ref(n))) p.layouts.push({ __REFERENCE_TO_SPLIT_OBJECT: true, referenceTo: ref(n) });
+p.layouts = p.layouts.filter(l => !(l.referenceTo || "").startsWith("/layouts/template_") || templates.some(n => l.referenceTo === ref(n)));
 const lf = p.layoutsFolderStructure;
+const tf = lf.children.findIndex(ch => ch.folderName === "Templates");
 lf.children = lf.children.filter(ch => ch.folderName !== "Templates" && !(ch.itemName || "").startsWith("Template_"));
-lf.children.push({ folderName: "Templates", children: templates.map(n => ({ itemName: n })) });
+lf.children.splice(tf >= 0 ? tf : lf.children.length, 0, { folderName: "Templates", children: templates.map(n => ({ itemName: n })) });
 const images = new Set(ARENAS.flatMap(a => a.items.map(i => i.img)));
 const arenaImage = n => /^assets\/(arenas|backgrounds\/(forest|ruins|graveyard))\//.test(n);
 p.resources.resources = p.resources.resources.filter(r => !arenaImage(r.name) || images.has(r.name));
