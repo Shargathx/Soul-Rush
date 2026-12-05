@@ -4008,4 +4008,18 @@ module.exports = [
     if (fs.existsSync(path.join(root, slumped)) && top(slumped) - top("assets/Player/Player_Idle.png") < 7) bad.push("the middle frame should be the kneel, at least 7 px lower than the idle");
     return bad;
   }],
+  ["Player stun shows Player_Stunned: the posture break plays it, standing still and the rooted struggle wait until the stun is over (or they would cover the kneel), and a hit reaction that ends during the stun goes back to it", () => {
+    const bad = [], P = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "externalEvents", "player_movement.json"), "utf8"));
+    const after = c => { const i = P.events.findIndex(e => e.type.endsWith("Comment") && (e.comment || "").startsWith(c)); return i < 0 ? null : P.events[i + 1]; };
+    const has = (e, v, val) => (e.conditions || []).some(c => c.type.value === "BooleanObjectVariable" && c.parameters[0] === "Player" && c.parameters[1] === v && c.parameters[2] === val);
+    const plays = e => (e.actions || []).filter(a => a.type.value === "AnimatableCapability::AnimatableBehavior::SetName" && a.parameters[0] === "Player").map(a => a.parameters[3]);
+    const brk = after("Posture broken: drop the attack");
+    if (!brk || !has(brk, "IsPostureBroken", "True") || plays(brk).join() !== '"Player_Stunned"') bad.push("the posture break event must play Player_Stunned");
+    for (const c of ["Standing still: go to the idle pose", "Rooted and not attacking"]) { const e = after(c); if (!e || !has(e, "IsPostureBroken", "False")) bad.push("'" + c + "' must not run while the player is stunned (IsPostureBroken False)"); }
+    const back = after("Stunned but showing the idle pose");
+    if (!back || !has(back, "IsPostureBroken", "True") || !has(back, "IsHurt", "False") || plays(back).join() !== '"Player_Stunned"') bad.push("a hit reaction that ends during the stun must go back to Player_Stunned");
+    const iHit = P.events.indexOf(after("Hit reaction finished")), iBack = P.events.indexOf(back);
+    if (back && iBack < iHit) bad.push("the back-to-the-kneel event must come after 'Hit reaction finished' (it sets the idle pose first)");
+    return bad;
+  }],
 ];
