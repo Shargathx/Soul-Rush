@@ -292,7 +292,7 @@ if (!gdjs.__soulRushMercy) {
 
     if (st.phase === "idle") {
       const dist = Math.hypot(player.getCenterXInScene() - boss.getCenterXInScene(), player.getCenterYInScene() - boss.getCenterYInScene());
-      const can = Math.round(num(bv, "Lives")) <= 1 && flag(bv, "IsPostureBroken") && num(bv, "BarMode") === 0 && !flag(pv, "IsDeathblow") && !flag(pv, "ControlsLocked")
+      const can = Math.round(num(bv, "Lives")) <= 1 && !(bv.has("NoMercy") && num(bv, "NoMercy") === 1) && flag(bv, "IsPostureBroken") && num(bv, "BarMode") === 0 && !flag(pv, "IsDeathblow") && !flag(pv, "ControlsLocked")
         && !flag(pv, "IsDead") && !flag(pv, "IsPostureBroken") && dist <= num(pv, "DeathblowRange") && (!S.ok || S.ok(bv));
       // The choice is open: the kneel lasts WINDOW seconds (the stun, or the Samurai's death kneel) before the usual death scene.
       if (can && !st.windowed) { st.windowed = true; st.orig = {}; for (const n of ["StunDuration", "DeathKneelHold"]) if (bv.has(n)) { st.orig[n] = num(bv, n); if (num(bv, n) < WINDOW) bv.get(n).setNumber(WINDOW); } }
