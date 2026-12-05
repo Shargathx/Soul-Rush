@@ -3984,4 +3984,28 @@ module.exports = [
     if (v.DebugIdle !== 0 || v.AIState === "DebugIdle") bad.push("a second Numpad 0 should switch debug idle off (states: " + after.join(", ") + ")");
     return bad;
   }],
+  ["Player_Stunned (tools/fx/player_stunned.js): the Player object has it, not looping, as long as the stun (StunTimer in player_movement.json), every frame's image registered and on disk with a hurtbox as wide as the idle one, and the middle of it is the kneel (at least 7 px lower than the idle)", () => {
+    const bad = [], root = path.join(__dirname, "..", ".."), png = require("../bosses/png.js");
+    const P = JSON.parse(fs.readFileSync(path.join(root, "Soul Rush.json"), "utf8")), pl = P.objects.find(o => o.name === "Player");
+    const a = pl.animations.find(x => x.name === "Player_Stunned");
+    if (!a) return ["the Player has no Player_Stunned animation (node tools/fx/player_stunned.js --install)"];
+    const d = a.directions[0], { SEQUENCE, FRAME_TIME } = require("../fx/player_stunned.js");
+    if (d.looping) bad.push("Player_Stunned must not loop (it sags in and rises at the end)");
+    if (d.sprites.length !== SEQUENCE.length || Math.abs(d.timeBetweenFrames - FRAME_TIME) > 1e-9) bad.push("Player_Stunned is out of date with the script (rerun --install)");
+    let stun = null;
+    walk(JSON.parse(fs.readFileSync(path.join(root, "externalEvents", "player_movement.json"), "utf8")).events, e => (e.conditions || []).forEach(c => {
+      if (c.type.value === "CompareObjectTimer" && c.parameters[0] === "Player" && c.parameters[1] === '"StunTimer"' && c.parameters[2] === ">") stun = [null, c.parameters[3]]; }));
+    if (!stun) bad.push("player_movement.json has no StunTimer > N check to time the animation against");
+    else if (Math.abs(d.sprites.length * d.timeBetweenFrames - Number(stun[1])) > 0.05) bad.push("Player_Stunned lasts " + (d.sprites.length * d.timeBetweenFrames).toFixed(2) + " s, the stun " + stun[1] + " s");
+    const res = new Set(P.resources.resources.map(r => r.name)), idleXs = pl.animations.find(x => x.name === "Player_Idle").directions[0].sprites[0].customCollisionMask[0].map(v => v.x), xs = m => m ? [Math.min(...m[0].map(v => v.x)), Math.max(...m[0].map(v => v.x))].join() : "";
+    for (const s of d.sprites) {
+      if (!res.has(s.image)) bad.push(s.image + " is not registered in the project's resources");
+      if (!fs.existsSync(path.join(root, s.image))) bad.push(s.image + " is missing on disk");
+      if (!s.hasCustomCollisionMask || xs(s.customCollisionMask) !== [Math.min(...idleXs), Math.max(...idleXs)].join()) bad.push(s.image + " should have a hurtbox as wide as the idle one");
+    }
+    const top = file => { const im = png.decode(path.join(root, file)); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) if (im.data[(y * im.w + x) * 4 + 3]) return y; return im.h; };
+    const slumped = d.sprites[Math.floor(d.sprites.length / 2)].image;
+    if (fs.existsSync(path.join(root, slumped)) && top(slumped) - top("assets/Player/Player_Idle.png") < 7) bad.push("the middle frame should be the kneel, at least 7 px lower than the idle");
+    return bad;
+  }],
 ];

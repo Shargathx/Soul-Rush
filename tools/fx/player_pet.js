@@ -59,11 +59,15 @@ function arm(o) {
 
 // The idle body, parts: the torso and head are rows 43 to 69, the front (right) arm is the strip right of x 60, legs are rows 70 to 79.
 const inFrontArm = (x, y) => x >= 61 && y >= 54 && y <= 68;
-function kneel(armDraw) {
+// headDrop (for the stunned pose, tools/fx/player_stunned.js): the helmet sinks that many more pixels into the collar, head hung.
+const isRed = c => c && c[0] > c[1] + 30 && c[0] > c[2] + 40;
+const inHelmet = (x, y) => y <= 50 && !isRed(at(idle, x, y));
+function kneel(armDraw, headDrop = 0) {
   const out = blank(), S = 7, L = 1;
   if (armDraw) armDraw(out);                           // the arm first: it comes out from UNDER the shoulder plate
   // Head and torso sink (and lean toward the cat); the front arm is left out and drawn again below.
-  copy(out, 38, 43, 70, 69, L, S, inFrontArm);
+  copy(out, 38, 43, 70, 69, L, S, headDrop ? (x, y) => inFrontArm(x, y) || inHelmet(x, y) : inFrontArm);
+  if (headDrop) copy(out, 38, 43, 70, 50, L, S + headDrop, (x, y) => !inHelmet(x, y));
   // The back leg: down on the knee. Its thigh goes straight down from the hip, the shin lies along the ground pointing back.
   for (let y = 73; y <= 78; y++) { put(out, 50, y, DARK); for (let x = 51; x <= 54; x++) put(out, x, y, x === 51 ? LIGHT : x === 54 ? MID : STEEL); put(out, 55, y, DARK); }
   copyTurned(out, 49, 70, 53, 79, 55, 79);
@@ -97,7 +101,7 @@ function frames() {
     stroke: [kneel(ARMS.up), kneel(ARMS.mid), kneel(ARMS.down), kneel(ARMS.mid)]
   };
 }
-module.exports = { frames, kneel, arm };
+module.exports = { frames, kneel, half, arm, ARMS };
 
 if (require.main === module) {
   const F = frames(), all = process.env.ONLY ? process.env.ONLY.split(",").map(n => F.pet.concat(F.stroke)[+n]) : F.pet.concat(F.stroke);
