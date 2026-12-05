@@ -3989,6 +3989,23 @@ module.exports = [
     return bad;
   }],
 
+  ["Boss kit: defined ONCE, in Combat_Shared (gdjs.__soulRushBossKit); the Cat, Bladekeeper and Shade sheets take it from there instead of carrying a copy, and every scene links Combat_Shared before them", () => {
+    const bad = [], { scenes, sheets } = load(), { scenesLinking } = require("./lib");
+    const codes = s => { const out = []; walk(s.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode") out.push(codeOf(e)); }); return out; };
+    const cs = sheets.find(s => s.name === "Combat_Shared"), kit = codes(cs).filter(c => /function makeKit\(/.test(c));
+    if (kit.length !== 1 || !/gdjs\.__soulRushBossKit = /.test(kit[0] || "")) bad.push("Combat_Shared should define the kit once, as gdjs.__soulRushBossKit (found " + kit.length + ")");
+    for (const name of ["Cat_Boss", "Bladekeeper_Boss", "Shade_Boss"]) {
+      const sh = sheets.find(s => s.name === name), c = codes(sh).join("\n");
+      if (/function makeKit\(/.test(c)) bad.push(name + " still carries its own copy of the kit");
+      if (!c.includes("const makeKit = gdjs.__soulRushBossKit")) bad.push(name + " should take the kit from Combat_Shared");
+      for (const sc of scenesLinking(name)) {
+        const links = []; walk(sc.events, e => { if (e.type === "BuiltinCommonInstructions::Link") links.push(e.target); });
+        if (!(links.indexOf("Combat_Shared") >= 0 && links.indexOf("Combat_Shared") < links.indexOf(name))) bad.push(sc.name + " must link Combat_Shared before " + name);
+      }
+    }
+    return bad;
+  }],
+
   ["Build helpers (tools/bosses/lib.js): removeBlocks drops each comment and the events it opens, insertAfter puts new events after an anchor's block and refuses a missing anchor", () => {
     const bad = [], L = require("../bosses/lib.js"), ev = n => ({ type: "BuiltinCommonInstructions::Standard", n });
     const list = [L.comment("Anchor: a"), ev(1), L.comment("Mine: old"), ev(2), L.comment("Other"), ev(3), L.comment("Mine: older"), ev(4)];

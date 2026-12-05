@@ -31,14 +31,17 @@ const mutations = [
   }, "0 HP gives a deathblow"],
   ["the crows' gap ignored", "layouts/hub_area.json", s => s.replace("if (Math.abs(px - o.px) < C.gap) return false;", "if (false) return false;"), "hub crows"]
 ];
+// Windows can hold a file for a moment (a virus scan, a watcher): a write is tried again for about two seconds, so a planted bug is never left behind.
+const put = (file, text) => { for (let i = 0; ; i++) { try { return fs.writeFileSync(P(file), text); } catch (e) { if (i >= 20) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100); } } };
 let ok = 0;
 for (const [label, file, mutate, expect] of mutations) {
   const orig = fs.readFileSync(P(file), "utf8"), changed = mutate(orig);
   if (changed === orig) { console.log("SKIP (mutation didn't apply): " + label); continue; }
-  fs.writeFileSync(P(file), changed);
   let out = "", failed = false;
-  try { out = execSync("node tools/test/run.js", { cwd: ROOT, encoding: "utf8" }); } catch (e) { out = e.stdout; failed = true; }
-  fs.writeFileSync(P(file), orig);
+  try {
+    put(file, changed);
+    try { out = execSync("node tools/test/run.js", { cwd: ROOT, encoding: "utf8" }); } catch (e) { out = e.stdout; failed = true; }
+  } finally { put(file, orig); }
   const caught = failed && out.split("\n").some(l => l.includes("FAIL") && l.includes(expect));
   console.log((caught ? "caught   " : "MISSED   ") + label + (caught ? "" : "\n" + out.split("\n").filter(l => /FAIL|^\s+-/.test(l)).slice(0, 6).join("\n")));
   if (caught) ok++;

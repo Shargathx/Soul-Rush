@@ -84,7 +84,10 @@ function bossScript(sheetName) {
   const sh = load().sheets.find(s => s.name === sheetName); if (!sh) throw new Error("sheet " + sheetName + " not found");
   let code = null; walk(sh.events, e => { if (!code && e.type === "BuiltinCommonInstructions::JsCode" && /makeKit/.test(codeOf(e))) code = codeOf(e); });
   if (!code) throw new Error("no kit script in " + sheetName);
-  return code;
+  // The kit is defined once in Combat_Shared (its "Boss kit:" script, linked before the boss's sheet): run that first, as the game does.
+  const cs = load().sheets.find(s => s.name === "Combat_Shared"), at = cs.events.findIndex(e => e.type === "BuiltinCommonInstructions::Comment" && /^Boss kit:/.test(e.comment));
+  if (at < 0) throw new Error("no Boss kit script in Combat_Shared");
+  return codeOf(cs.events[at + 1]) + "\n" + code;
 }
 
 // Run a fight. opts: { frames, skill (0 to 1: how often the player deflects a hitbox), seed, aggression }.
