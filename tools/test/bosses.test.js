@@ -3,7 +3,7 @@
 // for GDevelop and Combat_Shared) never throws, never leaks hitboxes and ends with the boss's death.
 const fs = require("fs");
 const path = require("path");
-const { load, ROOT, exists, walk, codeOf } = require("./lib");
+const { load, ROOT, exists, walk, codeOf, scriptFn, FRAME, layerOf } = require("./lib");
 const { simulate, runMove, arenaOffset } = require("./sim");
 
 // What each boss must have. moves: every move the script names; states: what a full fight must pass through.
@@ -157,7 +157,7 @@ for (const B of BOSSES) tests.push([B.label + ": it dodges every " + (B.dodgeEve
 tests.push(["The Cat's hidden ending: it hisses and walks over; if the player never attacks it sits and F kneels him to pet it, the fight ends in peace (BossesBeaten.Cat_Fight and Cat_Friend, back to the hub); any attack turns it hostile for good", () => {
   const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), code = bossScript("Cat_Boss");
   const start = (px) => {
-    const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657), player = sc.spawn("Player", px, 457), fn = new Function("runtimeScene", "gdjs", code);
+    const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657), player = sc.spawn("Player", px, 457), fn = scriptFn(code);
     const env = { replaced: null, keys: new Set() }, gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => env.keys.has(k) }, runtimeScene: { replaceScene: (s, n) => { env.replaced = n; } } } };
     const frame = (...keys) => { sc.time += 1 / 60; for (const n of ["JustPostureBroken", "JustRecovered", "JustHitPlayer", "JustDodgedHit", "JustLostLife", "JustDied", "JustDeflected", "JustStaggered", "JustHitByPlayer"]) boss.vars.get(n).setBoolean(false); env.keys = new Set(keys); fn(sc, gd); env.keys = new Set(); };
     return { sc, boss, player, frame, env, state: () => sc.__bossKit && sc.__bossKit.state };
@@ -210,7 +210,7 @@ tests.push(["hub strays: there are none until the Cat is spared or befriended (k
     }
   }
   for (const other of load().scenes) if (other.name !== "HUB_Area" && (other.objects || []).some(o => /^Hub_Stray/.test(o.name))) bad.push(other.name + " has the hub's cats");
-  const fn = new Function("runtimeScene", "gdjs", code), saved = Math.random;
+  const fn = scriptFn(code), saved = Math.random;
   let seed = 7; Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   try {
     const open = (playerX, beaten) => { const sc = new Scene(hub, "HUB_Area"); sc.__hubGates = { progress: { beaten: beaten || { Cat_Friend: true } } }; if (playerX !== undefined) sc.spawn("Player", playerX, 481); fn(sc, {}); return sc; };
@@ -302,7 +302,7 @@ tests.push(["hub: the befriended Cat sits in the hall (not before), at a differe
   if (!code) return ["the hub has no Hub_Cat script (node tools/hub/build.js)"];
   const obj = hub.objects.find(o => o.name === "Hub_Cat"); if (!obj) return ["no Hub_Cat object"];
   for (const s of HUB.cat.spots) { if (!obj.animations.some(a => a.name === s.anim)) bad.push(s.name + " uses the animation " + s.anim + ", which Hub_Cat lacks"); if (s.x < 0 || s.x > 4512 || s.y > 660 || s.y < 300) bad.push(s.name + " is off: " + s.x + ", " + s.y); }
-  const fn = new Function("runtimeScene", "gdjs", code), game = {}, seen = []; let last = -1;
+  const fn = scriptFn(code), game = {}, seen = []; let last = -1;
   const load1 = friend => {
     const sc = new Scene(hub, "HUB_Area"); sc.getGame = () => game; sc.__hubGates = { progress: { beaten: friend ? { Cat_Friend: true } : {} } };
     const made = []; sc.createObject = n => { const o = new Obj(sc, hub.objects.find(x => x.name === n), 0, 0); o.setZOrder = z => { o.z = z; }; made.push(o); return o; };
@@ -370,7 +370,7 @@ tests.push(["hub (testing): the Bladekeeper's and the Ferocious Beast's gates st
 tests.push(["Cat hind kick (swipe B): every kick hitbox is BEHIND the cat; with the player in front it leaps over him first and lands facing away; with him already behind it just kicks; with him in front it never kicks forward", () => {
   const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), code = bossScript("Cat_Boss");
   for (const [label, px, bossFacesLeft] of [["player in front", 500, false], ["player behind", 880, true]]) {
-    const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657), player = sc.spawn("Player", px, 457), fn = new Function("runtimeScene", "gdjs", code);
+    const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657), player = sc.spawn("Player", px, 457), fn = scriptFn(code);
     // The boss starts facing left (toward a player at 500); "player behind" turns it to face right, away from him.
     fn(sc, {}); const kit = sc.__bossKit; kit.force("swipeB");
     if (bossFacesLeft) { kit.face(1); }
@@ -397,7 +397,7 @@ tests.push(["Cat strike zones (off in the game, on here): every zone drawn for a
       const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657); sc.spawn("Player", 500, 457);
       boss.vars.get("Lives").setNumber(lives);
       sc.__hideBars = true;      // no bleed meter: only the zones' drawings are counted here
-      const fn = new Function("runtimeScene", "gdjs", code); fn(sc, {}); const kit = sc.__bossKit; kit.force(m);
+      const fn = scriptFn(code); fn(sc, {}); const kit = sc.__bossKit; kit.force(m);
       let firstZone = -1, firstHit = -1;
       for (let i = 0; i < 60 * 20 && kit.script; i++) {
         sc.time += 1 / 60; fn(sc, {});
@@ -416,7 +416,7 @@ tests.push(["Cat claw slash: each high claw swipe draws a red Cat_Slash in front
   const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), code = bossScript("Cat_Boss");
   for (const [label, px, expectFlip] of [["player on the right", 1200, false], ["player on the left", 100, true]]) {
     const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 640, 657); sc.spawn("Player", px, 457);
-    const fn = new Function("runtimeScene", "gdjs", code); fn(sc, {}); const kit = sc.__bossKit; kit.force("swipeA");
+    const fn = scriptFn(code); fn(sc, {}); const kit = sc.__bossKit; kit.force("swipeA");
     let seen = null, hitAt = -1, slashAt = -1;
     for (let i = 0; i < 60 * 8 && kit.script; i++) {
       sc.time += 1 / 60; fn(sc, {});
@@ -441,7 +441,7 @@ tests.push(["Cat landing dust: each pounce (two in the last life) puffs a Cat_Du
   for (const [lives, want] of [[3, 1], [1, 2]]) {
     const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657), player = sc.spawn("Player", 500, 457); boss.vars.get("Lives").setNumber(lives);
     player.vars.get("Iframe").setBoolean(true);     // (he rolls through them: a catch has its own dust, as the cat hops off)
-    const fn = new Function("runtimeScene", "gdjs", code); fn(sc, {}); const kit = sc.__bossKit; kit.force("pounce");
+    const fn = scriptFn(code); fn(sc, {}); const kit = sc.__bossKit; kit.force("pounce");
     const spots = []; let airborne = false;
     for (let i = 0; i < 60 * 8 && kit.script; i++) {
       sc.time += 1 / 60; fn(sc, {}); if (boss.y < 645) airborne = true;
@@ -462,7 +462,7 @@ tests.push(["Cat landing dust: each pounce (two in the last life) puffs a Cat_Du
 for (const C of [{ boss: "Cat", scene: "Cat_Fight", sheet: "Cat_Boss", first: "swipeA", key: "Numpad4", move: /^pounce$/i, box: "Cat_Hitbox" }, { boss: "Bladekeeper", scene: "Bladekeeper_Fight", sheet: "Bladekeeper_Boss", first: "combo", key: "Numpad1", move: /combo/i, box: "Bladekeeper_Hitbox" }]) tests.push([C.boss + " debug idle (Numpad 0): it cancels the move it is in and makes none of its own; a move key starts that one move, after which it idles again; toggling off brings the director back", () => {
   const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === C.scene), code = bossScript(C.sheet);
   const sc = new Scene(sc0, C.scene), boss = sc.spawn(C.boss, 1000, 657); sc.spawn("Player", 500, 457);
-  const fn = new Function("runtimeScene", "gdjs", code); let keys = new Set();
+  const fn = scriptFn(code); let keys = new Set();
   const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => keys.has(k) } } };
   const frame = (...k) => { sc.time += 1 / 60; keys = new Set(k); fn(sc, gd); keys = new Set(); };
   const kit = () => sc.__bossKit, moved = () => sc.created[C.box] || 0;
@@ -491,7 +491,7 @@ for (const C of [{ boss: "Cat", scene: "Cat_Fight", sheet: "Cat_Boss", first: "s
 function catRun(move, px, lives) {
   const { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), code = bossScript("Cat_Boss");
   const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657), player = sc.spawn("Player", px === undefined ? 500 : px, 457); if (lives) boss.vars.get("Lives").setNumber(lives);
-  const fn = new Function("runtimeScene", "gdjs", code); fn(sc, {}); const kit = sc.__bossKit; kit.force(move);
+  const fn = scriptFn(code); fn(sc, {}); const kit = sc.__bossKit; kit.force(move);
   return { sc, boss, player, kit, frame() { sc.time += 1 / 60; fn(sc, {}); } };
 }
 
@@ -518,7 +518,7 @@ tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown rea
     const slot = n => sc.globals.get(n); slot("LoadoutSlot1").setString(opt.slot === undefined ? "decoy" : opt.slot); slot("LoadoutSlot2").setString(""); slot("LoadoutSlot3").setString("");
     pv.get("Health").setNumber(100);
     let keys = new Set();
-    const gd = { evtTools: { input: { wasKeyJustPressed: (x, k) => keys.has(k), isKeyPressed: () => false } } }, fn = new Function("runtimeScene", "gdjs", code);
+    const gd = { evtTools: { input: { wasKeyJustPressed: (x, k) => keys.has(k), isKeyPressed: () => false } } }, fn = scriptFn(code);
     const frame = (...k) => { sc.time += 1 / 60; keys = new Set(k); fn(sc, gd); keys = new Set(); };
     const dodge = () => { frame(); pv.get("IsRolling").setBoolean(true); player.x += 7; frame(); for (let i = 0; i < 20; i++) { player.x += 7; frame(); } pv.get("IsRolling").setBoolean(false); frame(); };
     return { sc, player, boss, pv, frame, dodge, made: () => sc.created.Player_Decoy || 0, up: () => sc.list("Player_Decoy").length };
@@ -730,7 +730,7 @@ tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2)
   if (D.keeperLines === undefined && !(HUB.keeper.decay.length === D.max + 1 && HUB.keeper.decay[0].length === 0 && HUB.keeper.decay.slice(1).every(l => l.length >= 2))) bad.push("the keeper needs lines for levels 1 to 3");
   const spoiler = /shade|brand|six|6/i; for (const l of [].concat(...HUB.keeper.decay)) if (spoiler.test(l)) bad.push("a keeper decay line must stay cryptic (no Shade, no counting): " + l);
   // The lights script, at every brand count.
-  const lf = new Function("runtimeScene", "gdjs", lightsCode), savedPixi = global.PIXI;
+  const lf = scriptFn(lightsCode), savedPixi = global.PIXI;
   global.PIXI = { Container: function () { this.addChild = () => {}; this.removeChild = () => {}; }, Graphics: function () { this.beginFill = () => {}; this.drawRect = () => {}; this.endFill = () => {}; }, Sprite: function () {} };
   const lights = brands => {
     const sc = new Scene(hub, "HUB_Area"), g = sc.getGame(); sc.getGame = () => Object.assign(g, { getRenderer: () => ({ getPIXIRenderer: () => ({ generateTexture: () => ({}) }) }) });
@@ -761,7 +761,7 @@ tests.push(["hub decay (brands only, every 2nd brand): level = floor(brands / 2)
     }
   } finally { global.PIXI = savedPixi; }
   // The stray cats: only once the Cat is spared, and fewer with each level.
-  const sf = new Function("runtimeScene", "gdjs", straysCode), saved = Math.random; let seed = 11; Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const sf = scriptFn(straysCode), saved = Math.random; let seed = 11; Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   try {
     const counts = [0, 2, 4, 6].map(b => { const sc = new Scene(hub, "HUB_Area"); sc.__hubGates = { progress: { beaten: { Cat_Fight_Spared: true } } }; sc.globals.get("BrandCount").setNumber(b); sc.spawn("Player", 481, 481); sf(sc, {}); return sc.objs.filter(o => /^Hub_Stray/.test(o.name)).length; });
     if (counts[0] < 3 || counts[3] !== 0 || counts[1] > counts[0] || counts[2] > counts[1] || counts[1] >= counts[0] && counts[0] > 0 && counts[1] === counts[0]) bad.push("the strays should thin out with each level and be gone at the last (counts at 0, 2, 4, 6 brands: " + counts.join(", ") + ")");
@@ -1095,7 +1095,7 @@ function mercyRun(sceneName, bossName, kitSheet, setup) {
     Text: function (t) { let v = t; Object.defineProperty(this, "text", { get: () => v, set: x => { v = x; hist.push(x); } }); this.anchor = { set() {} }; texts.push(this); }
   };
   const gd = { registerRuntimeScenePostEventsCallback: f => { cb = f; }, evtTools: { input: { isKeyPressed: (s, k) => held && k === "e", wasKeyJustPressed: (s, k) => jp === k } } };
-  const kitFn = kitSheet ? new Function("runtimeScene", "gdjs", bossScript(kitSheet)) : null, ev = new Function("runtimeScene", "gdjs", mercyCode);
+  const kitFn = kitSheet ? new Function("runtimeScene", "gdjs", bossScript(kitSheet)) : null, ev = scriptFn(mercyCode);
   if (kitFn) kitFn(sc, gd);
   const flagsOff = ["JustPostureBroken", "JustRecovered", "JustHitPlayer", "JustDodgedHit", "JustLostLife", "JustDied", "JustDeflected", "JustStaggered", "JustHitByPlayer"];
   return {
@@ -1202,8 +1202,8 @@ tests.push(["Mercy (Cat), back to the hub: its fade covers the UI (the bars do n
   for (const [black, least, most] of [[true, 0, 0.1], [false, 3.6, 3.9]]) {
     const sc = new Scene(sc0, "Cat_Fight"); let left = null, t = 0;
     const game = sc.getGame.bind(sc); sc.getGame = () => Object.assign(game(), { getSceneData: () => ({ objectsGroups: [{ name: "Enemy", objects: [{ name: "Cat" }] }] }) });
-    sc.getTimeManager = () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 });
-    const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { runtimeScene: { replaceScene: (s, to) => { left = to; } } } };
+    sc.getTimeManager = () => ({ getElapsedTime: FRAME, getTimeScale: () => 1 });
+    const fn = scriptFn(code), gd = { evtTools: { runtimeScene: { replaceScene: (s, to) => { left = to; } } } };
     const cat = sc.spawn("Cat", 600, 657); cat.vars.get("Lives").setNumber(1); fn(sc, gd);
     sc.remove(cat); if (black) sc.__blackedOut = true;
     while (!left && t < 10) { t += 1 / 60; fn(sc, gd); }
@@ -1344,7 +1344,7 @@ tests.push(["Mercy (Gunslinger): the exchange is in binary: the player says frie
 tests.push(["Cat opening: about 1.5 s of breathing room standing still, then a hiss, then it RUNS (not walks) toward the player", () => {
   const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), code = bossScript("Cat_Boss");
   const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657); sc.spawn("Player", 300, 457);
-  const fn = new Function("runtimeScene", "gdjs", code); let hissAt = -1, moveAt = -1, x0 = boss.x;
+  const fn = scriptFn(code); let hissAt = -1, moveAt = -1, x0 = boss.x;
   for (let i = 0; i < 60 * 3; i++) {
     sc.time += 1 / 60; fn(sc, {});
     if (hissAt < 0 && sc.sounds.some(s => /hiss/.test(s))) hissAt = i / 60;
@@ -1354,7 +1354,7 @@ tests.push(["Cat opening: about 1.5 s of breathing room standing still, then a h
   if (!(moveAt >= 1.4)) bad.push("the cat moved at " + moveAt + " s, before its breathing room was over");
   // Speed once it runs: more than 400 px/s over half a second.
   const sc2 = new Scene(sc0, "Cat_Fight"), boss2 = sc2.spawn("Cat", 1000, 657); sc2.spawn("Player", 300, 457);
-  const fn2 = new Function("runtimeScene", "gdjs", code); let xs = [];
+  const fn2 = scriptFn(code); let xs = [];
   for (let i = 0; i < 60 * 4; i++) { sc2.time += 1 / 60; fn2(sc2, {}); xs.push(boss2.x); }
   let best = 0; for (let i = 0; i + 30 < xs.length; i++) best = Math.max(best, Math.abs(xs[i] - xs[i + 30]) * 2);
   if (best < 400) bad.push("it should run over (more than 400 px/s), top speed was " + Math.round(best) + " px/s");
@@ -1366,12 +1366,12 @@ tests.push(["Bladekeeper guard (the armor): only in answer to hits that connect,
   const realRandom = Math.random;
   try {
     // Never without a hit: a long fight against a player who never swings.
-    { const sc = new Scene(sc0, "Bladekeeper_Fight"), boss = sc.spawn("Bladekeeper", 1000, 657); sc.spawn("Player", 700, 457); const fn = new Function("runtimeScene", "gdjs", code); let guarded = false;
+    { const sc = new Scene(sc0, "Bladekeeper_Fight"), boss = sc.spawn("Bladekeeper", 1000, 657); sc.spawn("Player", 700, 457); const fn = scriptFn(code); let guarded = false;
       for (let i = 0; i < 60 * 150; i++) { sc.time += 1 / 60; fn(sc, {}); if (sc.__bossKit.state === "Guard") guarded = true; if (!sc.list("Player").length) break; }
       if (guarded) bad.push("she raised the guard without being hit"); }
     // The ladder: with Math.random fixed, which hit makes her guard?
     const firstGuard = r => {
-      const sc = new Scene(sc0, "Bladekeeper_Fight"), boss = sc.spawn("Bladekeeper", 1000, 657); sc.spawn("Player", 800, 457); const fn = new Function("runtimeScene", "gdjs", code);
+      const sc = new Scene(sc0, "Bladekeeper_Fight"), boss = sc.spawn("Bladekeeper", 1000, 657); sc.spawn("Player", 800, 457); const fn = scriptFn(code);
       sc.time += 1 / 60; fn(sc, {}); const kit = sc.__bossKit; Math.random = () => r;
       for (let hit = 1; hit <= 6; hit++) {
         kit.setState("Neutral"); kit.script = (function* () { while (true) yield; })();
@@ -1389,7 +1389,7 @@ tests.push(["Bladekeeper guard (the armor): only in answer to hits that connect,
 
 tests.push(["Petting: the cat lies down (rest_in) BEFORE the arm comes out (Player_PetStroke), the cat is drawn in front of the knight, and he stops close (96 px) so the hand ends behind its body", () => {
   const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === "Cat_Fight"), code = bossScript("Cat_Boss");
-  const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657), player = sc.spawn("Player", 300, 457), fn = new Function("runtimeScene", "gdjs", code);
+  const sc = new Scene(sc0, "Cat_Fight"), boss = sc.spawn("Cat", 1000, 657), player = sc.spawn("Player", 300, 457), fn = scriptFn(code);
   let keys = new Set(); const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => keys.has(k) }, runtimeScene: { replaceScene() {} } } };
   const frame = (...k) => { sc.time += 1 / 60; for (const n of ["JustPostureBroken", "JustRecovered", "JustHitPlayer", "JustDodgedHit", "JustLostLife", "JustDied", "JustDeflected", "JustStaggered", "JustHitByPlayer"]) boss.vars.get(n).setBoolean(false); keys = new Set(k); fn(sc, gd); };
   for (let i = 0; i < 60 * 14 && !(sc.__bossKit && sc.__bossKit.state === "Befriend"); i++) frame();
@@ -1413,7 +1413,7 @@ tests.push(["Petting: the cat lies down (rest_in) BEFORE the arm comes out (Play
 for (const B of BOSSES) tests.push([B.label + ": when the player is dead (the object stays while the death plays) it stands down: Idle state, no hitboxes, no new attacks", () => {
   const bad = [], { Scene, bossScript } = require("./sim"), sc0 = load().scenes.find(s => s.name === B.scene), code = bossScript(B.sheet);
   for (const move of B.attacks.slice(0, 4)) {
-    const sc = new Scene(sc0, B.scene), boss = sc.spawn(B.boss, B.ox + 1000, 657), player = sc.spawn("Player", B.ox + 800, 457), fn = new Function("runtimeScene", "gdjs", code);
+    const sc = new Scene(sc0, B.scene), boss = sc.spawn(B.boss, B.ox + 1000, 657), player = sc.spawn("Player", B.ox + 800, 457), fn = scriptFn(code);
     fn(sc, {}); const kit = sc.__bossKit; kit.force(move);
     for (let i = 0; i < 25; i++) { sc.time += 1 / 60; fn(sc, {}); }
     player.vars.get("IsDead").setBoolean(true);

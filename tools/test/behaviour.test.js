@@ -1,38 +1,8 @@
 // Behaviour: runs the project's own script events (taken straight from the scene and sheet files) against stand-in
 // objects, and checks they still do what they were built to do. A failure here means a change broke an old feature.
-const { load, walk, codeOf, exists } = require("./lib");
+const { load, walk, codeOf, exists, script, vars, obj, scriptFn, FRAME, TIME, layerOf, pixiStandIn } = require("./lib");
 const fs = require("fs"), path = require("path");
 
-// The script event whose code contains `marker`, from the scene or sheet named `where`.
-function script(where, marker) {
-  const { scenes, sheets } = load();
-  const src = scenes.concat(sheets).find(x => x.name === where);
-  if (!src) throw new Error(where + " not found");
-  let code = null;
-  walk(src.events, e => { if (!code && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes(marker)) code = codeOf(e); });
-  if (!code) throw new Error("no script containing \"" + marker + "\" in " + where);
-  return code;
-}
-// A variable container with GDevelop's interface.
-function vars(init = {}) {
-  const m = {};
-  const make = (v) => ({ v, kids: {}, getAsNumber() { return Number(this.v) || 0; }, setNumber(x) { this.v = x; }, getAsString() { return String(this.v); }, setString(x) { this.v = x; },
-    getAsBoolean() { return !!this.v; }, setBoolean(x) { this.v = x; }, getAllChildren() { return this.kids; }, removeChild(k) { delete this.kids[k]; }, getChild(k) { return this.kids[k] || (this.kids[k] = make(0)); } });
-  for (const k in init) m[k] = make(init[k]);
-  return { has: k => k in m, get: k => m[k] || (m[k] = make(0)) };
-}
-// A stand-in object with the methods these scripts use.
-function obj(name, props = {}) {
-  const vs = vars(props.vars || {});
-  return Object.assign({
-    name, x: 0, y: 0, w: 36, h: 32, s: 1, hidden: false, layer: "", text: "", anim: "", t: 0, op: 255,
-    getX() { return this.x; }, getY() { return this.y; }, setX(v) { this.x = v; }, setY(v) { this.y = v; }, getWidth() { return this.w * this.s; }, getHeight() { return this.h; },
-    getCenterXInScene() { return this.x; }, setScale(v) { this.s = v; }, hide(h) { this.hidden = h; }, isHidden() { return this.hidden; }, setLayer(l) { this.layer = l; }, getLayer() { return this.layer; },
-    getZOrder() { return 1; }, setZOrder() {}, setOpacity(o) { this.op = o; }, getOpacity() { return this.op; }, getText() { return this.text; }, setText(t) { this.text = t; }, setCharacterSize() {},
-    setWrapping() {}, setWrappingWidth() {}, getBehavior() { return null; }, setAnimationFrame() {}, setAnimationName(n) { this.anim = n; this.t = 0; },
-    hasAnimationEnded() { return /idle|caw/.test(this.anim) ? false : this.t > (this.anim.startsWith("hop") ? 0.48 : 1.12); }, getVariables() { return vs; }
-  }, props.extra || {});
-}
 global.PIXI = global.PIXI || { Graphics: function () { this.clear = () => {}; this.beginFill = () => {}; this.drawRect = () => {}; this.drawPolygon = () => {}; this.endFill = () => {}; this.destroy = () => {}; } };
 
 module.exports = [
@@ -41,8 +11,8 @@ module.exports = [
     const crows = [], sounds = [];
     const torii = obj("Hub_Gate_Torii", { extra: { getWidth: () => 256 } });
     const scene = { getObjects: n => n === "Hub_Gate_Torii" ? [torii] : n === "Player" ? [obj("Player")] : [], createObject: () => { const c = obj("Hub_Crow"); crows.push(c); return c; },
-      getElapsedTime: () => 1000 / 60, getGame: () => ({ getSoundManager: () => ({ playSound: (f) => sounds.push({ f, frame }) }) }) };
-    const fn = new Function("runtimeScene", "gdjs", code);
+      getElapsedTime: FRAME, getGame: () => ({ getSoundManager: () => ({ playSound: (f) => sounds.push({ f, frame }) }) }) };
+    const fn = scriptFn(code);
     let frame = 0, minGap = 1e9, cawPoseWithoutSound = 0;
     for (frame = 0; frame < 60 * 60 * 10; frame++) {
       for (const c of crows) c.t += 1 / 60;
@@ -73,11 +43,11 @@ module.exports = [
     global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
     const scene = { __hubGates: { progress: { awakened: { Samurai_Fight: true }, beaten: { Samurai_Fight: true } } }, getName: () => "HUB_Area",
       getObjects: n => ({ Player: [player], Hub_Bench: [bench], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
-      getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+      getTimeManager: TIME,
       getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild(g) { g.parent = { removeChild() {} }; } }) }) }),
       getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars }) };
     const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene: (s, n) => { replaced = n; } } } };
-    const fn = new Function("runtimeScene", "gdjs", code);
+    const fn = scriptFn(code);
     const frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
     const run = n => { for (let i = 0; i < n; i++) frame(); };
     run(2); frame("f"); run(3);
@@ -112,11 +82,11 @@ module.exports = [
     let pressed = new Set(), replaced = null;
     const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 3988, y: 360 },
       getObjects: n => ({ Player: [player], Hub_Prompt: [prompt], Hub_Gate_Eclipse: [eclipse], Hub_Gate_Infernal: [infernal], Hub_Gate_Desert: [desert] })[n] || [],
-      getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+      getTimeManager: TIME,
       getLayer: () => ({ getCameraX: () => 3988, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
       getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
     const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene: (s, n) => { replaced = n; } } } };
-    const fn = new Function("runtimeScene", "gdjs", code);
+    const fn = scriptFn(code);
     const frame = (...keys) => { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
     const run = n => { for (let i = 0; i < n; i++) frame(); };
     run(2);
@@ -148,10 +118,10 @@ module.exports = [
       const gate = Object.assign(obj("Hub_Gate_Cat", { vars: { Scene: "Cat_Fight", Label: "Ferocious Beast", State: "active", Order: "6", Note: "", Shown: "" }, extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x: 1000, y: 420, h: 236 });
       const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }); player.x = 100; player.y = 600;
       const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 1000, y: 360 }, getObjects: n => ({ Player: [player], Hub_Gate_Cat: [gate] })[n] || [],
-        getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+        getTimeManager: TIME,
         getLayer: () => ({ getCameraX: () => 1000, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
         getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
-      const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { input: { wasKeyJustPressed: () => false }, runtimeScene: { replaceScene() {} } } };
+      const fn = scriptFn(code), gd = { evtTools: { input: { wasKeyJustPressed: () => false }, runtimeScene: { replaceScene() {} } } };
       let early = false; const looks = [];
       for (let i = 0; i < 900; i++) { fn(scene, gd); if (looks[looks.length - 1] !== gate.anim) looks.push(gate.anim); if (scene.__hubGates.cut && boxes.length) early = true; }
       return { texts, boxes, early, looks };
@@ -182,10 +152,10 @@ module.exports = [
     const curse = obj("Curse_Icon", { extra: { x: 268, y: 57, layer: "UI" } }), hp = obj("Enemy_HP_Bar"), post = obj("Enemy_Posture_Bar"), name = obj("Enemy_HP_Text");
     const objs = { Player: [player], Samurai_NPC: [boss], Curse_Icon: [curse], Enemy_HP_Bar: [hp], Enemy_Posture_Bar: [post], Enemy_HP_Text: [name] };
     const scene = { __fightUI: true, hasLayer: () => true, getName: () => "Samurai_Fight", getObjects: n => objs[n] || [], createObject: n => { const o = obj(n); objs[n] = [o]; return o; },
-      getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }), getElapsedTime: () => 1000 / 60,
+      getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }), getElapsedTime: FRAME,
       getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }) };
     const saved = global.gdjs; global.gdjs = gd; delete gd.__soulRushFightUI;
-    try { new Function("runtimeScene", "gdjs", code)(scene, gd); } finally { global.gdjs = saved; }
+    try { scriptFn(code)(scene, gd); } finally { global.gdjs = saved; }
     if (!cb) return ["the fight UI didn't register its layout callback"];
     const step = n => { for (let i = 0; i < n; i++) cb(scene); };
     for (const state of ["Kneel", "Rise", "Bow"]) { bv.get("AIState").v = state; step(30); if (hp.op > 5) bad.push("boss bar visible during " + state + " (opacity " + Math.round(hp.op) + ")"); }
@@ -430,8 +400,8 @@ module.exports = [
     const run = (src) => {
       const real = () => true, input = { isKeyPressed: real, wasKeyJustPressed: real, wasKeyReleased: real };
       const g = { evtTools: { input } };
-      new Function("runtimeScene", "gdjs", src)({}, g);
-      new Function("runtimeScene", "gdjs", src)({}, g); // runs every frame: it must install only once
+      scriptFn(src)({}, g);
+      scriptFn(src)({}, g); // runs every frame: it must install only once
       return input;
     };
     const on = run(code);
@@ -479,8 +449,8 @@ module.exports = [
     global.PIXI = { Sprite, Text, TextMetrics: { measureText } };
     try {
       const g = { __soulRushPad: { active: false }, registerRuntimeScenePostEventsCallback: f => posts.push(f) };
-      new Function("runtimeScene", "gdjs", code)({}, g);
-      new Function("runtimeScene", "gdjs", code)({}, g);                      // runs every frame: it must install only once
+      scriptFn(code)({}, g);
+      scriptFn(code)({}, g);                      // runs every frame: it must install only once
       if (posts.length !== 1) return ["expected one post-events callback, got " + posts.length];
       const P = g.__soulRushPadPrompts;
       // Every key hint the game shows today becomes icons, with no keyboard key left in it.
@@ -513,7 +483,7 @@ module.exports = [
       const layer = new Sprite(null), prompt = new Text("[F] Rest"), plain = new Text("THE ALTAR");
       layer.addChild(prompt); layer.addChild(plain);
       const tex = { baseTexture: { valid: true } }, asked = [];
-      const scene = { getAllLayerNames: a => a.push("UI"), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => layer }) }), getGame: () => ({ getImageManager: () => ({ getOrLoadPIXITexture: n => { asked.push(n); return tex; } }) }) };
+      const scene = { getAllLayerNames: a => a.push("UI"), getLayer: layerOf(layer), getGame: () => ({ getImageManager: () => ({ getOrLoadPIXITexture: n => { asked.push(n); return tex; } }) }) };
       posts[0](scene);
       if (prompt.text !== "[F] Rest" || prompt.children.length) bad.push("on the keyboard the prompt must stay as it is");
       g.__soulRushPad.active = true; posts[0](scene);
@@ -546,8 +516,8 @@ module.exports = [
       const im = { onKeyPressed(c) { log.push("+" + c); down.add(c); }, onKeyReleased(c) { log.push("-" + c); down.delete(c); } };
       const scene = { getGame: () => ({ getInputManager: () => im }) };
       const g = { evtTools: { input: { keysNameToCode: { a: 65, d: 68, w: 87, s: 83, e: 69, f: 70, j: 74, k: 75, q: 81, r: 82, t: 84, Space: 32, Escape: 27 } } }, registerRuntimeScenePreEventsCallback: f => callbacks.push(f) };
-      new Function("runtimeScene", "gdjs", code)(scene, g);
-      new Function("runtimeScene", "gdjs", code)(scene, g);                     // runs every frame: it must install only once
+      scriptFn(code)(scene, g);
+      scriptFn(code)(scene, g);                     // runs every frame: it must install only once
       if (callbacks.length !== 1) return ["expected one pre-events callback, got " + callbacks.length];
       const frame = () => { log.length = 0; callbacks[0](scene); return log.slice(); };
       const button = p => ({ pressed: !!p, value: p ? 1 : 0 });
@@ -644,9 +614,9 @@ module.exports = [
         setAnimationName: n => { anim = n; }, setAnimationFrame: f => { frameAt = f; if (anim === "Player_Attack_Two") frames.push(f); }, pauseAnimation() {}, playAnimation() {}, getPointX: () => 430, getPointY: () => 470 } });
       let pressed = new Set();
       const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
-      const scene = { getName: () => "Fire_Knight_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60,
+      const scene = { getName: () => "Fire_Knight_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME,
         getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
       return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), b: k => pv.get(k).getAsBoolean(), set: (k, v) => pv.get(k).setNumber(v), anim: () => anim, frames, face: f => { flipped = f; } };
     };
@@ -690,8 +660,7 @@ module.exports = [
     if (!/Fire_Knight_Fight: \{ obj: "Fire_Knight", run: fireKnight/.test(code)) return ["Combat_Shared's mercy event has no Fire Knight entry (node tools/mercy/build.js)"];
     const frames = {}; for (const a of sc.objects.find(o => o.name === "Fire_Knight").animations) frames[a.name] = a.directions[0].sprites.length;
     Object.assign(frames, { Player_Nod: 8, Player_Idle: 1 });
-    const mk = init => { const m = {}; const v = x => ({ x, getAsNumber() { return Number(this.x) || 0; }, setNumber(y) { this.x = y; }, getAsBoolean() { return !!this.x; }, setBoolean(y) { this.x = y; }, getAsString() { return String(this.x); }, setString(y) { this.x = y; }, getChild(k) { return this[k] || (this[k] = v(0)); } });
-      for (const k in init) m[k] = v(init[k]); return { has: k => k in m, get: k => m[k] || (m[k] = v(0)) }; };
+    const mk = vars;
     const poses = [];
     const fig = (name, x, init, anim) => ({ name, x, anim, frame: 0, flipped: false, deleted: false, vs: mk(init), op: 255,
       getVariables() { return this.vs; }, getCenterXInScene() { return this.x; }, getCenterYInScene() { return 500; }, getHeight() { return 256; }, getX() { return this.x; }, setX(x) { this.x = x; },
@@ -707,7 +676,7 @@ module.exports = [
     global.PIXI = { Container: Ct, Graphics: Gr, Text: class { constructor(t) { this.text = t; this.anchor = { set() {} }; } } };
     const ui = new Ct(), world = new Ct(), cam = { z: 1, x: 640, y: 360, setCameraZoom(z) { this.z = z; }, getCameraZoom() { return this.z; }, setCameraX(x) { this.x = x; }, getCameraX() { return this.x; }, setCameraY(y) { this.y = y; }, getCameraY() { return this.y; } };
     const G = mk({ BossesBeaten: 0 }), keys = new Set(["e"]); let cb = null;
-    const scene = { getName: () => "Fire_Knight_Fight", getElapsedTime: () => 1000 / 60, getObjects: n => n === "Fire_Knight" ? (boss.deleted ? [] : [boss]) : n === "Player" ? [player] : [],
+    const scene = { getName: () => "Fire_Knight_Fight", getElapsedTime: FRAME, getObjects: n => n === "Fire_Knight" ? (boss.deleted ? [] : [boss]) : n === "Player" ? [player] : [],
       getLayer: n => Object.assign(Object.create(cam), { getRenderer: () => ({ getRendererObject: () => (n === "UI" ? ui : world) }) }), getAllLayerNames: a => a.push("", "Background", "UI"),
       getGame: () => ({ getVariables: () => G, getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getSoundManager: () => ({ playSound() {} }) }) };
     let card = null, cardMax = 0, t = 0;
@@ -783,12 +752,11 @@ module.exports = [
     const bv = vars({ AIState: "Waiting", Lives: 3, BarMode: 0, CardState: 0 }), boss = obj("Cat", { extra: { getVariables: () => bv } });
     const hp = obj("Enemy_HP_Bar"), post = obj("Enemy_Posture_Bar"), name = obj("Enemy_HP_Text"), objs = { Player: [player], Cat: [boss], Enemy_HP_Bar: [hp], Enemy_Posture_Bar: [post], Enemy_HP_Text: [name] };
     const scene = { __fightUI: true, hasLayer: () => true, getName: () => "Cat_Fight", getObjects: n => objs[n] || [], createObject: n => { const o = obj(n); objs[n] = [o]; return o; },
-      getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }), getElapsedTime: () => 1000 / 60,
+      getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }), getElapsedTime: FRAME,
       getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }) };
-    const mk = () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : (k === "anchor" || k === "scale" ? mk() : () => mk())), set: (t, k, v) => { t[k] = v; return true; } });
     const saved = global.gdjs, savedPixi = global.PIXI; global.gdjs = gd; delete gd.__soulRushFightUI;
-    global.PIXI = { Container: function () { return mk(); }, Text: function () { return mk(); }, Graphics: function () { this.n = 0; this.clear = () => { this.n = 0; }; this.beginFill = () => {}; this.drawPolygon = () => { this.n++; }; this.drawRect = () => {}; this.endFill = () => {}; this.addChild = () => {}; } };
-    try { new Function("runtimeScene", "gdjs", code)(scene, gd); } finally { global.gdjs = saved; }
+    global.PIXI = pixiStandIn();
+    try { scriptFn(code)(scene, gd); } finally { global.gdjs = saved; }
     try {
       if (!cb) return ["the fight UI didn't register its layout callback"];
       const step = n => { for (let i = 0; i < n; i++) cb(scene); };
@@ -825,12 +793,11 @@ module.exports = [
     const bv = vars({ AIState: "Waiting", Lives: 3, BarMode: 0, CardState: 0 }), boss = obj("Cat", { extra: { getVariables: () => bv } });
     const hp = obj("Enemy_HP_Bar"), post = obj("Enemy_Posture_Bar"), name = obj("Enemy_HP_Text"), objs = { Player: [player], Cat: [boss], Enemy_HP_Bar: [hp], Enemy_Posture_Bar: [post], Enemy_HP_Text: [name] };
     const scene = { __fightUI: true, hasLayer: () => true, getName: () => "Cat_Fight", getObjects: n => objs[n] || [], createObject: n => { const o = obj(n); objs[n] = [o]; return o; },
-      getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }), getElapsedTime: () => 1000 / 60,
+      getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }), getElapsedTime: FRAME,
       getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }) };
-    const mk = () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : (k === "anchor" || k === "scale" ? mk() : () => mk())), set: (t, k, v) => { t[k] = v; return true; } });
     const saved = global.gdjs, savedPixi = global.PIXI; global.gdjs = gd; delete gd.__soulRushFightUI;
-    global.PIXI = { Container: function () { return mk(); }, Text: function () { return mk(); }, Graphics: function () { this.n = 0; this.clear = () => { this.n = 0; }; this.beginFill = () => {}; this.drawPolygon = () => { this.n++; }; this.drawRect = () => {}; this.endFill = () => {}; this.addChild = () => {}; } };
-    try { new Function("runtimeScene", "gdjs", code)(scene, gd); } finally { global.gdjs = saved; }
+    global.PIXI = pixiStandIn();
+    try { scriptFn(code)(scene, gd); } finally { global.gdjs = saved; }
     try {
       if (!cb) return ["the fight UI didn't register its layout callback"];
       const step = n => { for (let i = 0; i < n; i++) cb(scene); };
@@ -851,12 +818,11 @@ module.exports = [
     const bv = vars({ AIState: "Waiting", Lives: 3, BarMode: 0, CardState: 0 }), boss = obj("Samurai_NPC", { extra: { getVariables: () => bv } });
     const hp = obj("Enemy_HP_Bar"), post = obj("Enemy_Posture_Bar"), name = obj("Enemy_HP_Text"), objs = { Player: [player], Samurai_NPC: [boss], Enemy_HP_Bar: [hp], Enemy_Posture_Bar: [post], Enemy_HP_Text: [name] };
     const scene = { __fightUI: true, hasLayer: () => true, getName: () => "Samurai_Fight", getObjects: n => objs[n] || [], createObject: n => { const o = obj(n); objs[n] = [o]; return o; },
-      getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }), getElapsedTime: () => 1000 / 60,
+      getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }), getElapsedTime: FRAME,
       getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }) };
-    const mk = () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : (k === "anchor" || k === "scale" ? mk() : () => mk())), set: (t, k, v) => { t[k] = v; return true; } });
     const saved = global.gdjs, savedPixi = global.PIXI; global.gdjs = gd; delete gd.__soulRushFightUI;
-    global.PIXI = { Container: function () { return mk(); }, Text: function () { return mk(); }, Graphics: function () { this.n = 0; this.clear = () => { this.n = 0; }; this.beginFill = () => {}; this.drawPolygon = () => { this.n++; }; this.drawRect = () => {}; this.endFill = () => {}; this.addChild = () => {}; } };
-    try { new Function("runtimeScene", "gdjs", code)(scene, gd); } finally { global.gdjs = saved; }
+    global.PIXI = pixiStandIn();
+    try { scriptFn(code)(scene, gd); } finally { global.gdjs = saved; }
     try {
       if (!cb) return ["the fight UI didn't register its layout callback"];
       const step = n => { for (let i = 0; i < n; i++) cb(scene); };
@@ -1337,9 +1303,9 @@ module.exports = [
     const children = [];
     const savedPixi = global.PIXI; let drawn = 0, cleared = 0;
     global.PIXI = { Graphics: function () { this.clear = () => { cleared++; drawn = 0; }; this.beginFill = () => {}; this.drawCircle = () => { drawn++; }; this.endFill = () => {}; } };
-    const scene = { getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? walls : [], getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+    const scene = { getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? walls : [], getTimeManager: TIME,
       getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild: g => children.push(g) }) }) }) };
-    const run = () => new Function("runtimeScene", "gdjs", code)(scene, {});
+    const run = () => scriptFn(code)(scene, {});
     try {
       for (let i = 0; i < 5; i++) run();
       if (children.length || drawn) bad.push("the glow drew without a flag");
@@ -1355,11 +1321,11 @@ module.exports = [
       { // The other deflect animation too.
         const p2 = obj("Player", { extra: { getVariables: () => pv, getPointX: () => 300, getPointY: () => 400, getAnimationName() { return this.anim; }, getAnimationFrame: () => 1, setAnimationName(n) { this.anim = n; }, setAnimationFrame(x) { this.frameSet = x; } } });
         p2.anim = "Player_Deflect_2"; const s2 = Object.assign({}, scene, { getObjects: n => n === "Player" ? [p2] : [] });
-        pv.get("DespUsed").v = true; new Function("runtimeScene", "gdjs", code)(s2, {});
+        pv.get("DespUsed").v = true; scriptFn(code)(s2, {});
         if (p2.anim !== "Player_Deflect_2_Teal") bad.push("Player_Deflect_2 must switch to Player_Deflect_2_Teal, is " + p2.anim);
         const p3 = obj("Player", { extra: { getVariables: () => pv, getPointX: () => 300, getPointY: () => 400, getAnimationName() { return this.anim; }, getAnimationFrame: () => 1, setAnimationName(n) { this.anim = n; }, setAnimationFrame(x) { this.frameSet = x; } } });
         p3.anim = "Player_Run"; const s3 = Object.assign({}, scene, { getObjects: n => n === "Player" ? [p3] : [] });
-        pv.get("DespUsed").v = true; new Function("runtimeScene", "gdjs", code)(s3, {});
+        pv.get("DespUsed").v = true; scriptFn(code)(s3, {});
         if (p3.anim !== "Player_Run") bad.push("only a deflect animation may be swapped, a " + p3.anim + " was changed");
       }
       // The project: the twins exist with the same frames, Blade points and timing, their blade pixels are teal, and the old overlay object is gone.
@@ -1589,11 +1555,11 @@ module.exports = [
       const run = (setup) => {
         const fade = obj("Player_Death_Fade", { vars: { Alpha: setup.alpha } }); let pressed = new Set(), replaced = null, frames = 0, layerChildren = [];
         const scene = { getName: () => "Cat_Fight", hasLayer: () => true, getObjects: n => n === "Player_Death_Fade" && setup.fade !== false ? [fade] : [],
-          getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+          getTimeManager: TIME,
           getLayer: () => ({ getCameraX: () => 640, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild: c => layerChildren.push(c) }) }) }),
           getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }) };
         const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene: (s, n) => { replaced = n; } } } };
-        const fn = new Function("runtimeScene", "gdjs", code);
+        const fn = scriptFn(code);
         const frame = (...keys) => { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); frames++; };
         return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, replaced: () => replaced, scene, layerChildren };
       };
@@ -1683,9 +1649,9 @@ module.exports = [
     global.PIXI = { Container: function () { this.addChild = () => {}; }, Text: function (s, st) { this.text = s; this.style = st; this.anchor = { set() {} }; } };
     try {
       const fade = obj("Player_Death_Fade", { vars: { Alpha: 255 } });
-      const scene = { getName: () => "Cat_Fight", hasLayer: () => true, getObjects: n => n === "Player_Death_Fade" ? [fade] : [], getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+      const scene = { getName: () => "Cat_Fight", hasLayer: () => true, getObjects: n => n === "Player_Death_Fade" ? [fade] : [], getTimeManager: TIME,
         getLayer: () => ({ getCameraX: () => 640, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }) };
-      const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { input: { wasKeyJustPressed: () => false }, runtimeScene: { replaceScene() {} } } };
+      const fn = scriptFn(code), gd = { evtTools: { input: { wasKeyJustPressed: () => false }, runtimeScene: { replaceScene() {} } } };
       for (let i = 0; i < 120; i++) fn(scene, gd);
       const p = JSON.parse(store["SoulRush.progress"]);
       if (p.attempts.Cat_Fight !== 3) bad.push("the lost attempt should make 3 (was 2), got " + p.attempts.Cat_Fight);
@@ -1706,9 +1672,9 @@ module.exports = [
     try {
       const gate = obj("Hub_Gate_Cat", { vars: { Shown: "active" } }), player = obj("Player", { extra: { getCenterXInScene() { return this.x; } } }), root = new Container(), sounds = [];
       gate.x = 202; gate.y = 400; gate.getZOrder = () => 1100; gate.getLayer = () => "Background";
-      const scene = { getObjects: n => n === "Hub_Gate_Cat" ? [gate] : n === "Player" ? [player] : [], getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
-        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }), getGame: () => ({ getSoundManager: () => ({ playSound: (f, loop, vol) => sounds.push({ f, vol }) }) }) };
-      const fn = new Function("runtimeScene", "gdjs", code), run = n => { for (let i = 0; i < n; i++) fn(scene, {}); };
+      const scene = { getObjects: n => n === "Hub_Gate_Cat" ? [gate] : n === "Player" ? [player] : [], getTimeManager: TIME,
+        getLayer: layerOf(root), getGame: () => ({ getSoundManager: () => ({ playSound: (f, loop, vol) => sounds.push({ f, vol }) }) }) };
+      const fn = scriptFn(code), run = n => { for (let i = 0; i < n; i++) fn(scene, {}); };
       // Far away: scratches yes, purr no, the ball sits still.
       player.x = 1500; run(200);
       const scratch = () => made.filter(g => !g.destroyed && g.moves >= 6 && g.moves % 6 === 0 && g.moves !== 11 && g.moves > 6)[0];
@@ -1785,11 +1751,11 @@ module.exports = [
       const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }), prompt = obj("Hub_Prompt");
       player.x = 100; player.y = 600;
       const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 100, y: 360 }, getObjects: n => ({ Player: [player], Hub_Prompt: [prompt] })[n] || [],
-        getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
+        getTimeManager: TIME,
         getLayer: () => ({ getCameraX: () => 100, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
         getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
       const gd = { evtTools: { input: { wasKeyJustPressed: () => false }, runtimeScene: { replaceScene() {} } } };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       for (let i = 0; i < 3; i++) fn(scene, gd);
       if (after) { after(scene, gvars); fn(scene, gd); }
       const n = k => gvars.get(k).getAsNumber();
@@ -1963,7 +1929,7 @@ module.exports = [
     try {
       const pv = vars({ PerfectCount: 0 }), player = obj("Player", { extra: { getVariables: () => pv, getCenterYInScene() { return this.y; } } });
       const root = { children: [], addChild(c) { this.children.push(c); } };
-      const scene = { getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }) };
+      const scene = { getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME, getLayer: layerOf(root) };
       const fn = new Function("runtimeScene", code), frame = n => { for (let i = 0; i < (n || 1); i++) fn(scene); };
       frame(3); if (made.length) bad.push("a mark appeared with no perfect deflect");
       pv.get("PerfectCount").setNumber(1); frame(); if (made.length !== 1 || made[0].text !== "PERFECT") bad.push("one perfect deflect should make one PERFECT mark, made " + made.length);
@@ -2037,7 +2003,7 @@ module.exports = [
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, getCenterYInScene: () => 500, getHitBoxes: () => [{ vertices: [[280, 460], [320, 460], [320, 540], [280, 540]] }] } });
       const walls = (extra && extra.walls || []).map(w => ({ getHitBoxes: () => [{ vertices: [[w[0], w[1]], [w[2], w[1]], [w[2], w[3]], [w[0], w[3]]] }] }));
       const made = [];
-      const scene = { getName: () => sceneName || "Samurai_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }),
+      const scene = { getName: () => sceneName || "Samurai_Fight", getElapsedTime: FRAME, getGame: () => ({ getVariables: () => G }),
         getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? walls : [],
         createObject: n => { const o = { name: n, op: -1, x: 0, y: 0, flip: null, gone: false, anim: "", setAnimationName(a) { this.anim = a; }, setScale() {}, getWidth: () => 120, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setZOrder() {}, flipX(f) { this.flip = f; }, setOpacity(v) { this.op = v; }, deleteFromScene() { this.gone = true; } }; made.push(o); return o; } };
       const fn = new Function("runtimeScene", code);
@@ -2107,7 +2073,7 @@ module.exports = [
       const me = { anim: "Player_Attack_Two", flip: false };
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => me.cx || 300, getScaleX: () => 2.2, getX: () => me.px || 240, getY: () => 500, getZOrder: () => 10, getCenterYInScene: () => 500, getAnimationName: () => me.anim, isFlippedX: () => me.flip, getHitBoxes: () => [] } });
       const made = [];
-      const scene = { getName: () => sceneName || "Samurai_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [],
+      const scene = { getName: () => sceneName || "Samurai_Fight", getElapsedTime: FRAME, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [],
         createObject: n => { const o = { name: n, op: -1, x: 0, y: 0, flip: null, gone: false, anim: "", setAnimationName(a) { this.anim = a; }, setScale() {}, getWidth: () => 120, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setZOrder() {}, flipX(f) { this.flip = f; }, setOpacity(v) { this.op = v; }, deleteFromScene() { this.gone = true; } }; made.push(o); return o; } };
       const fn = new Function("runtimeScene", code);
       return { pv, me, made, run: () => fn(scene), n: k => pv.get(k).getAsNumber(), hit: () => { pv.get("HasHitThisSwing").setBoolean(true); fn(scene); pv.get("HasHitThisSwing").setBoolean(false); fn(scene); } };
@@ -2155,7 +2121,7 @@ module.exports = [
       const G = vars({ BrandCount: brand }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, EchoStrike: 0, ReturnStrike: 0, ReturnSrcX: 0, BossX: 900, BossY: 500, Health: 100, DeflectBlocked: false, IsDead: false, HasHitThisSwing: false });
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getCenterYInScene: () => 500, getScaleX: () => 2.2, getX: () => 240, getY: () => 500, getZOrder: () => 10, getHitBoxes: () => [] } });
       const lists = { Ranger_Arrow: [], Bladekeeper_Blade: [] }, made = [];
-      const scene = { getName: () => sceneName || "Leaf_Ranger_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : (lists[n] || []),
+      const scene = { getName: () => sceneName || "Leaf_Ranger_Fight", getElapsedTime: FRAME, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : (lists[n] || []),
         createObject: n => { const o = { name: n, x: 0, y: 0, ang: 0, gone: false, setZOrder() {}, getWidth: () => 48, getHeight: () => 16, setPosition(x, y) { this.x = x; this.y = y; }, setAngle(a) { this.ang = a; }, deleteFromScene() { this.gone = true; } }; made.push(o); return o; } };
       const proj = (name, x, y) => { const hv = vars({ HasHit: false }); const o = { x, y, getVariables: () => hv, getCenterXInScene: () => o.x, getCenterYInScene: () => o.y }; lists[name].push(o); return o; };
       const fn = new Function("runtimeScene", code);
@@ -2202,7 +2168,7 @@ module.exports = [
     const bad = [], code = script("Combat_Shared", "The Brand tree");
     const flag = (brand, sceneName) => { const G = vars({ BrandCount: brand }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, EchoStrike: 0, ReturnStrike: 0, RollDeflectOn: 0, Health: 100, IsDead: false, HasHitThisSwing: false, DeflectBlocked: false, BossX: 0, BossY: 0 });
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getCenterYInScene: () => 500, getScaleX: () => 2.2, getX: () => 240, getY: () => 500, getZOrder: () => 10, getHitBoxes: () => [] } });
-      new Function("runtimeScene", code)({ getName: () => sceneName || "Samurai_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null });
+      new Function("runtimeScene", code)({ getName: () => sceneName || "Samurai_Fight", getElapsedTime: FRAME, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null });
       return pv.get("RollDeflectOn").getAsNumber(); };
     if (flag(5) !== 1 || flag(4) !== 0 || flag(5, "Tutorial_Level") !== 0) bad.push("RollDeflectOn should be 1 from 5 brands, and 0 below that and in the tutorial");
     const { sheets } = load(), sb = sheets.find(x => /samurai_boss/i.test(x.name) && !/tutorial/i.test(x.name));
@@ -2252,7 +2218,7 @@ module.exports = [
       const setup = (owned, sceneName) => {
         const G = vars({ BrandCount: 0, PowersOwned: owned }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, EchoStrike: 0, ReturnStrike: 0, RollDeflectOn: 0, MetalCoatReady: 0, MetalCoatFire: 0, Health: 100, IsDead: false, HasHitThisSwing: false, DeflectBlocked: false, BossX: 0, BossY: 0 });
         const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getCenterYInScene: () => 500, getScaleX: () => 2.2, getX: () => 240, getY: () => 500, getZOrder: () => 10, getHitBoxes: () => [] } });
-        const scene = { getName: () => sceneName || "Bladekeeper_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null };
+        const scene = { getName: () => sceneName || "Bladekeeper_Fight", getElapsedTime: FRAME, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null };
         const fn = new Function("runtimeScene", code);
         return { pv, run: () => fn(scene), n: k => pv.get(k).getAsNumber() };
       };
@@ -2280,10 +2246,10 @@ module.exports = [
       try {
         const G = vars({ BrandCount: 0, PowersOwned: "" }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, EchoStrike: 0, ReturnStrike: 0, RollDeflectOn: 0, MetalCoatReady: 0, MetalCoatFire: 0, Health: 100, IsDead: false, HasHitThisSwing: false, DeflectBlocked: false, BossX: 0, BossY: 0 });
         const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getCenterYInScene: () => 500, getScaleX: () => 2.2, getX: () => 240, getY: () => 500, getZOrder: () => 10, getHitBoxes: () => [], setColor: c => colors.push(c) } });
-        const scene = { getName: () => "Bladekeeper_Fight", getElapsedTime: () => 1000 / 60, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null,
+        const scene = { getName: () => "Bladekeeper_Fight", getElapsedTime: FRAME, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null,
           getLayer: n => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild: c => roots.push([n, c]) }) }) }) };
         const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => keyY && k === "y" } } };
-        const fn = new Function("runtimeScene", "gdjs", code), run = () => fn(scene, gd);
+        const fn = scriptFn(code), run = () => fn(scene, gd);
         run(); const icon = roots.find(r => r[0] === "UI");
         if (!icon) bad.push("the buff icon should be added to the UI layer"); else if (icon[1].visible) bad.push("no buff icon while the coat is not owned");
         keyY = true; run(); keyY = false; run();
@@ -2441,10 +2407,10 @@ module.exports = [
         const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k), isKeyPressed: () => false } } };
         const scales = [], tm = { scale: 1, getTimeScale: () => tm.scale, setTimeScale: v => { tm.scale = v; scales.push(v); }, getElapsedTime: () => (1000 / 60) * tm.scale };
         const zoomed = new Set(), layerFor = name => ({ getCameraZoom: () => zoom, setCameraZoom: z => { zoom = z; zooms.push(z); zoomed.add(name); }, getRenderer: () => ({ getRendererObject: () => ({ addChild: c => gfx.push(c) }) }) });
-        const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getTimeManager: () => tm, getLayer: n => layerFor(n),
+        const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME, getTimeManager: () => tm, getLayer: n => layerFor(n),
           createObject: n => { const o = { name: n, gone: false, op: -1, x: 0, y: 0, setAnimationName(a) { this.anim = a; }, pauseAnimation() { this.paused = true; }, setAnimationFrame(i) { (this.frames = this.frames || []).push(i); }, setScale(s) { this.sc = s; }, getWidth: () => 120, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setZOrder() {}, flipX(f) { this.flip = f; }, setOpacity(v) { this.op = v; }, deleteFromScene() { this.gone = true; } }; made.push(o); return o; },
           getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
-        const fn = new Function("runtimeScene", "gdjs", code);
+        const fn = scriptFn(code);
         const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
         return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), pv, made, zooms, gfx, zoomed, tm, scales, reset: () => reset, zoom: () => zoom };
       };
@@ -2567,10 +2533,10 @@ module.exports = [
       const bar = { getX: () => B.x, getY: () => B.y, getWidth: () => 380, getHeight: () => 22, getOpacity: () => B.opacity, isHidden: () => B.hidden, getLayer: () => "UI" };
       const added = [];
       const gd = { evtTools: { input: { wasKeyJustPressed: () => false, isKeyPressed: () => false } } };
-      const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : n === "Enemy_Posture_Bar" ? [bar] : [], getElapsedTime: () => 1000 / 60,
+      const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : n === "Enemy_Posture_Bar" ? [bar] : [], getElapsedTime: FRAME,
         getLayer: name => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild: c => added.push([name, c]) }) }) }),
         getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const run = n => { for (let i = 0; i < n; i++) fn(scene, gd); };
       const lock = () => scene.__powers && scene.__powers.lock;
       // The lock's body: the biggest rect drawn. Its centre and width.
@@ -2608,9 +2574,9 @@ module.exports = [
         let pressed = new Set();
         const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k), isKeyPressed: () => false } } };
         const root = { addChild() {} };
-        const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }),
+        const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME, getLayer: layerOf(root),
           getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
-        const fn = new Function("runtimeScene", "gdjs", code);
+        const fn = scriptFn(code);
         const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
         return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), pv, active: () => !!(scene.__powers && scene.__powers.stab) };
       };
@@ -2699,10 +2665,10 @@ module.exports = [
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => x, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10 } });
       let pressed = new Set();
       const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
-      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getCameraY: () => 360, getCameraZoom: () => 1, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME, getLayer: () => ({ getCameraY: () => 360, getCameraZoom: () => 1, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
         getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }),
         createObject: n => { const o = { name: n, x: 0, y: 0, angle: 0, anim: "", deleted: false, setAngle(v) { this.angle = v; }, tip() { const a = this.angle * Math.PI / 180; return [this.x - 50 * Math.sin(a), this.y - 50 * (1 - Math.cos(a))]; }, setAnimationName(a) { this.anim = a; }, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setZOrder() {}, setOpacity() {}, deleteFromScene() { this.deleted = true; } }; made.push(o); return o; } };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
       return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), set: (k, v) => pv.get(k).setNumber(v), pv, made, move: v => { x = v; }, active: () => !!(scene.__powers && scene.__powers.bloom) };
     };
@@ -2760,9 +2726,9 @@ module.exports = [
       const player = obj("Player", { extra: { getVariables: () => pv, getScaleX: () => 2.2, setColor: c => { color = c; } } });
       let pressed = new Set();
       const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
-      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : n === "Samurai_NPC" ? [{ getVariables: () => boss }] : [], getElapsedTime: () => 1000 / 60,
+      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : n === "Samurai_NPC" ? [{ getVariables: () => boss }] : [], getElapsedTime: FRAME,
         getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
       return { boss: v => boss.get("AIState").setString(v), frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), b: k => pv.get(k).getAsBoolean(), set: (k, v) => pv.get(k).setNumber(v), pv, color: () => color, msg: () => scene.__powers.msg };
     };
@@ -2850,10 +2816,10 @@ module.exports = [
       const wallObjs = (walls || []).map(([l, r]) => ({ getHitBoxes: () => [{ vertices: [[l, 0], [r, 0], [r, 720], [l, 720]] }] }));
       let pressed = new Set(); const made = [];
       const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
-      const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? wallObjs : [], getElapsedTime: () => 1000 / 60,
+      const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? wallObjs : [], getElapsedTime: FRAME,
         getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }),
         createObject: n => { const o = { name: n, x: 0, y: 0, anim: "", deleted: false, flip: null, setAnimationName(a) { this.anim = a; }, setScale() {}, flipX(v) { this.flip = v; }, setX(v) { this.x = v; }, setY(v) { this.y = v; }, setZOrder() {}, deleteFromScene() { this.deleted = true; } }; made.push(o); return o; } };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
       return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), b: k => pv.get(k).getAsBoolean(), pv, made, x: () => x, flip: () => flipped, anim: () => anim, op: () => op, active: () => !!scene.__powers.petal, msg: () => scene.__powers.msg };
     };
@@ -2897,9 +2863,9 @@ module.exports = [
       const boss = vars({ AIState: "Idle", Lives: 3 });
       const player = obj("Player", { extra: { getVariables: () => pv } });
       const gd = { evtTools: { input: { wasKeyJustPressed: () => false, isKeyPressed: () => false } } };
-      const scene = { getName: () => name || "Samurai_Fight", getObjects: n => n === "Player" ? [player] : n === "Samurai_NPC" ? [{ getVariables: () => boss }] : [], getElapsedTime: () => 1000 / 60,
+      const scene = { getName: () => name || "Samurai_Fight", getObjects: n => n === "Player" ? [player] : n === "Samurai_NPC" ? [{ getVariables: () => boss }] : [], getElapsedTime: FRAME,
         getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const frame = () => fn(scene, gd);
       const hit = () => { pv.get("PlayerHits").setNumber(pv.get("PlayerHits").getAsNumber() + 1); frame(); };
       const cuts = landed => { boss.get("AIState").setString("Ultimate"); frame(); if (landed) hit(); boss.get("AIState").setString("AggroReady"); frame(); };
@@ -2951,10 +2917,10 @@ module.exports = [
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => x, getX: () => x - 60, setX: v => { x = v + 60; }, getY: () => 500, getScaleX: () => 2.2, setOpacity: v => { op = v; }, isFlippedX: () => false, flipX() {} } });
       let pressed = new Set(); const made = [];
       const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
-      const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : n === "Samurai_NPC" ? [{ getVariables: () => boss }] : [], getElapsedTime: () => 1000 / 60,
+      const scene = { getName: () => "Leaf_Ranger_Fight", getObjects: n => n === "Player" ? [player] : n === "Samurai_NPC" ? [{ getVariables: () => boss }] : [], getElapsedTime: FRAME,
         getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }),
         createObject: n => { const o = { name: n, deleted: false, setAnimationName() {}, setScale() {}, flipX() {}, setX() {}, setY() {}, setZOrder() {}, deleteFromScene() { this.deleted = true; } }; made.push(o); return o; } };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
       return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), b: k => pv.get(k).getAsBoolean(), set: (k, v) => pv.get(k).setNumber(v), pv, made, x: () => x, op: () => op, boss: v => boss.get("AIState").setString(v), msg: () => scene.__powers.msg };
     };
@@ -3122,7 +3088,7 @@ module.exports = [
         try {
           let key = false; const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getGameResolutionWidth: () => 1280 }), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }) };
           const gd = { __soulRushDebugGate: gated, evtTools: { input: { wasKeyJustPressed: (s, k) => key && !gated && k === "NumpadReturn" } } };
-          const fn = new Function("runtimeScene", "gdjs", pages), seen = [];
+          const fn = scriptFn(pages), seen = [];
           for (const press of [false, true, false, true]) { key = press; fn(scene, gd); seen.push(pv.get("DebugPage").getAsNumber()); }
           return { seen: seen.join(), text: texts.length ? texts[0].text : null };
         } finally { global.PIXI = saved; }
@@ -3158,7 +3124,7 @@ module.exports = [
       const gd = { registerRuntimeScenePostEventsCallback: f => { cb = f; }, evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) } } };
       if (off) gd.__soulRushDebugGate = true;
       const scene = { getObjects: n => n === "Debug_UI" ? [box] : n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }) };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       return { G, box, frame(...keys) { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); if (cb) cb(scene); return box.text; }, gd, fn, scene };
     };
     // The keys: the global counts step 1, 2, 3, 4, 5, 0, 1 for 5 bosses; the other count does not move.
@@ -3177,7 +3143,7 @@ module.exports = [
     r = make("Lives: 3", counts, null, true); r.frame(); if (!r.box.hidden || r.box.text !== "Lives: 3") bad.push("with DEBUG_KEYS off the text must be hidden and left alone");
     let regs = 0; const gd2 = { registerRuntimeScenePostEventsCallback: () => { regs++; }, evtTools: { input: { wasKeyJustPressed: () => false } } };
     const G2 = vars({ BossCount: 5 }); const sc2 = { getObjects: () => [], getGame: () => ({ getVariables: () => G2 }) };
-    new Function("runtimeScene", "gdjs", code)(sc2, gd2); new Function("runtimeScene", "gdjs", code)(sc2, gd2); if (regs !== 1) bad.push("the script registered " + regs + " callbacks, wanted 1");
+    scriptFn(code)(sc2, gd2); scriptFn(code)(sc2, gd2); if (regs !== 1) bad.push("the script registered " + regs + " callbacks, wanted 1");
     // The old scene-variable events must be gone (they changed a variable the readout never read).
     const { sheets } = load(), cs = sheets.find(s => s.name === "Combat_Shared"); let old = 0;
     walk(cs.events, e => { for (const a of e.actions || []) if (a.type.value === "SetNumberVariable" && /(Mercy|Brand)Count/.test(a.parameters[0])) old++; });
@@ -3241,10 +3207,10 @@ module.exports = [
       const root = new Node();
       const progress = { awakened: {}, beaten: {}, loadout: { slots: ["", "", ""], dodge: "roll" } };
       const scene = { __hubGates: { progress }, getName: () => "HUB_Area", getObjects: n => ({ Player: [player], Hub_Altar: [altar], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
-        getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }),
+        getTimeManager: TIME, getLayer: layerOf(root),
         getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars }) };
       const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
-      const fn = new Function("runtimeScene", "gdjs", code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
+      const fn = scriptFn(code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
       const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean(), view = () => scene.__hubInteract && scene.__hubInteract.menu;
       const shows = s => texts.some(t => String(t.text).includes(s));
       frame(); frame(); frame("f"); frame();
@@ -3282,11 +3248,11 @@ module.exports = [
       const root = { children: [], addChild(o) { o.parent = root; this.children.push(o); }, removeChild(o) { o.parent = null; this.children = this.children.filter(x => x !== o); } };
       const scene = { __hubGates: { progress: { awakened: {}, beaten: {}, loadout: { slots: ["", "", ""], dodge: "roll" } } }, getName: () => "HUB_Area",
         getObjects: n => ({ Player: [player], Hub_Altar: [altar], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
-        getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }),
-        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }),
+        getTimeManager: TIME,
+        getLayer: layerOf(root),
         getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars }) };
       const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
       const loadout = () => scene.__hubGates.progress.loadout, text = () => (objs.filter(o => typeof o.text === "string" && o.text.includes("THE ALTAR")).pop() || { text: "" }).text;
       const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean();
@@ -3346,9 +3312,9 @@ module.exports = [
         let pressed = new Set(), held = new Set();
         const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k), isKeyPressed: (s, k) => held.has(k) } } };
         const root = { addChild() {} };
-        const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60,
-          getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
-        const fn = new Function("runtimeScene", "gdjs", code);
+        const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME,
+          getLayer: layerOf(root), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
+        const fn = scriptFn(code);
         const frame = (opts) => { pressed = new Set((opts && opts.press) || []); held = new Set((opts && opts.hold) || []); fn(scene, gd); pressed = new Set(); };
         const run = (n, opts) => { for (let i = 0; i < n; i++) frame(opts); };
         const n = k => pv.get(k).getAsNumber(), hud = () => (texts[texts.length - 1] || { text: "" }).text;
@@ -3423,10 +3389,10 @@ module.exports = [
       const cat = { xs: [], anims: [], flip: null, gone: false };
       let pressed = new Set();
       const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
-      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
         createObject: n => n !== "Player_Cat" ? null : { setAnimationName: a => cat.anims.push(a), pauseAnimation() {}, setAnimationFrame() {}, setScale() {}, flipX: v => { cat.flip = v; }, setPosition: x => cat.xs.push(x), setZOrder() {}, setOpacity() {}, deleteFromScene: () => { cat.gone = true; } },
         getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
       const play = () => { let hits = 0, at = null, locked = false; for (let i = 0; i < 150; i++) { frame(); if (pv.get("ZoomiesFire").getAsNumber() === 1) { hits++; at = cat.xs[cat.xs.length - 1]; pv.get("ZoomiesFire").setNumber(0); } if (pv.get("ControlsLocked").getAsNumber()) locked = true; } return { hits, at, locked }; };
       return { frame, play, cat, pv, active: () => !!(scene.__powers && scene.__powers.zoomies) };
@@ -3462,9 +3428,9 @@ module.exports = [
         const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500 } });
         let hidden = false;
         const bar = { getX: () => 360, getY: () => 680, getWidth: () => 560, getHeight: () => 26, getLayer: () => "UI", isHidden: () => false }, bossVars = vars({ Lives: 2, IsPostureBroken: 0, AIState: "Neutral" }), boss = { isHidden: () => hidden, getVariables: () => bossVars };
-        const scene = { getName: () => "Cat_Fight", getObjects: n => n === "Player" ? [player] : n === "Enemy_HP_Bar" ? [bar] : n === bossName ? [boss] : [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+        const scene = { getName: () => "Cat_Fight", getObjects: n => n === "Player" ? [player] : n === "Enemy_HP_Bar" ? [bar] : n === bossName ? [boss] : [], getElapsedTime: FRAME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
           getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
-        const fn = new Function("runtimeScene", "gdjs", code), gd = { evtTools: { input: { wasKeyJustPressed: () => false, isKeyPressed: () => false } } };
+        const fn = scriptFn(code), gd = { evtTools: { input: { wasKeyJustPressed: () => false, isKeyPressed: () => false } } };
         for (let i = 0; i < 40; i++) fn(scene, gd);
         const q = scene.__powers.bleed;
         if (!q || !q.drops.length || !q.icon || !q.icon.visible || !q.icon.calls) { bad.push(bossName + ": it should drip and show the icon"); continue; }
@@ -3507,9 +3473,9 @@ module.exports = [
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, flipX: v => { seen.flip = v; }, isFlippedX: () => !!(over && over.FacingLeft), setAnimationName: n => { seen.anim = n; }, setAnimationFrame() {}, playAnimation() {} } });
       let pressed = new Set();
       const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
-      const scene = { getName: () => scene_ || "Samurai_Fight", getObjects: n => n === "Player" ? [player] : (others && others[n]) || [], getElapsedTime: () => 1000 / 60, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+      const scene = { getName: () => scene_ || "Samurai_Fight", getObjects: n => n === "Player" ? [player] : (others && others[n]) || [], getElapsedTime: FRAME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
         getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
       return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), pv, seen, active: () => !!(scene.__powers && scene.__powers.pistol) };
     };
@@ -3653,9 +3619,9 @@ module.exports = [
         const player = obj("Player", { extra: { getVariables: () => pv } });
         let pressed = new Set();
         const gd = { registerRuntimeScenePostEventsCallback() {}, evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) } } };
-        const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60,
+        const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME,
           getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
-        const fn = new Function("runtimeScene", "gdjs", code);
+        const fn = scriptFn(code);
         const frame = (...keys) => { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
         const n = k => pv.get(k).getAsNumber();
         // A press: the numbers are read by the roll event, which then sets IsRolling for a short while.
@@ -3712,7 +3678,7 @@ module.exports = [
       setOpacity(v) { this.op = v; }, setZOrder(v) { this.z = v; }, deleteFromScene() { this.deleted = true; } });
     const player = obj("Player", { extra: { getCenterYInScene() { return this.y; } } });
     const dodge = { active: "" };
-    const scene = { __dodge: dodge, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, createObject: n => { if (n !== "Player_Dash_Trail") return null; const o = mk(); created.push(o); return o; } };
+    const scene = { __dodge: dodge, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME, createObject: n => { if (n !== "Player_Dash_Trail") return null; const o = mk(); created.push(o); return o; } };
     const fn = new Function("runtimeScene", code);
     const reset = () => { created.length = 0; scene.__dashFx = null; player.x = 500; player.y = 600; dodge.active = ""; };
     const dash = (kind, frames, step) => { dodge.active = kind; for (let i = 0; i < frames; i++) { player.x += step; fn(scene); } };
@@ -3760,9 +3726,9 @@ module.exports = [
           DashSpeedWraith: 2900, DashIframeWraith: 0.46, WraithCost: 0.06, DashMoveTime: 0.09, DashEndTime: 0.12, LightStepDashBonus: 0.5, LightStepRollBonus: 0.25 });
         const player = obj("Player", { extra: { getVariables: () => pv } }); player.op = 255; player.anim = "Player_Roll";
         const gd = { registerRuntimeScenePostEventsCallback() {}, evtTools: { input: { wasKeyJustPressed: () => false } } };
-        const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60,
+        const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME,
           getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
-        const fn = new Function("runtimeScene", "gdjs", code);
+        const fn = scriptFn(code);
         return { pv, player, frame: () => fn(scene, gd), rolling: () => pv.get("IsRolling").getAsBoolean(), n: k => pv.get(k).getAsNumber() };
       };
       // The numbers the roll events read.
@@ -3805,9 +3771,9 @@ module.exports = [
         const player = obj("Player", { extra: { getVariables: () => pv, getHitBoxes() { return [{ vertices: [[this.x - 10, 560], [this.x + 10, 560], [this.x + 10, 620], [this.x - 10, 620]] }]; }, getX() { return this.x; } } });
         player.x = 640; player.op = 255;
         const gd = { registerRuntimeScenePostEventsCallback: f => { cb = f; }, evtTools: { input: { wasKeyJustPressed: () => false } } };
-        const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? walls : [], getElapsedTime: () => 1000 / 60,
+        const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : n === "Invisible_Wall" ? walls : [], getElapsedTime: FRAME,
           getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
-        const fn = new Function("runtimeScene", "gdjs", code);
+        const fn = scriptFn(code);
         return { pv, player, scene, frame: () => fn(scene, gd), n: k => pv.get(k).getAsNumber(), rolling: v => pv.get("IsRolling").setBoolean(v) };
       };
       // Frozen numbers: a Flash step with ONE charge left is paid at the start, so the next press would be a roll; the dash must not turn into one.
@@ -3867,7 +3833,7 @@ module.exports = [
     const player = obj("Player", { extra: { getCenterYInScene() { return 620; }, getHitBoxes() { return [{ vertices: [[this.x - 10, 640], [this.x + 10, 640], [this.x + 10, 680], [this.x - 10, 680]] }]; } } });
     player.x = 600;
     const dodge = { active: "flash_step" };
-    const scene = { __dodge: dodge, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: () => 1000 / 60, createObject: n => { const o = mk(); made.push(o); return o; } };
+    const scene = { __dodge: dodge, getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME, createObject: n => { const o = mk(); made.push(o); return o; } };
     const fn = new Function("runtimeScene", code);
     fn(scene); player.x = 700; fn(scene);
     const t = made[0];

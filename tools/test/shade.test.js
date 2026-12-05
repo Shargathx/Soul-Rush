@@ -1,15 +1,14 @@
 // The Shade (docs/design-shade.md, tools/bosses/shade.js): what only this fight does. The shared boss checks (contract, moves, a whole fight,
 // debug keys, standing down) are in bosses.test.js, which lists the Shade with the others.
 const fs = require("fs"), path = require("path");
-const { load } = require("./lib");
+const { load, walk, codeOf, vars, scriptFn, TIME } = require("./lib");
 const { Scene, bossScript, arenaOffset } = require("./sim");
-const { walk, codeOf } = require("./lib");
 
 // The hub's interactions script (the altar, the trees, and now the Shade's arrival) run against stand-ins, as behaviour.test.js does for the altar.
 function hubRig(opt) {
   const hub = load().scenes.find(x => x.name === "HUB_Area"); let code = null;
   walk(hub.events, e => { if (!code && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("Hub interactions")) code = codeOf(e); });
-  const mk = init => { const m = {}; const make = v => ({ v, kids: {}, getAsNumber() { return Number(this.v) || 0; }, setNumber(x) { this.v = x; }, getAsString() { return String(this.v); }, setString(x) { this.v = x; }, getAsBoolean() { return !!this.v; }, setBoolean(x) { this.v = x; }, getAllChildren() { return this.kids; }, removeChild() {}, getChild(k) { return this.kids[k] || (this.kids[k] = make(0)); } }); for (const k in init) m[k] = make(init[k]); return { has: k => k in m, get: k => m[k] || (m[k] = make(0)) }; };
+  const mk = vars;
   const o = (name, vars) => { const vs = mk(vars || {}); return { name, x: 0, y: 0, w: 36, h: 32, s: 1, hidden: false, text: "", anim: "", getX() { return this.x; }, getY() { return this.y; }, setX(v) { this.x = v; }, setY(v) { this.y = v; }, getWidth() { return this.w; }, getHeight() { return this.h; }, getCenterXInScene() { return this.x; }, setScale() {}, hide(h) { this.hidden = h; }, isHidden() { return this.hidden; }, setLayer() {}, getLayer() { return ""; }, getZOrder() { return 1; }, setZOrder() {}, setOpacity() {}, getOpacity() { return 255; }, getText() { return this.text; }, setText(t) { this.text = t; }, setCharacterSize() {}, setWrapping() {}, setWrappingWidth() {}, getBehavior() { return null; }, setAnimationFrame() {}, setAnimationName(n) { this.anim = n; }, hasAnimationEnded() { return false; }, getVariables() { return vs; } }; };
   const texts = [], root = { children: [], addChild(c) { c.parent = this; this.children.push(c); }, removeChild(c) { this.children = this.children.filter(x => x !== c); } };
   const Node = function () { this.children = []; this.alpha = 1; this.visible = true; this.addChild = c => { c.parent = this; this.children.push(c); }; this.removeChild = c => { this.children = this.children.filter(x => x !== c); }; for (const m of ["beginFill", "endFill", "drawRect", "drawCircle", "drawPolygon", "lineStyle", "moveTo", "lineTo", "clear"]) this[m] = () => this; this.destroy = () => { this.destroyed = true; }; };
@@ -20,10 +19,10 @@ function hubRig(opt) {
   const store = {}; global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
   const replaced = []; let pressed = new Set();
   const scene = { __hubGates: { progress }, getName: () => "HUB_Area", getObjects: n => ({ Player: [player], Hub_Altar: [altar], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
-    getTimeManager: () => ({ getElapsedTime: () => 1000 / 60, getTimeScale: () => 1 }), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }), getCameraX: () => 640 }),
+    getTimeManager: TIME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => root }), getCameraX: () => 640 }),
     getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => g }) };
   const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene: (s, n) => replaced.push(n) } } };
-  const fn = new Function("runtimeScene", "gdjs", code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
+  const fn = scriptFn(code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
   const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean();
   return { frame, progress, replaced, texts, locked, restore: () => { global.PIXI = saved; } };
 }
@@ -298,7 +297,7 @@ module.exports = [
       const sc = load().scenes.find(x => x.name === name); let code = null;
       walk(sc.events, e => { if (!code && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("Camera follow.")) code = codeOf(e); });
       if (!code) { bad.push(name + ": no camera script"); continue; }
-      const fn = new Function("runtimeScene", "gdjs", code);
+      const fn = scriptFn(code);
       const wall = (x, h) => ({ getX: () => x, getWidth: () => 64, getHeight: () => h }), walls = [wall(0, 1000), wall(3000, 1000), wall(0, 40)];   // two tall walls and a floor strip
       const camAt = px => { let cam = null; const player = { getCenterXInScene: () => px };
         const layers = {}, layer = n => layers[n] || (layers[n] = { setCameraX(v) { this.x = v; }, setCameraY() {}, setCameraZoom() {}, getCameraX() { return this.x; } });
