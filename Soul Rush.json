@@ -35620,22 +35620,6 @@
         "name": "assets/Player/Stunned/Player_Stunned_2.png",
         "smoothed": false,
         "userAdded": false
-      },
-      {
-        "file": "assets/Player/Stunned/Player_Stunned_3.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Player/Stunned/Player_Stunned_3.png\",\"extension\":\".png\"}",
-        "name": "assets/Player/Stunned/Player_Stunned_3.png",
-        "smoothed": false,
-        "userAdded": false
-      },
-      {
-        "file": "assets/Player/Stunned/Player_Stunned_4.png",
-        "kind": "image",
-        "metadata": "{\"localFilePath\":\"assets/Player/Stunned/Player_Stunned_4.png\",\"extension\":\".png\"}",
-        "name": "assets/Player/Stunned/Player_Stunned_4.png",
-        "smoothed": false,
-        "userAdded": false
       }
     ]
   },
@@ -46239,7 +46223,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_3.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46256,11 +46240,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 51
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 51
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46275,7 +46259,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46292,11 +46276,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46311,7 +46295,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46328,11 +46312,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46347,7 +46331,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46364,11 +46348,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46383,7 +46367,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46400,11 +46384,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46419,7 +46403,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_3.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46436,11 +46420,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 51
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 51
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46455,7 +46439,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_3.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46472,11 +46456,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 51
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 51
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46491,7 +46475,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46508,11 +46492,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46527,7 +46511,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46544,11 +46528,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46563,7 +46547,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46580,11 +46564,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46599,7 +46583,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46616,11 +46600,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46635,7 +46619,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_3.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46652,11 +46636,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 51
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 51
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46671,7 +46655,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_3.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46688,11 +46672,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 51
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 51
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46707,7 +46691,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46724,11 +46708,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46743,7 +46727,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46760,11 +46744,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
@@ -46779,7 +46763,7 @@
                 },
                 {
                   "hasCustomCollisionMask": true,
-                  "image": "assets/Player/Stunned/Player_Stunned_4.png",
+                  "image": "assets/Player/Stunned/Player_Stunned_2.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",
@@ -46796,11 +46780,11 @@
                     [
                       {
                         "x": 44.5,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,
-                        "y": 52
+                        "y": 50
                       },
                       {
                         "x": 64,

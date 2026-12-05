@@ -1,6 +1,5 @@
-// The player's stunned pose (his posture is broken): down on one knee, the forearm resting on the front knee and the head hung. It reuses the
-// kneel drawn for petting the Cat (tools/fx/player_pet.js, Player_Pet: the arm at rest, never the reach), with the helmet sunk into the
-// collar (headDrop) instead of turned, so nothing is skewed.
+// The player's stunned pose (his posture is broken): down on one knee, the forearm resting on the front knee, held still. It reuses the
+// kneel drawn for petting the Cat (tools/fx/player_pet.js, Player_Pet: the arm at rest, never the reach).
 //
 //   node tools/fx/player_stunned.js --preview   writes docs/previews/player_stunned.png/.gif, touches nothing else
 //   node tools/fx/player_stunned.js --install   writes assets/Player/Stunned/ and puts Player_Stunned on the Player object (close GDevelop first)
@@ -10,11 +9,11 @@ const png = require("../bosses/png.js");
 const { kneel, half, ARMS } = require("./player_pet.js");
 const ROOT = path.join(__dirname, "..", "..");
 
-// The images: half way down, kneeling with the head up, then the head hung 1 and 2 pixels (the two alternate: a slow, heavy breath).
-const images = () => [half(), kneel(ARMS.rest), kneel(ARMS.rest, 1), kneel(ARMS.rest, 2)];
-// The animation (0.1 s a frame, not looping): drop to the knee, hang the head, breathe, and lift the head and start to rise at the end.
+// The images: half way down, and the kneel.
+const images = () => [half(), kneel(ARMS.rest)];
+// The animation (0.1 s a frame, not looping): drop to the knee, stay there without moving, and start to rise in the last frame.
 // 20 frames last 2 s, the player's stun (StunTimer > 2 in player_movement.json); a longer stun holds the last frame.
-const SEQUENCE = [0, 1, 2, 3, 3, 3, 3, 2, 2, 3, 3, 3, 3, 2, 2, 3, 3, 3, 1, 0];
+const SEQUENCE = [0, ...Array(18).fill(1), 0];
 const FRAME_TIME = 0.1;
 module.exports = { images, SEQUENCE, FRAME_TIME };
 
