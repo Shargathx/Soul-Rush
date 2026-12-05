@@ -674,7 +674,7 @@ function shadeAI(k) {
   // Blade garden: the blade is driven into the floor (the deathblow's cut), a long pause with the floor glinting either side, then blades burst out of the floor GARDEN_REACH px each way.
   // A red glint above his head (the warning, the Cat's red one: a danger), then the cut into the floor, a very short beat, and then violet blades burst out of the floor outward from him, the
   // nearest first, GARDEN_REACH px each way. It cannot be deflected (the deflect is taken off the player while the blades are up: a roll or a jump clears it).
-  const GARDEN_REACH = 330, GARDEN_WARN = 0.6, GARDEN_CUT_FRAME = 8, GARDEN_UP = 0.35, GARDEN_BLADES = 18;
+  const GARDEN_REACH = 330, GARDEN_WARN = 0.6, GARDEN_CUT_FRAME = 8, GARDEN_UP = 0.35, GARDEN_BLADES = 18, GARDEN_HURT_H = 40;
   function* garden() {
     k.setState("Garden"); yield* approach(210, 1.6); k.facePlayer();
     const warn = fast(GARDEN_WARN);
@@ -687,13 +687,35 @@ function shadeAI(k) {
     // the blades keep rising and sinking while the cut finishes and he settles back to idle.
     const root = worldRoot(), g = root ? new PIXI.Graphics() : null; if (g) { g.zIndex = 940000; root.addChild(g); marks = g; }
     const cx = k.x, last = k.CFG.anims.special.n - 1; let bt = -1;                 // bt: seconds since the blades started (-1: not yet)
+    // Blade n (0 nearest) stands off px from him and is h px tall at bt: it rises, the farthest a beat after the nearest, and sinks again.
+    const bladeOff = n => 40 + n * ((GARDEN_REACH - 40) / (GARDEN_BLADES - 1));
+    const bladeH = n => { const u = Math.max(0, Math.min(1, (bt - n * 0.012) / GARDEN_UP)), up = u < 0.4 ? u / 0.4 : Math.max(0, 1 - (u - 0.4) / 0.6) * 0.9 + 0.1 * (u < 1 ? 1 : 0); return 120 * up * (0.8 + 0.2 * ((n * 7) % 3) / 2); };
+    // The hurt rides the blades: one hitbox a side covers only the blades standing at least GARDEN_HURT_H px tall, so it runs outward with them and the floor behind
+    // them (and his own body) is safe: a roll through the blades lands the player where they have already sunk. Made when the band first stands, dropped when it has sunk.
+    const boxes = { "-1": null, "1": null }, done = { "-1": false, "1": false };
+    const hurt = () => {
+      for (const side of [-1, 1]) {
+        if (done[side]) continue;
+        let lo = Infinity, hi = -Infinity, top = 0;
+        for (let n = 0; n < GARDEN_BLADES; n++) { const h = bladeH(n); if (h < GARDEN_HURT_H) continue; lo = Math.min(lo, bladeOff(n)); hi = Math.max(hi, bladeOff(n)); top = Math.max(top, h); }
+        let r = boxes[side];
+        if (lo > hi) { if (r) { k.dropHit(r); boxes[side] = null; done[side] = true; } continue; }
+        if (!r || k.hits.indexOf(r) < 0) {
+          if (r) { done[side] = true; continue; }                                  // (it was dropped from outside: a stun or a lost life cleared it)
+          r = boxes[side] = k.hitbox({ dmg: dmg("GardenDamage"), dx: 0, w: 1, dy: -top, h: top, life: GARDEN_UP + 0.4, follow: false, x: cx, directional: 0, shared: true });
+          if (!r) { done[side] = true; continue; }
+        }
+        r.w = hi - lo + 18; r.fixedX = side > 0 ? cx + lo - 9 : cx - hi - 9; r.h = top; r.dy = -top; k.placeHit(r);
+      }
+    };
     const blades = () => {
       if (bt < 0) return;
       if (Math.abs(k.realX() - cx) < GARDEN_REACH + 20) for (const n of ["IsDeflecting", "DeflectQueued"]) { const v = k.pv(n); if (v) v.setBoolean(false); }   // no deflect: only a roll (or a jump) answers it
+      hurt();
       if (g) {
         g.clear();
         for (let n = 0; n < GARDEN_BLADES; n++) for (const side of [-1, 1]) {
-          const off = 40 + n * ((GARDEN_REACH - 40) / (GARDEN_BLADES - 1)), u = Math.max(0, Math.min(1, (bt - n * 0.012) / GARDEN_UP)), up = u < 0.4 ? u / 0.4 : Math.max(0, 1 - (u - 0.4) / 0.6) * 0.9 + 0.1 * (u < 1 ? 1 : 0), h = 120 * up * (0.8 + 0.2 * ((n * 7) % 3) / 2), x = cx + side * off;
+          const h = bladeH(n), x = cx + side * bladeOff(n);
           if (h < 2) continue;
           g.beginFill(0xb26bff, 0.92); g.drawPolygon([x - 9, k.y, x, k.y - h, x + 9, k.y]); g.endFill();
           g.beginFill(0xf4ecff, 0.9); g.drawPolygon([x - 3, k.y, x, k.y - h * 0.9, x + 3, k.y]); g.endFill();
@@ -704,7 +726,7 @@ function shadeAI(k) {
     };
     for (let f = 4; f <= last; f++) {
       k.show("special", f);
-      if (f === GARDEN_CUT_FRAME) { bt = 0; k.hitbox({ dmg: dmg("GardenDamage"), dx: -GARDEN_REACH, w: GARDEN_REACH * 2, dy: -118, h: 118, life: 0.4, follow: false, x: k.x - GARDEN_REACH, directional: 0, shared: true }); }
+      if (f === GARDEN_CUT_FRAME) bt = 0;
       for (let left = k.frameTime("special", f); left > 0; left -= k.dt) { blades(); yield; }
     }
     for (let ft = 0, f = 0; bt >= 0 && bt < GARDEN_UP + 0.25;) {                    // the cut is over: idle while the blades finish

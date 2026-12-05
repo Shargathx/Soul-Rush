@@ -672,12 +672,21 @@ module.exports = [
     // 2. blade garden
     const G = rig(); for (let i = 0; i < 60 * 30 && G.sc.__bossKit.state !== "Neutral"; i++) G.frame();
     G.bv.get("Lives").setNumber(3); G.boss.x = G.player.x + 210; G.sc.__bossKit.force("garden");
-    let box = null, first = null, states = new Set();
-    for (let i = 0; i < 60 * 6; i++) { G.clear(); G.frame(); states.add(G.sc.__bossKit.state); const hb = G.sc.list("EnemyHitbox"); if (hb.length && !box) { box = { x: hb[0].x, w: hb[0].w, at: i, bx: G.boss.x, anim: G.boss.anim + ":" + G.boss.frame }; } }
+    // The hurt rides the blades: a box a side that runs outward with them, so his body and the floor the blades have left are safe (a roll through them is not hit after it).
+    let box = null, first = null, states = new Set(); const seen = [];   // seen: each frame's boxes, as [left, right] relative to the Shade
+    for (let i = 0; i < 60 * 6; i++) {
+      G.clear(); G.frame(); states.add(G.sc.__bossKit.state); const hb = G.sc.list("EnemyHitbox");
+      if (hb.length && !box) box = { at: i, bx: G.boss.x, anim: G.boss.anim + ":" + G.boss.frame };
+      if (hb.length && box && G.sc.__bossKit.state === "Garden") seen.push(hb.map(h => [h.x - box.bx, h.x + h.w - box.bx]));
+    }
     if (!box) bad.push("the blade garden never made a hitbox");
     else {
-      if (Math.abs(box.w - 660) > 2) bad.push("the garden should be 660 px wide (330 each way), is " + box.w);
-      if (Math.abs((box.x + box.w / 2) - box.bx) > 4) bad.push("the garden should be centred on the Shade");
+      const all = seen.flat(), far = Math.max(...all.map(b => Math.max(Math.abs(b[0]), Math.abs(b[1]))));
+      if (!all.some(b => b[1] < 0) || !all.some(b => b[0] > 0)) bad.push("the garden should hurt on both sides of the Shade");
+      if (Math.abs(far - 339) > 12) bad.push("the garden should reach about 330 px each way (the last blade), reaches " + Math.round(far));
+      if (all.some(b => b[0] < 0 && b[1] > 0)) bad.push("no garden box should cover the Shade himself: the hurt is only where the blades stand");
+      const inner = seen.map(f => Math.min(...f.map(b => b[1] < 0 ? -b[1] : b[0])));   // each frame, how near him the nearest box edge is
+      if (!(inner[inner.length - 1] > inner[0] + 100)) bad.push("the garden's boxes should move outward with the blades (nearest edge went from " + Math.round(inner[0]) + " to " + Math.round(inner[inner.length - 1]) + " px)");
       if (!box.anim.startsWith("special")) bad.push("the blades should rise during the swing (its late frames), not after it: the Shade was showing " + box.anim + " when they came");
       if (box.at < 60 * 0.8) bad.push("the garden should warn and swing before the blades come (hit at frame " + box.at + ")");
     }
