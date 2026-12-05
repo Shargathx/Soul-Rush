@@ -3394,11 +3394,11 @@ module.exports = [
       const G = vars({ LoadoutSlot1: "zoomies", LoadoutSlot2: "", LoadoutSlot3: "" });
       const init = Object.assign({ MaxHealth: 100, Health: 100, BossX: 700, BossY: 450, BossVulnerable: 1 }, ...["ControlsLocked", "IsDead", "IsDeathblow", "IsGrabbed", "IsPostureBroken", "DeflectDisabled", "ZoomiesFire", "BerserkLeft", "PetalGuardLeft", "PetalSoak"].map(n => ({ [n]: 0 })), over);
       const pv = vars(init);
-      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, isFlippedX: () => !!(over && over.FacingLeft) } });
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => (over && over.PX) || 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, isFlippedX: () => !!(over && over.FacingLeft) } });
       const cat = { xs: [], anims: [], flip: null, gone: false };
       let pressed = new Set();
       const gd = { evtTools: { input: { wasKeyJustPressed: (sc, k) => pressed.has(k), isKeyPressed: () => false } } };
-      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME, getLayer: () => Object.assign({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }, over && over.CamX ? { getCameraX: () => over.CamX, getCameraWidth: () => 1280 } : {}),
         createObject: n => n !== "Player_Cat" ? null : { setAnimationName: a => cat.anims.push(a), pauseAnimation() {}, setAnimationFrame() {}, setScale() {}, flipX: v => { cat.flip = v; }, setPosition: x => cat.xs.push(x), setZOrder() {}, setOpacity() {}, deleteFromScene: () => { cat.gone = true; } },
         getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720, getGameResolutionWidth: () => 1280 }) };
       const fn = scriptFn(code);
@@ -3408,6 +3408,10 @@ module.exports = [
     };
     const saved = global.PIXI; global.PIXI = {};
     try {
+      { // A wide arena (HUB_Shade): the player stands far from x 0, and the cat runs until it leaves the SCREEN, not until x passes the game's width (it used to vanish at once).
+        const s = make({ PX: 1400, BossX: 1700, CamX: 1500 }); s.frame(); s.frame(["r"]);
+        const r = s.play(); if (r.hits !== 1) bad.push("in a wide arena the cat must still reach a boss 300 px ahead (hits " + r.hits + ")");
+      }
       for (const [left, bossX, label] of [[0, 700, "facing right"], [1, 150, "facing left"]]) {
         const s = make({ FacingLeft: left, BossX: bossX }); s.frame(); s.frame(["r"]);
         const behind = 400 + (left ? 120 : -120);
