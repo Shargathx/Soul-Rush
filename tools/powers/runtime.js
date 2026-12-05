@@ -17,14 +17,18 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // In the middle of something: an attack or a saved follow-up, a lunge, a roll or dash, a deflect, a hit reaction, or rooted. The petal powers never cut these short.
   const midAction = () => ["IsAttacking", "AllowCombo", "IsLunging", "IsRolling", "IsDeflecting", "IsHurt", "IsRooted"].some(pb);
   // Pistol parry's clock: the seconds until the boss's coming strike (the blow, or the moment a shot or cast is let go), or null when none is winding up.
-  // Worked out from each boss's own state, step, animation frame and timers; the Cat and the Bladekeeper say it themselves (their kit sets __strikeIn).
+  // Worked out from each event-sheet boss's own state, step, animation frame and timers; the kit bosses say it themselves (their kit sets __strikeIn).
   // What no parry can answer is left out: grabs, the protected sequences (they are invulnerable anyway), the Ranger's perch.
+  // THE BOSSES, the one list: the kit bosses (tools/bosses/kit.js: they handle a decoy's flinch and their strike clock themselves) and the event-sheet
+  // bosses. A new boss goes in here, and every power below finds it through currentBoss().
+  const KIT_BOSSES = ["Cat", "Bladekeeper", "Shade"], SHEET_BOSSES = ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Fire_Knight"];
   const bossOf = n => (runtimeScene.getObjects(n) || [])[0];
+  const currentBoss = () => KIT_BOSSES.concat(SHEET_BOSSES).map(bossOf).find(o => o);
   const illusion = () => { const r = bossOf("Leaf_Ranger"); return !!r && !!r.getVariables && r.getVariables().get("AIState").getAsString() === "Illusion"; };   // her own decoys (tools/ranger)
   const strikeIn = function () {
     const read = o => { const v = o.getVariables(); return { n: k => v.get(k).getAsNumber(), s: k => v.get(k).getAsString(), b: k => v.get(k).getAsBoolean(),
       f: () => o.getAnimationFrame(), t: name => (o.getTimerElapsedTimeInSeconds ? o.getTimerElapsedTimeInSeconds(name) || 0 : 0) }; };
-    for (const name of ["Cat", "Bladekeeper"]) { const o = bossOf(name); if (o) return o.__strikeIn >= 0 ? o.__strikeIn : null; }
+    for (const name of KIT_BOSSES) { const o = bossOf(name); if (o) return o.__strikeIn >= 0 ? o.__strikeIn : null; }
     let o = bossOf("Samurai_NPC");
     if (o) {
       const q = read(o), state = q.s("AIState"), step = q.n("SkillStep"), frames = (to, dt) => Math.max(0, to - q.f()) * dt;
@@ -415,7 +419,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   {
     const rolling = pb("IsRolling");
     if (rolling && !st.wasRolling && st.stoodAt && slots.indexOf("decoy") >= 0 && !pb("IsDead") && ((st.cool.decoy || 0) <= 0 || st.requiemDebug)) {
-      const boss = ["Cat", "Bladekeeper", "Leaf_Ranger", "Fire_Knight", "Samurai_NPC", "Gunslinger_NPC"].map(bossOf).find(o => o);
+      const boss = currentBoss();
       const state = boss && boss.getVariables && boss.getVariables().has("AIState") ? boss.getVariables().get("AIState").getAsString() : "";   // (the Gunslinger has no AIState: "")
       // Not before the fight, nor while the boss is down, gone or in its farewell: it would be wasted.
       if (boss && ["Intro", "Befriend", "Curious", "Petting", "Dead", "Spared", "Idle", "Stunned", "LifeLost",
@@ -438,9 +442,9 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       if (pb("IsDead")) q.d.left = 0;
       if (q.d.hit && !q.confused) {                                    // A melee strike (only that marks it hit): the boss is confused.
         q.confused = true;
-        const sheetBoss = ["Leaf_Ranger", "Fire_Knight", "Samurai_NPC", "Gunslinger_NPC"].some(bossOf);
+        const sheetBoss = SHEET_BOSSES.some(bossOf);
         if (pn("BossVulnerable") === 1 && !pb("IsGrabbed")) {
-          if (sheetBoss) pv.get("PetalFire").setNumber(1);               // His flinch: the event of Petal step. (The Cat and the Bladekeeper flinch in their kit.)
+          if (sheetBoss) pv.get("PetalFire").setNumber(1);               // His flinch: the event of Petal step. (The kit bosses flinch in their kit.)
           q.mark = { age: 0, text: null };
           if (typeof PIXI !== "undefined" && PIXI.Text) { try { q.mark.text = confusedMark(); } catch (e) { q.mark.text = null; } }
         }
@@ -547,7 +551,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // boss's death, the openings, the Samurai's intermission and Thousand Cuts, its bar being hidden, a protected stretch longer than SHIELD_CUT s, the player's
   // death or a mercy. (A short dodge only pauses the damage.)
   {
-    const SHIELD_CUT = 0.8, boss = ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Cat", "Bladekeeper", "Fire_Knight"].map(bossOf).find(o => o);
+    const SHIELD_CUT = 0.8, boss = currentBoss();
     const bar = (runtimeScene.getObjects("Enemy_HP_Bar") || [])[0], bv = boss && boss.getVariables ? boss.getVariables() : null;
     const has = n => !!bv && (!bv.has || bv.has(n));
     const lives = has("Lives") ? bv.get("Lives").getAsNumber() : null;
@@ -768,7 +772,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // its wound (Player.BossX, BossY). Like bleeding it is CUT AT ONCE by anything that changes the fight: a posture break, a lost life, a deathblow, its
   // bar being hidden, the player's death or a mercy.
   if (pn("BurnLeft") > 0) {
-    const boss = ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Cat", "Bladekeeper", "Fire_Knight"].map(bossOf).find(o => o), bv = boss && boss.getVariables ? boss.getVariables() : null;
+    const boss = currentBoss(), bv = boss && boss.getVariables ? boss.getVariables() : null;
     const has = n => !!bv && (!bv.has || bv.has(n)), lives = has("Lives") ? bv.get("Lives").getAsNumber() : null;
     if (st.burnLives === undefined) st.burnLives = lives;
     const bar = (runtimeScene.getObjects("Enemy_HP_Bar") || [])[0];

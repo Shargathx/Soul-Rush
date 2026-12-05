@@ -3455,7 +3455,7 @@ module.exports = [
     for (const part of ["Zoomies, the hit", "Zoomies, the posture", "Zoomies: clear the request.", "Zoomies, the stun", "Zoomies, bleeding: while", "Zoomies, bleeding: its time runs out.", "max(Enemy.Variable(Health) - Player.Variable(BleedDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))", "Player.Variable(BleedTime)", "ZoomiesPostureFrac), Enemy.Variable(MaxPosture) - 1)"]) if (!events.includes(part)) bad.push("Combat_Shared is missing: " + part);
     // Bleeding's look: drops and an icon left of the HP bar while Player.BleedLeft runs, on any boss; gone afterwards, and at once with a mercy.
     const made = [], Gfx = function () { const g = this; g.calls = 0; for (const m of ["clear", "beginFill", "endFill", "drawCircle", "drawEllipse", "drawPolygon"]) g[m] = () => { if (m.startsWith("draw")) g.calls++; }; g.destroy = () => { g.gone = true; }; made.push(g); };
-    for (const bossName of ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Cat", "Bladekeeper"]) {
+    for (const bossName of ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Fire_Knight", "Cat", "Bladekeeper", "Shade"]) {
       made.length = 0; global.PIXI = { Graphics: Gfx };
       try {
         const G = vars({ LoadoutSlot1: "", LoadoutSlot2: "", LoadoutSlot3: "" }), pv = vars({ BleedLeft: 2, BossX: 700, BossY: 450, BossVulnerable: 1, IsDead: 0, IsDeathblow: 0 });
@@ -3583,12 +3583,13 @@ module.exports = [
       r = timed("Gunslinger_NPC", gun({ WeaponAnimTime: 0.1 }), { getAnimationName: () => "attack_shotgun" }); if (r.timed || r.bv.get("WeaponAnimTime").getAsNumber() !== 0.1) bad.push("an early shot leaves the Gunslinger alone");
       r = timed("Cat", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Cat's own clock is read");
       r = timed("Bladekeeper", {}, { __strikeIn: -1 }); if (r.timed) bad.push("no strike coming: not timed");
+      r = timed("Shade", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Shade's own clock is read");
     } finally { global.PIXI = saved; }
     // The kit: a move says when it strikes, and a timed shot cuts it off even when a flinch could not.
     {
       const kit = fs.readFileSync(path.join(__dirname, "..", "bosses", "kit.js"), "utf8");
       for (const need of ["k.telegraph", "__strikeIn", "PistolParried"]) if (!kit.includes(need)) bad.push("the boss kit needs " + need);
-      for (const [file, least] of [["cat.js", 7], ["bladekeeper.js", 4]]) { const n = fs.readFileSync(path.join(__dirname, "..", "bosses", file), "utf8").split("k.telegraph(").length - 1; if (n < least) bad.push(file + " must time its attacks, found " + n); }
+      for (const [file, least] of [["cat.js", 7], ["bladekeeper.js", 4], ["shade.js", 6]]) { const n = fs.readFileSync(path.join(__dirname, "..", "bosses", file), "utf8").split("k.telegraph(").length - 1; if (n < least) bad.push(file + " must time its attacks, found " + n); }
     }
     // The animation and the events.
     const pl = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")).objects.find(o => o.name === "Player");
@@ -3982,6 +3983,18 @@ module.exports = [
     // Off: he fights again.
     v.AIState = "DebugIdle"; run(v, "Numpad0", 150, false); const after = frames(v, 4, 150, false);
     if (v.DebugIdle !== 0 || v.AIState === "DebugIdle") bad.push("a second Numpad 0 should switch debug idle off (states: " + after.join(", ") + ")");
+    return bad;
+  }],
+
+  ["Powers find every boss through ONE list (runtime.js KIT_BOSSES and SHEET_BOSSES, currentBoss()): each kit boss is in it, and no other list of bosses is typed out", () => {
+    const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8");
+    const m = src.match(/const KIT_BOSSES = (\[[^\]]*\]), SHEET_BOSSES = (\[[^\]]*\]);/);
+    if (!m) return ["runtime.js should declare KIT_BOSSES and SHEET_BOSSES"];
+    const kit = JSON.parse(m[1]), sheet = JSON.parse(m[2]);
+    for (const id of ["cat", "bladekeeper", "shade"]) { const o = require("../bosses/" + id + ".def.js").object; if (!kit.includes(o)) bad.push(o + " (a kit boss) is missing from KIT_BOSSES"); }
+    for (const o of ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Fire_Knight"]) if (!sheet.includes(o)) bad.push(o + " is missing from SHEET_BOSSES");
+    const lists = src.split("\n").filter(l => !/KIT_BOSSES = /.test(l) && (l.match(/"(Cat|Bladekeeper|Shade|Samurai_NPC|Leaf_Ranger|Gunslinger_NPC|Fire_Knight)"/g) || []).length >= 3);
+    for (const l of lists) bad.push("a list of bosses typed out again (use currentBoss()): " + l.trim().slice(0, 100));
     return bad;
   }],
 ];
