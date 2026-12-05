@@ -674,34 +674,42 @@ function shadeAI(k) {
   // Blade garden: the blade is driven into the floor (the deathblow's cut), a long pause with the floor glinting either side, then blades burst out of the floor GARDEN_REACH px each way.
   // A red glint above his head (the warning, the Cat's red one: a danger), then the cut into the floor, a very short beat, and then violet blades burst out of the floor outward from him, the
   // nearest first, GARDEN_REACH px each way. It cannot be deflected (the deflect is taken off the player while the blades are up: a roll or a jump clears it).
-  const GARDEN_REACH = 330, GARDEN_WARN = 0.6, GARDEN_DELAY = 0.12, GARDEN_UP = 0.35, GARDEN_BLADES = 18;
+  const GARDEN_REACH = 330, GARDEN_WARN = 0.6, GARDEN_CUT_FRAME = 8, GARDEN_UP = 0.35, GARDEN_BLADES = 18;
   function* garden() {
     k.setState("Garden"); yield* approach(210, 1.6); k.facePlayer();
     const warn = fast(GARDEN_WARN);
-    k.telegraph(warn + 0.3 + GARDEN_DELAY);
+    k.telegraph(warn + 0.3);
     warnOn(k.x, k.y - 143);
     for (let t = 0; t < warn; t += k.dt) { k.show("special", 3); yield; }
     warnOff();
     swish(); clang();
-    yield* k.play("special", { from: 4 });                                           // the whole cut, to its last frame; then he is back to idle while the blades come
-    for (let t = 0; t < GARDEN_DELAY; t += k.dt) { k.show("idle", 0); yield; }
-    k.hitbox({ dmg: dmg("GardenDamage"), dx: -GARDEN_REACH, w: GARDEN_REACH * 2, dy: -118, h: 118, life: 0.4, follow: false, x: k.x - GARDEN_REACH, directional: 0, shared: true });
+    // One smooth motion: the cut plays on from frame 4 and the blades come up out of the floor during its late frames (GARDEN_CUT_FRAME, where the blade lands), so the swing runs straight into them;
+    // the blades keep rising and sinking while the cut finishes and he settles back to idle.
     const root = worldRoot(), g = root ? new PIXI.Graphics() : null; if (g) { g.zIndex = 940000; root.addChild(g); marks = g; }
-    const cx = k.x;
-    for (let t = 0; t < GARDEN_UP + 0.25; t += k.dt) {                             // blades shoot up, the farthest a beat after the nearest, and sink again
+    const cx = k.x, last = k.CFG.anims.special.n - 1; let bt = -1;                 // bt: seconds since the blades started (-1: not yet)
+    const blades = () => {
+      if (bt < 0) return;
       if (Math.abs(k.realX() - cx) < GARDEN_REACH + 20) for (const n of ["IsDeflecting", "DeflectQueued"]) { const v = k.pv(n); if (v) v.setBoolean(false); }   // no deflect: only a roll (or a jump) answers it
       if (g) {
         g.clear();
         for (let n = 0; n < GARDEN_BLADES; n++) for (const side of [-1, 1]) {
-          const off = 40 + n * ((GARDEN_REACH - 40) / (GARDEN_BLADES - 1)), u = Math.max(0, Math.min(1, (t - n * 0.012) / GARDEN_UP)), up = u < 0.4 ? u / 0.4 : Math.max(0, 1 - (u - 0.4) / 0.6) * 0.9 + 0.1 * (u < 1 ? 1 : 0), h = 120 * up * (0.8 + 0.2 * ((n * 7) % 3) / 2), x = cx + side * off;
+          const off = 40 + n * ((GARDEN_REACH - 40) / (GARDEN_BLADES - 1)), u = Math.max(0, Math.min(1, (bt - n * 0.012) / GARDEN_UP)), up = u < 0.4 ? u / 0.4 : Math.max(0, 1 - (u - 0.4) / 0.6) * 0.9 + 0.1 * (u < 1 ? 1 : 0), h = 120 * up * (0.8 + 0.2 * ((n * 7) % 3) / 2), x = cx + side * off;
           if (h < 2) continue;
           g.beginFill(0xb26bff, 0.92); g.drawPolygon([x - 9, k.y, x, k.y - h, x + 9, k.y]); g.endFill();
           g.beginFill(0xf4ecff, 0.9); g.drawPolygon([x - 3, k.y, x, k.y - h * 0.9, x + 3, k.y]); g.endFill();
         }
       }
-      if (t < 0.15) for (let i = 0; i < 2; i++) bit(cx + k.rand(-GARDEN_REACH, GARDEN_REACH), k.y - 4, k.rand(-30, 30), -k.rand(60, 200), k.rand(0.2, 0.4), k.rand(2, 4));
-      k.show("idle", Math.floor(t / 0.09) % k.CFG.anims.idle.n);
-      yield;
+      if (bt < 0.15) for (let i = 0; i < 2; i++) bit(cx + k.rand(-GARDEN_REACH, GARDEN_REACH), k.y - 4, k.rand(-30, 30), -k.rand(60, 200), k.rand(0.2, 0.4), k.rand(2, 4));
+      bt += k.dt;
+    };
+    for (let f = 4; f <= last; f++) {
+      k.show("special", f);
+      if (f === GARDEN_CUT_FRAME) { bt = 0; k.hitbox({ dmg: dmg("GardenDamage"), dx: -GARDEN_REACH, w: GARDEN_REACH * 2, dy: -118, h: 118, life: 0.4, follow: false, x: k.x - GARDEN_REACH, directional: 0, shared: true }); }
+      for (let left = k.frameTime("special", f); left > 0; left -= k.dt) { blades(); yield; }
+    }
+    for (let ft = 0, f = 0; bt >= 0 && bt < GARDEN_UP + 0.25;) {                    // the cut is over: idle while the blades finish
+      k.show("idle", f); ft += k.dt; if (ft >= k.frameTime("idle", f)) { ft = 0; f = (f + 1) % k.CFG.anims.idle.n; }
+      blades(); yield;
     }
     if (g) { g.destroy(); marks = null; }
     yield* k.idleFor(fast(0.9));                                                    // the garden leaves him open

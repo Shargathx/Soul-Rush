@@ -673,12 +673,13 @@ module.exports = [
     const G = rig(); for (let i = 0; i < 60 * 30 && G.sc.__bossKit.state !== "Neutral"; i++) G.frame();
     G.bv.get("Lives").setNumber(3); G.boss.x = G.player.x + 210; G.sc.__bossKit.force("garden");
     let box = null, first = null, states = new Set();
-    for (let i = 0; i < 60 * 6; i++) { G.clear(); G.frame(); states.add(G.sc.__bossKit.state); const hb = G.sc.list("EnemyHitbox"); if (hb.length && !box) { box = { x: hb[0].x, w: hb[0].w, at: i, bx: G.boss.x }; } }
+    for (let i = 0; i < 60 * 6; i++) { G.clear(); G.frame(); states.add(G.sc.__bossKit.state); const hb = G.sc.list("EnemyHitbox"); if (hb.length && !box) { box = { x: hb[0].x, w: hb[0].w, at: i, bx: G.boss.x, anim: G.boss.anim + ":" + G.boss.frame }; } }
     if (!box) bad.push("the blade garden never made a hitbox");
     else {
       if (Math.abs(box.w - 660) > 2) bad.push("the garden should be 660 px wide (330 each way), is " + box.w);
       if (Math.abs((box.x + box.w / 2) - box.bx) > 4) bad.push("the garden should be centred on the Shade");
-      if (box.at < 60 * 0.9) bad.push("the garden should warn and swing before the blades come (hit at frame " + box.at + ")");
+      if (!box.anim.startsWith("special")) bad.push("the blades should rise during the swing (its late frames), not after it: the Shade was showing " + box.anim + " when they came");
+      if (box.at < 60 * 0.8) bad.push("the garden should warn and swing before the blades come (hit at frame " + box.at + ")");
     }
     // a Bladekeeper summon does the leap
     let order = null;
