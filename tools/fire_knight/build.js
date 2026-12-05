@@ -3,10 +3,11 @@
 // Usage: node tools/fire_knight/build.js [path to the pack's png/fire_knight folder]
 // The pack folder is only needed when assets/Enemies/Fire_Knight is missing frames. Running this again rebuilds the
 // scene and the sheet from scratch, so changes made to them in the editor are lost: tune his numbers here (FK_VARS).
-const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const fs = require('fs'), path = require('path');
+const L = require('../bosses/lib.js');
 const REPO = path.join(__dirname, '..', '..');
 const SRC = process.argv[2];
-const uuid = () => crypto.randomUUID();
+const uuid = L.uuid;
 const readJ = (p) => JSON.parse(fs.readFileSync(path.join(REPO, p), 'utf8'));
 const writeJ = (p, o) => fs.writeFileSync(path.join(REPO, p), JSON.stringify(o, null, 2).replace(/\n/g, '\r\n') + '\r\n');
 
@@ -137,11 +138,7 @@ const OR = (...subs) => ({ type: { value: 'BuiltinCommonInstructions::Or' }, par
 const ev = (conditions, actions, events) => ({
   type: 'BuiltinCommonInstructions::Standard', conditions, actions, ...(events ? { events } : {}),
 });
-const cm = (comment) => ({
-  type: 'BuiltinCommonInstructions::Comment',
-  color: { b: 109, g: 230, r: 255, textB: 0, textG: 0, textR: 0 }, comment,
-});
-const link = (target) => ({ type: 'BuiltinCommonInstructions::Link', include: { includeConfig: 0 }, target });
+const cm = L.comment, link = L.link;
 const q = (s) => `"${s}"`;
 
 // Conditions

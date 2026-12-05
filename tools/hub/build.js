@@ -4,7 +4,7 @@
 // It also puts the Player (and Player_Hitbox, keeping its offset) at hub.js's spawn point.
 const fs = require("fs");
 const path = require("path");
-const crypto = require("crypto");
+const L = require("../bosses/lib.js");
 const HUB = require("./hub.js");
 const PW = require("../powers/powers.js");
 const MENU = require("../loadout/menu.js");
@@ -16,11 +16,10 @@ const treeSnippet = fs.readFileSync(path.join(__dirname, "..", "loadout", "hubtr
 const root = process.argv.slice(2).find(a => !a.startsWith("--")) || path.join(__dirname, "..", "..");
 const P = f => path.join(root, f);
 const load = f => JSON.parse(fs.readFileSync(P(f), "utf8"));
-const save = (f, d) => { try { require("../bosses/lib.js").keepIds(load(f), d); } catch (e) { /* a new file */ } fs.writeFileSync(P(f), JSON.stringify(d, null, 2) + "\n"); };
-const uuid = () => crypto.randomUUID();
+const save = (f, d) => { try { L.keepIds(load(f), d); } catch (e) { /* a new file */ } fs.writeFileSync(P(f), JSON.stringify(d, null, 2) + "\n"); };
+const uuid = L.uuid;
 const pngSize = f => { const b = fs.readFileSync(P(f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-const yellow = { b: 109, g: 230, r: 255, textB: 0, textG: 0, textR: 0 };
-const comment = text => ({ type: "BuiltinCommonInstructions::Comment", color: yellow, comment: text });
+const comment = L.comment;
 const jsEvent = lines => ({ type: "BuiltinCommonInstructions::JsCode", inlineCode: lines, parameterObjects: "", useStrict: true, eventsSheetExpanded: false });
 const ambientSource = fs.readFileSync(path.join(__dirname, "..", "arenas", "ambient.js"), "utf8").replace(/\r\n/g, "\n").replace(/\nif \(typeof module[^\n]*\n?$/, "\n");
 const ATLAS = "assets/tilemaps/ruins/ruins_hub.png";
