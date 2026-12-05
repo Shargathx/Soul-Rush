@@ -3975,6 +3975,20 @@ module.exports = [
     return bad;
   }],
 
+  ["Arenas: tools/arenas/build.js run again changes nothing (the templates keep what the editor owns, folders and scenes keep their places)", () => {
+    const bad = [], os = require("os"), { execFileSync } = require("child_process"), root = path.join(__dirname, "..", "..");
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "soulrush-arenas-"));
+    try {
+      const files = ["Soul Rush.json", "layouts/leaf_ranger_fight.json", "layouts/template_forest.json", "layouts/template_ruins.json", "layouts/template_graveyard.json"];
+      const images = [...new Set(require("../arenas/arenas.js").flatMap(a => a.items.map(i => i.img)))];
+      for (const f of files.concat(images)) { fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); fs.copyFileSync(path.join(root, f), path.join(tmp, f)); }
+      execFileSync(process.execPath, [path.join(__dirname, "..", "arenas", "build.js"), tmp], { stdio: "pipe" });
+      const norm = f => JSON.stringify(JSON.parse(fs.readFileSync(f, "utf8")));
+      for (const f of files) if (norm(path.join(root, f)) !== norm(path.join(tmp, f))) bad.push(f + " changes when the arenas are rebuilt");
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+    return bad;
+  }],
+
   ["Build helpers (tools/bosses/lib.js): removeBlocks drops each comment and the events it opens, insertAfter puts new events after an anchor's block and refuses a missing anchor", () => {
     const bad = [], L = require("../bosses/lib.js"), ev = n => ({ type: "BuiltinCommonInstructions::Standard", n });
     const list = [L.comment("Anchor: a"), ev(1), L.comment("Mine: old"), ev(2), L.comment("Other"), ev(3), L.comment("Mine: older"), ev(4)];
