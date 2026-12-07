@@ -74,6 +74,8 @@ The Cat and the Bladekeeper have one page only.
 
 **Fire Knight** (one page, `Fire_Knight_Boss`): Numpad 1 Slash, 2 Combo (three hits), 3 Eruption (the combo, then the explosion in front of him), 4 Flame Wave, 5 Dash Strike, 6 fill his Heat to 100 (he Overheats next); Numpad + the backstep (his dodge); Numpad - takes a life as for every boss (his 0 HP kneel, then the Rekindle into phase 2). Each works from Intro, Neutral or a flinch and cancels what he is doing. Numpad 0 is debug idle, as for the other bosses: he starts nothing of his own, and a move key does that one move (6 Overheats at once; the backstep does not chain into the phase 2 dash), then he idles again.
 
+**Necromancer** (one page, `Necromancer_Boss`; `tools/fx/necro_debugkeys.js`): Numpad 1 Bolt (phase 2: two), 2 Fan of bolts, 3 Bolt rain on sigils around you, 4 Eruption (soul pillars under you; phase 2: three), 5 Nova, 6 Blink to the far side (answered with a bolt), 7 Skull swarm (any phase), 8 a skeleton rises now, over the cap, 9 the Ascend (he rises on the dais and rains bolts; `tools/fx/necro_ascend.js`); Numpad / winds him (his rest after a string of spells; `tools/fx/necro_winded.js`); Numpad + the blink (his dodge); Numpad 0 debug idle (he stands, casts nothing of his own and raises no skeletons; a move key casts that one spell); Numpad - takes a life as for every boss (his 0 HP hold, then a deathblow or the timeout; in phase 1 that starts the Rekindle). The spell keys work from Neutral (idle or drifting), so they never cut into another spell.
+
 ### Moves, page 2 (Numpad Enter first)
 
 | Key | Samurai (fight scene) | Leaf Ranger |

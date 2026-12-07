@@ -2440,6 +2440,69 @@
       "depth": 1,
       "height": 256,
       "layer": "Background",
+      "name": "Hub_Gate_Crypt",
+      "persistentUuid": "72b0c314-8227-4087-bf6b-4d3b59bb1623",
+      "width": 256,
+      "x": 1424,
+      "y": 409,
+      "zOrder": 1100,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": [
+        {
+          "name": "Scene",
+          "persistentUuid": "08832eac-29e5-4b1a-b3cd-22c304719dd9",
+          "type": "string",
+          "value": "Boss_Necromancer"
+        },
+        {
+          "name": "Label",
+          "persistentUuid": "a86697e9-3a69-44ca-805c-f9e5a2996cbb",
+          "type": "string",
+          "value": "The Necromancer"
+        },
+        {
+          "name": "State",
+          "persistentUuid": "7f3665f0-6082-452b-996f-e85f08f54fcd",
+          "type": "string",
+          "value": "active"
+        },
+        {
+          "name": "Order",
+          "persistentUuid": "f16c7c67-27fd-416b-9393-423131b092d6",
+          "type": "string",
+          "value": "7"
+        },
+        {
+          "name": "Note",
+          "persistentUuid": "0f4a41d3-fb27-4105-b32b-6f27e3f5e1f3",
+          "type": "string",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 28,
+      "layer": "Background",
+      "name": "Hub_Crypt_Crow",
+      "persistentUuid": "f14bdaed-3359-48f8-aa78-584f357ac12f",
+      "width": 32,
+      "x": 1614,
+      "y": 479,
+      "zOrder": 1101,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 256,
+      "layer": "Background",
       "name": "Hub_Gate_Cat",
       "persistentUuid": "d1923c90-7440-48d7-8407-217d96863ead",
       "width": 256,
@@ -2463,7 +2526,7 @@
         },
         {
           "name": "State",
-          "persistentUuid": "7f3665f0-6082-452b-996f-e85f08f54fcd",
+          "persistentUuid": "b79781c1-7987-4569-96c7-80b33e41bda5",
           "type": "string",
           "value": "active"
         },
@@ -2475,7 +2538,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "0f4a41d3-fb27-4105-b32b-6f27e3f5e1f3",
+          "persistentUuid": "f7331d40-bdb8-4b0d-a8a6-d4a75209bb5e",
           "type": "string",
           "value": ""
         }
@@ -2488,11 +2551,11 @@
       "height": 220,
       "layer": "Background",
       "name": "Hub_Chandelier",
-      "persistentUuid": "d997947e-76e9-483a-84bc-b55beb0e22ef",
+      "persistentUuid": "7c6e3604-d16d-4c88-9eb0-8c9d6e2dd9d4",
       "width": 120,
       "x": 1245,
       "y": 86,
-      "zOrder": 147,
+      "zOrder": 149,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2504,11 +2567,11 @@
       "height": 220,
       "layer": "Background",
       "name": "Hub_Chandelier",
-      "persistentUuid": "148cdeac-cf16-4cab-b598-d5bacc726101",
+      "persistentUuid": "f8021459-a664-426f-9dee-3a57a8d7abd4",
       "width": 120,
       "x": 2196,
       "y": 86,
-      "zOrder": 147,
+      "zOrder": 149,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2520,11 +2583,11 @@
       "height": 220,
       "layer": "Background",
       "name": "Hub_Chandelier",
-      "persistentUuid": "d758b41c-8792-4592-9524-eade45a29fa3",
+      "persistentUuid": "00262a6b-041c-42b0-a668-f957266b391f",
       "width": 120,
       "x": 3152,
       "y": 86,
-      "zOrder": 147,
+      "zOrder": 149,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2536,11 +2599,11 @@
       "height": 152,
       "layer": "Background",
       "name": "Hub_Candelabra",
-      "persistentUuid": "b14cd6e2-9bb0-48e9-bf4d-68eb7ac80a45",
+      "persistentUuid": "ac618937-3bad-4ee5-acea-cc04f249af94",
       "width": 44,
       "x": 1283,
       "y": 507,
-      "zOrder": 148,
+      "zOrder": 150,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2552,11 +2615,11 @@
       "height": 152,
       "layer": "Background",
       "name": "Hub_Candelabra",
-      "persistentUuid": "a4bc431b-6452-457a-89fe-1f7457699819",
+      "persistentUuid": "66a6f6f8-c9e1-40a0-8e3e-9517090ab9a6",
       "width": 44,
       "x": 2581,
       "y": 507,
-      "zOrder": 148,
+      "zOrder": 150,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2568,11 +2631,11 @@
       "height": 88,
       "layer": "Background",
       "name": "Hub_Hearth_Fire",
-      "persistentUuid": "7fbc313d-1029-4090-8c5c-10089c18ab5a",
+      "persistentUuid": "5be619ed-1cf4-4ff2-8ead-661c05e3b2fa",
       "width": 80,
       "x": 2216,
       "y": 529,
-      "zOrder": 149,
+      "zOrder": 151,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2584,11 +2647,11 @@
       "height": 60,
       "layer": "Background",
       "name": "Hub_Hearth",
-      "persistentUuid": "24f39552-4a7a-4770-9a6c-93e0dd7a23a6",
+      "persistentUuid": "4a0b8f0d-4908-48f6-ac23-cc84c5083dae",
       "width": 112,
       "x": 2200,
       "y": 601,
-      "zOrder": 150,
+      "zOrder": 152,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2600,11 +2663,11 @@
       "height": 48,
       "layer": "Background",
       "name": "Hub_Pew",
-      "persistentUuid": "b5ecfc6d-ac9d-47a6-b8f6-95873b20f76b",
+      "persistentUuid": "d450e144-f3e1-4bc9-b7ff-c498dfabad09",
       "width": 184,
       "x": 1098,
       "y": 611,
-      "zOrder": 151,
+      "zOrder": 153,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2616,11 +2679,11 @@
       "height": 48,
       "layer": "Background",
       "name": "Hub_Pew",
-      "persistentUuid": "35a517b4-e446-4b8f-ace1-59c1e9601595",
+      "persistentUuid": "82a3085e-c33c-4dea-827a-5544b7933351",
       "width": 184,
       "x": 3120,
       "y": 611,
-      "zOrder": 151,
+      "zOrder": 153,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2632,11 +2695,11 @@
       "height": 28,
       "layer": "Background",
       "name": "Hub_Bench",
-      "persistentUuid": "d53a1665-ec8d-4c8e-8f5e-42f378e08b89",
+      "persistentUuid": "bfcb94e9-ca0a-4ee5-88c2-7ba88df7a806",
       "width": 80,
       "x": 2104,
       "y": 631,
-      "zOrder": 152,
+      "zOrder": 154,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -2655,11 +2718,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Keeper",
-      "persistentUuid": "0a821e28-d99f-4977-84ca-228a3d505aa0",
+      "persistentUuid": "2026b694-d3b2-44fb-a2aa-edbdbda9e1cf",
       "width": 52,
       "x": 2330,
       "y": 587,
-      "zOrder": 153,
+      "zOrder": 155,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -2678,11 +2741,11 @@
       "height": 68,
       "layer": "Background",
       "name": "Hub_Lectern",
-      "persistentUuid": "918fb774-6d72-476b-9199-969dccf98d1f",
+      "persistentUuid": "6a6689ca-8b81-4613-9be6-cf3a4f6a2403",
       "width": 44,
       "x": 1378,
       "y": 591,
-      "zOrder": 154,
+      "zOrder": 156,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -2701,11 +2764,11 @@
       "height": 64,
       "layer": "Background",
       "name": "Hub_Altar",
-      "persistentUuid": "98e4e426-1b87-40dc-95f5-00b2559104dc",
+      "persistentUuid": "78da0fa5-585b-44fc-8664-ab64f4d3f84d",
       "width": 52,
       "x": 2490,
       "y": 595,
-      "zOrder": 155,
+      "zOrder": 157,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -2724,11 +2787,11 @@
       "height": 92,
       "layer": "Background",
       "name": "Hub_Dummy",
-      "persistentUuid": "4e475f1b-ca05-40ac-b38e-e1959b9ba03f",
+      "persistentUuid": "d124acb4-bc68-40c8-81be-2f959c8f202e",
       "width": 60,
       "x": 730,
       "y": 565,
-      "zOrder": 156,
+      "zOrder": 158,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -2747,11 +2810,11 @@
       "height": 32,
       "layer": "Background",
       "name": "Hub_Candles",
-      "persistentUuid": "7c98f056-4770-410b-98ef-67044d466486",
+      "persistentUuid": "eec9ae04-6552-43f5-b0e2-23f4edcdb0ee",
       "width": 48,
       "x": 3776,
       "y": 627,
-      "zOrder": 157,
+      "zOrder": 159,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2763,11 +2826,11 @@
       "height": 32,
       "layer": "Background",
       "name": "Hub_Candles",
-      "persistentUuid": "13a9c1d0-aebe-4dc5-9f0c-968234e818f6",
+      "persistentUuid": "10cd3208-0e5e-415d-9a7d-e4007c9f7b58",
       "width": 48,
       "x": 4126,
       "y": 627,
-      "zOrder": 157,
+      "zOrder": 159,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2779,11 +2842,11 @@
       "height": 40,
       "layer": "Background",
       "name": "Hub_Sword_Stand",
-      "persistentUuid": "4155d589-7723-42fa-950d-dffb02854822",
+      "persistentUuid": "079e1635-c321-4bb3-8acb-c153a283d81f",
       "width": 112,
       "x": 1984,
       "y": 619,
-      "zOrder": 158,
+      "zOrder": 160,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2795,11 +2858,11 @@
       "height": 12,
       "layer": "Background",
       "name": "Hub_Relic_Katana",
-      "persistentUuid": "1f4dc229-a73f-4221-9699-d8600435e918",
+      "persistentUuid": "ed0a789a-90eb-433a-93c7-96dea2cc589e",
       "width": 112,
       "x": 1984,
       "y": 623,
-      "zOrder": 159,
+      "zOrder": 161,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -2818,11 +2881,11 @@
       "height": 64,
       "layer": "Background",
       "name": "Hub_Plinth",
-      "persistentUuid": "970d785a-a46b-4220-a817-8160cb3c2beb",
+      "persistentUuid": "ad9e3449-419f-4d6e-86aa-bdf69f1bc4da",
       "width": 52,
       "x": 2704,
       "y": 595,
-      "zOrder": 160,
+      "zOrder": 162,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2834,11 +2897,11 @@
       "height": 96,
       "layer": "Background",
       "name": "Hub_Relic_Bow",
-      "persistentUuid": "549a2eaa-3444-460c-9649-78292af7608d",
+      "persistentUuid": "581994ec-f2a2-4f02-99bf-da838a0d736c",
       "width": 80,
       "x": 2638,
       "y": 563,
-      "zOrder": 161,
+      "zOrder": 163,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -2854,14 +2917,53 @@
       "angle": 0,
       "customSize": true,
       "depth": 1,
+      "height": 120,
+      "layer": "Background",
+      "name": "Hub_Relic_Staff",
+      "persistentUuid": "9e3a0a60-f462-481c-9e9c-17ebcc87219a",
+      "width": 48,
+      "x": 1643,
+      "y": 537,
+      "zOrder": 164,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": [
+        {
+          "name": "Scene",
+          "persistentUuid": "094e3574-bc7e-420c-9488-cd3509f3ee89",
+          "type": "string",
+          "value": "Boss_Necromancer"
+        }
+      ]
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
+      "height": 44,
+      "layer": "Background",
+      "name": "Hub_Necro_Altar",
+      "persistentUuid": "1a3df72b-2094-40fe-82d0-3247fb6a13c5",
+      "width": 56,
+      "x": 1665,
+      "y": 613,
+      "zOrder": 165,
+      "numberProperties": [],
+      "stringProperties": [],
+      "initialVariables": []
+    },
+    {
+      "angle": 0,
+      "customSize": true,
+      "depth": 1,
       "height": 92,
       "layer": "Background",
       "name": "Hub_Relic_Fire_Sword",
-      "persistentUuid": "b2951456-77e8-423b-af48-6079c1674492",
+      "persistentUuid": "f25628f6-c5b3-4d84-bf3d-3d590fbe63b2",
       "width": 28,
       "x": 3686,
       "y": 549,
-      "zOrder": 162,
+      "zOrder": 166,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": [
@@ -2880,11 +2982,11 @@
       "height": 32,
       "layer": "Background",
       "name": "Hub_Ember_Block",
-      "persistentUuid": "874b3a62-2341-47ba-9db9-c5b1786d35e4",
+      "persistentUuid": "304d6e77-bc39-479f-9a10-d29f8934c62d",
       "width": 52,
       "x": 3674,
       "y": 625,
-      "zOrder": 163,
+      "zOrder": 167,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2912,11 +3014,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Fog_Front",
-      "persistentUuid": "0621f44d-06fd-4d26-ba18-0757cc4869f6",
+      "persistentUuid": "e4e62363-1c78-41eb-ac7b-9f27e2a37746",
       "width": 1280,
       "x": 0,
       "y": 604,
-      "zOrder": 165,
+      "zOrder": 169,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2928,11 +3030,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Fog_Front",
-      "persistentUuid": "d94b5c37-21ac-49a2-adb8-e137c958cc69",
+      "persistentUuid": "7237497a-9ee7-47c8-a360-3911c5c9719e",
       "width": 1280,
       "x": 1000,
       "y": 604,
-      "zOrder": 165,
+      "zOrder": 169,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2944,11 +3046,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Fog_Front",
-      "persistentUuid": "b4273128-6108-460a-bcff-692d8bbedd77",
+      "persistentUuid": "0811f517-2a23-4ec5-b41f-e93b3742344d",
       "width": 1280,
       "x": 2000,
       "y": 604,
-      "zOrder": 165,
+      "zOrder": 169,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2960,11 +3062,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Fog_Front",
-      "persistentUuid": "e4d104f4-1b1b-4ce5-8da9-2989d30996b7",
+      "persistentUuid": "13b70e5f-0b28-4e72-9df2-e9502dff29d6",
       "width": 1280,
       "x": 3000,
       "y": 604,
-      "zOrder": 165,
+      "zOrder": 169,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -2976,11 +3078,11 @@
       "height": 72,
       "layer": "Background",
       "name": "Hub_Fog_Front",
-      "persistentUuid": "1873197d-92ec-4a11-8220-19de7eea9fa3",
+      "persistentUuid": "256589c1-0afb-485e-ac3b-f62dd044e06f",
       "width": 1280,
       "x": 4000,
       "y": 604,
-      "zOrder": 165,
+      "zOrder": 169,
       "numberProperties": [],
       "stringProperties": [],
       "initialVariables": []
@@ -4401,7 +4503,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "f7331d40-bdb8-4b0d-a8a6-d4a75209bb5e",
+          "persistentUuid": "26d0e3a1-7c93-4908-b37c-178f02afb646",
           "type": "string",
           "value": ""
         }
@@ -5331,7 +5433,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "26d0e3a1-7c93-4908-b37c-178f02afb646",
+          "persistentUuid": "9c8a08ae-39b1-4a90-8119-dffde27ef578",
           "type": "string",
           "value": ""
         }
@@ -6261,7 +6363,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "9c8a08ae-39b1-4a90-8119-dffde27ef578",
+          "persistentUuid": "397b8469-1f4d-4d01-9f36-238938a3a9eb",
           "type": "string",
           "value": ""
         }
@@ -7990,7 +8092,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "397b8469-1f4d-4d01-9f36-238938a3a9eb",
+          "persistentUuid": "f77ae456-5ae4-4c4d-8362-7753d41a0d9d",
           "type": "string",
           "value": ""
         }
@@ -8479,7 +8581,7 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "f77ae456-5ae4-4c4d-8362-7753d41a0d9d",
+          "persistentUuid": "c2315d28-5ab6-4765-9ecc-f4fca5eae215",
           "type": "string",
           "value": ""
         }
@@ -8766,8 +8868,8 @@
     {
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
-      "name": "Hub_Gate_Cat",
-      "persistentUuid": "9d9eb3e2-91cf-4b6e-8726-70261b91b5c8",
+      "name": "Hub_Gate_Crypt",
+      "persistentUuid": "05b0b29c-f873-48b4-9d4a-43c8619735ee",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -8797,7 +8899,1438 @@
         },
         {
           "name": "Note",
-          "persistentUuid": "c2315d28-5ab6-4765-9ecc-f4fca5eae215",
+          "persistentUuid": "0004f669-85fb-4bc8-98eb-b42ad365c50a",
+          "type": "string",
+          "value": ""
+        }
+      ],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "inactive",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "timeBetweenFrames": 0.15,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/inactive_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/inactive_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/inactive_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/inactive_03.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/inactive_04.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/inactive_05.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/inactive_06.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/inactive_07.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "active",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "timeBetweenFrames": 0.1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_03.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_04.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_05.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_06.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_07.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_08.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_09.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_10.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_11.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_12.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_13.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_14.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_15.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_16.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_17.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_18.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_19.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_20.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_21.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_22.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/active_23.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "completed",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "timeBetweenFrames": 0.15,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/completed_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/completed_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/completed_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/completed_03.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/completed_04.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/completed_05.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/completed_06.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_gate/completed_07.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Crypt_Crow",
+      "persistentUuid": "8c963865-783d-49f2-995b-37b171242125",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "idle_left",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "timeBetweenFrames": 0.1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_03.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_04.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_05.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_06.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_07.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_08.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_09.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_10.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_11.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_12.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_13.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_24.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_25.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_26.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_27.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_28.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_29.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_30.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_31.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_32.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_33.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_34.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_35.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_36.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_37.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_38.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_39.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_40.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_41.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_42.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_43.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_44.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_45.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_46.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/gates/torii/crow/idle_left_47.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 8,
+                    "y": 12
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Gate_Cat",
+      "persistentUuid": "9d9eb3e2-91cf-4b6e-8726-70261b91b5c8",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [
+        {
+          "name": "Scene",
+          "persistentUuid": "57e08b0d-013b-4124-95f5-866c9837598c",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Label",
+          "persistentUuid": "bc0a6813-7f93-4dad-aba5-6920b4df7b9e",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "State",
+          "persistentUuid": "46857138-6380-434b-9fe4-b54feea7c1dd",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Order",
+          "persistentUuid": "b84ae54a-2d15-46b4-8863-b0f69f46d6ae",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Note",
+          "persistentUuid": "8e8cd92d-f80b-4223-b16c-6116897ecdf7",
           "type": "string",
           "value": ""
         }
@@ -22277,7 +23810,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "57e08b0d-013b-4124-95f5-866c9837598c",
+          "persistentUuid": "b4f927fb-436b-40ab-b2f6-a1b8bc2fac6a",
           "type": "string",
           "value": ""
         }
@@ -22368,7 +23901,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "b4f927fb-436b-40ab-b2f6-a1b8bc2fac6a",
+          "persistentUuid": "b008df35-cebc-4f95-bd14-c74b3f709f6a",
           "type": "string",
           "value": ""
         }
@@ -22410,6 +23943,97 @@
     {
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
+      "name": "Hub_Relic_Staff",
+      "persistentUuid": "ddf4274d-d237-48cd-a1eb-101bdb8186ea",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [
+        {
+          "name": "Scene",
+          "persistentUuid": "d7056a37-6eff-4928-b530-088e1c7011b1",
+          "type": "string",
+          "value": ""
+        }
+      ],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/relic_staff.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Hub_Necro_Altar",
+      "persistentUuid": "03715f1d-5911-4bcc-abcb-0d8a65105db7",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/backgrounds/hub/necro_altar.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
       "name": "Hub_Relic_Fire_Sword",
       "persistentUuid": "530c8c6a-c871-44cd-9a84-a3fc907d10c4",
       "type": "Sprite",
@@ -22417,7 +24041,7 @@
       "variables": [
         {
           "name": "Scene",
-          "persistentUuid": "b008df35-cebc-4f95-bd14-c74b3f709f6a",
+          "persistentUuid": "f03ff6e2-9927-42e5-9471-d921f7bab8c4",
           "type": "string",
           "value": ""
         }
@@ -30141,6 +31765,12 @@
                 "objectName": "Hub_Gate_Blades"
               },
               {
+                "objectName": "Hub_Gate_Crypt"
+              },
+              {
+                "objectName": "Hub_Crypt_Crow"
+              },
+              {
                 "objectName": "Hub_Gate_Cat"
               },
               {
@@ -30220,6 +31850,12 @@
               },
               {
                 "objectName": "Hub_Relic_Bow"
+              },
+              {
+                "objectName": "Hub_Relic_Staff"
+              },
+              {
+                "objectName": "Hub_Necro_Altar"
               },
               {
                 "objectName": "Hub_Relic_Fire_Sword"
@@ -30593,7 +32229,7 @@
         "// Each gate's shown state goes in its Shown variable, which the lights event reads.",
         "const KEY = \"f\";",
         "const SAVE_KEY = \"SoulRush.progress\";",
-        "const ART = [\"Hub_Gate_Torii\",\"Hub_Gate_Eclipse\",\"Hub_Gate_Infernal\",\"Hub_Gate_Desert\",\"Hub_Gate_Blades\",\"Hub_Gate_Cat\"]; // The art gates' objects (gate: true in hub.js).",
+        "const ART = [\"Hub_Gate_Torii\",\"Hub_Gate_Eclipse\",\"Hub_Gate_Infernal\",\"Hub_Gate_Desert\",\"Hub_Gate_Blades\",\"Hub_Gate_Crypt\",\"Hub_Gate_Cat\"]; // The art gates' objects (gate: true in hub.js).",
         "const ART_REACH = 70; // How far from an art gate's centre the player still counts as standing in its doorway.",
         "const CUT = { glideIn: 1.2, wait: 0.5, hold: 1.8, glideOut: 1.0, zoom: 1.45 }; // Cutscene timings (seconds) and zoom.",
         "const LEAVE_FADE = 0.45; // Seconds of the fade to black when stepping into a gate.",
@@ -30637,7 +32273,7 @@
         "// Brand and Mercy counts (docs/design-brand-mercy.md, phase 1), worked out from the saved progress every frame and written into",
         "// the globals the fights read. A beaten boss with <scene>_Spared is a mercy; a beaten boss with neither that nor its NEUTRAL flag",
         "// (the Cat's pet ending) was killed, so it is a brand. BOSSES is every gate with a scene that is not sealed: N, the boss count.",
-        "const BOSSES = [\"Samurai_Fight\",\"Leaf_Ranger_Fight\",\"Fire_Knight_Fight\",\"Gunslinger\",\"Bladekeeper_Fight\",\"Cat_Fight\"];",
+        "const BOSSES = [\"Samurai_Fight\",\"Leaf_Ranger_Fight\",\"Fire_Knight_Fight\",\"Gunslinger\",\"Boss_Necromancer\",\"Bladekeeper_Fight\",\"Cat_Fight\"];",
         "const SHARDS = {\"start\":1,\"out\":\"out of gate shards. Defeat a gate guardian to earn one\",\"count\":\"Gate shards\"};",
         "const NEUTRAL = {\"Cat_Fight\":\"Cat_Friend\"};",
         "const MERCY_LIVES = {\"Cat_Fight\":1};",
@@ -30654,7 +32290,7 @@
         "const counts = game.getVariables();",
         "// Powers (tools/powers/powers.js): the ones the player owns, and the saved loadout with anything not owned (or not built) taken out. Written into globals for the fights:",
         "// PowersOwned (ids, comma separated), LoadoutSlot1 to LoadoutSlot3 (the actives on R) and LoadoutDodge (roll, flash_step or wraith_dash).",
-        "const POWERS = [{\"id\":\"shadow_echo\",\"name\":\"Shadow echo\",\"kind\":\"passive\",\"source\":{\"brand\":1},\"built\":true},{\"id\":\"riposte\",\"name\":\"Riposte\",\"kind\":\"passive\",\"source\":{\"brand\":2},\"built\":true},{\"id\":\"requiem\",\"name\":\"Requiem\",\"kind\":\"active\",\"source\":{\"brand\":3},\"built\":true},{\"id\":\"projectile_return\",\"name\":\"Projectile return\",\"kind\":\"passive\",\"source\":{\"brand\":4},\"built\":true},{\"id\":\"roll_deflect\",\"name\":\"Roll deflect\",\"kind\":\"passive\",\"source\":{\"brand\":5},\"built\":true},{\"id\":\"poise\",\"name\":\"Poise\",\"kind\":\"passive\",\"source\":{\"mercy\":1},\"built\":true},{\"id\":\"respite\",\"name\":\"Respite\",\"kind\":\"passive\",\"source\":{\"mercy\":2},\"built\":true},{\"id\":\"steady_hand\",\"name\":\"Steady hand\",\"kind\":\"passive\",\"source\":{\"mercy\":3},\"built\":true},{\"id\":\"light_step\",\"name\":\"Light step\",\"kind\":\"passive\",\"source\":{\"mercy\":4},\"built\":true},{\"id\":\"grace\",\"name\":\"Grace\",\"kind\":\"passive\",\"source\":{\"mercy\":5},\"built\":true},{\"id\":\"wraith_dash\",\"name\":\"Wraith dash\",\"kind\":\"dodge\",\"source\":{\"kill\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"flash_step\",\"name\":\"Flash step\",\"kind\":\"dodge\",\"source\":{\"spare\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"poison_stab\",\"name\":\"Poison stab\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"decoy\",\"name\":\"Decoy\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"bloom\",\"name\":\"Bloom\",\"kind\":\"active\",\"source\":{\"spare\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"blood_pact\",\"name\":\"Blood pact\",\"kind\":\"active\",\"source\":{\"kill\":\"Gunslinger\"},\"built\":true},{\"id\":\"pistol_parry\",\"name\":\"Pistol parry\",\"kind\":\"active\",\"source\":{\"spare\":\"Gunslinger\"},\"built\":true},{\"id\":\"berserk\",\"name\":\"Berserk\",\"kind\":\"active\",\"source\":{\"kill\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"metal_coat\",\"name\":\"Metal coat\",\"kind\":\"passive\",\"source\":{\"spare\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"cinder_blade\",\"name\":\"Cinder blade\",\"kind\":\"active\",\"source\":{\"kill\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"flame_attack\",\"name\":\"Flame attack\",\"kind\":\"active\",\"source\":{\"spare\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"zoomies\",\"name\":\"Zoomies\",\"kind\":\"active\",\"source\":{\"bonus\":\"Cat_Friend\"},\"built\":true},{\"id\":\"petal_step\",\"name\":\"Petal step\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true},{\"id\":\"petal_counter\",\"name\":\"Petal counter\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true}];",
+        "const POWERS = [{\"id\":\"shadow_echo\",\"name\":\"Shadow echo\",\"kind\":\"passive\",\"source\":{\"brand\":1},\"built\":true},{\"id\":\"riposte\",\"name\":\"Riposte\",\"kind\":\"passive\",\"source\":{\"brand\":2},\"built\":true},{\"id\":\"requiem\",\"name\":\"Requiem\",\"kind\":\"active\",\"source\":{\"brand\":3},\"built\":true},{\"id\":\"projectile_return\",\"name\":\"Projectile return\",\"kind\":\"passive\",\"source\":{\"brand\":4},\"built\":true},{\"id\":\"roll_deflect\",\"name\":\"Roll deflect\",\"kind\":\"passive\",\"source\":{\"brand\":5},\"built\":true},{\"id\":\"poise\",\"name\":\"Poise\",\"kind\":\"passive\",\"source\":{\"mercy\":1},\"built\":true},{\"id\":\"respite\",\"name\":\"Respite\",\"kind\":\"passive\",\"source\":{\"mercy\":2},\"built\":true},{\"id\":\"steady_hand\",\"name\":\"Steady hand\",\"kind\":\"passive\",\"source\":{\"mercy\":3},\"built\":true},{\"id\":\"light_step\",\"name\":\"Light step\",\"kind\":\"passive\",\"source\":{\"mercy\":4},\"built\":true},{\"id\":\"grace\",\"name\":\"Grace\",\"kind\":\"passive\",\"source\":{\"mercy\":5},\"built\":true},{\"id\":\"wraith_dash\",\"name\":\"Wraith dash\",\"kind\":\"dodge\",\"source\":{\"kill\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"flash_step\",\"name\":\"Flash step\",\"kind\":\"dodge\",\"source\":{\"spare\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"poison_stab\",\"name\":\"Poison stab\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"decoy\",\"name\":\"Decoy\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"bloom\",\"name\":\"Bloom\",\"kind\":\"active\",\"source\":{\"spare\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"blood_pact\",\"name\":\"Blood pact\",\"kind\":\"active\",\"source\":{\"kill\":\"Gunslinger\"},\"built\":true},{\"id\":\"pistol_parry\",\"name\":\"Pistol parry\",\"kind\":\"active\",\"source\":{\"spare\":\"Gunslinger\"},\"built\":true},{\"id\":\"berserk\",\"name\":\"Berserk\",\"kind\":\"active\",\"source\":{\"kill\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"metal_coat\",\"name\":\"Metal coat\",\"kind\":\"passive\",\"source\":{\"spare\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"cinder_blade\",\"name\":\"Cinder blade\",\"kind\":\"active\",\"source\":{\"kill\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"flame_attack\",\"name\":\"Flame attack\",\"kind\":\"active\",\"source\":{\"spare\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"raise_dead\",\"name\":\"Raise dead\",\"kind\":\"active\",\"source\":{\"kill\":\"Boss_Necromancer\"},\"built\":true},{\"id\":\"spirit_ward\",\"name\":\"Spirit ward\",\"kind\":\"active\",\"source\":{\"spare\":\"Boss_Necromancer\"},\"built\":true},{\"id\":\"zoomies\",\"name\":\"Zoomies\",\"kind\":\"active\",\"source\":{\"bonus\":\"Cat_Friend\"},\"built\":true},{\"id\":\"petal_step\",\"name\":\"Petal step\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true},{\"id\":\"petal_counter\",\"name\":\"Petal counter\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true}];",
         "const ownedPowers = function (powers, beaten, counts) {\n  const out = [];\n  for (const p of powers) {\n    const s = p.source;\n    let has = false;\n    if (s.kill) has = !!beaten[s.kill] && !beaten[s.kill + \"_Spared\"];\n    else if (s.spare) has = !!beaten[s.spare] && !!beaten[s.spare + \"_Spared\"];\n    else if (s.brand) has = counts.brand >= s.brand;\n    else if (s.mercy) has = counts.mercy >= s.mercy;\n    else if (s.bonus) has = !!beaten[s.bonus];\n    if (has) out.push(p.id);\n  }\n  return out;\n};",
         "const tidyLoadout = function (powers, loadout, ownedIds) {\n  const by = {};\n  for (const p of powers) by[p.id] = p;\n  const ok = (id, kind) => !!id && by[id] && by[id].kind === kind && by[id].built && ownedIds.indexOf(id) >= 0;\n  const slots = [];\n  for (let i = 0; i < 3; i++) {\n    const id = loadout && loadout.slots ? loadout.slots[i] : \"\";\n    slots.push(ok(id, \"active\") && slots.indexOf(id) < 0 ? id : \"\");\n  }\n  const dodge = loadout && ok(loadout.dodge, \"dodge\") ? loadout.dodge : \"roll\";\n  return { slots: slots, dodge: dodge };\n};",
         "const ownedIds = ownedPowers(POWERS, st.progress.beaten, { brand: brand, mercy: mercy });",
@@ -31086,7 +32722,7 @@
         "// Hub lights. Generated by tools/hub/build.js from the light entries in tools/hub/hub.js: edit there and rebuild.",
         "// At scene start every light source instance gets its glows (Hub_Light_Glow, additive, tinted). Each frame the glows",
         "// follow their source and flicker, and embers rise from the fires. Moving or copying a light in the editor moves its glow.",
-        "const LIGHTS = {\"Hub_Torch_Fire\":[{\"x\":10,\"y\":22,\"r\":170,\"color\":[255,160,80],\"strength\":0.42}],\"Hub_Gate_Torii\":[{\"x\":128,\"y\":150,\"r\":210,\"color\":[150,110,230],\"strength\":0.35,\"states\":{\"active\":1,\"ready\":0.25}},{\"x\":28,\"y\":186,\"r\":110,\"color\":[255,190,110],\"strength\":0.55,\"states\":{\"active\":1,\"completed\":1}},{\"x\":228,\"y\":186,\"r\":110,\"color\":[255,190,110],\"strength\":0.55,\"states\":{\"active\":1,\"completed\":1}}],\"Hub_Gate_Eclipse\":[{\"x\":128,\"y\":160,\"r\":230,\"color\":[80,210,180],\"strength\":0.4,\"states\":{\"active\":1,\"ready\":0.25}},{\"x\":128,\"y\":150,\"r\":150,\"color\":[255,200,90],\"strength\":0.3,\"states\":{\"completed\":1}}],\"Hub_Gate_Infernal\":[{\"x\":128,\"y\":160,\"r\":280,\"color\":[255,120,40],\"strength\":0.6,\"states\":{\"active\":1,\"completed\":0.35,\"ready\":0.25}}],\"Hub_Gate_Desert\":[{\"x\":111,\"y\":105,\"r\":220,\"color\":[240,150,80],\"strength\":0.4,\"states\":{\"active\":1,\"ready\":0.25}}],\"Hub_Gate_Blades\":[{\"x\":128,\"y\":168,\"r\":240,\"color\":[130,210,245],\"strength\":0.45,\"states\":{\"active\":1,\"ready\":0.25}}],\"Hub_Gate_Cat\":[{\"x\":128,\"y\":170,\"r\":230,\"color\":[255,190,90],\"strength\":0.45,\"states\":{\"active\":1,\"ready\":0.25,\"completed\":0.3}}],\"Hub_Chandelier\":[{\"x\":60,\"y\":176,\"r\":210,\"color\":[255,190,120],\"strength\":0.45}],\"Hub_Candelabra\":[{\"x\":22,\"y\":10,\"r\":150,\"color\":[255,200,130],\"strength\":0.5}],\"Hub_Hearth_Fire\":[{\"x\":40,\"y\":64,\"r\":420,\"color\":[255,140,60],\"strength\":0.7,\"embers\":3}],\"Hub_Keeper\":[{\"x\":47,\"y\":14,\"r\":70,\"color\":[255,190,110],\"strength\":0.45}],\"Hub_Candles\":[{\"x\":24,\"y\":6,\"r\":110,\"color\":[255,190,110],\"strength\":0.45}],\"Hub_Ember_Block\":[{\"x\":26,\"y\":4,\"r\":110,\"color\":[255,120,50],\"strength\":0.35}]};",
+        "const LIGHTS = {\"Hub_Torch_Fire\":[{\"x\":10,\"y\":22,\"r\":170,\"color\":[255,160,80],\"strength\":0.42}],\"Hub_Gate_Torii\":[{\"x\":128,\"y\":150,\"r\":210,\"color\":[150,110,230],\"strength\":0.35,\"states\":{\"active\":1,\"ready\":0.25}},{\"x\":28,\"y\":186,\"r\":110,\"color\":[255,190,110],\"strength\":0.55,\"states\":{\"active\":1,\"completed\":1}},{\"x\":228,\"y\":186,\"r\":110,\"color\":[255,190,110],\"strength\":0.55,\"states\":{\"active\":1,\"completed\":1}}],\"Hub_Gate_Eclipse\":[{\"x\":128,\"y\":160,\"r\":230,\"color\":[80,210,180],\"strength\":0.4,\"states\":{\"active\":1,\"ready\":0.25}},{\"x\":128,\"y\":150,\"r\":150,\"color\":[255,200,90],\"strength\":0.3,\"states\":{\"completed\":1}}],\"Hub_Gate_Infernal\":[{\"x\":128,\"y\":160,\"r\":280,\"color\":[255,120,40],\"strength\":0.6,\"states\":{\"active\":1,\"completed\":0.35,\"ready\":0.25}}],\"Hub_Gate_Desert\":[{\"x\":111,\"y\":105,\"r\":220,\"color\":[240,150,80],\"strength\":0.4,\"states\":{\"active\":1,\"ready\":0.25}}],\"Hub_Gate_Blades\":[{\"x\":128,\"y\":168,\"r\":240,\"color\":[130,210,245],\"strength\":0.45,\"states\":{\"active\":1,\"ready\":0.25}}],\"Hub_Gate_Crypt\":[{\"x\":128,\"y\":160,\"r\":230,\"color\":[110,235,140],\"strength\":0.45,\"states\":{\"active\":1,\"ready\":0.25}}],\"Hub_Gate_Cat\":[{\"x\":128,\"y\":170,\"r\":230,\"color\":[255,190,90],\"strength\":0.45,\"states\":{\"active\":1,\"ready\":0.25,\"completed\":0.3}}],\"Hub_Chandelier\":[{\"x\":60,\"y\":176,\"r\":210,\"color\":[255,190,120],\"strength\":0.45}],\"Hub_Candelabra\":[{\"x\":22,\"y\":10,\"r\":150,\"color\":[255,200,130],\"strength\":0.5}],\"Hub_Hearth_Fire\":[{\"x\":40,\"y\":64,\"r\":420,\"color\":[255,140,60],\"strength\":0.7,\"embers\":3}],\"Hub_Keeper\":[{\"x\":47,\"y\":14,\"r\":70,\"color\":[255,190,110],\"strength\":0.45}],\"Hub_Candles\":[{\"x\":24,\"y\":6,\"r\":110,\"color\":[255,190,110],\"strength\":0.45}],\"Hub_Necro_Altar\":[{\"x\":43,\"y\":2,\"r\":120,\"color\":[255,200,130],\"strength\":0.45}],\"Hub_Ember_Block\":[{\"x\":26,\"y\":4,\"r\":110,\"color\":[255,120,50],\"strength\":0.35}]};",
         "// The hall decays with the player's brands (hub.js, DECAY): darker tints, a weaker hearth, lights going out, dimmer moonbeams.",
         "const DECAY = {\"perBrands\":2,\"max\":3,\"show\":{\"Hub_Banner\":[0,0],\"Hub_Banner_Ragged\":[1,1],\"Hub_Banner_Worn\":[2,2],\"Hub_Banner_Ripped\":[3,3],\"Hub_Cobweb\":[2,99],\"Hub_Cobweb_Left\":[2,99],\"Hub_Rubble_A\":[2,99],\"Hub_Rubble_B\":[2,99],\"Hub_Wall_Crack_0\":[2,99],\"Hub_Wall_Crack_1\":[2,99],\"Hub_Window_Cracked_0\":[2,2],\"Hub_Window_Cracked_1\":[2,2],\"Hub_Window_Cracked_2\":[2,2],\"Hub_Window_Cracked_3\":[2,2],\"Hub_Window_Shattered_0\":[3,99],\"Hub_Window_Shattered_1\":[3,99],\"Hub_Window_Shattered_2\":[3,99],\"Hub_Window_Shattered_3\":[3,99],\"Hub_Window_Shattered_4\":[3,99],\"Hub_Window_Dirt_0\":[1,99],\"Hub_Window_Dirt_1\":[1,99],\"Hub_Window_Dirt_2\":[1,99]},\"far\":[[255,255,255],[196,200,218],[148,152,182],[104,108,140]],\"near\":[[255,255,255],[214,216,230],[172,176,202],[132,136,166]],\"fire\":[1,0.8,0.55,0],\"dirt\":[0,0.4,0.7,1],\"hearthOut\":[62,60,76],\"glow\":[1,0.85,0.62,0.4],\"out\":[0,0.25,0.5,0.75],\"rays\":[1,0.8,0.55,0.3],\"strays\":[1,0.66,0.33,0],\"farObjects\":[\"Hub_Cathedral_Far\",\"Hub_Window_Dirt_0\",\"Hub_Window_Dirt_1\",\"Hub_Window_Dirt_2\",\"Hub_Window_Cracked_0\",\"Hub_Window_Cracked_1\",\"Hub_Window_Cracked_2\",\"Hub_Window_Cracked_3\",\"Hub_Window_Shattered_0\",\"Hub_Window_Shattered_1\",\"Hub_Window_Shattered_2\",\"Hub_Window_Shattered_3\",\"Hub_Window_Shattered_4\",\"Hub_Wall_Crack_0\",\"Hub_Wall_Crack_1\"],\"nearObjects\":[\"Hub_Cathedral_Mid\",\"Hub_Banner\",\"Hub_Banner_Ragged\",\"Hub_Banner_Worn\",\"Hub_Banner_Ripped\",\"Ruins_Tiles\",\"Hub_Torch\",\"Hub_Cobweb\",\"Hub_Cobweb_Left\",\"Hub_Rubble_A\",\"Hub_Rubble_B\",\"Hub_Pew\",\"Hub_Bench\",\"Hub_Lectern\",\"Hub_Hearth\",\"Hub_Candelabra\",\"Hub_Chandelier\",\"Hub_Keeper\",\"Hub_Altar\",\"Hub_Rug\",\"Hub_Candles\"]};",
         "const level = Math.min(DECAY.max, Math.floor(runtimeScene.getGame().getVariables().get(\"BrandCount\").getAsNumber() / DECAY.perBrands));",
@@ -31236,7 +32872,7 @@
         "const gates = runtimeScene.__hubGates || {};",
         "const progress = gates.progress || { awakened: {}, beaten: {} };",
         "// Relics.",
-        "for (const name of [\"Hub_Relic_Katana\", \"Hub_Relic_Bow\", \"Hub_Relic_Fire_Sword\"]) for (const o of runtimeScene.getObjects(name))",
+        "for (const name of [\"Hub_Relic_Katana\", \"Hub_Relic_Bow\", \"Hub_Relic_Fire_Sword\", \"Hub_Relic_Staff\"]) for (const o of runtimeScene.getObjects(name))",
         "  o.hide(!progress.beaten[o.getVariables().get(\"Scene\").getAsString()]);",
         "// The dialog line fades out on its own.",
         "const dialogs = runtimeScene.getObjects(\"Hub_Dialog\"), dialog = dialogs.length ? dialogs[0] : null;",
@@ -31293,7 +32929,7 @@
         "  return;",
         "}",
         "// The altar's loadout screen (tools/loadout): the power rules and text, then the screen itself.",
-        "const POWERS = [{\"id\":\"shadow_echo\",\"name\":\"Shadow echo\",\"kind\":\"passive\",\"source\":{\"brand\":1},\"built\":true},{\"id\":\"riposte\",\"name\":\"Riposte\",\"kind\":\"passive\",\"source\":{\"brand\":2},\"built\":true},{\"id\":\"requiem\",\"name\":\"Requiem\",\"kind\":\"active\",\"source\":{\"brand\":3},\"built\":true},{\"id\":\"projectile_return\",\"name\":\"Projectile return\",\"kind\":\"passive\",\"source\":{\"brand\":4},\"built\":true},{\"id\":\"roll_deflect\",\"name\":\"Roll deflect\",\"kind\":\"passive\",\"source\":{\"brand\":5},\"built\":true},{\"id\":\"poise\",\"name\":\"Poise\",\"kind\":\"passive\",\"source\":{\"mercy\":1},\"built\":true},{\"id\":\"respite\",\"name\":\"Respite\",\"kind\":\"passive\",\"source\":{\"mercy\":2},\"built\":true},{\"id\":\"steady_hand\",\"name\":\"Steady hand\",\"kind\":\"passive\",\"source\":{\"mercy\":3},\"built\":true},{\"id\":\"light_step\",\"name\":\"Light step\",\"kind\":\"passive\",\"source\":{\"mercy\":4},\"built\":true},{\"id\":\"grace\",\"name\":\"Grace\",\"kind\":\"passive\",\"source\":{\"mercy\":5},\"built\":true},{\"id\":\"wraith_dash\",\"name\":\"Wraith dash\",\"kind\":\"dodge\",\"source\":{\"kill\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"flash_step\",\"name\":\"Flash step\",\"kind\":\"dodge\",\"source\":{\"spare\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"poison_stab\",\"name\":\"Poison stab\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"decoy\",\"name\":\"Decoy\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"bloom\",\"name\":\"Bloom\",\"kind\":\"active\",\"source\":{\"spare\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"blood_pact\",\"name\":\"Blood pact\",\"kind\":\"active\",\"source\":{\"kill\":\"Gunslinger\"},\"built\":true},{\"id\":\"pistol_parry\",\"name\":\"Pistol parry\",\"kind\":\"active\",\"source\":{\"spare\":\"Gunslinger\"},\"built\":true},{\"id\":\"berserk\",\"name\":\"Berserk\",\"kind\":\"active\",\"source\":{\"kill\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"metal_coat\",\"name\":\"Metal coat\",\"kind\":\"passive\",\"source\":{\"spare\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"cinder_blade\",\"name\":\"Cinder blade\",\"kind\":\"active\",\"source\":{\"kill\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"flame_attack\",\"name\":\"Flame attack\",\"kind\":\"active\",\"source\":{\"spare\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"zoomies\",\"name\":\"Zoomies\",\"kind\":\"active\",\"source\":{\"bonus\":\"Cat_Friend\"},\"built\":true},{\"id\":\"petal_step\",\"name\":\"Petal step\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true},{\"id\":\"petal_counter\",\"name\":\"Petal counter\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true}];",
+        "const POWERS = [{\"id\":\"shadow_echo\",\"name\":\"Shadow echo\",\"kind\":\"passive\",\"source\":{\"brand\":1},\"built\":true},{\"id\":\"riposte\",\"name\":\"Riposte\",\"kind\":\"passive\",\"source\":{\"brand\":2},\"built\":true},{\"id\":\"requiem\",\"name\":\"Requiem\",\"kind\":\"active\",\"source\":{\"brand\":3},\"built\":true},{\"id\":\"projectile_return\",\"name\":\"Projectile return\",\"kind\":\"passive\",\"source\":{\"brand\":4},\"built\":true},{\"id\":\"roll_deflect\",\"name\":\"Roll deflect\",\"kind\":\"passive\",\"source\":{\"brand\":5},\"built\":true},{\"id\":\"poise\",\"name\":\"Poise\",\"kind\":\"passive\",\"source\":{\"mercy\":1},\"built\":true},{\"id\":\"respite\",\"name\":\"Respite\",\"kind\":\"passive\",\"source\":{\"mercy\":2},\"built\":true},{\"id\":\"steady_hand\",\"name\":\"Steady hand\",\"kind\":\"passive\",\"source\":{\"mercy\":3},\"built\":true},{\"id\":\"light_step\",\"name\":\"Light step\",\"kind\":\"passive\",\"source\":{\"mercy\":4},\"built\":true},{\"id\":\"grace\",\"name\":\"Grace\",\"kind\":\"passive\",\"source\":{\"mercy\":5},\"built\":true},{\"id\":\"wraith_dash\",\"name\":\"Wraith dash\",\"kind\":\"dodge\",\"source\":{\"kill\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"flash_step\",\"name\":\"Flash step\",\"kind\":\"dodge\",\"source\":{\"spare\":\"Samurai_Fight\"},\"built\":true},{\"id\":\"poison_stab\",\"name\":\"Poison stab\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"decoy\",\"name\":\"Decoy\",\"kind\":\"active\",\"source\":{\"kill\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"bloom\",\"name\":\"Bloom\",\"kind\":\"active\",\"source\":{\"spare\":\"Leaf_Ranger_Fight\"},\"built\":true},{\"id\":\"blood_pact\",\"name\":\"Blood pact\",\"kind\":\"active\",\"source\":{\"kill\":\"Gunslinger\"},\"built\":true},{\"id\":\"pistol_parry\",\"name\":\"Pistol parry\",\"kind\":\"active\",\"source\":{\"spare\":\"Gunslinger\"},\"built\":true},{\"id\":\"berserk\",\"name\":\"Berserk\",\"kind\":\"active\",\"source\":{\"kill\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"metal_coat\",\"name\":\"Metal coat\",\"kind\":\"passive\",\"source\":{\"spare\":\"Bladekeeper_Fight\"},\"built\":true},{\"id\":\"cinder_blade\",\"name\":\"Cinder blade\",\"kind\":\"active\",\"source\":{\"kill\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"flame_attack\",\"name\":\"Flame attack\",\"kind\":\"active\",\"source\":{\"spare\":\"Fire_Knight_Fight\"},\"built\":true},{\"id\":\"raise_dead\",\"name\":\"Raise dead\",\"kind\":\"active\",\"source\":{\"kill\":\"Boss_Necromancer\"},\"built\":true},{\"id\":\"spirit_ward\",\"name\":\"Spirit ward\",\"kind\":\"active\",\"source\":{\"spare\":\"Boss_Necromancer\"},\"built\":true},{\"id\":\"zoomies\",\"name\":\"Zoomies\",\"kind\":\"active\",\"source\":{\"bonus\":\"Cat_Friend\"},\"built\":true},{\"id\":\"petal_step\",\"name\":\"Petal step\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true},{\"id\":\"petal_counter\",\"name\":\"Petal counter\",\"kind\":\"active\",\"source\":{\"bonus\":\"Samurai_Petal\"},\"built\":true}];",
         "function tidy(powers, loadout, ownedIds) {",
         "  const by = {};",
         "  for (const p of powers) by[p.id] = p;",

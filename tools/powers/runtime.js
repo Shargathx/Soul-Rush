@@ -24,7 +24,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
   // (tools/powers/clocks). What no parry can answer (grabs, the protected sequences, the Ranger's perch) they leave out.
   // THE BOSSES, the one list: the kit bosses (tools/bosses/kit.js: they handle a decoy's flinch and their strike clock themselves) and the event-sheet
   // bosses. A new boss goes in here, and every power below finds it through currentBoss().
-  const KIT_BOSSES = ["Cat", "Bladekeeper", "Shade"], SHEET_BOSSES = ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Fire_Knight"];
+  const KIT_BOSSES = ["Cat", "Bladekeeper", "Shade"], SHEET_BOSSES = ["Samurai_NPC", "Leaf_Ranger", "Gunslinger_NPC", "Fire_Knight", "Necromancer"];
   const bossOf = n => (runtimeScene.getObjects(n) || [])[0];
   const currentBoss = () => KIT_BOSSES.concat(SHEET_BOSSES).map(bossOf).find(o => o);
   const illusion = () => { const r = bossOf("Leaf_Ranger"); return !!r && !!r.getVariables && r.getVariables().get("AIState").getAsString() === "Illusion"; };   // her own decoys (tools/ranger)
@@ -224,6 +224,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       }
     }
   };
+  for (const add of runtimeScene.__extraPowers || []) add({ POWER: POWER, st: st, pv: pv, pn: pn, pb: pb, player: player, dt: dt });   // More powers from other scripts (the Necromancer's: tools/necro_powers).
   if (input.wasKeyJustPressed(runtimeScene, "x")) {                                                          // Debug: the next built active in slot 1.
     const ids = ["blood_pact", "requiem", "poison_stab", "bloom", "berserk", "petal_step", "petal_counter", "pistol_parry", "zoomies", "decoy", "cinder_blade", "flame_attack"].filter(i => POWER[i]), now = ids.indexOf(g.get("LoadoutSlot1").getAsString());   // (add each new built active here)
     g.get("LoadoutSlot1").setString(ids[(now + 1) % ids.length]);

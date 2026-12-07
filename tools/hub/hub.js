@@ -32,6 +32,8 @@
     { label: "The Leaf Ranger", scene: "Leaf_Ranger_Fight", art: "eclipse", ground: 119, order: 2, cx: 2950 },
     { label: "The Fire Knight", scene: "Fire_Knight_Fight", art: "infernal", ground: 123, order: 3, cx: 3475 },
     { label: "The Gunslinger", scene: "Gunslinger", art: "desert", order: 4, cx: 3987.5, size: [223, 181] },
+    // The Necromancer's crypt door (tools/hub/necro_gate.js draws its art, in assets/backgrounds/hub/necro_gate), between the lectern and the Samurai's torii.
+    { label: "The Necromancer", scene: "Boss_Necromancer", art: "crypt", ground: 123, order: 7, cx: 1552 },
     // The two newest gates stand in the left wing, past the training dummy (tools/hub/gates_new.js draws their art, in assets/backgrounds/hub/blade_gate and cat_gate).
     { label: "The Bladekeeper", scene: "Bladekeeper_Fight", art: "blades", ground: 123, order: 5, cx: 960 },
     // neutral: a progress flag that makes the win count as neither a brand nor a mercy (the pet ending: docs/design-brand-mercy.md).
@@ -65,6 +67,14 @@
     { name: "inactive", frames: [H + dir + "/inactive_00.png"] },
     { name: "active", frames: Array.from({ length: 12 }, (_, k) => H + dir + "/active_" + String(k).padStart(2, "0") + ".png"), time: 0.1, loop: true },
     { name: "completed", frames: [H + dir + "/completed_00.png"] }
+  ];
+  // The Necromancer's crypt door loops in every state (tools/hub/necro_gate.js): candles, mist, ivy and its raven while inert,
+  // the portal while awake, smoke from the snuffed candles once he is beaten.
+  const cryptSeq = (st, n) => Array.from({ length: n }, (_, k) => H + "necro_gate/" + st + "_" + String(k).padStart(2, "0") + ".png");
+  const cryptAnims = [
+    { name: "inactive", frames: cryptSeq("inactive", 8), time: 0.15, loop: true },
+    { name: "active", frames: cryptSeq("active", 24), time: 0.1, loop: true },
+    { name: "completed", frames: cryptSeq("completed", 8), time: 0.15, loop: true }
   ];
   // The torii crow (HANDOFF.md in the pack): every animation's origin is its feet anchor, so the bird stands on one spot.
   // `pick` picks frames out of another animation's files, `from` (default: this animation's own).
@@ -131,6 +141,8 @@
   // his bow leaning against its side and his quiver beside it.
   // The relic appears on its stand once that boss is beaten.
   const KATANA_STAND = 2040, BOW_PLINTH = 2730;
+  // The Necromancer's black altar, east of his gate, with his staff leaning on it once he is beaten.
+  const NECRO_ALTAR = 1693;
   // The Fire Knight's ember block, east of his gate, with his sword driven into it once he is beaten.
   const EMBER_BLOCK = 3700;
 
@@ -235,6 +247,12 @@
     // The Bladekeeper's steel gate: cold blue-white light while awake, none once beaten. The Cat's cat tree: a warm glow, and a night-light once beaten.
     { name: "Hub_Gate_Blades", gate: true, z: ART_Z, animations: ownAnims("blade_gate"), size: [ART_SIZE, ART_SIZE], at: artAt("blades"), vars: gateVars(artGates("blades")),
       light: [{ x: 128, y: 168, r: 240, color: [130, 210, 245], strength: 0.45, states: { active: 1, ready: 0.25 } }] },
+    // The Necromancer's crypt door: sickly green soul-light while awake, none once it is barred.
+    { name: "Hub_Gate_Crypt", gate: true, z: ART_Z, animations: cryptAnims, size: [ART_SIZE, ART_SIZE], at: artAt("crypt"), vars: gateVars(artGates("crypt")),
+      light: [{ x: 128, y: 160, r: 230, color: [110, 235, 140], strength: 0.45, states: { active: 1, ready: 0.25 } }] },
+    // A torii crow (the pack's idle loop, caw frames cut out) perched on the crypt door's arch, on the skull right of the keystone
+    // (95, 35 in the door's 1x art; the door is drawn at 2x from its top left, artAt("crypt")).
+    { name: "Hub_Crypt_Crow", z: ART_Z + 1, animations: [crowAnim("idle", "left", 48, 0.1, true, [8, 12], idleOnly)], scale: 2, at: artAt("crypt").map(([x, y]) => [x + 95 * 2, y + 35 * 2]) },
     { name: "Hub_Gate_Cat", gate: true, z: ART_Z, animations: [...ownAnims("cat_gate"),
       { name: "emptied", frames: Array.from({ length: 12 }, (_, k) => H + "cat_gate/emptied_" + String(k).padStart(2, "0") + ".png"), time: 0.1, loop: true }], size: [ART_SIZE, ART_SIZE], at: artAt("cattree"), vars: gateVars(artGates("cattree")),
       light: [{ x: 128, y: 170, r: 230, color: [255, 190, 90], strength: 0.45, states: { active: 1, ready: 0.25, completed: 0.3 } }] },
@@ -279,6 +297,9 @@
     { name: "Hub_Relic_Katana", img: H + "relic_katana.png", scale: 1, at: [[KATANA_STAND - 56, FLOOR - 38 + 4]], vars: [{ Scene: "Samurai_Fight" }] },
     { name: "Hub_Plinth", img: H + "plinth.png", scale: 1, at: [[BOW_PLINTH - 26, FLOOR - 62]] },
     { name: "Hub_Relic_Bow", img: H + "relic_bow.png", scale: 1, at: [[BOW_PLINTH - 26 - 66, FLOOR - 94]], vars: [{ Scene: "Leaf_Ranger_Fight" }] },
+    { name: "Hub_Relic_Staff", img: H + "relic_staff.png", scale: 1, at: [[NECRO_ALTAR - 28 - 22, FLOOR - 120]], vars: [{ Scene: "Boss_Necromancer" }] },
+    { name: "Hub_Necro_Altar", img: H + "necro_altar.png", scale: 1, at: [[NECRO_ALTAR - 28, FLOOR - 44]],
+      light: [{ x: 43, y: 2, r: 120, color: [255, 200, 130], strength: 0.45 }] },
     // The sword is listed before its block, so the block is drawn over it and the point sinks into the stone.
     { name: "Hub_Relic_Fire_Sword", img: H + "relic_fire_sword.png", scale: 1, at: [[EMBER_BLOCK - 14, FLOOR - 108]], vars: [{ Scene: "Fire_Knight_Fight" }] },
     { name: "Hub_Ember_Block", img: H + "ember_block.png", scale: 1, at: [[EMBER_BLOCK - 26, FLOOR - 32]],

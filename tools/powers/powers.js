@@ -35,6 +35,8 @@ const POWERS = [
   { id: "metal_coat", name: "Metal coat", kind: "passive", source: { spare: "Bladekeeper_Fight" }, built: true },
   { id: "cinder_blade", name: "Cinder blade", kind: "active", source: { kill: "Fire_Knight_Fight" }, built: true },
   { id: "flame_attack", name: "Flame attack", kind: "active", source: { spare: "Fire_Knight_Fight" }, built: true },
+  { id: "raise_dead", name: "Raise dead", kind: "active", source: { kill: "Boss_Necromancer" }, built: true },      // tools/necro_powers
+  { id: "spirit_ward", name: "Spirit ward", kind: "active", source: { spare: "Boss_Necromancer" }, built: true },
   // Bonus powers.
   { id: "zoomies", name: "Zoomies", kind: "active", source: { bonus: "Cat_Friend" }, built: true },   // The Cat's pet ending.
   { id: "petal_step", name: "Petal step", kind: "active", source: { bonus: "Samurai_Petal" }, built: true },
