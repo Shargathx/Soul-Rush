@@ -90,6 +90,19 @@ Every key, with each boss's moves, is in [DEBUG_KEYS.md](DEBUG_KEYS.md).
 - Music is OGG now. The hub plays `assets/Music/cathedral_full.ogg` (about 4 min) as one looping sound. The old mp3 and wav files are no longer used or in the repository. One exception: the Fire Knight's fight plays `assets/Music/battleThemeA.mp3` (CC0, cynicmusic.com), still an MP3 because no converter was at hand; convert it to OGG and change `MUSIC` in `tools/fire_knight/build.js`.
 - If the music is a free-plan Suno track, it is non-commercial only: generate the final version on a paid plan before a paid release.
 
+## Web build for itch.io
+
+itch.io's browser player takes at most 1000 files in a zip, and the HTML5 export has over 4000 (every animation frame
+is its own PNG). `tools/web/pack.js` fixes that after the export, without changing the project:
+
+1. In GDevelop, export as HTML5 to a folder.
+2. `node tools/web/pack.js "<export folder>" "<out folder>"`. It copies the export, but puts every image and sound
+   into a few `pack/assets_N.bin` files and adds `soulrush-pack.js`, which downloads them when the page opens and
+   points GDevelop's resource loader at them. Objects, animations and hitboxes are untouched.
+3. Zip the out folder's contents (`index.html` at the top of the zip) and upload it to itch.io as an HTML game.
+
+The packed build needs a web server (itch.io, or a local one); opening its `index.html` from disk won't load the packs.
+
 ## Credits and licences
 
 - **Hub music:** made by the developer in Suno. A previous track, *Cathedral of Shadows* by mumusi_c21 (CC BY 4.0), is
