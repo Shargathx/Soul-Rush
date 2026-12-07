@@ -986,7 +986,10 @@ function shadeAI(k) {
       if (lockPlayer) { const v = k.pv("ControlsLocked"); if (v) v.setBoolean(true); }
       if (held) { const Q = k.player(); if (Q) { calm(); if (Q.setX) Q.setX(held.x); if (held.look !== undefined && Q.flipX) Q.flipX(held.look < Q.getCenterXInScene());   /* he faces the Shade */ if (held.hit && Q.getAnimationName && Q.getAnimationName() !== "Player_Hit") { Q.setAnimationName("Player_Hit"); Q.playAnimation(); } } }
       if (rageUntil > 0 && k.t >= rageUntil) { rageUntil = -1; k.tint(); } else if (raging() && ["Neutral", "Combo", "Lunge", "Counter"].indexOf(k.state) >= 0) k.tint("255;130;130");
-      const P = k.player(), post = k.pv("Posture");
+      const P = k.player(), post = k.pv("Posture"), broken = k.pv("IsPostureBroken");
+      // A posture break uses the lock up (2026-12-07): it held his posture at its highest, so when the stun ended and set it back to 0 the lock put the full bar
+      // back and he was broken again, stun after stun. A bolt that lands while he is down locks nothing either.
+      if (lockLeft > 0 && broken && broken.getAsBoolean()) { lockLeft = 0; lockHeld = 0; if (P && P.setColor) P.setColor("255;255;255"); }
       if (lockLeft > 0 && P && post) {
         lockLeft -= k.dt; lockHeld = Math.max(lockHeld, post.getAsNumber()); post.setNumber(lockHeld);
         if (P.setColor) P.setColor(lockLeft > 0 ? "170;255;190" : "255;255;255");
