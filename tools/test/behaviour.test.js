@@ -4645,4 +4645,20 @@ module.exports = [
     if (!(E.Posture < 60)) bad.push("after the ultimate his posture should recover again (PostureRegenDelay s on), it is " + E.Posture);
     return bad;
   }],
+  ["Cinder blade burns on the player's chest: the glow sits inside his own hurtbox (the idle frame's collision mask), at chest height, facing right and facing left (mirrored), whatever his scale", () => {
+    const bad = [], src = fs.readFileSync(require("path").join(__dirname, "..", "powers", "runtime.js"), "utf8").replace(/\r\n/g, "\n");
+    const a = src.indexOf("const CHEST_FRAME"), b = src.indexOf("\n  };", src.indexOf("const chestAt", a)) + 5;
+    if (a < 0 || b < 5) return ["runtime.js has no chestAt (the Cinder blade's spot)"];
+    const cin = src.slice(src.indexOf("if (st.cinder) {"), src.indexOf("// Burning (Cinder blade"));
+    if (!cin.includes("chestAt()") || cin.includes("bladeAt()")) bad.push("the Cinder blade's glow must be drawn at chestAt(), not at the blade");
+    const idle = load().project.objects.find(o => o.name === "Player").animations.find(x => x.name === "Player_Idle").directions[0].sprites[0], m = idle.customCollisionMask[0];
+    const l = Math.min(...m.map(v => v.x)), r = Math.max(...m.map(v => v.x)), t = Math.min(...m.map(v => v.y)), W = 120;
+    for (const S of [1, 1.3, 2]) for (const left of [false, true]) {
+      const player = { getX: () => 400, getY: () => 300, getScaleX: () => S, isFlippedX: () => left };
+      const [x, y] = new Function("player", src.slice(a, b) + "\nreturn chestAt();")(player);
+      const x0 = 400 + (left ? W - r : l) * S, x1 = 400 + (left ? W - l : r) * S, y0 = 300 + (t + 8) * S, y1 = 300 + (t + 22) * S;
+      if (!(x >= x0 && x <= x1 && y >= y0 && y <= y1)) bad.push((left ? "facing left" : "facing right") + ", scale " + S + ": the glow is at " + x.toFixed(1) + ", " + y.toFixed(1) + ", outside his chest (" + x0 + " to " + x1 + ", " + y0 + " to " + y1 + ")");
+    }
+    return bad;
+  }],
 ];
