@@ -163,7 +163,7 @@ d.instances.push({ angle: 0, customSize: false, depth: 1, height: 0, keepRatio: 
   width: 0, x: 0, y: 0, zOrder: 50, numberProperties: [], stringProperties: [], initialVariables: [] });
 // The spared bosses (hub.js: SPARED): each one's animations copied from its own fight sheet (the same images, no hitboxes or points), and the Leaf
 // Ranger's arrow. No instances: tools/hub/spared.runtime.js makes them once the boss has been shown mercy.
-const SP = HUB.spared, spareLengths = {};
+const SP = HUB.spared, spareLengths = {}, H_SPARED = "assets/backgrounds/hub/spared/";
 const sheetAnims = (layout, object, names) => {
   const src = load("layouts/" + layout).objects.find(o => o.name === object);
   if (!src) throw new Error(object + " is not in " + layout);
@@ -180,7 +180,13 @@ const spareObject = (name, anims) => {
   subfolder.children.push({ objectName: name });
 };
 for (const b of SP.bosses) {
-  const names = [...new Set([b.idle, b.walk, ...b.moves].filter(Boolean))], anims = sheetAnims(b.layout, b.object, names);
+  const names = [...new Set([b.idle, b.walk, ...b.moves, b.drill && b.drill.shoot].filter(Boolean))], anims = sheetAnims(b.layout, b.object, names);
+  // The drill's stab: Ranger_1_atk's timing and origin, with the frames tools/hub/spared_art.js drew without the arrow in his hand.
+  if (b.drill) {
+    const [src] = sheetAnims(b.layout, b.object, ["Ranger_1_atk"]);
+    src.name = b.drill.stab; src.directions[0].sprites.forEach((sp, i) => { sp.image = H_SPARED + "ranger_stab_" + (i + 1) + ".png"; });
+    anims.push(src);
+  }
   // Every move's length (s): its frames times its frame time. The runtime goes back to idle after it (some of the Gunslinger's loop).
   spareLengths[b.id] = Object.fromEntries(anims.map(a => [a.name, a.directions[0].sprites.length * a.directions[0].timeBetweenFrames]));
   spareObject("Hub_Spared_" + b.id, anims);
@@ -1058,7 +1064,7 @@ save(F, d);
 
 // 7. Project resources: the hub images and atlas in, the untinted atlas out.
 const p = load("Soul Rush.json");
-const images = new Set([ATLAS, GLOW, ...HUB.items.flatMap(i => i.animations ? i.animations.flatMap(a => a.frames) : i.frames || [i.img])]);
+const images = new Set([ATLAS, GLOW, ...Array.from({ length: 10 }, (_, i) => H_SPARED + "ranger_stab_" + (i + 1) + ".png"), ...HUB.items.flatMap(i => i.animations ? i.animations.flatMap(a => a.frames) : i.frames || [i.img])]);
 p.resources.resources = p.resources.resources.filter(r => r.name !== OLD_ATLAS && !(r.name.startsWith("assets/backgrounds/hub/") && !images.has(r.name)));
 for (const img of images) if (!p.resources.resources.some(r => r.name === img))
   p.resources.resources.push({ file: img, kind: "image", metadata: "", name: img, smoothed: false, userAdded: true });

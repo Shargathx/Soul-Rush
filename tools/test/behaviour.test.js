@@ -1,6 +1,21 @@
 // Behaviour: runs the project's own script events (taken straight from the scene and sheet files) against stand-in
 // objects, and checks they still do what they were built to do. A failure here means a change broke an old feature.
 const { load, walk, codeOf, exists, script, vars, obj, scriptFn, FRAME, TIME, layerOf, pixiStandIn } = require("./lib");
+// The spared bosses' script (tools/hub/spared.runtime.js) on a stand-in hub with this saved progress.beaten, with Math.random seeded while it runs.
+// run(frames, each): each frame, then each() (false stops); seen: animations each object was given; wipe(): Start over, one frame.
+function sparedSim(beaten) {
+  const code = script("HUB_Area", "Hub_Spared_"), seen = {}, made = [], progress = { beaten };
+  const make = n => {
+    const o = obj(n, { extra: { flipX(f) { this.flip = f; }, setPosition(x, y) { this.x = x; this.y = y; }, resumeAnimation() {}, getAnimationFrame() { return Math.floor(this.t / 0.07); }, deleteFromScene() { this.dead = true; } } });
+    o.setAnimationName = function (a) { this.anim = a; this.t = 0; (seen[n] = seen[n] || new Set()).add(a); };
+    made.push(o); return o;
+  };
+  const scene = { __hubGates: { progress }, getTimeManager: TIME, createObject: make }, fn = scriptFn(code);
+  const seeded = f => { const rand = Math.random; let seed = 7; Math.random = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; try { f(); } finally { Math.random = rand; } };
+  return { scene, seen, made,
+    run: (frames, each) => seeded(() => { for (let i = 0; i < frames; i++) { fn(scene, {}); for (const o of made) o.t += 1 / 60; if (each && each() === false) break; } }),
+    wipe: () => { progress.beaten = {}; fn(scene, {}); } };
+}
 const fs = require("fs"), path = require("path");
 
 global.PIXI = global.PIXI || { Graphics: function () { this.clear = () => {}; this.beginFill = () => {}; this.drawRect = () => {}; this.drawPolygon = () => {}; this.endFill = () => {}; this.destroy = () => {}; } };
@@ -68,10 +83,10 @@ module.exports = [
     return bad;
   }],
 
-  // Spared bosses in the hall: a boss shown mercy practises by its gate (tools/hub/spared.runtime.js, hub.js SPARED).
-  ["hub, spared bosses: a boss shown mercy (and only one) appears by its gate on the floor, idles, walks within its range and goes through its own moves; the Leaf Ranger's shot looses an arrow that flies off and goes; Start over sends them away", () => {
+  // Spared bosses in the hall: a boss shown mercy practises by its gate (tools/hub/spared.runtime.js, hub.js SPARED); the Leaf Ranger drills at his target.
+  ["hub, spared bosses: a boss shown mercy (and only one) appears by its gate on the floor, mostly idles and walks within its range with a rare move of its own; Start over sends them away", () => {
     const bad = [], code = script("HUB_Area", "Hub_Spared_"), HUB = require("../hub/hub.js"), SP = HUB.spared, { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area");
-    // The objects: each one's animations are its fight sheet's (the same images), and the arrow is there.
+    // The objects: each one's animations are its fight sheet's (the same images).
     for (const b of SP.bosses) {
       const o = hub.objects.find(x => x.name === "Hub_Spared_" + b.id), src = scenes.find(s => s.objects.some(x => x.name === b.object)).objects.find(x => x.name === b.object);
       if (!o) { bad.push("no Hub_Spared_" + b.id); continue; }
@@ -81,42 +96,62 @@ module.exports = [
         else if (JSON.stringify(a.directions[0].sprites.map(x => x.image)) !== JSON.stringify(f.directions[0].sprites.map(x => x.image))) bad.push("Hub_Spared_" + b.id + " " + n + " is not the fight sheet's");
       }
     }
-    if (!hub.objects.some(x => x.name === "Hub_Spared_Arrow")) bad.push("no Hub_Spared_Arrow");
-    const seen = {}, made = [], progress = { beaten: { Samurai_Fight: true, Leaf_Ranger_Fight: true, Leaf_Ranger_Fight_Spared: true, Bladekeeper_Fight: true, Bladekeeper_Fight_Spared: true } };
-    const make = n => {
-      const o = obj(n, { extra: { flipX(f) { this.flip = f; }, setPosition(x, y) { this.x = x; this.y = y; }, resumeAnimation() {}, getAnimationFrame() { return Math.floor(this.t / 0.07); }, deleteFromScene() { this.dead = true; } } });
-      o.setAnimationName = function (a) { this.anim = a; this.t = 0; (seen[n] = seen[n] || new Set()).add(a); };
-      made.push(o); return o;
-    };
-    const scene = { __hubGates: { progress }, getTimeManager: TIME, createObject: make };
-    const fn = scriptFn(code), rand = Math.random, spec = id => SP.bosses.find(b => b.id === id);
-    let seed = 7; Math.random = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-    try {
-      for (let i = 0; i < 60 * 180 && bad.length < 5; i++) {
-        fn(scene, {});
-        for (const o of made) o.t += 1 / 60;
-        for (const id of ["Ranger", "Bladekeeper"]) {
-          const S = spec(id), b = scene.__hubSpared.bosses[id]; if (!b) continue;
-          if (Math.abs(b.x - S.home) > S.range + 0.01) bad.push(id + " left its range: x " + b.x);
-          if (b.o.y !== HUB.floor - S.up) bad.push(id + " is not on the floor: y " + b.o.y);
-          if (b.o.layer !== "Background") bad.push(id + " is on layer " + JSON.stringify(b.o.layer));
-        }
-      }
-      const names = made.filter(o => o.name !== "Hub_Spared_Arrow").map(o => o.name).sort();
-      if (JSON.stringify(names) !== JSON.stringify(["Hub_Spared_Bladekeeper", "Hub_Spared_Ranger"])) bad.push("the spared ones in the hall are " + JSON.stringify(names) + ", not the Bladekeeper and the Leaf Ranger (once each)");
-      for (const id of ["Ranger", "Bladekeeper"]) {
-        const S = spec(id), s = seen["Hub_Spared_" + id] || new Set();
-        if (!s.has(S.idle)) bad.push(id + " never idled");
-        if (!s.has(S.walk)) bad.push(id + " never walked");
-        const moves = S.moves.filter(m => s.has(m)); if (new Set(moves).size < 3) bad.push(id + " practised only " + JSON.stringify(moves));
-      }
-      const arrows = made.filter(o => o.name === "Hub_Spared_Arrow");
-      if (!arrows.length) bad.push("the Leaf Ranger never loosed an arrow");
-      if (arrows.some(a => !/^Fly[RL]$/.test(a.anim))) bad.push("an arrow is not flying");
-      if (arrows.filter(a => !a.dead).length > 2) bad.push("the arrows are not going away");
-      progress.beaten = {}; fn(scene, {});
-      if (made.some(o => o.name !== "Hub_Spared_Arrow" && !o.dead)) bad.push("Start over left a spared boss in the hall");
-    } finally { Math.random = rand; }
+    const sim = sparedSim({ Samurai_Fight: true, Bladekeeper_Fight: true, Bladekeeper_Fight_Spared: true, Fire_Knight_Fight: true, Fire_Knight_Fight_Spared: true });
+    const spec = id => SP.bosses.find(b => b.id === id), inMove = { Bladekeeper: 0, FireKnight: 0 }, FRAMES = 60 * 180;
+    sim.run(FRAMES, () => { for (const id of ["Bladekeeper", "FireKnight"]) {
+      const S = spec(id), b = sim.scene.__hubSpared.bosses[id]; if (!b) continue;
+      if (Math.abs(b.x - S.home) > S.range + 0.01) bad.push(id + " left its range: x " + b.x);
+      if (b.o.y !== HUB.floor - S.up) bad.push(id + " is not on the floor: y " + b.o.y);
+      if (b.o.layer !== "Background") bad.push(id + " is on layer " + JSON.stringify(b.o.layer));
+      if (b.doing === "move") inMove[id]++;
+    } return bad.length < 5; });
+    const names = sim.made.filter(o => o.name.startsWith("Hub_Spared_")).map(o => o.name).sort();
+    if (JSON.stringify(names) !== JSON.stringify(["Hub_Spared_Bladekeeper", "Hub_Spared_FireKnight"])) bad.push("the spared ones in the hall are " + JSON.stringify(names) + ", not the Bladekeeper and the Fire Knight (once each)");
+    for (const id of ["Bladekeeper", "FireKnight"]) {
+      const S = spec(id), s = sim.seen["Hub_Spared_" + id] || new Set();
+      if (!s.has(S.idle)) bad.push(id + " never idled");
+      if (!s.has(S.walk)) bad.push(id + " never walked");
+      if (!S.moves.some(m => s.has(m))) bad.push(id + " never practised a move");
+      if (inMove[id] / FRAMES > 0.2) bad.push(id + " spends " + Math.round(inMove[id] / FRAMES * 100) + "% of its time on moves: they should be rare");
+    }
+    sim.wipe();
+    if (sim.made.some(o => !o.dead)) bad.push("Start over left a spared boss in the hall");
+    return bad;
+  }],
+
+  ["hub, spared Leaf Ranger: he drills at his target, over and over: shoots from his spot (the arrow sticks in the target), walks over, stabs it with an empty hand (no arrow in the stab frames), pulls the arrow out, walks back and shoots again; Start over takes the target down too", () => {
+    const bad = [], HUB = require("../hub/hub.js"), S = HUB.spared.bosses.find(b => b.id === "Ranger"), D = S.drill, A = HUB.spared.arrow, { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area");
+    const stab = hub.objects.find(x => x.name === "Hub_Spared_Ranger").animations.find(a => a.name === D.stab);
+    if (!stab) return ["Hub_Spared_Ranger has no " + D.stab];
+    if (!stab.directions[0].sprites.every(sp => sp.image.startsWith("assets/backgrounds/hub/spared/ranger_stab_"))) bad.push("the stab must use spared_art.js's frames (no arrow in his hand)");
+    const png = require("../bosses/png.js"), path = require("path"), im = png.decode(path.join(__dirname, "..", "..", stab.directions[0].sprites[5].image));
+    let far = 0; for (let y = 0; y < im.h; y++) for (let x = 206; x < im.w; x++) if (im.data[(y * im.w + x) * 4 + 3]) far++;
+    if (far) bad.push("the stab's 6th frame still has the arrow past his hand (" + far + " px)");
+    const sim = sparedSim({ Leaf_Ranger_Fight: true, Leaf_Ranger_Fight_Spared: true }), log = [];
+    let lastAnim = null, stuckSeen = 0, pulled = 0;
+    sim.run(60 * 120, () => {
+      const b = sim.scene.__hubSpared.bosses.Ranger; if (!b) return true;
+      if (b.anim !== lastAnim) { log.push(b.anim + "@" + Math.round(b.x)); lastAnim = b.anim; }
+      if (b.anim === D.stab && Math.abs(b.x - D.stabAt) > 0.01) bad.push("he stabs at x " + b.x + ", not at " + D.stabAt);
+      if (b.anim === D.shoot && Math.abs(b.x - D.shootAt) > 0.01) bad.push("he shoots from x " + b.x + ", not from " + D.shootAt);
+      if ((b.anim === D.stab || b.anim === D.shoot) && b.face !== 1) bad.push("he faces away from the target while he " + b.anim);
+      for (const a of b.arrows) if (a.stuck) { stuckSeen++; if (Math.abs(a.o.getX() - D.target) > A.spread) bad.push("an arrow stuck at x " + a.o.getX() + ", not in the target at " + D.target); }
+      if (b.anim === D.stab && b.arrows.length === 0) bad.push("he stabbed with no arrow in the target");
+      if (b.anim === S.walk && b.to === D.shootAt) { if (b.arrows.length) bad.push("he walked back without pulling the arrow out"); else pulled++; }
+      return bad.length < 5;
+    });
+    const loops = log.filter(l => l.startsWith(D.shoot + "@")).length;
+    if (loops < 4) bad.push("only " + loops + " shots in two minutes: " + log.slice(0, 12).join(" "));
+    if (!stuckSeen) bad.push("no arrow ever stuck in the target");
+    if (!pulled) bad.push("he never pulled the arrow out and walked back");
+    const want = [D.shoot, S.idle, S.walk, D.stab, S.idle, S.walk, S.idle, D.shoot];
+    const seq = log.map(l => l.split("@")[0]), at = seq.indexOf(D.shoot);
+    if (JSON.stringify(seq.slice(at, at + want.length)) !== JSON.stringify(want)) bad.push("the drill goes " + seq.slice(at, at + want.length).join(", ") + ", not " + want.join(", "));
+    const target = sim.made.find(o => o.name === "Hub_Spared_Target");
+    if (!target) bad.push("no practice target"); else if (target.x !== D.target || target.y !== HUB.floor) bad.push("the target stands at " + target.x + "," + target.y);
+    if (sim.made.some(o => o.name === "Hub_Spared_Arrow" && !o.dead) && sim.made.filter(o => o.name === "Hub_Spared_Arrow" && !o.dead).length > 1) bad.push("arrows pile up in the target");
+    sim.wipe();
+    if (sim.made.some(o => !o.dead)) bad.push("Start over left the Ranger, his target or an arrow in the hall");
     return bad;
   }],
 

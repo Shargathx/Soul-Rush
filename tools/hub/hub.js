@@ -244,6 +244,8 @@
     // The hall's other cats (STRAYS), one object per coat, made at runtime.
     ...STRAYS.coats.map(coat => ({ name: "Hub_Stray_" + coat, at: [], animations: Object.entries(STRAY_ANIMS).map(([n, [frames, time]]) => ({ name: n, time, loop: true,
       origin: [25, 32], frames: Array.from({ length: frames }, (_, k) => "assets/hub_cats/cat" + coat + "/" + n + "_" + (k + 1) + ".png") })) })),
+    // The Leaf Ranger's practice target (tools/hub/spared_art.js): no instances; tools/hub/spared.runtime.js puts it up once he has been spared. Origin: its feet, under the boss's centre.
+    { name: "Hub_Spared_Target", at: [], animations: [{ name: "", frames: [H + "spared/target.png"], time: 1, loop: false, origin: [16, 52] }] },
     { name: "Hub_Meow", at: [], animations: [{ name: "puff", frames: [1, 2, 3].map(k => "assets/hub_cats/meow_" + k + ".png"), time: 0.15, loop: false, origin: [8, 8] }] },
     // Made at runtime for each torii (no instances): its front layer (spirits, petals) and the crow, which goes between.
     { name: "Hub_Gate_Torii_Front", animations: [{ name: "active", frames: seq("torii", "front", 48), time: 0.1, loop: true }], at: [] },
@@ -316,24 +318,29 @@
   };
 
   // Spared bosses (tools/hub/spared.runtime.js): a boss shown mercy (progress.beaten.<scene>_Spared) comes to the hall and practises by its gate.
-  // It idles, walks about (range: px each way of home, its gate's cx + offset; no walk = it stays put) and goes through its moves, all with its own
-  // fight sheet: build.js copies the animations of `object` in `layout` into Hub_Spared_<id>. Scenery only: no hitboxes, it ignores the player.
+  // It mostly idles and walks about (range: px each way of home, its gate's cx + offset; no walk = it stays put) and now and then goes through one of
+  // its moves, all with its own fight sheet: build.js copies the animations of `object` in `layout` into Hub_Spared_<id>. Scenery only: no hitboxes,
+  // it ignores the player.
   // Placing, as in the Shade's ghosts (tools/bosses/shade.js, GHOSTS): scale = drawn size, native = the way the sheet faces (1 right, -1 left),
   // up = from the origin point down to the feet (at scale), cc = the body's centre column in the frame, W = the frame's width.
-  // shot: the Leaf Ranger's bow shot looses a real arrow (Hub_Spared_Arrow, from Ranger_Arrow) on that frame, which flies off and fades.
+  // drill: instead of that, the Leaf Ranger drills at a practice target (Hub_Spared_Target, drawn by tools/hub/spared_art.js) at x `target`: from
+  // `shootAt` he shoots (`shoot`; on frame `release` a real arrow, Hub_Spared_Arrow from Ranger_Arrow, flies and sticks in the target), watches a
+  // moment, walks to `stabAt`, stabs the target with an empty hand (`stab`: Ranger_1_atk without its arrow, spared_art.js; his fist reaches about 120 px past his body) and pulls the arrow out,
+  // walks back, aims a moment and shoots again.
   // The Cat is not here: spared or befriended, it already lives in the hall (CAT, STRAYS).
   const gateX = label => gates.find(g => g.label === label).cx;
   const SPARED = {
     z: 1150,   // In front of the gate art (1100) and the rug (1050), behind the stray cats (1160) and the light glows (1500).
-    idle: [1.5, 4], walkW: 3, moveW: 4, idleW: 1,   // how long an idle lasts (s); how often (weights) it walks, practises or idles on after one
-    arrow: { speed: 900, life: 0.55, fade: 0.15, dx: 64, up: 64, scale: 2 },
+    idle: [2, 5], walkW: 3, moveW: 1, idleW: 3,   // how long an idle lasts (s); how often (weights) it walks, does a move or idles on after one
+    arrow: { speed: 900, dx: 64, up: 64, spread: 5, scale: 2 },   // up: the target's centre above the floor; spread: how far off the centre an arrow may land
+    target: { scale: 2 },
     bosses: [
       { id: "Samurai", scene: "Samurai_Fight", layout: "samurai_fight.json", object: "Samurai_NPC", home: gateX("The Samurai") + 40, range: 170,
         scale: 8 / 3, native: 1, up: 76, cc: 45.5, W: 96, idle: "Idle", walk: "Samurai_Idle_Walk", speed: 70,
         moves: ["Samurai_Attack", "Samurai_Dash_QuickDraw", "Samurai_Sword_Point", "Samurai_Dash_Slash", "Samurai_Bow"] },
       { id: "Ranger", scene: "Leaf_Ranger_Fight", layout: "leaf_ranger_fight.json", object: "Leaf_Ranger", home: gateX("The Leaf Ranger"), range: 170,
-        scale: 2, native: 1, up: 124, cc: 144, W: 288, idle: "Ranger_idle", walk: "Ranger_run", speed: 170,
-        moves: ["Ranger_2_atk", "Ranger_2_atk", "Ranger_1_atk", "Ranger_3_atk", "Ranger_sp_atk", "Ranger_defend"], shot: { anim: "Ranger_2_atk", frame: 8 } },
+        scale: 2, native: 1, up: 124, cc: 144, W: 288, idle: "Ranger_idle", walk: "Ranger_run", speed: 170, moves: ["Ranger_2_atk"],
+        drill: { target: 3150, shootAt: 2860, stabAt: 3040, shoot: "Ranger_2_atk", release: 8, stab: "stab", watch: [0.6, 1.2], aim: [0.8, 1.6] } },
       { id: "FireKnight", scene: "Fire_Knight_Fight", layout: "fire_knight_fight.json", object: "Fire_Knight", home: gateX("The Fire Knight"), range: 150,
         scale: 2, native: 1, up: 126, cc: 129.5, W: 288, idle: "FK_idle", walk: "FK_run", speed: 160,
         moves: ["FK_1_atk", "FK_2_atk", "FK_3_atk", "FK_sp_atk", "FK_defend"] },
