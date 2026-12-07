@@ -30,6 +30,8 @@ const ANIMS = [
   ['FK_air_atk', 'air_atk', 8, 0.06, false],
 ];
 const DEST = 'assets/Enemies/Fire_Knight';
+// The fight's music: Battle Theme A by cynicmusic.com (pixelsphere.org), CC0, from OpenGameArt. Credited in assets/Music/READ.txt.
+const MUSIC = 'assets/Music/battleThemeA.mp3';
 const sub = (folder) => folder.replace(/^\d+_/, '');
 const imgOf = (folder, i) => `${DEST}/${sub(folder)}/Fire_Knight_${sub(folder)}_${i}.png`;
 const resFiles = [];
@@ -577,7 +579,8 @@ const cs = tmpl.findIndex((e) => e.type === 'BuiltinCommonInstructions::Link' &&
 scene.events = [
   ...tmpl.slice(0, cs + 1),
   ...holdsBefore,
-  cm('Scene start: the Fire Knight\'s own music goes here, like the other fights. TODO: add a track to assets/Music and a PlayMusic action.'),
+  cm('Scene start: play this scene\'s own music, Battle Theme A (cynicmusic.com, CC0).'),
+  ev([I('SceneJustBegins', '')], [I('PlayMusic', '', MUSIC, 'yes', '30', '')]),
   ...tmpl.slice(cs + 1),
   cm('The Fire Knight, from the Fire_Knight_Boss sheet.'),
   link('Fire_Knight_Boss'),
@@ -588,6 +591,9 @@ writeJ('layouts/fire_knight_fight.json', scene);
 // ---------- 6. Register everything in the project ----------
 const proj = readJ('Soul Rush.json');
 const have = new Set(proj.resources.resources.map((r) => r.name));
+if (!have.has(MUSIC)) proj.resources.resources.push({
+  file: MUSIC, kind: 'audio', metadata: '', name: MUSIC, preloadAsMusic: false, preloadAsSound: false, preloadInCache: false, userAdded: false,
+});
 for (const f of resFiles) if (!have.has(f)) proj.resources.resources.push({
   file: f, kind: 'image', metadata: JSON.stringify({ localFilePath: f, extension: '.png' }), name: f, smoothed: false, userAdded: false,
 });
