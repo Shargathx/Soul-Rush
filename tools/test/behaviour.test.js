@@ -764,6 +764,24 @@ module.exports = [
     return bad;
   }],
 
+  ["Fire Knight fire sounds: his fire moves play his own synthesized sounds (tools/fire_knight/sounds.js), not the shotgun placeholder; each file is a WAV in the repo and an audio resource", () => {
+    const bad = [], { sheets } = load(), sh = sheets.find(s => s.name === "Fire_Knight_Boss");
+    if (!sh) return ["Fire_Knight_Boss not found"];
+    const files = [];
+    walk(sh.events, e => { for (const a of e.actions || []) if (a.type.value === "PlaySound") files.push(a.parameters[1]); });
+    for (const old of ["assets/Sfx/shotgun.mp3", "assets/Sfx/swing_2_lower.mp3"]) if (files.includes(old)) bad.push("the Fire Knight still plays the placeholder " + old);
+    const proj = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8"));
+    for (const name of ["fire_windup", "flame_wave", "eruption", "overheat", "rekindle"]) {
+      const file = "assets/Sfx/fire_knight/" + name + ".wav";
+      if (!files.includes(file)) bad.push("the Fire Knight never plays " + file);
+      if (!exists(file)) { bad.push("missing " + file + " (node tools/fire_knight/sounds.js)"); continue; }
+      const b = fs.readFileSync(path.join(__dirname, "..", "..", file));
+      if (b.toString("ascii", 0, 4) !== "RIFF" || b.toString("ascii", 8, 12) !== "WAVE" || b.length < 44 + 44100) bad.push(file + " is not a WAV of at least half a second");
+      if (!proj.resources.resources.some(r => r.name === file && r.kind === "audio")) bad.push(file + " must be an audio resource of the project");
+    }
+    return bad;
+  }],
+
   ["Fire Knight trophy: the ember block always stands in the hub, his sword (Scene Fire_Knight_Fight) is driven into it once he is beaten, drawn behind the block", () => {
     const bad = [], { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area"), inst = n => (hub.instances || []).filter(i => i.name === n);
     const block = inst("Hub_Ember_Block"), sword = inst("Hub_Relic_Fire_Sword");

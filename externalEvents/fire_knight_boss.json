@@ -1100,7 +1100,7 @@
           },
           "parameters": [
             "",
-            "assets/Sfx/swing_2_lower.mp3",
+            "assets/Sfx/fire_knight/rekindle.wav",
             "",
             "90",
             ""
@@ -1373,7 +1373,7 @@
           },
           "parameters": [
             "",
-            "assets/Sfx/shotgun.mp3",
+            "assets/Sfx/fire_knight/flame_wave.wav",
             "",
             "80",
             ""
@@ -3388,7 +3388,7 @@
           },
           "parameters": [
             "",
-            "assets/Sfx/swing_2_lower.mp3",
+            "assets/Sfx/fire_knight/fire_windup.wav",
             "",
             "90",
             ""
@@ -5922,9 +5922,9 @@
           },
           "parameters": [
             "",
-            "assets/Sfx/shotgun.mp3",
+            "assets/Sfx/fire_knight/eruption.wav",
             "",
-            "80",
+            "85",
             ""
           ]
         }
@@ -6107,7 +6107,7 @@
           },
           "parameters": [
             "",
-            "assets/Sfx/swing_2_lower.mp3",
+            "assets/Sfx/fire_knight/fire_windup.wav",
             "",
             "85",
             ""
@@ -6289,7 +6289,7 @@
           },
           "parameters": [
             "",
-            "assets/Sfx/shotgun.mp3",
+            "assets/Sfx/fire_knight/flame_wave.wav",
             "",
             "85",
             ""
@@ -7584,7 +7584,7 @@
           },
           "parameters": [
             "",
-            "assets/Sfx/shotgun.mp3",
+            "assets/Sfx/fire_knight/overheat.wav",
             "",
             "95",
             ""
@@ -9751,7 +9751,7 @@
           },
           "parameters": [
             "",
-            "assets/Sfx/swing_2_lower.mp3",
+            "assets/Sfx/fire_knight/fire_windup.wav",
             "",
             "90",
             ""

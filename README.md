@@ -96,6 +96,7 @@ Every key, with each boss's moves, is in [DEBUG_KEYS.md](DEBUG_KEYS.md).
   no longer used or in the repository (credit it if it comes back).
 - **Cat fight music:** *Faded Keys* (Broken Piano, Horror Music, Royalty Free) by Vivek Abhishek: the track's own note asks for a credit, a link to the channel or the video it came from (`assets/Music/READ.txt`).
 - **Fire Knight fight music:** *Battle Theme A* by cynicmusic.com / pixelsphere.org, from OpenGameArt, CC0 (the author asks for the credit "cynicmusic.com pixelsphere.org").
+- **Fire Knight fire sounds** (`assets/Sfx/fire_knight`): synthesized by `tools/fire_knight/sounds.js`, so no licence applies.
 - **Arrow sounds:** from Pixabay under the Pixabay Content License (`assets/Sfx/arrows/source/LICENSE.txt`).
 - **Sprites, tilesets and effects:** from the asset packs in `assets (raw)`. Check each pack's own licence before a
   release.
