@@ -58,9 +58,9 @@ All of these live as variables on `Samurai_NPC`, `Leaf_Ranger` (in their scene f
 | Boss | Delay | Full HP | 0 HP | Meaning |
 | --- | --- | --- | --- | --- |
 | Samurai | 1.5 s | 6 per s | 1 per s | The higher his HP the faster his posture goes down: healthy he shrugs off 6 a second once you stop, near death only 1. Pressure pays more as he weakens. |
-| Leaf Ranger | 0 s | 1.5 per s | 1.5 per s | Always going down, slowly, even while he is being hit, so a few hits spread over a long chase still add up (a hit is 5 and a deflect 14, he loses 1.5 a second). |
+| Leaf Ranger | 0 s | 0.4 per s | 0.4 per s | Always going down, very slowly (2026-12-07, from 1.5), even while he is being hit, so a few hits spread over a long chase still add up (a hit is 5 and a deflect 14, he loses 0.4 a second). |
 
-Leaf Ranger check: with decay 1.5 a second you need on average a hit every 3.3 seconds to make progress, and a stab deflect (14) is worth about 9 seconds of decay. If he is still out of reach, lower `PostureRegenFull` and `PostureRegenEmpty` on `Leaf_Ranger` (or lower his `MaxPosture`).
+Leaf Ranger check: with decay 0.4 a second (1.5 until 2026-12-07) you need on average a hit every 12.5 seconds to make progress, and a stab deflect (14) is worth about 35 seconds of decay. If he is still out of reach, lower `PostureRegenFull` and `PostureRegenEmpty` on `Leaf_Ranger` (or lower his `MaxPosture`).
 
 ## The Cat and the Bladekeeper (2026-11-15)
 
