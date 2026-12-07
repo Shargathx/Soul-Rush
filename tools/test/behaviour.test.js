@@ -586,6 +586,22 @@ module.exports = [
     return bad;
   }],
 
+  ["Fire Knight music: his fight starts its own track (PlayMusic at scene start, looping, the other fights' volume), the file is in the repo and a project resource, and it is credited in assets/Music/READ.txt", () => {
+    const bad = [], { scenes } = load(), sc = scenes.find(s => s.name === "Fire_Knight_Fight");
+    if (!sc) return ["Fire_Knight_Fight not found"];
+    const start = sc.events.find(e => e.type === "BuiltinCommonInstructions::Standard" && (e.conditions || []).some(c => c.type.value === "SceneJustBegins") && (e.actions || []).some(a => a.type.value === "PlayMusic"));
+    const play = start && start.actions.find(a => a.type.value === "PlayMusic");
+    if (!play) return ["the Fire Knight fight plays no music at scene start"];
+    const [, file, loop, vol] = play.parameters;
+    if (loop !== "yes" || vol !== "30") bad.push("his music loops at volume 30, like the other fights; got " + loop + " / " + vol);
+    if (!exists(file)) bad.push("missing " + file);
+    const proj = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8"));
+    if (!proj.resources.resources.some(r => r.name === file && r.kind === "audio")) bad.push(file + " must be an audio resource of the project");
+    if (!fs.readFileSync(path.join(__dirname, "..", "..", "assets", "Music", "READ.txt"), "utf8").includes(path.basename(file))) bad.push("credit " + path.basename(file) + " in assets/Music/READ.txt");
+    if (/TODO: add a track/.test(JSON.stringify(sc.events))) bad.push("the music TODO comment should be gone");
+    return bad;
+  }],
+
   ["Fire Knight trophy: the ember block always stands in the hub, his sword (Scene Fire_Knight_Fight) is driven into it once he is beaten, drawn behind the block", () => {
     const bad = [], { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area"), inst = n => (hub.instances || []).filter(i => i.name === n);
     const block = inst("Hub_Ember_Block"), sword = inst("Hub_Relic_Fire_Sword");
@@ -1423,7 +1439,7 @@ module.exports = [
     if (evs.length !== 3) return ["left Alt needs three events (snapshot, on, off), found " + evs.length];
     // A tiny interpreter for these events: number-variable conditions, SetNumberObjectVariable "=" actions, the key held down for one frame.
     const P = { Lives: 3, CurseStacks: 1, MaxHealth: 80, Health: 50, BaseMaxHealth: 100, CursePercent: 15, BrandFraction: 0, HpFloorPercent: 10, DbgDesperation: 0, DbgSnap: 0, DbgLives: 0, DbgCurse: 0, DbgMaxHealth: 0, DbgHealth: 0, IsDead: false };
-    const ev = ex => new Function("P", "max", "min", "round", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, Math.max, Math.min, Math.round);
+    const ev = ex => new Function("P", "max", "min", "round", "pow", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, Math.max, Math.min, Math.round, Math.pow);
     const frame = () => { for (const e of evs) {
       const ok = e.conditions.every(c => c.type.value !== "NumberObjectVariable" || ({ "=": (x, y) => x === y })[c.parameters[2]](P[c.parameters[1]], Number(c.parameters[3])));
       if (ok) for (const a of e.actions) P[a.parameters[1]] = ev(a.parameters[3]); } };
@@ -1612,12 +1628,13 @@ module.exports = [
     }
     // 4. The page texts: the curse facts are right, lines fit (30 px font on a 1280 px screen), pages say what to press.
     const t21 = text(at(20)[0]), t22 = text(at(21)[0]), t24 = text(at(23).find(e => J(e.actions).includes('"TutStep","=","24"')));
-    if (!/15%/.test(t21) || !/5 lives/.test(t21)) bad.push("page 1 must say 5 lives and 15% max HP per stack");
-    if (!/DEATHBLOW/.test(t22) || !/100, 85, 70, 55/.test(t22)) bad.push("page 2 must explain the deathblow lifting the curse and the 100, 85, 70, 55, 40 max HP of the lives");
+    if (!/5 lives/.test(t21) || !/less max HP/.test(t21)) bad.push("page 1 must say 5 lives, and that the curse takes max HP");
+    if (!/DEATHBLOW/.test(t22) || !/one curse stack/.test(t22)) bad.push("page 2 must say a deathblow lifts ONE curse stack");
+    for (const [n, t] of [[1, t21], [2, t22], ["Desperation", t24]]) if (/%|\d\d, \d\d/.test(t)) bad.push("page " + n + " must not show percentages or HP numbers: the player sees the bar");
     if (!/DESPERATION/.test(t24) || !/teal/.test(t24)) bad.push("the Desperation page must explain Desperation and the teal flash");
     if (/0\.0\d|up to \d|seconds| s per/.test(t24)) bad.push("the Desperation page must not give the numbers (how much the window widens, the stack cap): they may change and the player does not need them");
     const P = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")), pl = P.objects.find(o => o.name === "Player"), pv = n => (pl.variables.find(x => x.name === n) || {}).value;
-    if (pv("CursePercent") !== 15 || pv("Lives") !== 5) bad.push("the lesson's numbers (15%, 5 lives) no longer match the Player's variables");
+    if (pv("Lives") !== 5) bad.push("the lesson's 5 lives no longer match the Player's variables");
     if (!J(s20.actions).includes('"DeflectDisabled","True"')) bad.push("step 20 must block deflecting while the player is frozen (DeflectDisabled True)");
     { const e24 = at(24).find(x => J(x.actions).includes('"TutStep","=","6"')); if (!e24 || !J(e24.actions).includes('"DeflectDisabled","False"')) bad.push("the lesson must allow deflecting again at the end"); }
     { const pm = load().sheets.find(s => s.name === "Player_Movement"); let ok = false; walk(pm.events, e => { if (J(e.actions).includes("Player_Deflect_") && J(e.actions).includes('"IsDeflecting","True"') && J(e.conditions).includes('"DeflectDisabled","False"')) ok = true; }); if (!ok) bad.push("starting a deflect must need DeflectDisabled false (Player_Movement)"); }
@@ -1849,7 +1866,7 @@ module.exports = [
     const removal = find(e => (e.conditions || []).some(c => c.parameters && c.parameters[1] === "DeathblowLanded"));
     if (!lifeEvent || !removal) return ["the life-lost or the curse-removal event is missing"];
     const make = P => {
-      const ev = ex => new Function("P", "G", "max", "min", "round", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, {}, Math.max, Math.min, Math.round);
+      const ev = ex => new Function("P", "G", "max", "min", "round", "pow", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, {}, Math.max, Math.min, Math.round, Math.pow);
       const holds = c => {
         const p = c.parameters, t = c.type.value;
         if (t === "BuiltinCommonInstructions::Once") return true;
@@ -1869,7 +1886,9 @@ module.exports = [
       };
       return run;
     };
-    const fresh = (brands, n) => ({ Lives: 5, MaxHealth: 0, Health: 0, BaseMaxHealth: 100, CursePercent: 15, CurseStacks: 0, HpFloorPercent: 10, BrandFraction: Math.round(0.6 * brands / n * 10000) / 10000, PendingRally: 0, MaxRally: 0, Posture: 0, BreachDeath: false, DeathblowLanded: false, IsDead: false });
+    const project = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")), pvar = n => project.objects.find(o => o.name === "Player").variables.find(x => x.name === n).value;
+    const FLOOR = pvar("HpFloorPercent");
+    const fresh = (brands, n) => ({ Lives: 5, MaxHealth: 0, Health: 0, BaseMaxHealth: 100, CursePercent: 15, CurseStacks: 0, HpFloorPercent: FLOOR, BrandFraction: Math.round(0.6 * brands / n * 10000) / 10000, PendingRally: 0, MaxRally: 0, Posture: 0, BreachDeath: false, DeathblowLanded: false, IsDead: false, BrandDue: 0 });
     // How many curse stacks a player with this many brands (N = 6) can take before the next one is fatal: the design's table.
     const survivable = brands => {
       const P = fresh(brands, 6); P.MaxHealth = P.Health = Math.round(100 * (1 - P.BrandFraction));
@@ -1877,13 +1896,20 @@ module.exports = [
       for (let i = 0; i < 6; i++) { P.Health = 0; run(lifeEvent); if (P.BreachDeath || P.Lives <= 0) break; stacks++; }
       return stacks;
     };
-    for (const [brands, want] of [[0, 4], [1, 4], [2, 4], [3, 4], [4, 3], [5, 2], [6, 2]]) { const got = survivable(brands); if (got !== want) bad.push(brands + " brands: " + got + " curse stacks survivable, the design's table says " + want); }
+    for (const [brands, want] of [[0, 4], [1, 4], [2, 4], [3, 4], [4, 3], [5, 2], [6, 1]]) { const got = survivable(brands); if (got !== want) bad.push(brands + " brands: " + got + " curse stacks survivable, wanted " + want + " (the stacks compound; the floor is set so heavy brands cost lives: the early bad ending)"); }
+    if (pvar("CursePercent") !== 15 || pvar("BrandBudget") !== 60) bad.push("the ladder above assumes CursePercent 15 and BrandBudget 60: retune HP_FLOOR in tools/budget/build.js with them");
+    // The stacks compound: each takes CursePercent of the max HP left (100, 85, 72, 61, 52), and the brands a fixed share of the base.
+    for (const [brands, start, want] of [[3, 70, "60,51,43,37"], [0, 100, "85,72,61,52"]]) {
+      const P = fresh(brands, 6); P.MaxHealth = P.Health = start; const run = make(P), seen = [];
+      for (let i = 0; i < 4; i++) { P.Health = 0; run(lifeEvent); seen.push(P.MaxHealth); }
+      if (seen.join() !== want) bad.push(brands + " brands: 4 stacks should leave " + want + " max HP; got " + seen);
+    }
     // One life lost with no brands: 85 max HP, one stack, the life counted, HP refilled; and no breach on the normal death.
     const P0 = fresh(0, 5); P0.MaxHealth = 100; P0.Health = 0; make(P0)(lifeEvent);
     if (P0.MaxHealth !== 85 || P0.CurseStacks !== 1 || P0.Lives !== 4 || P0.Health !== 85 || P0.BreachDeath) bad.push("one life lost with no brands: " + JSON.stringify(P0));
     // The deathblow clears exactly one stack and keeps the brands' loss (2 of 5 brands = -24%).
     const P1 = fresh(2, 5); P1.CurseStacks = 3; P1.MaxHealth = 31; P1.Health = 5; P1.DeathblowLanded = true; make(P1)(removal);
-    if (P1.CurseStacks !== 2 || P1.MaxHealth !== 46 || P1.Health !== 46 || P1.DeathblowLanded) bad.push("a deathblow with 3 stacks and 2 brands should leave 2 stacks, max/HP 46; got " + JSON.stringify(P1));
+    if (P1.CurseStacks !== 2 || P1.MaxHealth !== 55 || P1.Health !== 55 || P1.DeathblowLanded) bad.push("a deathblow with 3 stacks and 2 brands should leave 2 stacks, max/HP 55 (76 x 0.85 x 0.85); got " + JSON.stringify(P1));
     const P2 = fresh(2, 5); P2.MaxHealth = 76; P2.Health = 10; P2.DeathblowLanded = true; make(P2)(removal);
     if (P2.CurseStacks !== 0 || P2.MaxHealth !== 76 || P2.Health !== 76) bad.push("a deathblow with no stacks must keep the brands' loss (max 76) and refill HP; got " + JSON.stringify(P2));
     return bad;
@@ -3476,7 +3502,7 @@ module.exports = [
 
   ["Pistol parry (the Gunslinger's mercy gift): R is refused mid-action, on a boss that cannot be hurt or out of range; otherwise a locked 0.31 s hipshot (Player_Pistol) the way he faces (a miss if the boss is behind), the shot at 0.03 s, then the controls come back; a hit before the shot spoils it; 10 s cooldown; the events flinch the boss and add part of its posture bar without ever filling it", () => {
     const code = script("Combat_Shared", "const POWER = {"), bad = [];
-    const clocks = [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"]].map(([where, boss]) => script(where, 'getObjects("' + boss + '") || [])[0];\nif (o && !o.__strikeClock)'));
+    const clocks = [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"], ["Fire_Knight_Boss", "Fire_Knight"]].map(([where, boss]) => script(where, 'getObjects("' + boss + '") || [])[0];\nif (o && !o.__strikeClock)'));
     if (!require("../powers/powers.js").POWERS.find(p => p.id === "pistol_parry").built) bad.push("Pistol parry must be built in the registry");
     const make = (over, scene_, others) => {
       const G = vars({ LoadoutSlot1: "pistol_parry", LoadoutSlot2: "", LoadoutSlot3: "" });
@@ -3562,6 +3588,19 @@ module.exports = [
       r = timed("Gunslinger_NPC", gun({ FanShotsLeft: 3, FanNextGap: 0.15 }), { getAnimationName: () => "attack_pistol", getTimerElapsedTimeInSeconds: () => 0 });
       if (!r.timed || r.bv.get("FanShotsLeft").getAsNumber() !== 0) bad.push("a timed shot ends the Gunslinger's fan");
       r = timed("Gunslinger_NPC", gun({ WeaponAnimTime: 0.1 }), { getAnimationName: () => "attack_shotgun" }); if (r.timed || r.bv.get("WeaponAnimTime").getAsNumber() !== 0.1) bad.push("an early shot leaves the Gunslinger alone");
+      // The Fire Knight (tools/powers/clocks/fire_knight.js): his blows by state, step and frame; the Flame Wave has super armour, so a timed shot snuffs it.
+      const fk = (state, step, frame, kind) => timed("Fire_Knight", { AIState: state, Step: step, StateT: 0.5, Kind: kind || "" }, { getAnimationFrame: () => frame });
+      r = fk("Slash", 0, 2); if (!r.timed) bad.push("a shot 0.12 s before the Fire Knight's slash is timed");
+      r = fk("Slash", 0, 0); if (!r.timed) bad.push("the Fire Knight's slash is 0.24 s off at frame 0: timed");
+      r = fk("Combo", 2, 12); if (!r.timed) bad.push("the Fire Knight's third combo hit is timed");
+      r = fk("Combo", 3, 15, "C"); if (r.timed) bad.push("a combo with no eruption has nothing left after its third hit");
+      r = fk("Combo", 3, 18, "E"); if (!r.timed) bad.push("the Fire Knight's eruption is timed");
+      r = fk("Dash", 0, 1); if (!r.timed) bad.push("the Fire Knight's dash is timed in its crouch");
+      r = fk("Flame", 1, 2); if (r.timed || r.bv.get("AIState").getAsString() !== "Flame") bad.push("a shot 0.7 s before the Flame Wave is early and leaves it alone");
+      r = fk("Flame", 1, 9);
+      if (!r.timed || r.bv.get("AIState").getAsString() !== "Stagger" || r.bv.get("Step").getAsNumber() !== 0 || r.seen.anim !== "FK_take_hit") bad.push("a timed shot snuffs the Fire Knight's Flame Wave and he reels");
+      r = fk("Overheat", 0, 9); if (r.timed || r.bv.get("AIState").getAsString() !== "Overheat") bad.push("the Overheat is rolled away from, never parried");
+      r = fk("Neutral", 0, 3); if (r.timed) bad.push("the Fire Knight standing in Neutral: not timed");
       r = timed("Cat", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Cat's own clock is read");
       r = timed("Bladekeeper", {}, { __strikeIn: -1 }); if (r.timed) bad.push("no strike coming: not timed");
       r = timed("Shade", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Shade's own clock is read");
@@ -4021,11 +4060,11 @@ module.exports = [
     return bad;
   }],
 
-  ["Pistol parry asks the boss (boss.__strikeIn, boss.__parryCut): the Samurai, Leaf Ranger and Gunslinger say it from their own sheets (tools/powers/clocks), and runtime.js reads none of their insides", () => {
+  ["Pistol parry asks the boss (boss.__strikeIn, boss.__parryCut): the Samurai, Leaf Ranger, Gunslinger and Fire Knight say it from their own sheets (tools/powers/clocks), and runtime.js reads none of their insides", () => {
     const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8");
-    for (const inside of ["AttackSubState", "SwingPause", "TripleGap", "CrossSamAt", "RainDelay", "GraspDelay", "AirKind", "FanShotsLeft", "StunSniperActive", "WeaponFireTime"])
+    for (const inside of ["AttackSubState", "SwingPause", "TripleGap", "CrossSamAt", "RainDelay", "GraspDelay", "AirKind", "FanShotsLeft", "StunSniperActive", "WeaponFireTime", "FK_take_hit"])
       if (src.includes(inside)) bad.push("runtime.js reads " + inside + ": a boss's clock belongs in its own sheet (tools/powers/clocks)");
-    for (const [where, boss] of [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"]]) {
+    for (const [where, boss] of [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"], ["Fire_Knight_Boss", "Fire_Knight"]]) {
       try { const c = script(where, "tools/powers/clocks/") || ""; if (!c) bad.push(where + " has no clock"); } catch (e) { bad.push(where + ": " + e.message); }
     }
     return bad;
@@ -4061,17 +4100,19 @@ module.exports = [
     return bad;
   }],
 
-  ["The player's posture break: he falls to his knees (Player_Pet, which holds its last frame) for the stun and a hit or another pose cannot stand him up; the animation is Player_Idle again when the stun ends", () => {
+  ["The player's posture break: he goes down on one knee (Player_Stunned) for the stun, and a hit or another pose cannot stand him up: the kneel is put back after the hit reaction ends; the animation is Player_Idle again when the stun ends", () => {
     const bad = [], { sheets } = load(), pm = sheets.find(x => x.name === "Player_Movement"), text = e => JSON.stringify(e);
     const start = pm.events.find(e => text(e.conditions || []).includes('"IsPostureBroken","True"') && text(e.conditions).includes("Once") && text(e.actions || []).includes("posture_broken"));
-    if (!start || !text(start.actions).includes('"SetName"') && !text(start.actions).includes("SetName")) return ["the posture break start event is missing"];
-    if (!text(start.actions).includes("Player_Pet") || text(start.actions).includes("Player_Idle")) bad.push("the break starts the kneel (Player_Pet), not the idle pose");
-    const hold = pm.events.find(e => text(e.conditions || []).includes('"IsPostureBroken","True"') && text(e.conditions).includes("Player_Pet"));
-    if (!hold || !text(hold.actions).includes("Player_Pet")) bad.push("while broken, any other pose is put back to Player_Pet");
+    if (!start) return ["the posture break start event is missing"];
+    if (!text(start.actions).includes("Player_Stunned") || text(start.actions).includes("Player_Idle")) bad.push("the break starts the kneel (Player_Stunned), not the idle pose");
+    const holdAt = pm.events.findIndex(e => text(e.conditions || []).includes('"IsPostureBroken","True"') && text(e.conditions).includes('"!=","\\"Player_Stunned\\""'));
+    const hold = pm.events[holdAt];
+    if (!hold || !text(hold.actions).includes("Player_Stunned")) bad.push("while broken, any other pose is put back to Player_Stunned");
+    const hitEnd = pm.events.findIndex(e => e.type.endsWith("Comment") && (e.comment || "").startsWith("Hit reaction finished"));
+    if (hold && holdAt < hitEnd) bad.push("the kneel must be put back after 'Hit reaction finished' (it sets the idle pose first, which would flash for a frame)");
+    if (text(pm.events).includes("Player_Pet")) bad.push("the posture break should no longer use Player_Pet (the Cat-petting kneel)");
     const end = pm.events.find(e => text(e.conditions || []).includes("StunTimer") && text(e.actions || []).includes('"IsPostureBroken","False"'));
     if (!end || !text(end.actions).includes("Player_Idle")) bad.push("when the stun ends he stands up (Player_Idle)");
-    const pet = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "Soul Rush.json"), "utf8")).objects.find(o => o.name === "Player").animations.find(a => a.name === "Player_Pet");
-    if (!pet || pet.directions[0].looping) bad.push("Player_Pet must exist and not loop (it holds the kneel)");
     return bad;
   }],
   ["Decoy and the event-sheet bosses: a boss's chase and its distance checks (when to walk in, strike, dash, cast) read where he believes the player is, not the real player: no PointX(Center) of the Player is left in the Samurai's sheet, and the Distance conditions that remain are the dodges and the grab", () => {
@@ -4088,6 +4129,151 @@ module.exports = [
     }
     return bad;
   }],
+  ["Player_Stunned (tools/fx/player_stunned.js): the Player object has it, not looping, as long as the stun (StunTimer in player_movement.json), every frame's image registered and on disk with a hurtbox as wide as the idle one, and the middle of it is the kneel (at least 7 px lower than the idle)", () => {
+    const bad = [], root = path.join(__dirname, "..", ".."), png = require("../bosses/png.js");
+    const P = JSON.parse(fs.readFileSync(path.join(root, "Soul Rush.json"), "utf8")), pl = P.objects.find(o => o.name === "Player");
+    const a = pl.animations.find(x => x.name === "Player_Stunned");
+    if (!a) return ["the Player has no Player_Stunned animation (node tools/fx/player_stunned.js --install)"];
+    const d = a.directions[0], { SEQUENCE, FRAME_TIME } = require("../fx/player_stunned.js");
+    if (d.looping) bad.push("Player_Stunned must not loop (it sags in and rises at the end)");
+    if (d.sprites.length !== SEQUENCE.length || Math.abs(d.timeBetweenFrames - FRAME_TIME) > 1e-9) bad.push("Player_Stunned is out of date with the script (rerun --install)");
+    let stun = null;
+    walk(JSON.parse(fs.readFileSync(path.join(root, "externalEvents", "player_movement.json"), "utf8")).events, e => (e.conditions || []).forEach(c => {
+      if (c.type.value === "CompareObjectTimer" && c.parameters[0] === "Player" && c.parameters[1] === '"StunTimer"' && c.parameters[2] === ">") stun = [null, c.parameters[3]]; }));
+    if (!stun) bad.push("player_movement.json has no StunTimer > N check to time the animation against");
+    else if (Math.abs(d.sprites.length * d.timeBetweenFrames - Number(stun[1])) > 0.05) bad.push("Player_Stunned lasts " + (d.sprites.length * d.timeBetweenFrames).toFixed(2) + " s, the stun " + stun[1] + " s");
+    const res = new Set(P.resources.resources.map(r => r.name)), idleXs = pl.animations.find(x => x.name === "Player_Idle").directions[0].sprites[0].customCollisionMask[0].map(v => v.x), xs = m => m ? [Math.min(...m[0].map(v => v.x)), Math.max(...m[0].map(v => v.x))].join() : "";
+    for (const s of d.sprites) {
+      if (!res.has(s.image)) bad.push(s.image + " is not registered in the project's resources");
+      if (!fs.existsSync(path.join(root, s.image))) bad.push(s.image + " is missing on disk");
+      if (!s.hasCustomCollisionMask || xs(s.customCollisionMask) !== [Math.min(...idleXs), Math.max(...idleXs)].join()) bad.push(s.image + " should have a hurtbox as wide as the idle one");
+    }
+    const top = file => { const im = png.decode(path.join(root, file)); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) if (im.data[(y * im.w + x) * 4 + 3]) return y; return im.h; };
+    const slumped = d.sprites[Math.floor(d.sprites.length / 2)].image;
+    if (fs.existsSync(path.join(root, slumped)) && top(slumped) - top("assets/Player/Player_Idle.png") < 7) bad.push("the middle frame should be the kneel, at least 7 px lower than the idle");
+    return bad;
+  }],
+  ["Player stun shows Player_Stunned: the posture break plays it, standing still and the rooted struggle wait until the stun is over (or they would cover the kneel), and any other pose during the stun goes back to it", () => {
+    const bad = [], P = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "externalEvents", "player_movement.json"), "utf8"));
+    const after = c => { const i = P.events.findIndex(e => e.type.endsWith("Comment") && (e.comment || "").startsWith(c)); return i < 0 ? null : P.events[i + 1]; };
+    const has = (e, v, val) => (e.conditions || []).some(c => c.type.value === "BooleanObjectVariable" && c.parameters[0] === "Player" && c.parameters[1] === v && c.parameters[2] === val);
+    const plays = e => (e.actions || []).filter(a => a.type.value === "AnimatableCapability::AnimatableBehavior::SetName" && a.parameters[0] === "Player").map(a => a.parameters[3]);
+    const brk = after("Posture broken: drop the attack");
+    if (!brk || !has(brk, "IsPostureBroken", "True") || plays(brk).join() !== '"Player_Stunned"') bad.push("the posture break event must play Player_Stunned");
+    for (const c of ["Standing still: go to the idle pose", "Rooted and not attacking"]) { const e = after(c); if (!e || !has(e, "IsPostureBroken", "False")) bad.push("'" + c + "' must not run while the player is stunned (IsPostureBroken False)"); }
+    const back = after("Player kneel:");
+    if (!back || !has(back, "IsPostureBroken", "True") || plays(back).join() !== '"Player_Stunned"') bad.push("any other pose during the stun must go back to Player_Stunned");
+    const iHit = P.events.indexOf(after("Hit reaction finished")), iBack = P.events.indexOf(back);
+    if (back && iBack < iHit) bad.push("the back-to-the-kneel event must come after 'Hit reaction finished' (it sets the idle pose first)");
+    return bad;
+  }],
+  ["Brand of a kill, at once (tools/budget): a hub gate's fight, and the tutorial as practice, set BrandStep (BrandBudget / N; the gate count when the hub has none); the cut that takes a boss's last life sets BrandDue, and the curse removal adds it to BrandFraction before it works out max HP, so the HP bar shrinks in the frame HP refills", () => {
+    const bad = [], code = script("Combat_Shared", "const EXEMPT"), { sheets } = load(), cs = sheets.find(s => s.name === "Combat_Shared");
+    const gates = require("../hub/hub.js").gates.filter(g => g.scene && g.state !== "locked").map(g => g.scene);
+    const start = (sceneName, g) => {
+      const G = vars(g), pv = vars({ BaseMaxHealth: 100, MaxHealth: 100, Health: 100, Lives: 5, BrandBudget: 60, HpFloorPercent: 10, BrandFraction: 0, BrandStep: 0 });
+      const player = obj("Player", { extra: { getVariables: () => pv } });
+      new Function("runtimeScene", code)({ getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }) });
+      return { step: pv.get("BrandStep").getAsNumber(), frac: pv.get("BrandFraction").getAsNumber(), max: pv.get("MaxHealth").getAsNumber() };
+    };
+    if (gates.length < 2) bad.push("the hub should have boss gates");
+    for (const sc of gates) { const r = start(sc, { BrandCount: 0, BossCount: 5 }); if (r.step !== 0.12) bad.push(sc + ": a kill should brand for 0.6 / 5 = 0.12, got " + r.step); }
+    let r = start("Tutorial_Level", { BrandCount: 3, BossCount: 5 });
+    if (r.step !== 0.12 || r.frac !== 0 || r.max !== 100) bad.push("the tutorial: a kill brands (0.12) but the earned brands do not count; got " + JSON.stringify(r));
+    r = start("Tutorial_Level", {}); if (r.step !== Math.round(0.6 / gates.length * 10000) / 10000) bad.push("with no hub counts N is the gate count, got " + r.step);
+    for (const sc of ["HUB_Shade", "HUB_Area", "Template_Forest"]) if (start(sc, { BossCount: 5 }).step !== 0) bad.push(sc + ": a kill there is no brand");
+    let cut = null, removal = null;
+    walk(cs.events, e => {
+      if (e.type !== "BuiltinCommonInstructions::Standard") return;
+      const c = JSON.stringify(e.conditions || []);
+      if (c.includes('"IsDeathblow","True"') && c.includes('"DeathblowStep","=","1"')) cut = e;
+      if (!removal && (e.conditions || []).some(k => k.parameters && k.parameters[1] === "DeathblowLanded")) removal = e;
+    });
+    if (!cut || !removal) return bad.concat(["the deathblow cut or the curse removal event is missing"]);
+    const kill = (cut.events || []).find(e => JSON.stringify(e.conditions || []).includes('"Enemy","Lives","<=","1"'));
+    if (!kill || !JSON.stringify(kill.actions).includes('"Player","BrandDue","=","Player.Variable(BrandStep)"')) bad.push("the cut on a boss's last life must set BrandDue to BrandStep");
+    const run = P => {
+      const val = ex => new Function("P", "max", "min", "round", "pow", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, Math.max, Math.min, Math.round, Math.pow);
+      for (const a of removal.actions) { const p = a.parameters;
+        if (a.type.value === "SetNumberObjectVariable") { const v = val(p[3]); P[p[1]] = p[2] === "=" ? v : p[2] === "+" ? P[p[1]] + v : P[p[1]] - v; }
+        if (a.type.value === "SetBooleanObjectVariable") P[p[1]] = p[2] === "True"; }
+      return P;
+    };
+    const base = { BaseMaxHealth: 100, HpFloorPercent: 10, CursePercent: 15, PendingRally: 0, MaxRally: 0, DeathblowLanded: true };
+    let P = run(Object.assign({}, base, { CurseStacks: 1, BrandFraction: 0.24, BrandDue: 0.12, MaxHealth: 61, Health: 3 }));
+    if (Math.abs(P.BrandFraction - 0.36) > 1e-9 || P.MaxHealth !== 64 || P.Health !== 64 || P.BrandDue !== 0 || P.CurseStacks !== 0) bad.push("a kill with 2 brands and a stack: 3 brands, the stack lifted, max/HP 64, BrandDue used up; got " + JSON.stringify(P));
+    P = run(Object.assign({}, base, { CurseStacks: 1, BrandFraction: 0, BrandDue: 0.1, MaxHealth: 85, Health: 40 }));
+    if (P.MaxHealth !== 90 || P.Health !== 90) bad.push("the tutorial's kill after the curse lesson (one stack, N = 6): max/HP 90; got " + JSON.stringify(P));
+    P = run(Object.assign({}, base, { CurseStacks: 0, BrandFraction: 0.24, BrandDue: 0, MaxHealth: 76, Health: 10 }));
+    if (P.MaxHealth !== 76 || Math.abs(P.BrandFraction - 0.24) > 1e-9) bad.push("a deathblow that is not a kill brands nothing; got " + JSON.stringify(P));
+    return bad;
+  }],
 
+  ["Mercy in the tutorial is practice: holding E at the Samurai's last kneel plays his farewell (with the fight's bow) and he leaves, Player.SparedBoss tells the lesson, and nothing is saved as a mercy", () => {
+    const bad = [], { mercyRun } = require("./bosses.test.js");
+    const r = mercyRun("Tutorial_Level", "Samurai_NPC", null, (bv) => { bv.get("Lives").setNumber(1); bv.get("IsPostureBroken").setBoolean(true); });
+    try {
+      for (let i = 0; i < 75; i++) r.frame(true);
+      if (!r.player.vars.get("SparedBoss").getAsBoolean()) bad.push("E held through should set Player.SparedBoss");
+      for (let i = 0; i < 60 * 20 && !r.boss.deleted; i++) r.frame(false);
+      if (!r.boss.deleted) bad.push("he should leave after his farewell");
+      if (r.spared()) bad.push("the tutorial must not save a mercy (BossesBeaten.Tutorial_Level_Spared)");
+      if (JSON.stringify(r.sc.globals.getChild("BossesBeaten").kids).includes("true")) bad.push("the tutorial saved something in BossesBeaten");
+    } finally { r.restore(); }
+    const { scenes } = load(), anim = (sc, a) => scenes.find(s => s.name === sc).objects.find(o => o.name === "Samurai_NPC").animations.find(x => x.name === a);
+    const mine = anim("Tutorial_Level", "Samurai_Bow"), real = anim("Samurai_Fight", "Samurai_Bow");
+    if (!mine || JSON.stringify(mine) !== JSON.stringify(real)) bad.push("the tutorial's Samurai needs the fight's Samurai_Bow (node tools/tutorial/build.js)");
+    return bad;
+  }],
 
+  ["Tutorial, the choice (tools/tutorial/build.js): his posture breaks on his last life, the game stops on one short page (kill and brand, spare and mercy; no numbers) while his kneel waits, then the player chooses; a kill shows the brand page once the brand has taken its HP, a spare shows the mercy page once he is gone; the fade to the hub waits (HoldVictory) until the last page is read", () => {
+    const bad = [], { scenes, sheets } = load(), tl = scenes.find(s => s.name === "Tutorial_Level"), J = x => JSON.stringify(x || []);
+    const top = tl.events.filter(e => e.type === "BuiltinCommonInstructions::Standard");
+    const from = n => top.filter(e => J(e.conditions).includes('"TutStep","=","' + n + '"'));
+    const goes = (e, n) => e && J(e.actions).includes('"TutStep","=","' + n + '"');
+    if (J(tl.events).includes("Press F for a deathblow")) bad.push("the old 'press F' hint should be gone: the choice lesson replaces it");
+    if (!(tl.variables || []).some(v => v.name === "HoldVictory")) bad.push("Tutorial_Level must declare HoldVictory");
+    const startE = from(7).find(e => goes(e, 30));
+    if (!startE || !J(startE.conditions).includes('"Samurai_NPC","IsPostureBroken","True"') || !J(startE.conditions).includes('"Samurai_NPC","Lives","<=","1"') || !J(startE.conditions).includes('"IsDeathblow","False"')) bad.push("step 7 starts the lesson when his posture breaks on his last life, not mid-deathblow");
+    else { if (!J(startE.actions).includes('"ControlsLocked","True"') || !J(startE.actions).includes('"HoldVictory","=","1"') || !J(startE.actions).includes("THE CHOICE")) bad.push("the lesson start freezes the player, holds the fade and shows THE CHOICE"); }
+    const waitE = top.find(e => J(e.conditions).includes('"TutStep",">=","30"') && J(e.conditions).includes('"TutStep","<=","34"'));
+    if (!waitE || !J(waitE.actions).includes('"Samurai_NPC","\\"StunTimer\\""') || !J(waitE.actions).includes('"Samurai_NPC","\\"KneelTimer\\""')) bad.push("his kneel must not run out during the pages, the choice or the spare (StunTimer and KneelTimer held)");
+    if (startE && (!J(startE.actions).includes("[F] Kill") || !J(startE.actions).includes("Hold [E] Spare"))) bad.push("the page says F kills and holding E spares");
+    const open = from(30).find(e => goes(e, 32));
+    if (!open || !J(open.conditions).includes('\\"f\\"') || !J(open.actions).includes('"ControlsLocked","False"')) bad.push("the page read (F) gives the controls back to choose");
+    const spared = from(32).find(e => goes(e, 34)), killed = from(32).find(e => goes(e, 33)), early = from(7).find(e => goes(e, 33));
+    if (!spared || !J(spared.conditions).includes('"SparedBoss","True"')) bad.push("a spare (Player.SparedBoss) goes to step 34");
+    if (!killed || !J(killed.conditions).includes('"AIState","=","\\"Dead\\""')) bad.push("a kill (he is Dead) goes to step 33");
+    if (!early || !J(early.actions).includes('"HoldVictory","=","1"')) bad.push("a kill before the lesson could start still holds the fade and goes to step 33");
+    const brand = from(33).find(e => goes(e, 35)), mercy = from(34).find(e => goes(e, 36));
+    if (!brand || !J(brand.conditions).includes('"BrandFraction",">","0"') || !J(brand.conditions).includes('"IsDeathblow","False"') || !J(brand.actions).includes("THE BRAND")) bad.push("the brand page comes once the brand has taken its HP");
+    if (!mercy || !J(mercy.conditions).includes('"Samurai_NPC","=","0"') || !J(mercy.actions).includes("MERCY")) bad.push("the mercy page comes once he is gone");
+    const shown = e => (e.actions || []).filter(a => a.type.value.endsWith("SetValue")).map(a => a.parameters[3]).join(" ");
+    for (const e of [startE, brand, mercy]) if (e && /%|\d/.test(shown(e))) bad.push("the lesson's pages show no numbers: " + shown(e));
+    for (const e of [brand, mercy]) if (e && !shown(e).includes("In a real fight")) bad.push("the brand and mercy pages say a real fight is different (this is practice)");
+    const end = top.find(e => J(e.conditions).includes('"TutStep",">=","35"') && J(e.conditions).includes('"TutStep","<=","36"'));
+    if (!goes(end, 8) || !J(end.actions).includes('"HoldVictory","=","0"') || !J(end.conditions).includes('\\"f\\"')) bad.push("F on the last page ends the tutorial and lets the fade go");
+    // Every lesson event has its comment above it.
+    tl.events.forEach((e, i) => { if (e.type === "BuiltinCommonInstructions::Standard" && J(e.conditions).match(/"TutStep","(=|>=)","3\d"/) && !(tl.events[i - 1] && tl.events[i - 1].type.endsWith("Comment"))) bad.push("a lesson event without a comment above it (event " + i + ")"); });
+    // The Boss beaten script waits while HoldVictory is 1.
+    const cs = sheets.find(s => s.name === "Combat_Shared"); let code = null;
+    walk(cs.events, e => { const c = e.type === "BuiltinCommonInstructions::JsCode" ? codeOf(e) : ""; if (c.includes("runtimeScene.__victory")) code = c; });
+    const { Scene } = require("./sim");
+    for (const holdIt of [1, 0]) {
+      const sc = new Scene(tl, "Tutorial_Level"); let left = null, t = 0;
+      const game = sc.getGame.bind(sc); sc.getGame = () => Object.assign(game(), { getSceneData: () => ({ objectsGroups: [{ name: "Enemy", objects: [{ name: "Samurai_NPC" }] }] }) });
+      sc.getTimeManager = () => ({ getElapsedTime: FRAME, getTimeScale: () => 1 });
+      const fn = scriptFn(code), gd = { evtTools: { runtimeScene: { replaceScene: (s, to) => { left = to; } } } }, saved = global.PIXI;
+      global.PIXI = { Graphics: function () { for (const m of ["beginFill", "drawRect", "endFill"]) this[m] = () => this; } };
+      sc.hasLayer = () => false; sc.getLayer = () => ({ getCameraX: () => 0, getCameraY: () => 0, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) });
+      try {
+        const sam = sc.spawn("Samurai_NPC", 600, 657); sam.vars.get("Lives").setNumber(1); fn(sc, gd); sc.remove(sam);
+        sc.getVariables().get("HoldVictory").setNumber(holdIt);
+        while (!left && t < 10) { t += 1 / 60; fn(sc, gd); }
+      } finally { global.PIXI = saved; }
+      if (holdIt && left) bad.push("with HoldVictory 1 the fight must not fade to the hub");
+      if (!holdIt && left !== "HUB_Area") bad.push("with HoldVictory 0 the usual fade to the hub must happen");
+    }
+    return bad;
+  }],
 ];

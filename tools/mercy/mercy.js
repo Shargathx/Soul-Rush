@@ -265,10 +265,13 @@ if (!gdjs.__soulRushMercy) {
     for (let t = 0; t < 1; t += c.dt) { b.setOpacity(Math.round(255 * (1 - t))); yield* wait(c.dt); }   // and fades away where he stands
     c.leave();
   }
+  // The tutorial is practice: the spare plays, but it is not saved as a mercy.
+  const PRACTICE = ["Tutorial_Level"];
   const SPARE = {
     // ok: when the prompt may show. hold: kept up every frame of the farewell so the boss's own death script stays out of it.
     // prep: puts the boss into its kneel for the debug key.
     Samurai_Fight: { obj: "Samurai_NPC", run: samurai, ok: v => num(v, "DeathStep") <= 2, prep: (o, v) => { if (v.has("AIState")) v.get("AIState").setString("Dead"); o.setAnimationName("Samurai_Posture_Broken"); }, hold: v => { if (v.has("DeathStep")) v.get("DeathStep").setNumber(99); } },
+    Tutorial_Level: { obj: "Samurai_NPC", run: samurai, ok: v => num(v, "DeathStep") <= 2, prep: (o, v) => { if (v.has("AIState")) v.get("AIState").setString("Dead"); o.setAnimationName("Samurai_Posture_Broken"); }, hold: v => { if (v.has("DeathStep")) v.get("DeathStep").setNumber(99); } },   // the tutorial's Samurai (practice: see PRACTICE)
     Gunslinger: { obj: "Gunslinger_NPC", run: gunslinger },
     Leaf_Ranger_Fight: { obj: "Leaf_Ranger", run: ranger, prep: (o, v) => { if (v.has("AIState")) v.get("AIState").setString("Stunned"); o.setAnimationName("Ranger_kneel"); } },
     Bladekeeper_Fight: { obj: "Bladekeeper", kit: true },
@@ -331,7 +334,8 @@ if (!gdjs.__soulRushMercy) {
         st.phase = "run";
         for (const n of ["IsAttacking", "IsDeflecting", "IsRolling", "IsLunging", "AllowCombo", "RollQueued", "DeflectQueued", "IsHurt"]) if (pv.has(n)) pv.get(n).setBoolean(false);
         pv.get("ControlsLocked").setBoolean(true); if (pv.has("Iframe")) pv.get("Iframe").setBoolean(true);
-        scene.getGame().getVariables().get("BossesBeaten").getChild(scene.getName() + "_Spared").setBoolean(true);
+        if (!PRACTICE.includes(scene.getName())) scene.getGame().getVariables().get("BossesBeaten").getChild(scene.getName() + "_Spared").setBoolean(true);
+        pv.get("SparedBoss").setBoolean(true);                                  // for the scene's own events (the tutorial's mercy page)
         scene.__hideBars = true;                                                 // the boss's bars (HP, posture, name, life marks) go at once: the fight UI reads this
         if (st.ring) { st.ring.destroy(); st.ring = null; }
         if (S.kit) { if (bv.has("Spared")) bv.get("Spared").setNumber(1); }   // the boss's own script plays the farewell

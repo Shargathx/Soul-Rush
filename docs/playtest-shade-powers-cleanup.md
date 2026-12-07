@@ -45,7 +45,9 @@ break it.
       timed shot means the arrow is never fired and he drops straight down.
 - [ ] **Gunslinger:** a timed shot against a pistol, shotgun or sniper shot makes him start his wind-up over. Against a pistol fan,
       the rest of the fan is cancelled. Against the stun sniper, its shot is cancelled.
-- [ ] **Fire Knight:** Pistol parry hits but is never "timed" (as before).
+- [ ] **Fire Knight** (clock added 2026-12-07, `tools/powers/clocks/fire_knight.js`): timed against the slash, each combo hit,
+      the eruption, the dash and the counter after his guard. Against the **Flame Wave** (super armour, a lunge can't flinch it),
+      a timed shot before the slam snuffs it out and he reels. The Overheat blast is not parryable: roll away from it.
 
 ## 4. Gunslinger: the stun sniper reposition
 

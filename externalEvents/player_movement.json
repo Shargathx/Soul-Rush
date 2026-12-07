@@ -282,7 +282,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Posture broken: drop the attack, deflect, roll or hit reaction, along with any saved press, and go to the idle pose. Also adds a strong hit-stop and screen shake."
+      "comment": "Posture broken: drop the attack, deflect, roll or hit reaction, along with any saved press, and go down on one knee (Player_Stunned, 2 s like the stun). Also adds a strong hit-stop and screen shake."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -337,7 +337,7 @@
             "Player",
             "Animation",
             "=",
-            "\"Player_Pet\""
+            "\"Player_Stunned\""
           ]
         },
         {
@@ -538,70 +538,6 @@
           ]
         }
       ]
-    },
-    {
-      "type": "BuiltinCommonInstructions::Comment",
-      "color": {
-        "b": 109,
-        "g": 230,
-        "r": 255,
-        "textB": 0,
-        "textG": 0,
-        "textR": 0
-      },
-      "comment": "Player kneel: while his posture is broken he stays on his knees (Player_Pet); anything that set another pose (a hit, an attack's end) is put back."
-    },
-    {
-      "type": "BuiltinCommonInstructions::Standard",
-      "conditions": [
-        {
-          "type": {
-            "inverted": false,
-            "value": "BooleanObjectVariable"
-          },
-          "parameters": [
-            "Player",
-            "IsPostureBroken",
-            "True",
-            ""
-          ]
-        },
-        {
-          "type": {
-            "inverted": false,
-            "value": "AnimatableCapability::AnimatableBehavior::Name"
-          },
-          "parameters": [
-            "Player",
-            "Animation",
-            "!=",
-            "\"Player_Pet\""
-          ]
-        }
-      ],
-      "actions": [
-        {
-          "type": {
-            "value": "AnimatableCapability::AnimatableBehavior::SetName"
-          },
-          "parameters": [
-            "Player",
-            "Animation",
-            "=",
-            "\"Player_Pet\""
-          ]
-        },
-        {
-          "type": {
-            "value": "AnimatableCapability::AnimatableBehavior::PlayAnimation"
-          },
-          "parameters": [
-            "Player",
-            "Animation"
-          ]
-        }
-      ],
-      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -1886,6 +1822,70 @@
           ]
         }
       ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Player kneel: while his posture is broken he stays on one knee (Player_Stunned); anything that set another pose (a hit, an attack's end, the idle pose) is put back."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "IsPostureBroken",
+            "True",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "AnimatableCapability::AnimatableBehavior::Name"
+          },
+          "parameters": [
+            "Player",
+            "Animation",
+            "!=",
+            "\"Player_Stunned\""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "AnimatableCapability::AnimatableBehavior::SetName"
+          },
+          "parameters": [
+            "Player",
+            "Animation",
+            "=",
+            "\"Player_Stunned\""
+          ]
+        },
+        {
+          "type": {
+            "value": "AnimatableCapability::AnimatableBehavior::PlayAnimation"
+          },
+          "parameters": [
+            "Player",
+            "Animation"
+          ]
+        }
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -5395,7 +5395,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Rooted and not attacking, deflecting, rolling or reeling: struggle against the roots. Only deflects still work and play over it (attacking, lunging and rolling are blocked while rooted), and it comes back when they end."
+      "comment": "Rooted and not attacking, deflecting, rolling or reeling: struggle against the roots (not while stunned: the kneel shows then). Only deflects still work and play over it (attacking, lunging and rolling are blocked while rooted), and it comes back when they end."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -5487,6 +5487,17 @@
             "False",
             ""
           ]
+        },
+        {
+          "type": {
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "IsPostureBroken",
+            "False",
+            ""
+          ]
         }
       ],
       "actions": [
@@ -5522,7 +5533,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Standing still: go to the idle pose, unless a deflect or hit reaction is playing, the controls are locked, as in a grab, or the player is rooted."
+      "comment": "Standing still: go to the idle pose, unless a deflect or hit reaction is playing, the controls are locked, as in a grab, the player is rooted or stunned (posture broken: the kneel stays; the stun's end lets this fire)."
     },
     {
       "folded": true,
@@ -5641,6 +5652,17 @@
             "value": "BuiltinCommonInstructions::Once"
           },
           "parameters": []
+        },
+        {
+          "type": {
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "IsPostureBroken",
+            "False",
+            ""
+          ]
         }
       ],
       "actions": [

@@ -97,7 +97,7 @@ function frames() {
     stroke: [kneel(ARMS.up), kneel(ARMS.mid), kneel(ARMS.down), kneel(ARMS.mid)]
   };
 }
-module.exports = { frames, kneel, arm };
+module.exports = { frames, kneel, half, arm, ARMS };
 
 if (require.main === module) {
   const F = frames(), all = process.env.ONLY ? process.env.ONLY.split(",").map(n => F.pet.concat(F.stroke)[+n]) : F.pet.concat(F.stroke);
