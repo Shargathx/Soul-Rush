@@ -518,7 +518,18 @@ module.exports = [
     const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8");
     if (!src.includes("const bladeAt = ")) bad.push("runtime.js has no bladeAt() helper");
     if (src.split('getPointX("Blade")').length !== 2) bad.push("the Blade point must be read in one place only (bladeAt), which falls back when the frame has none");
-    if (!src.includes("Math.abs(bx - player.getX()) > 2")) bad.push("bladeAt does not tell a missing point (the sprite's origin) from a real one");
+    // bladeAt itself, on a player stand-in shaped like the engine: a frame with no Blade point answers with its Origin, which facing LEFT is mirrored to the
+    // frame's top right (frame 120 wide, scale 2: getX() + 240), so it is not at getX() then (the glow once sat far up and behind a left-facing player).
+    const at = src.indexOf("const bladeAt = "), body = src.slice(at, src.indexOf("\n  };", at) + 5);
+    const mk = (left, blade) => { const X = 500, Y = 300, S = 2, origin = [left ? X + 120 * S : X, Y];
+      const player = { getX: () => X, getY: () => Y, getScaleX: () => S, getCenterXInScene: () => X + 60 * S, isFlippedX: () => left,
+        getPointX: n => (n === "Blade" && blade ? blade[0] : origin[0]), getPointY: n => (n === "Blade" && blade ? blade[1] : origin[1]) };
+      return new Function("player", body + "\nreturn bladeAt();")(player); };
+    for (const left of [false, true]) {
+      const side = left ? "facing left" : "facing right", [x, y] = mk(left, null);
+      if (Math.abs(x - (500 + 60 * 2)) > 60 || y < 300 || y > 300 + 80 * 2) bad.push(side + ", a frame with no Blade point: the glow should be at his body (" + (500 + 120) + ", 300 to 460), got " + x + ", " + y);
+      const r = mk(left, [600, 380]); if (r[0] !== 600 || r[1] !== 380) bad.push(side + ": a real Blade point should be used as it is, got " + r);
+    }
     const cs = JSON.stringify(load().sheets.find(x => x.name === "Combat_Shared").events);
     if (!cs.includes("const bladeAt")) bad.push("Combat_Shared does not have the built bladeAt (run node tools/powers/build.js)");
     return bad;

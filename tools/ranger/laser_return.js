@@ -30,7 +30,10 @@ if (!st.shot && pv.get("DeflectBlocked").getAsBoolean()) {
     for (const h of runtimeScene.getObjects("Ranger_Hitbox")) { const k = h.getVariables().get("Kind").getAsString(); if (k === "laser" || k === "perch") h.deleteFromScene(runtimeScene); }
     for (const m of runtimeScene.getObjects("Ranger_Mark")) m.deleteFromScene(runtimeScene);
     let x = player.getCenterXInScene(), y = player.getY() + player.getHeight() * 0.6;
-    try { const bx = player.getPointX("Blade"), by = player.getPointY("Blade"); if (Math.abs(bx - player.getX()) > 2 || Math.abs(by - player.getY()) > 2) { x = bx; y = by; } } catch (e) { /* no Blade point */ }
+    try {                                                                          // (a frame with no Blade point answers with its Origin, mirrored when he faces left: then the middle of him)
+      const bx = player.getPointX("Blade"), by = player.getPointY("Blade"), near = (a, b) => Math.abs(bx - a) <= 2 && Math.abs(by - b) <= 2;
+      if (!near(player.getX(), player.getY()) && !near(player.getPointX("Origin"), player.getPointY("Origin"))) { x = bx; y = by; }
+    } catch (e) { /* no Blade point */ }
     st.shot = { x: x, y: y, perch: kind === "perch", age: 0, landed: -1, tx: 0, ty: 0, gfx: null };
     rv.get("AIState").setString("LaserHit"); set("Step", 0); set("StateT", 0);
     ranger.pauseAnimation();
