@@ -1523,10 +1523,15 @@ module.exports = [
     return bad;
   }],
 
-  ["Leaf Ranger feedback: the slide-through goes well past the player, 1 snare per slide in phase 1 and 2 in phase 2, he jumps away in phase 1, and dodges more often", () => {
+  ["Leaf Ranger feedback: the slide-through goes well past the player, exactly 1 snare per slide in both phases (even a short slide by a wall lays it), at least 2 s (phase 1) and 1.75 s (phase 2) between his actions, he jumps away in phase 1, and dodges more often", () => {
     const bad = [], { sheets, scenes } = load(), sh = sheets.find(s => s.name === "Leaf_Ranger_Boss"), sc = scenes.find(s => s.name === "Leaf_Ranger_Fight");
     const v = n => (sc.objects.find(o => o.name === "Leaf_Ranger").variables.find(x => x.name === n) || {}).value;
-    if (v("TrapCountP1") !== 1 || v("TrapCountP2") !== 2) bad.push("snares per slide must be 1 in phase 1 and 2 in phase 2 (got " + v("TrapCountP1") + " and " + v("TrapCountP2") + ")");
+    if (v("TrapCountP1") !== 1 || v("TrapCountP2") !== 1) bad.push("snares per slide must be 1 in both phases (got " + v("TrapCountP1") + " and " + v("TrapCountP2") + ")");
+    // Playtest: his combos came too fast to hit him. A second more between actions than before (1 and 0.75 s).
+    if (!(v("ActionDelayP1") >= 2) || !(v("ActionDelayP2") >= 1.75)) bad.push("the pause between his actions must be at least 2 s in phase 1 and 1.75 s in phase 2 (got " + v("ActionDelayP1") + " and " + v("ActionDelayP2") + ")");
+    // The snare drops after TrapGap px or half the slide, whichever is shorter, so every slide lays one.
+    let trap = null; walk(sh.events, e => { if (!trap && JSON.stringify(e.actions || []).includes('"Ranger_Trap"') && JSON.stringify(e.conditions || []).includes("TrapsLeft")) trap = e; });
+    if (!trap) bad.push("no snare trail event"); else if (!JSON.stringify(trap.conditions).includes("min(Leaf_Ranger.Variable(TrapGap), Leaf_Ranger.Variable(SlideGo) / 2)")) bad.push("the snare must drop after min(TrapGap, SlideGo / 2), so a short slide still lays one");
     if (!(v("SlideThrough") >= 250)) bad.push("SlideThrough is too short: he would still end close to the player");
     if (!(v("DodgeCooldown") <= 2)) bad.push("the dodge cooldown should be 2 s or less");
     const json = JSON.stringify(sh.events);
