@@ -3486,7 +3486,7 @@ module.exports = [
 
   ["Pistol parry (the Gunslinger's mercy gift): R is refused mid-action, on a boss that cannot be hurt or out of range; otherwise a locked 0.31 s hipshot (Player_Pistol) the way he faces (a miss if the boss is behind), the shot at 0.03 s, then the controls come back; a hit before the shot spoils it; 10 s cooldown; the events flinch the boss and add part of its posture bar without ever filling it", () => {
     const code = script("Combat_Shared", "const POWER = {"), bad = [];
-    const clocks = [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"]].map(([where, boss]) => script(where, 'getObjects("' + boss + '") || [])[0];\nif (o && !o.__strikeClock)'));
+    const clocks = [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"], ["Fire_Knight_Boss", "Fire_Knight"]].map(([where, boss]) => script(where, 'getObjects("' + boss + '") || [])[0];\nif (o && !o.__strikeClock)'));
     if (!require("../powers/powers.js").POWERS.find(p => p.id === "pistol_parry").built) bad.push("Pistol parry must be built in the registry");
     const make = (over, scene_, others) => {
       const G = vars({ LoadoutSlot1: "pistol_parry", LoadoutSlot2: "", LoadoutSlot3: "" });
@@ -3572,6 +3572,19 @@ module.exports = [
       r = timed("Gunslinger_NPC", gun({ FanShotsLeft: 3, FanNextGap: 0.15 }), { getAnimationName: () => "attack_pistol", getTimerElapsedTimeInSeconds: () => 0 });
       if (!r.timed || r.bv.get("FanShotsLeft").getAsNumber() !== 0) bad.push("a timed shot ends the Gunslinger's fan");
       r = timed("Gunslinger_NPC", gun({ WeaponAnimTime: 0.1 }), { getAnimationName: () => "attack_shotgun" }); if (r.timed || r.bv.get("WeaponAnimTime").getAsNumber() !== 0.1) bad.push("an early shot leaves the Gunslinger alone");
+      // The Fire Knight (tools/powers/clocks/fire_knight.js): his blows by state, step and frame; the Flame Wave has super armour, so a timed shot snuffs it.
+      const fk = (state, step, frame, kind) => timed("Fire_Knight", { AIState: state, Step: step, StateT: 0.5, Kind: kind || "" }, { getAnimationFrame: () => frame });
+      r = fk("Slash", 0, 2); if (!r.timed) bad.push("a shot 0.12 s before the Fire Knight's slash is timed");
+      r = fk("Slash", 0, 0); if (!r.timed) bad.push("the Fire Knight's slash is 0.24 s off at frame 0: timed");
+      r = fk("Combo", 2, 12); if (!r.timed) bad.push("the Fire Knight's third combo hit is timed");
+      r = fk("Combo", 3, 15, "C"); if (r.timed) bad.push("a combo with no eruption has nothing left after its third hit");
+      r = fk("Combo", 3, 18, "E"); if (!r.timed) bad.push("the Fire Knight's eruption is timed");
+      r = fk("Dash", 0, 1); if (!r.timed) bad.push("the Fire Knight's dash is timed in its crouch");
+      r = fk("Flame", 1, 2); if (r.timed || r.bv.get("AIState").getAsString() !== "Flame") bad.push("a shot 0.7 s before the Flame Wave is early and leaves it alone");
+      r = fk("Flame", 1, 9);
+      if (!r.timed || r.bv.get("AIState").getAsString() !== "Stagger" || r.bv.get("Step").getAsNumber() !== 0 || r.seen.anim !== "FK_take_hit") bad.push("a timed shot snuffs the Fire Knight's Flame Wave and he reels");
+      r = fk("Overheat", 0, 9); if (r.timed || r.bv.get("AIState").getAsString() !== "Overheat") bad.push("the Overheat is rolled away from, never parried");
+      r = fk("Neutral", 0, 3); if (r.timed) bad.push("the Fire Knight standing in Neutral: not timed");
       r = timed("Cat", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Cat's own clock is read");
       r = timed("Bladekeeper", {}, { __strikeIn: -1 }); if (r.timed) bad.push("no strike coming: not timed");
       r = timed("Shade", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Shade's own clock is read");
@@ -4031,11 +4044,11 @@ module.exports = [
     return bad;
   }],
 
-  ["Pistol parry asks the boss (boss.__strikeIn, boss.__parryCut): the Samurai, Leaf Ranger and Gunslinger say it from their own sheets (tools/powers/clocks), and runtime.js reads none of their insides", () => {
+  ["Pistol parry asks the boss (boss.__strikeIn, boss.__parryCut): the Samurai, Leaf Ranger, Gunslinger and Fire Knight say it from their own sheets (tools/powers/clocks), and runtime.js reads none of their insides", () => {
     const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8");
-    for (const inside of ["AttackSubState", "SwingPause", "TripleGap", "CrossSamAt", "RainDelay", "GraspDelay", "AirKind", "FanShotsLeft", "StunSniperActive", "WeaponFireTime"])
+    for (const inside of ["AttackSubState", "SwingPause", "TripleGap", "CrossSamAt", "RainDelay", "GraspDelay", "AirKind", "FanShotsLeft", "StunSniperActive", "WeaponFireTime", "FK_take_hit"])
       if (src.includes(inside)) bad.push("runtime.js reads " + inside + ": a boss's clock belongs in its own sheet (tools/powers/clocks)");
-    for (const [where, boss] of [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"]]) {
+    for (const [where, boss] of [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"], ["Fire_Knight_Boss", "Fire_Knight"]]) {
       try { const c = script(where, "tools/powers/clocks/") || ""; if (!c) bad.push(where + " has no clock"); } catch (e) { bad.push(where + ": " + e.message); }
     }
     return bad;

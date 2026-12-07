@@ -316,10 +316,10 @@ for (const spec of LURES) {
 }
 // 3g. Pistol parry clocks of the event-sheet bosses (tools/powers/clocks): a script in each boss's own sheet, right after its decoy script, hangs its
 // strike clock (__strikeIn) and what a timed shot does to it (__parryCut) on the boss object, so runtime.js needs to know nothing about the boss's insides.
-// (The kit bosses set __strikeIn in tools/bosses/kit.js. The Fire Knight has no clock: a parry is never timed on him.)
+// (The kit bosses set __strikeIn in tools/bosses/kit.js.)
 const CLOCK_COMMENT = "Pistol parry clock: this boss says how long until its coming strike (boss.__strikeIn), and what a timed Pistol parry shot does to it (boss.__parryCut), for the powers in Combat_Shared.";
 for (const c of [{ file: "externalEvents/samurai_boss.json", src: "samurai.js", after: "Decoy (lure):" }, { file: "externalEvents/leaf_ranger_boss.json", src: "leaf_ranger.js", after: "Decoy:" },
-  { file: "layouts/gunslinger.json", src: "gunslinger.js", after: "Decoy (lure):" }]) {
+  { file: "layouts/gunslinger.json", src: "gunslinger.js", after: "Decoy (lure):" }, { file: "externalEvents/fire_knight_boss.json", src: "fire_knight.js", after: "Decoy (lure):" }]) {
   const sheet = L.readJson(c.file);
   L.removeBlocks(sheet.events, "Pistol parry clock:");
   const code = fs.readFileSync(path.join(__dirname, "clocks", c.src), "utf8").replace(/\r\n/g, "\n").split("\n").filter(l => !/^\/\//.test(l)).join("\n");
