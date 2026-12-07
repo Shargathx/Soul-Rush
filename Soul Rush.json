@@ -1,5 +1,5 @@
 {
-  "firstLayout": "HUB_Area",
+  "firstLayout": "Main_Menu",
   "gdVersion": {
     "build": 287,
     "major": 5,
@@ -35630,6 +35630,142 @@
         "preloadAsSound": false,
         "preloadInCache": false,
         "userAdded": false
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/ranger_stab_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/ranger_stab_1.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/ranger_stab_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/ranger_stab_2.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/ranger_stab_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/ranger_stab_3.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/ranger_stab_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/ranger_stab_4.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/ranger_stab_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/ranger_stab_5.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/ranger_stab_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/ranger_stab_6.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/ranger_stab_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/ranger_stab_7.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/ranger_stab_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/ranger_stab_8.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/ranger_stab_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/ranger_stab_9.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/ranger_stab_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/ranger_stab_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/spared/target.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/spared/target.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Menu/main_menu.jpg",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Menu/main_menu.jpg\",\"extension\":\".jpg\"}",
+        "name": "assets/Menu/main_menu.jpg",
+        "smoothed": true,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/menu/select.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/menu/select.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/menu/back.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/menu/back.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/menu/move.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/menu/move.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Music/cathedral_of_ashes.ogg",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Music/cathedral_of_ashes.ogg",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
       }
     ]
   },
@@ -50526,6 +50662,10 @@
   "layouts": [
     {
       "__REFERENCE_TO_SPLIT_OBJECT": true,
+      "referenceTo": "/layouts/main_menu"
+    },
+    {
+      "__REFERENCE_TO_SPLIT_OBJECT": true,
       "referenceTo": "/layouts/hub_area"
     },
     {
@@ -50576,6 +50716,9 @@
   "layoutsFolderStructure": {
     "folderName": "__ROOT",
     "children": [
+      {
+        "itemName": "Main_Menu"
+      },
       {
         "itemName": "HUB_Area"
       },

@@ -1,6 +1,21 @@
 // Behaviour: runs the project's own script events (taken straight from the scene and sheet files) against stand-in
 // objects, and checks they still do what they were built to do. A failure here means a change broke an old feature.
 const { load, walk, codeOf, exists, script, vars, obj, scriptFn, FRAME, TIME, layerOf, pixiStandIn } = require("./lib");
+// The spared bosses' script (tools/hub/spared.runtime.js) on a stand-in hub with this saved progress.beaten, with Math.random seeded while it runs.
+// run(frames, each): each frame, then each() (false stops); seen: animations each object was given; wipe(): Start over, one frame.
+function sparedSim(beaten) {
+  const code = script("HUB_Area", "Hub_Spared_"), seen = {}, made = [], progress = { beaten };
+  const make = n => {
+    const o = obj(n, { extra: { flipX(f) { this.flip = f; }, setPosition(x, y) { this.x = x; this.y = y; }, resumeAnimation() {}, getAnimationFrame() { return Math.floor(this.t / 0.07); }, deleteFromScene() { this.dead = true; } } });
+    o.setAnimationName = function (a) { this.anim = a; this.t = 0; (seen[n] = seen[n] || new Set()).add(a); };
+    made.push(o); return o;
+  };
+  const scene = { __hubGates: { progress }, getTimeManager: TIME, createObject: make }, fn = scriptFn(code);
+  const seeded = f => { const rand = Math.random; let seed = 7; Math.random = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; try { f(); } finally { Math.random = rand; } };
+  return { scene, seen, made,
+    run: (frames, each) => seeded(() => { for (let i = 0; i < frames; i++) { fn(scene, {}); for (const o of made) o.t += 1 / 60; if (each && each() === false) break; } }),
+    wipe: () => { progress.beaten = {}; fn(scene, {}); } };
+}
 const fs = require("fs"), path = require("path");
 
 global.PIXI = global.PIXI || { Graphics: function () { this.clear = () => {}; this.beginFill = () => {}; this.drawRect = () => {}; this.drawPolygon = () => {}; this.endFill = () => {}; this.destroy = () => {}; } };
@@ -68,6 +83,128 @@ module.exports = [
     return bad;
   }],
 
+  // Spared bosses in the hall: a boss shown mercy practises by its gate (tools/hub/spared.runtime.js, hub.js SPARED); the Leaf Ranger drills at his target.
+  ["hub, spared bosses: a boss shown mercy (and only one) appears by its gate on the floor, mostly idles and walks within its range with a rare move of its own; Start over sends them away", () => {
+    const bad = [], code = script("HUB_Area", "Hub_Spared_"), HUB = require("../hub/hub.js"), SP = HUB.spared, { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area");
+    // The objects: each one's animations are its fight sheet's (the same images).
+    for (const b of SP.bosses) {
+      const o = hub.objects.find(x => x.name === "Hub_Spared_" + b.id), src = scenes.find(s => s.objects.some(x => x.name === b.object)).objects.find(x => x.name === b.object);
+      if (!o) { bad.push("no Hub_Spared_" + b.id); continue; }
+      for (const n of [b.idle, b.walk, ...b.moves].filter(Boolean)) {
+        const a = o.animations.find(x => x.name === n), f = src.animations.find(x => x.name === n);
+        if (!a) bad.push("Hub_Spared_" + b.id + " has no " + n);
+        else if (JSON.stringify(a.directions[0].sprites.map(x => x.image)) !== JSON.stringify(f.directions[0].sprites.map(x => x.image))) bad.push("Hub_Spared_" + b.id + " " + n + " is not the fight sheet's");
+      }
+    }
+    const sim = sparedSim({ Samurai_Fight: true, Bladekeeper_Fight: true, Bladekeeper_Fight_Spared: true, Fire_Knight_Fight: true, Fire_Knight_Fight_Spared: true });
+    const spec = id => SP.bosses.find(b => b.id === id), inMove = { Bladekeeper: 0, FireKnight: 0 }, FRAMES = 60 * 180;
+    sim.run(FRAMES, () => { for (const id of ["Bladekeeper", "FireKnight"]) {
+      const S = spec(id), b = sim.scene.__hubSpared.bosses[id]; if (!b) continue;
+      if (Math.abs(b.x - S.home) > S.range + 0.01) bad.push(id + " left its range: x " + b.x);
+      if (b.o.y !== HUB.floor - S.up) bad.push(id + " is not on the floor: y " + b.o.y);
+      if (b.o.layer !== "Background") bad.push(id + " is on layer " + JSON.stringify(b.o.layer));
+      if (b.doing === "move") inMove[id]++;
+    } return bad.length < 5; });
+    const names = sim.made.filter(o => o.name.startsWith("Hub_Spared_")).map(o => o.name).sort();
+    if (JSON.stringify(names) !== JSON.stringify(["Hub_Spared_Bladekeeper", "Hub_Spared_FireKnight"])) bad.push("the spared ones in the hall are " + JSON.stringify(names) + ", not the Bladekeeper and the Fire Knight (once each)");
+    for (const id of ["Bladekeeper", "FireKnight"]) {
+      const S = spec(id), s = sim.seen["Hub_Spared_" + id] || new Set();
+      if (!s.has(S.idle)) bad.push(id + " never idled");
+      if (!s.has(S.walk)) bad.push(id + " never walked");
+      if (!S.moves.some(m => s.has(m))) bad.push(id + " never practised a move");
+      if (inMove[id] / FRAMES > 0.2) bad.push(id + " spends " + Math.round(inMove[id] / FRAMES * 100) + "% of its time on moves: they should be rare");
+    }
+    sim.wipe();
+    if (sim.made.some(o => !o.dead)) bad.push("Start over left a spared boss in the hall");
+    return bad;
+  }],
+
+  ["hub, spared Leaf Ranger: he drills at his target, over and over: shoots from his spot (the arrow sticks in the target), walks over, stabs it with an empty hand (no arrow in the stab frames), pulls the arrow out, walks back and shoots again; Start over takes the target down too", () => {
+    const bad = [], HUB = require("../hub/hub.js"), S = HUB.spared.bosses.find(b => b.id === "Ranger"), D = S.drill, A = HUB.spared.arrow, { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area");
+    const stab = hub.objects.find(x => x.name === "Hub_Spared_Ranger").animations.find(a => a.name === D.stab);
+    if (!stab) return ["Hub_Spared_Ranger has no " + D.stab];
+    if (!stab.directions[0].sprites.every(sp => sp.image.startsWith("assets/backgrounds/hub/spared/ranger_stab_"))) bad.push("the stab must use spared_art.js's frames (no arrow in his hand)");
+    const png = require("../bosses/png.js"), path = require("path"), im = png.decode(path.join(__dirname, "..", "..", stab.directions[0].sprites[5].image));
+    let far = 0; for (let y = 0; y < im.h; y++) for (let x = 206; x < im.w; x++) if (im.data[(y * im.w + x) * 4 + 3]) far++;
+    if (far) bad.push("the stab's 6th frame still has the arrow past his hand (" + far + " px)");
+    const sim = sparedSim({ Leaf_Ranger_Fight: true, Leaf_Ranger_Fight_Spared: true }), log = [];
+    let lastAnim = null, stuckSeen = 0, pulled = 0;
+    sim.run(60 * 120, () => {
+      const b = sim.scene.__hubSpared.bosses.Ranger; if (!b) return true;
+      if (b.anim !== lastAnim) { log.push(b.anim + "@" + Math.round(b.x)); lastAnim = b.anim; }
+      if (b.anim === D.stab && Math.abs(b.x - D.stabAt) > 0.01) bad.push("he stabs at x " + b.x + ", not at " + D.stabAt);
+      if (b.anim === D.shoot && Math.abs(b.x - D.shootAt) > 0.01) bad.push("he shoots from x " + b.x + ", not from " + D.shootAt);
+      if ((b.anim === D.stab || b.anim === D.shoot) && b.face !== 1) bad.push("he faces away from the target while he " + b.anim);
+      for (const a of b.arrows) if (a.stuck) { stuckSeen++; if (Math.abs(a.o.getX() - D.target) > A.spread) bad.push("an arrow stuck at x " + a.o.getX() + ", not in the target at " + D.target); }
+      if (b.anim === D.stab && b.arrows.length === 0) bad.push("he stabbed with no arrow in the target");
+      if (b.anim === S.walk && b.to === D.shootAt) { if (b.arrows.length) bad.push("he walked back without pulling the arrow out"); else pulled++; }
+      return bad.length < 5;
+    });
+    const loops = log.filter(l => l.startsWith(D.shoot + "@")).length;
+    if (loops < 4) bad.push("only " + loops + " shots in two minutes: " + log.slice(0, 12).join(" "));
+    if (!stuckSeen) bad.push("no arrow ever stuck in the target");
+    if (!pulled) bad.push("he never pulled the arrow out and walked back");
+    const want = [D.shoot, S.idle, S.walk, D.stab, S.idle, S.walk, S.idle, D.shoot];
+    const seq = log.map(l => l.split("@")[0]), at = seq.indexOf(D.shoot);
+    if (JSON.stringify(seq.slice(at, at + want.length)) !== JSON.stringify(want)) bad.push("the drill goes " + seq.slice(at, at + want.length).join(", ") + ", not " + want.join(", "));
+    const target = sim.made.find(o => o.name === "Hub_Spared_Target");
+    if (!target) bad.push("no practice target"); else if (target.x !== D.target || target.y !== HUB.floor) bad.push("the target stands at " + target.x + "," + target.y);
+    if (sim.made.some(o => o.name === "Hub_Spared_Arrow" && !o.dead) && sim.made.filter(o => o.name === "Hub_Spared_Arrow" && !o.dead).length > 1) bad.push("arrows pile up in the target");
+    sim.wipe();
+    if (sim.made.some(o => !o.dead)) bad.push("Start over left the Ranger, his target or an arrow in the hall");
+    return bad;
+  }],
+
+  // Gate shards (hub.js SHARDS): one to start, one for each boss beaten, one spent on each gate woken, in any order. Out of them, a sleeping gate says so.
+  ["hub gates, shards: on a fresh save every gate sleeps and any of them can be woken with the one shard; that spends it, and then a sleeping gate says the player is out of shards and F does nothing; beating a boss gives one back; debug key G wakes every gate, a second press undoes it, the save untouched", () => {
+    const code = script("HUB_Area", "Hub gates."), bad = [], saved = global.localStorage;
+    const gate = (name, x, v) => Object.assign(obj(name, { vars: Object.assign({ Note: "", Shown: "" }, v), extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x, y: 420, h: 236 });
+    const torii = gate("Hub_Gate_Torii", 1850, { Scene: "Samurai_Fight", Label: "The Samurai", State: "active", Order: "1" });
+    const blades = gate("Hub_Gate_Blades", 960, { Scene: "Bladekeeper_Fight", Label: "The Bladekeeper", State: "active", Order: "5" });
+    const cat = gate("Hub_Gate_Cat", 330, { Scene: "Cat_Fight", Label: "Ferocious Beast", State: "active", Order: "6" });
+    const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }), prompt = obj("Hub_Prompt"); player.x = 2400; player.y = 600;
+    const gvars = vars(); gvars.get("JustBeaten").setString("");
+    const fresh = "{\"awakened\":{},\"beaten\":{}}", store = { "SoulRush.progress": fresh };
+    global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
+    let pressed = new Set();
+    const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 2400, y: 360 }, createObject: n => new Proxy(obj(n), { get: (t, k) => k in t ? t[k] : () => {} }),
+      getObjects: n => ({ Player: [player], Hub_Prompt: [prompt], Hub_Gate_Torii: [torii], Hub_Gate_Blades: [blades], Hub_Gate_Cat: [cat] })[n] || [],
+      getTimeManager: TIME,
+      getLayer: () => ({ getCameraX: () => 2400, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+      getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
+    const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
+    const fn = scriptFn(code), frame = (...keys) => { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); }, run = n => { for (let i = 0; i < n; i++) frame(); };
+    const shown = g => g.getVariables().get("Shown").getAsString(), st = () => scene.__hubGates;
+    try {
+      run(2);
+      for (const [g, l] of [[torii, "Samurai"], [blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "ready") bad.push("on a fresh save the " + l + "'s gate shows " + JSON.stringify(shown(g)) + ", not ready to wake");
+      if (st().shards !== 1) bad.push("a fresh save should have 1 shard, has " + st().shards);
+      // G: every gate awake, and back; the save untouched.
+      frame("g"); run(2);
+      for (const [g, l] of [[torii, "Samurai"], [blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "active") bad.push("with G the " + l + "'s gate shows " + JSON.stringify(shown(g)) + ", not awake");
+      frame("g"); run(2);
+      for (const [g, l] of [[blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "ready") bad.push("a second G left the " + l + "'s gate " + JSON.stringify(shown(g)));
+      if (store["SoulRush.progress"] !== fresh) bad.push("G touched the save: " + store["SoulRush.progress"]);
+      // Wake the Bladekeeper's gate first (out of the old order): it spends the shard.
+      player.x = 960; run(2);
+      if (prompt.text !== "[F] Awaken - The Bladekeeper  (Gate shards: 1)") bad.push("at the steel gate the prompt says " + JSON.stringify(prompt.text));
+      frame("f"); run(400);
+      if (!JSON.parse(store["SoulRush.progress"]).awakened.Bladekeeper_Fight) bad.push("F with a shard did not wake the Bladekeeper's gate");
+      if (shown(blades) !== "active") bad.push("the woken steel gate shows " + JSON.stringify(shown(blades)));
+      if (st().shards !== 0) bad.push("waking a gate should spend the shard, has " + st().shards);
+      // Out of shards at the cat tree: the prompt says so and F does nothing.
+      player.x = 330; run(2);
+      if (!/^Ferocious Beast - out of gate shards\. Defeat a gate guardian/.test(prompt.text)) bad.push("out of shards the prompt says " + JSON.stringify(prompt.text));
+      frame("f"); run(5);
+      if (st().cut || player.getVariables().get("ControlsLocked").getAsBoolean() || JSON.parse(store["SoulRush.progress"]).awakened.Cat_Fight) bad.push("F with no shards must do nothing");
+      // A boss beaten: one shard back, and the cat tree can be woken.
+      gvars.get("BossesBeaten").getChild("Bladekeeper_Fight").setBoolean(true); run(2);
+      if (st().shards !== 1) bad.push("beating a boss should give a shard back, has " + st().shards);
+      if (prompt.text !== "[F] Awaken - Ferocious Beast  (Gate shards: 1)") bad.push("with a shard again the prompt says " + JSON.stringify(prompt.text));
+    } finally { global.localStorage = saved; }
+    return bad;
+  }],
+
   ["hub gates: the Gunslinger's desert door opens after the Leaf Ranger, past the sealed Fire Knight; F wakes it, then enters", () => {
     const code = script("HUB_Area", "Hub gates."), bad = [];
     const gate = (name, x, v) => Object.assign(obj(name, { vars: Object.assign({ Note: "", Shown: "" }, v), extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x, y: 420, h: 236 });
@@ -91,7 +228,7 @@ module.exports = [
     const run = n => { for (let i = 0; i < n; i++) frame(); };
     run(2);
     if (infernal.getVariables().get("Shown").getAsString() !== "locked") bad.push("the Fire Knight's gate isn't sealed");
-    if (prompt.text !== "[F] Awaken - The Gunslinger") bad.push("at the desert door the prompt says " + JSON.stringify(prompt.text) + ", not \"[F] Awaken - The Gunslinger\"");
+    if (prompt.text !== "[F] Awaken - The Gunslinger  (Gate shards: 1)") bad.push("at the desert door the prompt says " + JSON.stringify(prompt.text) + ", not \"[F] Awaken - The Gunslinger  (Gate shards: 1)\"");
     frame("f"); run(300);
     if (!JSON.parse(store["SoulRush.progress"]).awakened.Gunslinger) bad.push("F didn't awaken the Gunslinger's gate");
     if (desert.anim !== "active") bad.push("the awakened desert door shows " + JSON.stringify(desert.anim) + ", not its active loop");
@@ -643,8 +780,8 @@ module.exports = [
     if (s.b("ControlsLocked") || s.b("DeflectDisabled")) bad.push("Cinder blade must not lock him or stop his deflect");
     s.run(60 * 5.8); if (!(s.n("CinderLeft") > 0)) bad.push("Cinder blade ended before 6 s");
     s.run(30); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade must end after 6 s");
-    s.run(60 * 12); s.frame(["r"]); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade has a 20 s cooldown (it worked again after about 19 s)");
-    s.run(60 * 2); s.frame(["r"]); if (!(s.n("CinderLeft") > 5)) bad.push("Cinder blade should work again after 20 s");
+    s.run(60 * 3); s.frame(["r"]); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade has a 10 s cooldown (it worked again after about 9 s)");
+    s.run(60 * 1); s.frame(["r"]); if (!(s.n("CinderLeft") > 5)) bad.push("Cinder blade should work again after 10 s");
     s.set("Lives", 4); s.frame(); if (s.n("CinderLeft") !== 0) bad.push("losing a life must end Cinder blade");
     s = make("cinder_blade", { Health: 25 }); s.run(2); s.frame(["r"]); if (s.n("CinderLeft") !== 0 || s.n("SacrificeHP") !== 0) bad.push("Cinder blade must be refused when it would leave less than 20% of max HP");
     // The Flame attack: locked for the swing, the strike at 0.3 s on a boss ahead and in reach, free again after.
@@ -1419,10 +1556,15 @@ module.exports = [
     return bad;
   }],
 
-  ["Leaf Ranger feedback: the slide-through goes well past the player, 1 snare per slide in phase 1 and 2 in phase 2, he jumps away in phase 1, and dodges more often", () => {
+  ["Leaf Ranger feedback: the slide-through goes well past the player, exactly 1 snare per slide in both phases (even a short slide by a wall lays it), at least 2 s (phase 1) and 1.75 s (phase 2) between his actions, he jumps away in phase 1, and dodges more often", () => {
     const bad = [], { sheets, scenes } = load(), sh = sheets.find(s => s.name === "Leaf_Ranger_Boss"), sc = scenes.find(s => s.name === "Leaf_Ranger_Fight");
     const v = n => (sc.objects.find(o => o.name === "Leaf_Ranger").variables.find(x => x.name === n) || {}).value;
-    if (v("TrapCountP1") !== 1 || v("TrapCountP2") !== 2) bad.push("snares per slide must be 1 in phase 1 and 2 in phase 2 (got " + v("TrapCountP1") + " and " + v("TrapCountP2") + ")");
+    if (v("TrapCountP1") !== 1 || v("TrapCountP2") !== 1) bad.push("snares per slide must be 1 in both phases (got " + v("TrapCountP1") + " and " + v("TrapCountP2") + ")");
+    // Playtest: his combos came too fast to hit him. A second more between actions than before (1 and 0.75 s).
+    if (!(v("ActionDelayP1") >= 2) || !(v("ActionDelayP2") >= 1.75)) bad.push("the pause between his actions must be at least 2 s in phase 1 and 1.75 s in phase 2 (got " + v("ActionDelayP1") + " and " + v("ActionDelayP2") + ")");
+    // The snare drops after TrapGap px or half the slide, whichever is shorter, so every slide lays one.
+    let trap = null; walk(sh.events, e => { if (!trap && JSON.stringify(e.actions || []).includes('"Ranger_Trap"') && JSON.stringify(e.conditions || []).includes("TrapsLeft")) trap = e; });
+    if (!trap) bad.push("no snare trail event"); else if (!JSON.stringify(trap.conditions).includes("min(Leaf_Ranger.Variable(TrapGap), Leaf_Ranger.Variable(SlideGo) / 2)")) bad.push("the snare must drop after min(TrapGap, SlideGo / 2), so a short slide still lays one");
     if (!(v("SlideThrough") >= 250)) bad.push("SlideThrough is too short: he would still end close to the player");
     if (!(v("DodgeCooldown") <= 2)) bad.push("the dodge cooldown should be 2 s or less");
     const json = JSON.stringify(sh.events);
@@ -2642,9 +2784,9 @@ module.exports = [
       }
       // A boss lower than the start of the arrow: it comes DOWN at him (a declining angle), the reverse of the old chest-level upward shot.
       { const d = make({ BossY: 700 }); d.run(2); d.frame(["r"]); d.run(60); const fl = gfx.filter(g => g.history && g.history.length && g.history[0].length >= 3).pop(), ln = fl && fl.history[0][0]; if (!ln || !(ln[1][1] > ln[0][1])) bad.push("the arrow descends toward the boss (its tip lower than its tail)"); }
-      // The cooldown: 14 s.
+      // The cooldown: 7 s.
       s.frame(["r"]); if (s.active()) bad.push("Poison stab has a cooldown");
-      s.run(60 * 14); s.frame(["r"]); if (!s.active()) bad.push("Poison stab works again after 14 s");
+      s.run(60 * 7); s.frame(["r"]); if (!s.active()) bad.push("Poison stab works again after 7 s");
       // A boss that becomes invulnerable before the strike takes nothing.
       s = make(); s.run(2); s.frame(["r"]); s.pv.get("BossVulnerable").setNumber(0); s.run(60); if (s.n("StabFire") !== 0) bad.push("a boss that cannot be hurt at the strike takes nothing");
       // Dead: the lock is not left on (death owns it).
@@ -2740,9 +2882,9 @@ module.exports = [
     // A full refill (a deathblow, a new life) clears what is owed; and it is never more than what is missing.
     s = make({ Health: 100, SacrificedOwed: 30 }); s.run(2); if (s.n("SacrificedOwed") !== 0) bad.push("a full refill must clear the sacrificed HP owed");
     s = make({ Health: 90, SacrificedOwed: 30 }); s.run(2); if (s.n("SacrificedOwed") !== 10) bad.push("no more can be owed than is missing, got " + s.n("SacrificedOwed"));
-    // One patch at a time, a 20 s cooldown, and nothing left after a death.
+    // One patch at a time, a 10 s cooldown, and nothing left after a death.
     s = make({ Health: 10 }); s.run(2); s.frame(["r"]); s.run(60 * 8); s.frame(["r"]); if (s.active()) bad.push("Bloom has a cooldown");
-    s.run(60 * 12); s.frame(["r"]); if (!s.active()) bad.push("Bloom works again after 20 s");
+    s.run(60 * 3); s.frame(["r"]); if (!s.active()) bad.push("Bloom works again after 10 s");
     s.run(30); s.pv.get("IsDead").setNumber(1); const at = s.n("Health"); s.run(3); if (s.active() || !s.made[s.made.length - 1].deleted || s.n("Health") !== at) bad.push("a death ends the patch and removes it");
     // Debug U: plantable at full HP (to look at it), but still one patch at a time.
     s = make({ Health: 100 }); s.run(2); s.frame(["u"]); s.frame(["r"]); s.run(5); s.frame(["r"]); if (!s.active() || s.made.length !== 1) bad.push("debug U allows Bloom at full HP, one patch at a time; patches made: " + s.made.length);
@@ -2782,9 +2924,9 @@ module.exports = [
     // About 8 s in all, then everything is given back.
     s.run(60 * 6.8); if (!(s.n("BerserkLeft") > 0)) bad.push("it ended early, before 8 s");
     s.run(30); if (s.n("BerserkLeft") !== 0 || s.b("DeflectDisabled") || s.color() !== "255;255;255") bad.push("after 8 s it must end: time 0, deflecting back, the tint gone");
-    // 25 s from the press.
-    s.run(60 * 15); s.frame(["r"]); if (s.n("BerserkLeft") !== 0) bad.push("Berserk has a 25 s cooldown (worked again after about 24 s)");
-    s.run(60 * 2); s.frame(["r"]); if (!(s.n("BerserkLeft") > 7)) bad.push("Berserk should work again after 25 s");
+    // 12 s from the press.
+    s.run(60 * 3); s.frame(["r"]); if (s.n("BerserkLeft") !== 0) bad.push("Berserk has a 12 s cooldown (worked again after about 11 s)");
+    s.run(60 * 1); s.frame(["r"]); if (!(s.n("BerserkLeft") > 7)) bad.push("Berserk should work again after 12 s");
     // A death or a lost life ends it.
     s.run(30); s.set("Lives", 4); s.frame(); if (s.n("BerserkLeft") !== 0 || s.b("DeflectDisabled")) bad.push("losing a life must end it");
     s = make(); s.run(2); s.frame(["r"]); s.pv.get("IsDead").setNumber(1); s.frame(); if (s.n("BerserkLeft") !== 0 || s.b("DeflectDisabled")) bad.push("a death must end it");
@@ -2883,8 +3025,8 @@ module.exports = [
     // Berserk and cooldown.
     s = make({ BerserkLeft: 5 }); s.run(2); s.frame(["r"]); if (s.active() || !/Berserk/.test(s.msg())) bad.push("no Petal step in Berserk");
     s.pv.get("BerserkLeft").setNumber(0); s.frame(["r"]); if (!s.active()) bad.push("the refusal must not spend the cooldown");
-    s.run(60 * 12); s.frame(["r"]); if (s.active()) bad.push("Petal step has an 18 s cooldown");
-    s.run(60 * 7); s.frame(["r"]); if (!s.active()) bad.push("Petal step works again after 18 s");
+    s.run(60 * 8); s.frame(["r"]); if (s.active()) bad.push("Petal step has a 9 s cooldown");
+    s.run(60 * 2); s.frame(["r"]); if (!s.active()) bad.push("Petal step works again after 9 s");
     // A death on the way: cleaned up, visible.
     s = make(); s.run(2); s.frame(["r"]); s.run(3); s.pv.get("IsDead").setNumber(1); s.frame(); if (s.active() || s.op() !== 255 || !s.made[0].deleted) bad.push("a death must clean it up and show him");
     return bad;
@@ -3145,7 +3287,7 @@ module.exports = [
     let code = null; walk(hub.events, ev => { if (!code && ev.type === "BuiltinCommonInstructions::JsCode" && codeOf(ev).includes("debugOpen")) code = codeOf(ev); });
     if (!code) return ["the hub gates script has no debugOpen (debug key G)"];
     if (!code.includes('wasKeyJustPressed(runtimeScene, "g")')) bad.push("the hub should read the G key");
-    if (!code.includes('st.debugOpen) && v.get("State").getAsString() !== "locked" && scene')) bad.push("debugOpen must open only gates that are not locked and have a scene");
+    if (!code.includes('if (st.debugOpen && v.get("State").getAsString() !== "locked" && scene')) bad.push("debugOpen must open only gates that are not locked and have a scene");
     const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), gate = cs.events.find(x => x.type === "BuiltinCommonInstructions::JsCode" && codeOf(x).includes("const DEBUG_KEYS"));
     if (!codeOf(gate).includes("|g|y")) bad.push("the DEBUG_KEYS gate must switch off the G and Y keys");
     return bad;
@@ -3331,6 +3473,45 @@ module.exports = [
     const text = M.menuText(list, l, own, 0);
     if (!/> 1:  <  B  >/.test(text) || !/Dodge:  <  Roll  >/.test(text)) bad.push("the menu text should show the equipped power and the dodge: " + text.split("\n").slice(3, 9).join(" | "));
     if (!/nothing to choose yet/.test(M.menuText(list, PW.EMPTY_LOADOUT, [], 0))) bad.push("with nothing owned the rows should say there is nothing to choose");
+    return bad;
+  }],
+
+  // Power energy (tools/powers/runtime.js): 20 at the start of every fight, each power costs some, a deathblow gives 10 back up to 20.
+  ["Power energy: a fight starts at 20; each use takes the power's cost (Blood pact 2) and the readout shows what is left; with too little, R does nothing and says so; a deathblow gives 10 back once, never above 20; debug key U makes powers free; every active has a cost", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], saved = global.PIXI, texts = [];
+    global.PIXI = Object.assign({}, saved, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; texts.push(this); } });
+    try {
+      const G = vars({ LoadoutSlot1: "blood_pact", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars({ MaxHealth: 100, Health: 100, Stamina: 20, MaxStamina: 100, SacrificeHP: 0, BloodPactCost: 0.15, BloodPactFloor: 0.2, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0 });
+      const player = obj("Player", { extra: { getVariables: () => pv } });
+      let pressed = new Set();
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME,
+        getLayer: layerOf({ addChild() {} }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
+      const fn = scriptFn(code), frame = keys => { pressed = new Set(keys || []); fn(scene, gd); pressed = new Set(); }, run = n => { for (let i = 0; i < n; i++) frame(); };
+      const energy = () => scene.__powers.energy, hud = () => (texts[texts.length - 1] || { text: "" }).text;
+      run(2);
+      if (energy() !== 20) bad.push("a fight should start with 20 energy, has " + energy());
+      frame(["r"]); run(2);
+      if (energy() !== 18 || pv.get("SacrificeHP").getAsNumber() !== 15) bad.push("Blood pact should take 2 energy (and its HP): energy " + energy());
+      if (!/Energy 18 \/ 20/.test(hud())) bad.push("the readout should show the energy left, got " + JSON.stringify(hud()));
+      for (let i = 0; i < 9; i++) { run(100); frame(["r"]); }
+      if (energy() !== 0) bad.push("ten Blood pacts should use all 20, left " + energy());
+      const paid = pv.get("SacrificeHP").getAsNumber(); run(100); frame(["r"]); run(1);
+      if (pv.get("SacrificeHP").getAsNumber() !== paid || energy() !== 0) bad.push("with no energy R must do nothing");
+      if (!/Not enough energy/.test(hud())) bad.push("with no energy the readout should say so, got " + JSON.stringify(hud()));
+      pv.get("IsDeathblow").setBoolean(true); run(30);
+      if (energy() !== 10) bad.push("a deathblow should give 10 back once (however long it lasts), has " + energy());
+      pv.get("IsDeathblow").setBoolean(false); run(2); pv.get("IsDeathblow").setBoolean(true); run(2); pv.get("IsDeathblow").setBoolean(false); run(2);
+      pv.get("IsDeathblow").setBoolean(true); run(2); pv.get("IsDeathblow").setBoolean(false); run(2);
+      if (energy() !== 20) bad.push("energy must never go above 20, has " + energy());
+      frame(["u"]); run(100); frame(["r"]); run(2);
+      if (energy() !== 20) bad.push("with debug key U powers should be free, energy " + energy());
+      // Every active has a cost, Requiem the most.
+      const costs = {}; for (const m of code.matchAll(/name: "([^"]+)", cooldown: [\d.]+, cost: (\d+),/g)) costs[m[1]] = +m[2];
+      for (const n of ["Poison stab", "Requiem", "Bloom", "Berserk", "Petal step", "Petal counter", "Pistol parry", "Zoomies", "Decoy", "Cinder blade", "Flame attack", "Blood pact"]) if (!(costs[n] > 0)) bad.push(n + " has no energy cost");
+      if (Math.max(...Object.values(costs)) !== costs.Requiem) bad.push("Requiem should cost the most");
+    } finally { global.PIXI = saved; }
     return bad;
   }],
 
@@ -4274,6 +4455,89 @@ module.exports = [
       if (holdIt && left) bad.push("with HoldVictory 1 the fight must not fade to the hub");
       if (!holdIt && left !== "HUB_Area") bad.push("with HoldVictory 0 the usual fade to the hub must happen");
     }
+    return bad;
+  }],
+
+  ["main menu: the game starts in Main_Menu over the concept art; Continue only with a save (to the hub); New Game to the tutorial with a fresh save, asking first (No picked) over a save; Exit quits; its own track loops and fades out on leaving; every choice clicks quietly (No and Esc lower), moving swooshes", () => {
+    const bad = [], { project, scenes } = load(), menu = scenes.find(s => s.name === "Main_Menu");
+    if (project.firstLayout !== "Main_Menu") bad.push("the game starts in " + project.firstLayout + ", not Main_Menu");
+    if (!menu) return bad.concat("no Main_Menu scene");
+    const art = (menu.objects.find(o => o.name === "Menu_Art") || { animations: [] }).animations.flatMap(a => a.directions[0].sprites.map(s => s.image));
+    if (!art.length || !art.every(exists)) bad.push("Menu_Art's image is missing: " + JSON.stringify(art));
+    const inst = menu.instances.find(i => i.name === "Menu_Art"), W = project.properties.windowWidth, H = project.properties.windowHeight;
+    if (!inst || inst.x > 0 || inst.y > 0 || inst.x + inst.width < W || inst.y + inst.height < H) bad.push("the art doesn't cover the screen");
+    if (!project.layouts.some(l => l.referenceTo === "/layouts/main_menu")) bad.push("Main_Menu isn't registered in the project");
+    const code = script("Main_Menu", "New Game"), fn = scriptFn(code);
+    const savedStore = global.localStorage, savedPIXI = global.PIXI, savedPads = global.navigator;
+    const node = () => ({ x: 0, y: 0, alpha: 1, text: "", style: {}, addChild() {}, beginFill() {}, drawRect() {}, drawPolygon() {}, endFill() {} });
+    global.PIXI = { Container: function () { return node(); }, Graphics: function () { return node(); }, Text: function (t, style) { return Object.assign(node(), { text: t, style: Object.assign({}, style) }); } };
+    // One menu run: `start` is the save (or null), `keys` one key name per frame (null = no key). Returns where it went and the save after.
+    const run = (start, keys) => {
+      const store = start === null ? {} : { "SoulRush.progress": start };
+      global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => (k in store ? store[k] : null) };
+      const gv = vars(); gv.get("BossesBeaten").kids.Samurai_Fight = { v: true };
+      let went = null, stopped = false, frame = 0, pressed = null;
+      const channels = {}, data = { HUB_Area: { sceneData: { stopSoundsOnStartup: true } }, Tutorial_Level: { sceneData: { stopSoundsOnStartup: true } } };
+      const clicks = [];
+      const sm = { playSound: (file, loop, volume) => clicks.push({ file, volume }), getSoundOnChannel: c => channels[c] || null, playSoundOnChannel: (file, c, loop, volume) => { channels[c] = { file, loop, volume: volume / 100, plays: ((channels[c] || {}).plays || 0) + 1, playing: () => true, setVolume(v) { this.volume = v; } }; } };
+      const scene = { getTimeManager: TIME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => node() }), setCameraZoom() {} }),
+        getGame: () => ({ getVariables: () => gv, getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getSoundManager: () => sm, getSceneAndExtensionsData: n => data[n] }) };
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === pressed, getCursorX: () => 0, getCursorY: () => 0, isMouseButtonReleased: () => false },
+        runtimeScene: { replaceScene: (s, name) => { went = name; }, stopGame: () => { stopped = true; } } } };
+      const rows = () => scene.__menu.items.map(i => i.label);
+      const seen = [];
+      // A key on one frame, then a few frames with none; then time for the fade out.
+      const frames = [null].concat(...keys.map(k => [k, null, null])).concat(Array(90).fill(null));
+      for (const k of frames) { pressed = k; fn(scene, gd); seen.push(rows().join("/") + (scene.__menu.asking ? "?" : "")); frame++; if (went || stopped) break; }
+      return { went, stopped, save: store["SoulRush.progress"], seen, gv, menu: scene.__menu, channels, data, clicks: clicks.map(c => c.file.replace(/^.*\//, "").replace(".wav", "")).join(","), loud: clicks.filter(c => c.volume > 50).length };
+    };
+    try {
+      const SAVE = "{\"awakened\":{\"Samurai_Fight\":true},\"beaten\":{\"Samurai_Fight\":true}}";
+      const SND = (code.match(/"sounds":({[^}]*})/) || [])[1], sounds = SND ? JSON.parse(SND) : null;
+      if (!sounds) bad.push("couldn't read the menu's sounds from its CFG");
+      else for (const k of ["select", "back", "move"]) {
+        if (!exists(sounds[k])) bad.push("menu sound missing: " + sounds[k]);
+        if (!project.resources.resources.some(x => x.name === sounds[k] && x.kind === "audio")) bad.push("menu sound not registered: " + sounds[k]);
+      }
+      const MUS = (code.match(/"music":({[^}]*})/) || [])[1], music = MUS ? JSON.parse(MUS) : null;
+      if (!music) bad.push("couldn't read the menu's music from its CFG");
+      else {
+        if (music.file === require("../hub/hub.js").music.file) bad.push("the menu should play its own track, not the hub's");
+        if (!exists(music.file)) bad.push("menu music missing: " + music.file);
+        if (!project.resources.resources.some(x => x.name === music.file && x.kind === "audio" && x.preloadAsSound)) bad.push("menu music not registered (preloaded as a sound): " + music.file);
+      }
+      let r = run(null, ["Return"]);
+      if (r.clicks !== "select") bad.push("New Game should click once (select), got: " + r.clicks);
+      const nm = music && r.channels[music.channel];
+      if (!nm || nm.file !== music.file || !nm.loop || nm.plays !== 1) bad.push("the menu should start its track once, looping: " + JSON.stringify(nm));
+      if (!nm || nm.volume > 0.001) bad.push("New Game should fade the menu music out with the screen");
+      if (r.data.Tutorial_Level.sceneData.stopSoundsOnStartup !== true || r.data.HUB_Area.sceneData.stopSoundsOnStartup !== true) bad.push("New Game changed a scene's Stop sounds on startup");
+      if (r.seen[0] !== "New Game/Exit") bad.push("with no save the rows should be New Game/Exit, got " + r.seen[0]);
+      if (r.went !== "Tutorial_Level") bad.push("New Game with no save went to " + r.went + ", not Tutorial_Level");
+      if (!r.save || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("New Game didn't write a fresh save: " + r.save);
+      if (Object.keys(r.gv.get("BossesBeaten").kids).length) bad.push("New Game left BossesBeaten set");
+      r = run(SAVE, ["Return"]);
+      if (r.seen[0] !== "Continue/New Game/Exit") bad.push("with a save the rows should be Continue/New Game/Exit, got " + r.seen[0]);
+      if (r.went !== "HUB_Area" || r.save !== SAVE) bad.push("Continue should go to HUB_Area and keep the save (went " + r.went + ")");
+      const cm = music && r.channels[music.channel];
+      if (!cm || cm.volume > 0.001) bad.push("Continue should fade the menu music out with the screen (the hub plays its own)");
+      if (r.data.HUB_Area.sceneData.stopSoundsOnStartup !== true) bad.push("Continue changed the hub's Stop sounds on startup");
+      r = run(SAVE, ["Down", "Return", "Return"]);
+      if (!r.seen.some(s => s === "No/Yes?")) bad.push("New Game over a save didn't ask first");
+      if (r.went || r.save !== SAVE) bad.push("answering No still started a new game (went " + r.went + ")");
+      if (r.menu.asking) bad.push("No didn't close the question");
+      if (r.clicks !== "move,select,back") bad.push("Down, New Game, then No should swoosh, click select, then back, got: " + r.clicks);
+      if (r.loud) bad.push("a menu click is played above volume 50; they should be quiet");
+      r = run(SAVE, ["Down", "Return", "Escape"]);
+      if (r.menu.asking || r.went) bad.push("Esc didn't close the question");
+      if (r.clicks !== "move,select,back") bad.push("Esc out of the question should click back, got: " + r.clicks);
+      r = run(SAVE, ["Down", "Return", "Down", "Return"]);
+      if (r.clicks !== "move,select,move,select") bad.push("Down, New Game, Down, Yes should swoosh and click each time, got: " + r.clicks);
+      if (r.went !== "Tutorial_Level" || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("Yes should wipe the save and go to Tutorial_Level (went " + r.went + ", save " + r.save + ")");
+      r = run(SAVE, ["Up", "Return"]);
+      if (!r.stopped || r.went) bad.push("Exit didn't quit the game");
+      if (r.clicks !== "move,select") bad.push("Up to Exit should swoosh, then click once, got: " + r.clicks);
+    } finally { global.localStorage = savedStore; global.PIXI = savedPIXI; global.navigator = savedPads; }
     return bad;
   }],
 ];

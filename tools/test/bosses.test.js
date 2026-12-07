@@ -354,14 +354,11 @@ tests.push(["blood: every frame of the Leaf Ranger has a BloodPoint inside its h
   return bad.slice(0, 10);
 }]);
 
-tests.push(["hub (testing): the Bladekeeper's and the Ferocious Beast's gates start awake (Open 1, whatever the order and progress); no other gate does; the boss shows as Ferocious Beast in the fight UI and the hub", () => {
+tests.push(["hub: every gate starts closed (no Open start-awake flag, no gate script rule for one; only the order, the saved progress and debug key G wake a gate); the boss shows as Ferocious Beast in the fight UI and the hub", () => {
   const bad = [], hub = load().scenes.find(s => s.name === "HUB_Area"), { sheets } = load(), cs = sheets.find(s => s.name === "Combat_Shared");
-  const open = {};
-  for (const i of hub.instances) { const v = (i.initialVariables || []).find(x => x.name === "Open"), l = (i.initialVariables || []).find(x => x.name === "Label"); if (v && l) open[l.value] = v.value; }
-  for (const l of ["The Bladekeeper", "Ferocious Beast"]) if (open[l] !== "1") bad.push(l + "'s gate must start awake (Open 1), has " + JSON.stringify(open[l]));
-  for (const l of Object.keys(open)) if (!["The Bladekeeper", "Ferocious Beast"].includes(l) && open[l]) bad.push(l + "'s gate must not start awake");
-  let rule = false; walk(hub.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode" && /get\("Open"\)\.getAsString\(\) === "1"/.test(codeOf(e))) rule = true; });
-  if (!rule) bad.push("the hub's gate script must honour the Open variable");
+  for (const i of hub.instances) { const v = (i.initialVariables || []).find(x => x.name === "Open"), l = (i.initialVariables || []).find(x => x.name === "Label"); if (v) bad.push((l ? l.value : i.name) + "'s gate has an Open variable (starts awake)"); }
+  for (const o of hub.objects) if ((o.variables || []).some(x => x.name === "Open")) bad.push(o.name + " has an Open variable");
+  walk(hub.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode" && /get\("Open"\)/.test(codeOf(e))) bad.push("the hub's gate script still reads an Open variable"); });
   if (!JSON.stringify(cs.events).includes('Cat_Fight: { obj: \\"Cat\\", name: \\"Ferocious Beast\\" }')) bad.push("the fight UI table must name the Cat fight's boss Ferocious Beast");
   if (JSON.stringify(hub.instances).includes('"The Cat"')) bad.push("the hub still labels a gate The Cat");
   return bad;
@@ -508,7 +505,7 @@ function pounceRun(opt) {
   return r;
 }
 
-tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown ready (12 s) and a boss that can be fooled fighting (the Cat or the Bladekeeper); it stands where the dodge began; no HP cost; R does not use it; it puffs when hit or after 2 s", () => {
+tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown ready (6 s) and a boss that can be fooled fighting (the Cat or the Bladekeeper); it stands where the dodge began; no HP cost; R does not use it; it puffs when hit or after 2 s", () => {
   const bad = [], { Scene } = require("./sim"), saved = global.PIXI;
   const cs = load().sheets.find(x => x.name === "Combat_Shared"); let code = null; walk(cs.events, e => { const c = e.type === "BuiltinCommonInstructions::JsCode" ? codeOf(e) : ""; if (c.includes("const POWER = {")) code = c; });
   const make = (opt) => {
@@ -530,8 +527,8 @@ tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown rea
   if (r.pv.get("Health").getAsNumber() !== 100 || r.pv.get("SacrificeHP").getAsNumber() !== 0) bad.push("no HP cost");
   r.dodge(); if (r.made() !== 1) bad.push("a dodge during the cooldown leaves nothing");
   for (let i = 0; i < 60 * 2; i++) r.frame(); if (r.up() !== 0 || r.sc.__decoy.left > 0) bad.push("it is gone after 2 s");
-  for (let i = 0; i < 60 * 8; i++) r.frame(); r.dodge(); if (r.made() !== 1) bad.push("still cooling down at about 11 s");
-  for (let i = 0; i < 60 * 2; i++) r.frame(); r.dodge(); if (r.made() !== 2) bad.push("ready again after 12 s");
+  for (let i = 0; i < 60 * 2.8; i++) r.frame(); r.dodge(); if (r.made() !== 1) bad.push("still cooling down at about 5.6 s");
+  for (let i = 0; i < 60 * 1; i++) r.frame(); r.dodge(); if (r.made() !== 2) bad.push("ready again after 6 s");
   r.sc.__decoy.hit = true; r.frame(); if (r.up() !== 0) bad.push("a struck decoy puffs away at once");
   for (const [label, opt] of [["without Decoy equipped", { slot: "bloom" }], ["before the fight (Intro)", { state: "Intro" }], ["while the Cat is down", { state: "Stunned" }], ["against the Samurai in his intermission", { scene: "Samurai_Fight", boss: "Samurai_NPC", state: "Intermission" }], ["against the Fire Knight in his intro", { scene: "Fire_Knight_Fight", boss: "Fire_Knight", state: "Intro" }], ["in the hub", { scene: "HUB_Area" }]]) {
     const x = make(opt); x.frame(); x.dodge(); if (x.made() !== 0) bad.push(label + ": no afterimage");

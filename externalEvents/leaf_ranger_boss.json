@@ -15499,7 +15499,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Snare trail: every TrapGap px of an escape slide, up to TrapCount times, he leaves a root trap behind him."
+      "comment": "Snare trail: once per escape slide (TrapCountP1 / TrapCountP2, both 1), after TrapGap px or half the slide (SlideGo / 2) if that is shorter, he leaves a root trap behind him, so even a short slide by a wall lays one."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -15533,7 +15533,7 @@
           "parameters": [
             "abs(Leaf_Ranger.CenterX() - Leaf_Ranger.Variable(LastTrapX))",
             ">=",
-            "Leaf_Ranger.Variable(TrapGap)"
+            "min(Leaf_Ranger.Variable(TrapGap), Leaf_Ranger.Variable(SlideGo) / 2)"
           ]
         }
       ],

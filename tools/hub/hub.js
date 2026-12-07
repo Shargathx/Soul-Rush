@@ -21,22 +21,22 @@
   //   (256x256). ground is the row of its 128px frame that stands on the floor (the lantern and pillar feet); steps
   //   and rubble below it spill forward over the floor, so the gate art is drawn in front of the floor tiles.
   //   Without art, a gate is a soft glow in its colour, always open.
-  // order: the art gates open one at a time, in this order. All start inert. The lowest unbeaten one can be awakened
-  //   (F, with a short camera move); beating its boss opens the next. state "locked" keeps a gate sealed whatever the
-  //   order. A sealed gate (locked, or no scene) doesn't hold up the order:
-  //   the next gate after it can still open. Progress is saved in the browser's local storage.
+  // Gate shards (SHARDS): awakening a gate (F, with a short camera move) costs one, and any gate whose boss is not beaten yet can be awakened, in
+  //   any order. The player starts with SHARDS.start and every boss beaten (killed or spared) gives one more, so the shards he has are
+  //   start + beaten - awakened (nothing new in the save). With none left, a sleeping gate says so. order: only the gates' order in this list
+  //   (the cutscenes and the boss count do not use it). state "locked" keeps a gate sealed. Progress is saved in the browser's local storage.
   // size: the art's drawn size, when it isn't the pack's 256x256; without ground, it stands on the floor.
+  const SHARDS = { start: 1, out: "out of gate shards. Defeat a gate guardian to earn one", count: "Gate shards" };
   const gates = [
     { label: "The Samurai", scene: "Samurai_Fight", art: "torii", ground: 121, order: 1, cx: 1850 },
     { label: "The Leaf Ranger", scene: "Leaf_Ranger_Fight", art: "eclipse", ground: 119, order: 2, cx: 2950 },
     { label: "The Fire Knight", scene: "Fire_Knight_Fight", art: "infernal", ground: 123, order: 3, cx: 3475 },
     { label: "The Gunslinger", scene: "Gunslinger", art: "desert", order: 4, cx: 3987.5, size: [223, 181] },
     // The two newest gates stand in the left wing, past the training dummy (tools/hub/gates_new.js draws their art, in assets/backgrounds/hub/blade_gate and cat_gate).
-    // testOpen: TESTING, remove for release: the gate is awake from the start, whatever the order and the saved progress (F enters).
-    { label: "The Bladekeeper", scene: "Bladekeeper_Fight", art: "blades", ground: 123, order: 5, cx: 960, testOpen: true },
+    { label: "The Bladekeeper", scene: "Bladekeeper_Fight", art: "blades", ground: 123, order: 5, cx: 960 },
     // neutral: a progress flag that makes the win count as neither a brand nor a mercy (the pet ending: docs/design-brand-mercy.md).
     // mercyLives: sparing this boss gives the player that many extra lives in every fight (the Cat's nine lives).
-    { label: "Ferocious Beast", scene: "Cat_Fight", art: "cattree", ground: 121, order: 6, cx: 330, testOpen: true, neutral: "Cat_Friend", mercyLives: 1 }
+    { label: "Ferocious Beast", scene: "Cat_Fight", art: "cattree", ground: 121, order: 6, cx: 330, neutral: "Cat_Friend", mercyLives: 1 }
   ];
   // note: what the prompt says at a locked gate instead of "sealed".
   const ART_SIZE = 256;
@@ -44,7 +44,7 @@
   const artSize = g => g.size || [ART_SIZE, ART_SIZE];
   const artAt = name => artGates(name).map(g => [g.cx - artSize(g)[0] / 2, g.ground === undefined ? FLOOR - artSize(g)[1] : FLOOR - (g.ground + 1) * 2]);
   const ART_Z = 1100; // In front of the floor tiles (1000), behind the light glows (1500).
-  const gateVars = list => list.map(g => ({ Scene: g.scene, Label: g.label, State: g.state || "active", Order: String(g.order || ""), Note: g.note || "", Open: g.testOpen ? "1" : "" }));
+  const gateVars = list => list.map(g => ({ Scene: g.scene, Label: g.label, State: g.state || "active", Order: String(g.order || ""), Note: g.note || "" }));
   // The construction gag (props.js: tape in an X and an UNDER CONSTRUCTION sign) is no longer shown: the Gunslinger's KEEP OUT
   // cones went when its gate opened (2026-11-12), and the Fire Knight's tape and sign when his did (2026-11-30).
   // Glow gates: the soft oval (260x196 at 2x) hovering where a doorway would be.
@@ -245,6 +245,8 @@
     // The hall's other cats (STRAYS), one object per coat, made at runtime.
     ...STRAYS.coats.map(coat => ({ name: "Hub_Stray_" + coat, at: [], animations: Object.entries(STRAY_ANIMS).map(([n, [frames, time]]) => ({ name: n, time, loop: true,
       origin: [25, 32], frames: Array.from({ length: frames }, (_, k) => "assets/hub_cats/cat" + coat + "/" + n + "_" + (k + 1) + ".png") })) })),
+    // The Leaf Ranger's practice target (tools/hub/spared_art.js): no instances; tools/hub/spared.runtime.js puts it up once he has been spared. Origin: its feet, under the boss's centre.
+    { name: "Hub_Spared_Target", at: [], animations: [{ name: "", frames: [H + "spared/target.png"], time: 1, loop: false, origin: [16, 52] }] },
     { name: "Hub_Meow", at: [], animations: [{ name: "puff", frames: [1, 2, 3].map(k => "assets/hub_cats/meow_" + k + ".png"), time: 0.15, loop: false, origin: [8, 8] }] },
     // Made at runtime for each torii (no instances): its front layer (spirits, petals) and the crow, which goes between.
     { name: "Hub_Gate_Torii_Front", animations: [{ name: "active", frames: seq("torii", "front", 48), time: 0.1, loop: true }], at: [] },
@@ -316,8 +318,44 @@
     nearObjects: ["Hub_Cathedral_Mid", "Hub_Banner", "Hub_Banner_Ragged", "Hub_Banner_Worn", "Hub_Banner_Ripped", "Ruins_Tiles", "Hub_Torch", "Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
   };
 
+  // Spared bosses (tools/hub/spared.runtime.js): a boss shown mercy (progress.beaten.<scene>_Spared) comes to the hall and practises by its gate.
+  // It mostly idles and walks about (range: px each way of home, its gate's cx + offset; no walk = it stays put) and now and then goes through one of
+  // its moves, all with its own fight sheet: build.js copies the animations of `object` in `layout` into Hub_Spared_<id>. Scenery only: no hitboxes,
+  // it ignores the player.
+  // Placing, as in the Shade's ghosts (tools/bosses/shade.js, GHOSTS): scale = drawn size, native = the way the sheet faces (1 right, -1 left),
+  // up = from the origin point down to the feet (at scale), cc = the body's centre column in the frame, W = the frame's width.
+  // drill: instead of that, the Leaf Ranger drills at a practice target (Hub_Spared_Target, drawn by tools/hub/spared_art.js) at x `target`: from
+  // `shootAt` he shoots (`shoot`; on frame `release` a real arrow, Hub_Spared_Arrow from Ranger_Arrow, flies and sticks in the target), watches a
+  // moment, walks to `stabAt`, stabs the target with an empty hand (`stab`: Ranger_1_atk without its arrow, spared_art.js; his fist reaches about 120 px past his body) and pulls the arrow out,
+  // walks back, aims a moment and shoots again.
+  // The Cat is not here: spared or befriended, it already lives in the hall (CAT, STRAYS).
+  const gateX = label => gates.find(g => g.label === label).cx;
+  const SPARED = {
+    z: 1150,   // In front of the gate art (1100) and the rug (1050), behind the stray cats (1160) and the light glows (1500).
+    idle: [2, 5], walkW: 3, moveW: 1, idleW: 3,   // how long an idle lasts (s); how often (weights) it walks, does a move or idles on after one
+    arrow: { speed: 900, dx: 64, up: 64, spread: 5, scale: 2 },   // up: the target's centre above the floor; spread: how far off the centre an arrow may land
+    target: { scale: 2 },
+    bosses: [
+      { id: "Samurai", scene: "Samurai_Fight", layout: "samurai_fight.json", object: "Samurai_NPC", home: gateX("The Samurai") + 40, range: 170,
+        scale: 8 / 3, native: 1, up: 76, cc: 45.5, W: 96, idle: "Idle", walk: "Samurai_Idle_Walk", speed: 70,
+        moves: ["Samurai_Attack", "Samurai_Dash_QuickDraw", "Samurai_Sword_Point", "Samurai_Dash_Slash", "Samurai_Bow"] },
+      { id: "Ranger", scene: "Leaf_Ranger_Fight", layout: "leaf_ranger_fight.json", object: "Leaf_Ranger", home: gateX("The Leaf Ranger"), range: 170,
+        scale: 2, native: 1, up: 124, cc: 144, W: 288, idle: "Ranger_idle", walk: "Ranger_run", speed: 170, moves: ["Ranger_2_atk"],
+        drill: { target: 3150, shootAt: 2860, stabAt: 3040, shoot: "Ranger_2_atk", release: 8, stab: "stab", watch: [0.6, 1.2], aim: [0.8, 1.6] } },
+      { id: "FireKnight", scene: "Fire_Knight_Fight", layout: "fire_knight_fight.json", object: "Fire_Knight", home: gateX("The Fire Knight"), range: 150,
+        scale: 2, native: 1, up: 126, cc: 129.5, W: 288, idle: "FK_idle", walk: "FK_run", speed: 160,
+        moves: ["FK_1_atk", "FK_2_atk", "FK_3_atk", "FK_sp_atk", "FK_defend"] },
+      { id: "Gunslinger", scene: "Gunslinger", layout: "gunslinger.json", object: "Gunslinger_NPC", home: gateX("The Gunslinger") + 150, range: 0,
+        scale: 139 / 256, native: -1, up: 139, cc: 197, W: 256, idle: "idle", walk: null, speed: 0,
+        moves: ["attack_pistol", "attack_pistol", "attack_shotgun", "attack_sniper"] },
+      { id: "Bladekeeper", scene: "Bladekeeper_Fight", layout: "bladekeeper_fight.json", object: "Bladekeeper", home: gateX("The Bladekeeper"), range: 170,
+        scale: 2, native: 1, up: 0, cc: 142, W: 288, idle: "idle", walk: "run", speed: 160,
+        moves: ["atk1", "atk2", "atk3", "special", "defend", "cast"] }
+    ]
+  };
+
   const HUB = {
-    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT, strays: STRAYS, decay: DECAY,
+    floor: FLOOR, parallax: PARALLAX, gates, shards: SHARDS, items, tiles, crow: CROW, cat: CAT, strays: STRAYS, decay: DECAY, spared: SPARED,
     // handmade: animations made in the editor (Piskel and the like) that a rebuild must keep: { objectName: [animation names] }. build.js copies them from the existing
     // scene before it regenerates the hub objects and puts them back, with the object's id. The desert door's completed loop (20 frames) is one.
     handmade: { Hub_Gate_Desert: ["completed"] },
@@ -339,7 +377,7 @@
     },
     // What the keeper says, by how far the player has come (cycles through the lines on each F).
     keeper: {
-      start: ["The fire still burns. Few walk these halls anymore.", "The torii stirs. Wake it, if you have the will."],
+      start: ["The fire still burns. Few walk these halls anymore.", "You carry a gate shard. It will wake one gate, any you choose; fell its guardian and another is yours."],
       samuraiAwake: ["He waits beneath the blossoms. He will bow before he draws.", "Watch his eyes. The blade follows a breath behind."],
       samuraiBeaten: ["The blossoms have settled. Can you hear the eclipse gate humming?", "Rest a while. The fire will keep."],
       leafBeaten: ["Two have fallen. The forge-gate sleeps still; even I cannot wake it.", "Rest. The fire will keep."],
@@ -363,7 +401,7 @@
       kept: "You stay as you are.", forgotten: "The embers settle. It is as if you never came." },
     // The lectern's pages (cycles on each F).
     lectern: [
-      "Of this hall: travellers rest by the hearth, and the gates wake one at a time.",
+      "Of this hall: travellers rest by the hearth. A gate shard wakes a gate; every guardian felled leaves a new shard.",
       "A and D to walk, Space to roll, J to strike, K to deflect, Q to lunge. F to finish a broken foe.",
       "Those who fall return to the fire. It remembers every step."
     ]
