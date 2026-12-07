@@ -149,6 +149,15 @@ module.exports = [
     for (let i = 0; i < 60 * 6; i++) { R.clear(); R.frame(); }
     post.setNumber(5); R.frame();
     if (post.getAsNumber() !== 5) bad.push("the lock should end after PoisonLock seconds");
+    // A posture break ends the lock: the stun sets his posture back to 0 when it is over, and the lock must not put the full bar back (a stun after a stun).
+    const brk = R.pv.get("IsPostureBroken"), max = R.pv.get("MaxPosture").getAsNumber();
+    let again = false;
+    for (let i = 0; i < 60 * 6 && !again; i++) { R.clear(); R.frame(); const b = R.sc.list("Gloom_Bolt")[0]; if (b && !b.vars.get("HasHit").getAsBoolean()) { b.vars.get("HasHit").setBoolean(true); R.bv.get("JustHitPlayer").setBoolean(true); again = true; } if (!again && R.sc.__bossKit.state === "Neutral") R.sc.__bossKit.force("gloom"); }
+    if (!again) return bad.concat("no second gloom bolt was shot");
+    post.setNumber(max); R.frame();
+    brk.setBoolean(true); R.frame();                                       // broken: Player_Movement holds the bar full while he kneels
+    brk.setBoolean(false); post.setNumber(0); R.frame(); R.frame();         // the stun is over: Player_Movement sets the posture back to 0
+    if (post.getAsNumber() !== 0) bad.push("after a posture break the lock must be gone, or the full bar comes back and he is stunned again (posture " + post.getAsNumber() + ")");
     return bad;
   }],
   ["Shade, the call: at 6 slain, taking a tier VI power of the Brand tree holds the player, shows the two lines over his head, fades to black and loads HUB_Shade; below 6 nothing is taken; once it is beaten it does not come", () => {
