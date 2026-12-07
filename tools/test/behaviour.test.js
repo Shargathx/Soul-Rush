@@ -68,6 +68,39 @@ module.exports = [
     return bad;
   }],
 
+  // Every gate starts closed: on a fresh save only the first gate in the order can be woken; the Bladekeeper's and the Cat's are sealed until their turn, and debug key G still opens them.
+  ["hub gates: on a fresh save every gate starts closed (the Samurai's can be woken, the Bladekeeper's and the Cat's are sealed); debug key G wakes them, a second press seals them again", () => {
+    const code = script("HUB_Area", "Hub gates."), bad = [], saved = global.localStorage;
+    const gate = (name, x, v) => Object.assign(obj(name, { vars: Object.assign({ Note: "", Shown: "" }, v), extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x, y: 420, h: 236 });
+    const torii = gate("Hub_Gate_Torii", 1850, { Scene: "Samurai_Fight", Label: "The Samurai", State: "active", Order: "1" });
+    const blades = gate("Hub_Gate_Blades", 960, { Scene: "Bladekeeper_Fight", Label: "The Bladekeeper", State: "active", Order: "5" });
+    const cat = gate("Hub_Gate_Cat", 330, { Scene: "Cat_Fight", Label: "Ferocious Beast", State: "active", Order: "6" });
+    const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }); player.x = 2400; player.y = 600;
+    const gvars = vars(); gvars.get("JustBeaten").setString("");
+    const store = { "SoulRush.progress": "{\"awakened\":{},\"beaten\":{}}" };
+    global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
+    let pressed = new Set();
+    const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 2400, y: 360 }, createObject: n => new Proxy(obj(n), { get: (t, k) => k in t ? t[k] : () => {} }),
+      getObjects: n => ({ Player: [player], Hub_Prompt: [obj("Hub_Prompt")], Hub_Gate_Torii: [torii], Hub_Gate_Blades: [blades], Hub_Gate_Cat: [cat] })[n] || [],
+      getTimeManager: TIME,
+      getLayer: () => ({ getCameraX: () => 2400, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+      getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
+    const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
+    const fn = scriptFn(code), frame = (...keys) => { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); }, run = n => { for (let i = 0; i < n; i++) frame(); };
+    const shown = g => g.getVariables().get("Shown").getAsString();
+    try {
+      run(2);
+      if (shown(torii) !== "ready") bad.push("the Samurai's gate shows " + JSON.stringify(shown(torii)) + ", not ready to wake");
+      for (const [g, l] of [[blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "locked") bad.push("the " + l + "'s gate starts " + JSON.stringify(shown(g)) + ", not sealed");
+      frame("g"); run(2);
+      for (const [g, l] of [[torii, "Samurai"], [blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "active") bad.push("with G the " + l + "'s gate shows " + JSON.stringify(shown(g)) + ", not awake");
+      frame("g"); run(2);
+      for (const [g, l] of [[blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "locked") bad.push("a second G left the " + l + "'s gate " + JSON.stringify(shown(g)));
+      if (store["SoulRush.progress"] !== "{\"awakened\":{},\"beaten\":{}}") bad.push("G touched the save: " + store["SoulRush.progress"]);
+    } finally { global.localStorage = saved; }
+    return bad;
+  }],
+
   ["hub gates: the Gunslinger's desert door opens after the Leaf Ranger, past the sealed Fire Knight; F wakes it, then enters", () => {
     const code = script("HUB_Area", "Hub gates."), bad = [];
     const gate = (name, x, v) => Object.assign(obj(name, { vars: Object.assign({ Note: "", Shown: "" }, v), extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x, y: 420, h: 236 });
@@ -3129,7 +3162,7 @@ module.exports = [
     let code = null; walk(hub.events, ev => { if (!code && ev.type === "BuiltinCommonInstructions::JsCode" && codeOf(ev).includes("debugOpen")) code = codeOf(ev); });
     if (!code) return ["the hub gates script has no debugOpen (debug key G)"];
     if (!code.includes('wasKeyJustPressed(runtimeScene, "g")')) bad.push("the hub should read the G key");
-    if (!code.includes('st.debugOpen) && v.get("State").getAsString() !== "locked" && scene')) bad.push("debugOpen must open only gates that are not locked and have a scene");
+    if (!code.includes('if (st.debugOpen && v.get("State").getAsString() !== "locked" && scene')) bad.push("debugOpen must open only gates that are not locked and have a scene");
     const { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), gate = cs.events.find(x => x.type === "BuiltinCommonInstructions::JsCode" && codeOf(x).includes("const DEBUG_KEYS"));
     if (!codeOf(gate).includes("|g|y")) bad.push("the DEBUG_KEYS gate must switch off the G and Y keys");
     return bad;

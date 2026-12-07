@@ -93,7 +93,7 @@ Bugs found in play and fixed: the Samurai waited 7 s before his seppuku after a 
 5. **Phases 7 to 9:** the tier VI choices and capstones (Reap, Soul Rush; the trees themselves are a view so far), the world and the endings (darkening, the warm hub, spared figures, the bad ending when a curse stack breaches the floor), then the Shade, the end boss and Kindred.
 6. **Play and tune:** the items under "Not reported as played", then the numbers by feel, including the new ones (Decoy, the Cat's grab and bleed, Zoomies).
 7. **Small open items:** Poison stab's `PLAYER_ANIM` switch if the user draws a throw pose; the petal tornado is not returned by Projectile return (an open question) and not burst by the coat; the Cat's other leap (before the hind kick) still uses the frames that shrink it.
-8. **Before a release:** set the `DEBUG_KEYS` switch to false, remove `testOpen` in `tools/hub/hub.js`, deal with the Cat's strike zones and the Cat's music credit.
+8. **Before a release:** set the `DEBUG_KEYS` switch to false, deal with the Cat's strike zones and the Cat's music credit.
 9. **Out-of-date music tools:** `tools/hub/music.js` and `music_suno.js` still make the old intro and loop files. Update or delete them before anyone runs them.
 10. **After the project is done:** clean up the repository (the user's plan, 2026-11-29).
 

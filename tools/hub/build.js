@@ -367,7 +367,7 @@ const gatesJs = [
   "const artState = function (o) {",
   "  const v = o.getVariables(), scene = v.get(\"Scene\").getAsString();",
   "  if (isBeaten(scene)) return \"completed\";",
-  "  if ((v.get(\"Open\").getAsString() === \"1\" || st.debugOpen) && v.get(\"State\").getAsString() !== \"locked\" && scene) return \"active\"; // Open: awake from the start (testing); st.debugOpen: debug key G.",
+  "  if (st.debugOpen && v.get(\"State\").getAsString() !== \"locked\" && scene) return \"active\"; // st.debugOpen: debug key G.",
   "  if (v.get(\"State\").getAsString() === \"locked\" || !scene) return \"locked\";",
   "  if ((Number(v.get(\"Order\").getAsString()) || Infinity) > nextOrder) return \"locked\";",
   "  return st.progress.awakened[scene] ? \"active\" : \"ready\";",

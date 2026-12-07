@@ -354,14 +354,11 @@ tests.push(["blood: every frame of the Leaf Ranger has a BloodPoint inside its h
   return bad.slice(0, 10);
 }]);
 
-tests.push(["hub (testing): the Bladekeeper's and the Ferocious Beast's gates start awake (Open 1, whatever the order and progress); no other gate does; the boss shows as Ferocious Beast in the fight UI and the hub", () => {
+tests.push(["hub: every gate starts closed (no Open start-awake flag, no gate script rule for one; only the order, the saved progress and debug key G wake a gate); the boss shows as Ferocious Beast in the fight UI and the hub", () => {
   const bad = [], hub = load().scenes.find(s => s.name === "HUB_Area"), { sheets } = load(), cs = sheets.find(s => s.name === "Combat_Shared");
-  const open = {};
-  for (const i of hub.instances) { const v = (i.initialVariables || []).find(x => x.name === "Open"), l = (i.initialVariables || []).find(x => x.name === "Label"); if (v && l) open[l.value] = v.value; }
-  for (const l of ["The Bladekeeper", "Ferocious Beast"]) if (open[l] !== "1") bad.push(l + "'s gate must start awake (Open 1), has " + JSON.stringify(open[l]));
-  for (const l of Object.keys(open)) if (!["The Bladekeeper", "Ferocious Beast"].includes(l) && open[l]) bad.push(l + "'s gate must not start awake");
-  let rule = false; walk(hub.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode" && /get\("Open"\)\.getAsString\(\) === "1"/.test(codeOf(e))) rule = true; });
-  if (!rule) bad.push("the hub's gate script must honour the Open variable");
+  for (const i of hub.instances) { const v = (i.initialVariables || []).find(x => x.name === "Open"), l = (i.initialVariables || []).find(x => x.name === "Label"); if (v) bad.push((l ? l.value : i.name) + "'s gate has an Open variable (starts awake)"); }
+  for (const o of hub.objects) if ((o.variables || []).some(x => x.name === "Open")) bad.push(o.name + " has an Open variable");
+  walk(hub.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode" && /get\("Open"\)/.test(codeOf(e))) bad.push("the hub's gate script still reads an Open variable"); });
   if (!JSON.stringify(cs.events).includes('Cat_Fight: { obj: \\"Cat\\", name: \\"Ferocious Beast\\" }')) bad.push("the fight UI table must name the Cat fight's boss Ferocious Beast");
   if (JSON.stringify(hub.instances).includes('"The Cat"')) bad.push("the hub still labels a gate The Cat");
   return bad;

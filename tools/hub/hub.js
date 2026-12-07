@@ -32,11 +32,10 @@
     { label: "The Fire Knight", scene: "Fire_Knight_Fight", art: "infernal", ground: 123, order: 3, cx: 3475 },
     { label: "The Gunslinger", scene: "Gunslinger", art: "desert", order: 4, cx: 3987.5, size: [223, 181] },
     // The two newest gates stand in the left wing, past the training dummy (tools/hub/gates_new.js draws their art, in assets/backgrounds/hub/blade_gate and cat_gate).
-    // testOpen: TESTING, remove for release: the gate is awake from the start, whatever the order and the saved progress (F enters).
-    { label: "The Bladekeeper", scene: "Bladekeeper_Fight", art: "blades", ground: 123, order: 5, cx: 960, testOpen: true },
+    { label: "The Bladekeeper", scene: "Bladekeeper_Fight", art: "blades", ground: 123, order: 5, cx: 960 },
     // neutral: a progress flag that makes the win count as neither a brand nor a mercy (the pet ending: docs/design-brand-mercy.md).
     // mercyLives: sparing this boss gives the player that many extra lives in every fight (the Cat's nine lives).
-    { label: "Ferocious Beast", scene: "Cat_Fight", art: "cattree", ground: 121, order: 6, cx: 330, testOpen: true, neutral: "Cat_Friend", mercyLives: 1 }
+    { label: "Ferocious Beast", scene: "Cat_Fight", art: "cattree", ground: 121, order: 6, cx: 330, neutral: "Cat_Friend", mercyLives: 1 }
   ];
   // note: what the prompt says at a locked gate instead of "sealed".
   const ART_SIZE = 256;
@@ -44,7 +43,7 @@
   const artSize = g => g.size || [ART_SIZE, ART_SIZE];
   const artAt = name => artGates(name).map(g => [g.cx - artSize(g)[0] / 2, g.ground === undefined ? FLOOR - artSize(g)[1] : FLOOR - (g.ground + 1) * 2]);
   const ART_Z = 1100; // In front of the floor tiles (1000), behind the light glows (1500).
-  const gateVars = list => list.map(g => ({ Scene: g.scene, Label: g.label, State: g.state || "active", Order: String(g.order || ""), Note: g.note || "", Open: g.testOpen ? "1" : "" }));
+  const gateVars = list => list.map(g => ({ Scene: g.scene, Label: g.label, State: g.state || "active", Order: String(g.order || ""), Note: g.note || "" }));
   // The construction gag (props.js: tape in an X and an UNDER CONSTRUCTION sign) is no longer shown: the Gunslinger's KEEP OUT
   // cones went when its gate opened (2026-11-12), and the Fire Knight's tape and sign when his did (2026-11-30).
   // Glow gates: the soft oval (260x196 at 2x) hovering where a doorway would be.

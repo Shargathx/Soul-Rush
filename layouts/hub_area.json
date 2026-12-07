@@ -2206,7 +2206,7 @@
       "height": 256,
       "layer": "Background",
       "name": "Hub_Gate_Torii",
-      "persistentUuid": "c348a408-2cc1-4a81-8b39-7c067b1e25a8",
+      "persistentUuid": "0410b8f3-67c1-4727-9033-acb938d0efdf",
       "width": 256,
       "x": 1722,
       "y": 413,
@@ -2243,12 +2243,6 @@
           "persistentUuid": "8f928d60-1804-470e-9ac1-0856e27b7cd6",
           "type": "string",
           "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "7c751723-1dd8-43f8-a590-17a7f0d67d9a",
-          "type": "string",
-          "value": ""
         }
       ]
     },
@@ -2259,7 +2253,7 @@
       "height": 256,
       "layer": "Background",
       "name": "Hub_Gate_Eclipse",
-      "persistentUuid": "030a3e7a-46c6-4163-995c-0eb2be9b7d4b",
+      "persistentUuid": "0d280d4f-33ec-4780-abe3-e3614d8a1478",
       "width": 256,
       "x": 2822,
       "y": 417,
@@ -2296,12 +2290,6 @@
           "persistentUuid": "5eb1e2a2-6d95-4436-9f62-f0ab2ec79b07",
           "type": "string",
           "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "c7a97615-5723-4ff0-b67a-28d81fbfb99d",
-          "type": "string",
-          "value": ""
         }
       ]
     },
@@ -2312,7 +2300,7 @@
       "height": 256,
       "layer": "Background",
       "name": "Hub_Gate_Infernal",
-      "persistentUuid": "459e0fd0-ee86-4f6a-b0e1-90d7c90333ae",
+      "persistentUuid": "c58328df-95c0-48b4-bf9a-7778435fd156",
       "width": 256,
       "x": 3347,
       "y": 409,
@@ -2349,12 +2337,6 @@
           "persistentUuid": "c5cc3d6a-a663-4c30-80fb-c9d4d9d4aea1",
           "type": "string",
           "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "3967e287-3489-4d46-947f-2279c5c408aa",
-          "type": "string",
-          "value": ""
         }
       ]
     },
@@ -2365,7 +2347,7 @@
       "height": 181,
       "layer": "Background",
       "name": "Hub_Gate_Desert",
-      "persistentUuid": "ddbddc96-7e19-478c-a0fd-90d51d58d1a1",
+      "persistentUuid": "4de06c2c-b96f-4356-8078-2170a871fe0c",
       "width": 223,
       "x": 3876,
       "y": 476,
@@ -2402,12 +2384,6 @@
           "persistentUuid": "8c6bf5bf-ba94-4fe0-b1a6-f48806223fc3",
           "type": "string",
           "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "8d6be9f8-6095-48d5-b47a-8f47ad6c66a6",
-          "type": "string",
-          "value": ""
         }
       ]
     },
@@ -2418,7 +2394,7 @@
       "height": 256,
       "layer": "Background",
       "name": "Hub_Gate_Blades",
-      "persistentUuid": "aab611b7-a1c5-47e5-8789-2c793fbcaf43",
+      "persistentUuid": "2cc7e4c7-1f90-427a-8cbb-1e39b21d5fd3",
       "width": 256,
       "x": 832,
       "y": 409,
@@ -2455,12 +2431,6 @@
           "persistentUuid": "72522965-8b35-4281-b67b-14755dfda7c8",
           "type": "string",
           "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "ecbae5c0-c491-453c-8b85-7c53c6545dee",
-          "type": "string",
-          "value": "1"
         }
       ]
     },
@@ -2471,7 +2441,7 @@
       "height": 256,
       "layer": "Background",
       "name": "Hub_Gate_Cat",
-      "persistentUuid": "942be987-30d7-4439-8c28-62abae485790",
+      "persistentUuid": "d1923c90-7440-48d7-8407-217d96863ead",
       "width": 256,
       "x": 202,
       "y": 413,
@@ -2508,12 +2478,6 @@
           "persistentUuid": "0f4a41d3-fb27-4105-b32b-6f27e3f5e1f3",
           "type": "string",
           "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "29d029c4-2d04-4915-8e69-b6b45ef1abe2",
-          "type": "string",
-          "value": "1"
         }
       ]
     },
@@ -4407,7 +4371,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Hub_Gate_Torii",
-      "persistentUuid": "d1f85cbd-fd4e-4b75-b26d-6dc1ccee2871",
+      "persistentUuid": "03ce28f3-1a84-45d7-a749-e7f89186d184",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -4438,12 +4402,6 @@
         {
           "name": "Note",
           "persistentUuid": "f7331d40-bdb8-4b0d-a8a6-d4a75209bb5e",
-          "type": "string",
-          "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "cedae34c-35a4-4303-8def-5c19aa9ab81c",
           "type": "string",
           "value": ""
         }
@@ -5343,7 +5301,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Hub_Gate_Eclipse",
-      "persistentUuid": "fa63ed9f-b994-470f-b7b8-8acc19701ff5",
+      "persistentUuid": "a0cff1ee-93fc-4c73-93b2-9c1b21934dca",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -5374,12 +5332,6 @@
         {
           "name": "Note",
           "persistentUuid": "26d0e3a1-7c93-4908-b37c-178f02afb646",
-          "type": "string",
-          "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "6fcdbc49-440b-49d9-aef0-b79ef132d1cc",
           "type": "string",
           "value": ""
         }
@@ -6279,7 +6231,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Hub_Gate_Infernal",
-      "persistentUuid": "1491631c-3fb1-472f-8277-f636bfc95404",
+      "persistentUuid": "bfb63ff1-c5f9-4764-815e-67adebdf8a1b",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -6310,12 +6262,6 @@
         {
           "name": "Note",
           "persistentUuid": "9c8a08ae-39b1-4a90-8119-dffde27ef578",
-          "type": "string",
-          "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "1abace43-9427-4400-8954-45c912f9b12a",
           "type": "string",
           "value": ""
         }
@@ -8047,12 +7993,6 @@
           "persistentUuid": "397b8469-1f4d-4d01-9f36-238938a3a9eb",
           "type": "string",
           "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "d5d68d83-670a-4615-ba91-32faacd6823e",
-          "type": "string",
-          "value": ""
         }
       ],
       "effects": [],
@@ -8509,7 +8449,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Hub_Gate_Blades",
-      "persistentUuid": "a5738feb-0ca5-48cb-8c6a-3893e85a94fc",
+      "persistentUuid": "3129b472-af24-4427-8704-4becd801cd6f",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -8540,12 +8480,6 @@
         {
           "name": "Note",
           "persistentUuid": "f77ae456-5ae4-4c4d-8362-7753d41a0d9d",
-          "type": "string",
-          "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "880316e2-8da6-4053-8e75-1c156475bc7a",
           "type": "string",
           "value": ""
         }
@@ -8833,7 +8767,7 @@
       "adaptCollisionMaskAutomatically": false,
       "assetStoreId": "",
       "name": "Hub_Gate_Cat",
-      "persistentUuid": "ca2da8c8-4864-4f31-959b-1864b16561b9",
+      "persistentUuid": "9d9eb3e2-91cf-4b6e-8726-70261b91b5c8",
       "type": "Sprite",
       "updateIfNotVisible": false,
       "variables": [
@@ -8864,12 +8798,6 @@
         {
           "name": "Note",
           "persistentUuid": "c2315d28-5ab6-4765-9ecc-f4fca5eae215",
-          "type": "string",
-          "value": ""
-        },
-        {
-          "name": "Open",
-          "persistentUuid": "74ded100-eae4-42aa-82c5-39951d1df144",
           "type": "string",
           "value": ""
         }
@@ -23386,7 +23314,7 @@
         "const artState = function (o) {",
         "  const v = o.getVariables(), scene = v.get(\"Scene\").getAsString();",
         "  if (isBeaten(scene)) return \"completed\";",
-        "  if ((v.get(\"Open\").getAsString() === \"1\" || st.debugOpen) && v.get(\"State\").getAsString() !== \"locked\" && scene) return \"active\"; // Open: awake from the start (testing); st.debugOpen: debug key G.",
+        "  if (st.debugOpen && v.get(\"State\").getAsString() !== \"locked\" && scene) return \"active\"; // st.debugOpen: debug key G.",
         "  if (v.get(\"State\").getAsString() === \"locked\" || !scene) return \"locked\";",
         "  if ((Number(v.get(\"Order\").getAsString()) || Infinity) > nextOrder) return \"locked\";",
         "  return st.progress.awakened[scene] ? \"active\" : \"ready\";",
