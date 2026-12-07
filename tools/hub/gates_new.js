@@ -108,10 +108,13 @@ function tabby(c, sleeping, phase) {
 }
 
 // The doorway's contents for each state. Awake: a vortex of violet yarn with a cat's face in it (slit eyes that stand out against the
-// purple, a nose, whiskers). Asleep or beaten: NO background, so the hall shows through; the doorway is only barred by criss-crossing yarn.
+// purple, a nose, whiskers). Asleep: an empty dark doorway. Beaten: NO background, so the hall shows through; the doorway is only
+// barred by criss-crossing yarn, with the ball at its foot.
 function catPortal(state, f) {
   const c = canvas(), o = CAT.open, cx = 64, cy = 76;
-  if (state === "active") {
+  if (state === "inactive") {
+    for (let y = o.y0; y < o.y1; y++) for (let x = o.x0; x < o.x1; x++) set(c, x, y, mix([26, 20, 40], [44, 30, 56], (y - o.y0) / (o.y1 - o.y0)));
+  } else if (state === "active") {
     for (let y = o.y0; y < o.y1; y++) for (let x = o.x0; x < o.x1; x++) {
       const dx = x - cx, dy = (y - cy) * 0.9, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
       const v = Math.sin(a * 3 + r * 0.38 - (f / FRAMES) * Math.PI * 2 * 2) * 0.5 + 0.5;         // spiralling yarn
@@ -133,7 +136,7 @@ function catPortal(state, f) {
     for (let i = 0; i < 4; i++) rect(c, 62 + (i > 1 ? 1 : 0) + (i === 3 || i === 0 ? -(i === 0 ? 0 : 0) : 0), 79 + i, 66 - (i > 1 ? 1 : 0), 80 + i, [250, 150, 170]); // the nose, a little triangle
     for (const [dy, dx] of [[-3, 16], [1, 18], [5, 15]]) { line(c, 59, 84, 59 - dx, 84 + dy, [240, 232, 250]); line(c, 69, 84, 69 + dx, 84 + dy, [240, 232, 250]); }          // whiskers
   } else {
-    // Yarn criss-crossing the doorway (the beaten gate also has the ball at its foot). Nothing is drawn behind it.
+    // The beaten gate: yarn criss-crossing the doorway and the ball at its foot. Nothing is drawn behind it.
     const reds = [[210, 70, 84], [150, 40, 62]], blues = [[96, 140, 220], [56, 90, 170]];
     const strand = (x0, y0, x1, y1, pal) => { line(c, x0, y0, x1, y1, pal[0]); line(c, x0, y0 + 1, x1, y1 + 1, pal[1]); line(c, x0, y0 - 1, x1, y1 - 1, pal[0]); };
     strand(38, 44, 90, 104, reds); strand(90, 42, 38, 102, blues); strand(38, 72, 90, 66, reds); strand(38, 90, 90, 56, blues); strand(40, 110, 88, 48, reds); strand(38, 60, 90, 84, blues);

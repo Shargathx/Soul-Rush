@@ -886,7 +886,7 @@ d.events.push(
   jsEvent(gatesJs),
   comment("Hub crow: two crows live on each torii gate, never closer than a set gap. They perch, hop along the beam, vanish and reappear as dust, and one caws roughly every 15 s."),
   jsEvent(crowJs),
-  comment("Cat tree extras: claw scratch marks on the posts, one group for every lost attempt at the cat fight (progress.attempts, written by the death menu); a ball of yarn that rolls away when the player runs past it; a placeholder purr when the player is near the gate while the cat is still on its perch. Source: tools/hub/cat_gate.runtime.js."),
+  comment("Cat tree extras: claw scratch marks on the posts, one group for every lost attempt at the cat fight (progress.attempts, written by the death menu); a ball of yarn that rolls away when the player runs past it; a placeholder purr when the player is near the gate while it is awake. Source: tools/hub/cat_gate.runtime.js."),
   jsEvent(catGateJs));
 
 const LIGHTS = {};
@@ -1066,8 +1066,10 @@ for (const img of images) if (!p.resources.resources.some(r => r.name === img))
 // The music, preloaded as sounds so it starts at once.
 // Hub sounds no longer in hub.js are dropped.
 const soundFiles = new Set(Object.values(HUB.sounds).flatMap(x => x.files || [x.file]));
-// Hub music files no longer in use (earlier tracks) are dropped too, so they aren't preloaded.
-p.resources.resources = p.resources.resources.filter(r => !r.name.startsWith("assets/Music/cathedral_") || r.name === M.file);
+// Hub music files no longer in use (earlier tracks) are dropped too, so they aren't preloaded. The main menu's own track
+// (Cathedral of Ashes, tools/menu/build.js) shares the name prefix and is kept.
+const KEEP_MUSIC = new Set([M.file, "assets/Music/cathedral_of_ashes.ogg"]);
+p.resources.resources = p.resources.resources.filter(r => !r.name.startsWith("assets/Music/cathedral_") || KEEP_MUSIC.has(r.name));
 p.resources.resources = p.resources.resources.filter(r => !r.name.startsWith("assets/Sfx/hub/") || soundFiles.has(r.name));
 for (const f of [M.file, ...soundFiles]) {
   const have = p.resources.resources.find(r => r.name === f), want = { file: f, kind: "audio", metadata: "", name: f, preloadAsMusic: false, preloadAsSound: true, preloadInCache: false, userAdded: true };

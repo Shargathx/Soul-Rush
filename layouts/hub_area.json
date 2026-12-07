@@ -30986,7 +30986,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Cat tree extras: claw scratch marks on the posts, one group for every lost attempt at the cat fight (progress.attempts, written by the death menu); a ball of yarn that rolls away when the player runs past it; a placeholder purr when the player is near the gate while the cat is still on its perch. Source: tools/hub/cat_gate.runtime.js."
+      "comment": "Cat tree extras: claw scratch marks on the posts, one group for every lost attempt at the cat fight (progress.attempts, written by the death menu); a ball of yarn that rolls away when the player runs past it; a placeholder purr when the player is near the gate while it is awake. Source: tools/hub/cat_gate.runtime.js."
     },
     {
       "type": "BuiltinCommonInstructions::JsCode",
@@ -31054,7 +31054,7 @@
         "",
         "const shown = g.getVariables().get(\"Shown\").getAsString();",
         "const cut = runtimeScene.__hubGates && runtimeScene.__hubGates.cut, leaving = !!cut && cut.gate === g && cut.kind === \"defeat\";   // Back from the fight: the perch is already empty.",
-        "if (players.length && shown !== \"completed\" && !leaving) {",
+        "if (players.length && shown === \"active\" && !leaving) {",
         "  const d = Math.abs(players[0].getCenterXInScene() - (gx + 128));",
         "  st.purr -= dt;",
         "  if (d < 320 && st.purr <= 0) {",

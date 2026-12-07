@@ -1882,7 +1882,7 @@ module.exports = [
     return bad;
   }],
 
-  ["cat tree gate extras (hub): a scratch group per lost attempt that disappears when the progress is wiped, a yarn ball that rolls away when the player runs past it and stays on the floor to the right of the gate, a purr only near the gate and only while the cat is still on its perch", () => {
+  ["cat tree gate extras (hub): a scratch group per lost attempt that disappears when the progress is wiped, a yarn ball that rolls away when the player runs past it and stays on the floor to the right of the gate, a purr only near the gate and only while it is awake (not closed, not beaten)", () => {
     const bad = [], code = script("HUB_Area", "ball.c.rotation"), savedLS = global.localStorage, savedPIXI = global.PIXI;
     const store = { "SoulRush.progress": JSON.stringify({ awakened: {}, beaten: {}, attempts: { Cat_Fight: 3 } }) };
     global.localStorage = { getItem: k => store[k] === undefined ? null : store[k], setItem: (k, v) => { store[k] = v; } };
@@ -1926,6 +1926,8 @@ module.exports = [
       for (const s of sounds) { if (!/Sfx\/cat\/purr_/.test(s.f)) bad.push("the purr plays " + s.f); if (!(s.vol > 0 && s.vol <= 40)) bad.push("the purr volume " + s.vol + " should be quiet"); }
       sounds.length = 0; gate.getVariables().get("Shown").setString("completed"); run(60 * 12);
       if (sounds.length) bad.push("the cat has gone from the perch: no purr once the gate is completed");
+      for (const closed of ["locked", "ready"]) { sounds.length = 0; gate.getVariables().get("Shown").setString(closed); run(60 * 12); if (sounds.length) bad.push("no purr while the gate is closed (" + closed + "): the purr belongs to the awake portal"); }
+      gate.getVariables().get("Shown").setString("active");
       // Start over wipes the attempts: the scratches go.
       store["SoulRush.progress"] = JSON.stringify({ awakened: {}, beaten: {} }); run(90);
       if (made.some(g => !g.destroyed && g.moves >= 18)) bad.push("with no attempts left the scratches should be gone");

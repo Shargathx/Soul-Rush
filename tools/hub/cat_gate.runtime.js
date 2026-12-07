@@ -4,7 +4,7 @@
 //     progress.attempts) adds a group of three claw marks to the sisal posts; Start over wipes them with the rest of the progress.
 //   - A ball of yarn on the floor to the right of the gate: it rolls away when the player runs or rolls past it, comes to rest, and
 //     drifts home after a while.
-//   - A purr when the player is near the gate while the cat is still on its perch (not once the fight is won): a placeholder voice.
+//   - A purr when the player is near the gate while it is awake (the cat-face portal; not while closed, nor once the fight is won): a placeholder voice.
 const gates = runtimeScene.getObjects("Hub_Gate_Cat");
 if (gates.length === 0 || typeof PIXI === "undefined") return;
 const g = gates[0];
@@ -69,7 +69,7 @@ ball.c.x = ball.x; ball.c.y = floorY - R;
 // The purr.
 const shown = g.getVariables().get("Shown").getAsString();
 const cut = runtimeScene.__hubGates && runtimeScene.__hubGates.cut, leaving = !!cut && cut.gate === g && cut.kind === "defeat";   // Back from the fight: the perch is already empty.
-if (players.length && shown !== "completed" && !leaving) {
+if (players.length && shown === "active" && !leaving) {
   const d = Math.abs(players[0].getCenterXInScene() - (gx + 128));
   st.purr -= dt;
   if (d < 320 && st.purr <= 0) {
