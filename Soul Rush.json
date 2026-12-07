@@ -35766,6 +35766,56 @@
         "preloadAsSound": true,
         "preloadInCache": false,
         "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/fire_knight/fire_windup.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/fire_knight/fire_windup.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": false,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/fire_knight/flame_wave.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/fire_knight/flame_wave.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": false,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/fire_knight/eruption.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/fire_knight/eruption.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": false,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/fire_knight/overheat.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/fire_knight/overheat.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": false,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/fire_knight/rekindle.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/fire_knight/rekindle.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": false,
+        "preloadInCache": false,
+        "userAdded": false
       }
     ]
   },

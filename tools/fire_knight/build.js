@@ -32,6 +32,9 @@ const ANIMS = [
 const DEST = 'assets/Enemies/Fire_Knight';
 // The fight's music: Battle Theme A by cynicmusic.com (pixelsphere.org), CC0, from OpenGameArt. Credited in assets/Music/READ.txt.
 const MUSIC = 'assets/Music/battleThemeA.mp3';
+// His fire sounds, made by tools/fire_knight/sounds.js (run it first if assets/Sfx/fire_knight is missing).
+const SFX = Object.fromEntries([['windup', 'fire_windup'], ['flameWave', 'flame_wave'], ['eruption', 'eruption'], ['overheat', 'overheat'], ['rekindle', 'rekindle']]
+  .map(([k, file]) => [k, `assets/Sfx/fire_knight/${file}.wav`]));
 const sub = (folder) => folder.replace(/^\d+_/, '');
 const imgOf = (folder, i) => `${DEST}/${sub(folder)}/Fire_Knight_${sub(folder)}_${i}.png`;
 const resFiles = [];
@@ -258,11 +261,11 @@ const events = [
   ev([st('Rekindle')], [setN('Posture', '=', 0)]),
   cm('Rekindle: the kneel is over. He rises in a burst of flame. He cannot be hit now.'),
   ev([st('Rekindle'), num('Step', '=', 0), num('StateT', '>=', V('RekindleTime'))], [
-    setN('Step', '=', 1), setB('Invulnerable', true), ...playAnim('FK_sp_atk'), sound('assets/Sfx/swing_2_lower.mp3', 90),
+    setN('Step', '=', 1), setB('Invulnerable', true), ...playAnim('FK_sp_atk'), sound(SFX.rekindle, 90),
   ], facePlayer()),
   cm('Rekindle burst: on frame 12 the flames hit both sides of him, to push the player off.'),
   ev([st('Rekindle'), num('Step', '=', 1), frame('>=', 12)], [
-    setN('Step', '=', 2), ...hitbox(-150, 220, -40, 124, 'RekindleDamage', false, 0.3), sound('assets/Sfx/shotgun.mp3', 80),
+    setN('Step', '=', 2), ...hitbox(-150, 220, -40, 124, 'RekindleDamage', false, 0.3), sound(SFX.flameWave, 80),
   ]),
   cm('Rekindle over: phase 2. Faster, a faster rotation, a shorter dash cooldown and Heat that fills faster.'),
   ev([st('Rekindle'), num('Step', '=', 2), ended()], [
@@ -325,7 +328,7 @@ const events = [
   ev([st('Neutral')], [], facePlayer()),
 
   cm('Overheat: at 100 Heat, the next thing he does in Neutral is blow up. The blast hits both sides of him, so roll away or out of it.'),
-  ev([st('Neutral'), num('Heat', '>=', 100)], [...go('Overheat', 'FK_sp_atk'), sound('assets/Sfx/swing_2_lower.mp3', 90)]),
+  ev([st('Neutral'), num('Heat', '>=', 100)], [...go('Overheat', 'FK_sp_atk'), sound(SFX.windup, 90)]),
 
   cm('Crowded: count how long the player stays within TooClose.'),
   ev([st('Neutral'), cmp(DIST, '<', V('TooClose'))], [setN('CrowdT', '+', 'TimeDelta()')]),
@@ -412,7 +415,7 @@ const events = [
     'Not melee, so a deflect stops the damage but costs him no posture. Standing right next to him is safe.'),
   ev([st('Combo'), I('StringObjectVariable', O, 'Kind', '=', q('E')), num('Step', '=', 3), frame('>=', 23)], [
     setN('Step', '=', 4), addHeat('HeatErupt'),
-    ...hitbox(40, 205, -30, 124, 'EruptDamage', false, 0.25), sound('assets/Sfx/shotgun.mp3', 80),
+    ...hitbox(40, 205, -30, 124, 'EruptDamage', false, 0.25), sound(SFX.eruption, 85),
   ]),
   cm('Combo or Eruption finished: back to Neutral.'),
   ev([st('Combo'), ended()], [...go('Neutral', 'FK_idle'), resetT('ActionTimer')]),
@@ -420,11 +423,11 @@ const events = [
   // Flame Wave
   cm('Flame Wave: frames 0 to 11 are the tell, the flame swinging over his head. On frame 12 it slams down in front of him, up to 210 px away. ' +
     'Not melee. Super armour: a lunge does not flinch him.'),
-  ev([st('Flame'), num('Step', '=', 0), frame('>=', 3)], [setN('Step', '=', 1), sound('assets/Sfx/swing_2_lower.mp3', 85)]),
+  ev([st('Flame'), num('Step', '=', 0), frame('>=', 3)], [setN('Step', '=', 1), sound(SFX.windup, 85)]),
   cm('Flame Wave: the slam.'),
   ev([st('Flame'), num('Step', '=', 1), frame('>=', 12)], [
     setN('Step', '=', 2), addHeat('HeatFlame'),
-    ...hitbox(0, 210, -60, 124, 'FlameDamage', false, 0.3), sound('assets/Sfx/shotgun.mp3', 85),
+    ...hitbox(0, 210, -60, 124, 'FlameDamage', false, 0.3), sound(SFX.flameWave, 85),
   ]),
   cm('Flame Wave finished: back to Neutral.'),
   ev([st('Flame'), ended()], [...go('Neutral', 'FK_idle'), resetT('ActionTimer')]),
@@ -472,7 +475,7 @@ const events = [
   // Overheat and Vent
   cm('Overheat blast: on frame 12 the flames hit both sides of him.'),
   ev([st('Overheat'), num('Step', '=', 0), frame('>=', 12)], [
-    setN('Step', '=', 1), ...hitbox(-150, 220, -60, 124, 'OverheatDamage', false, 0.3), sound('assets/Sfx/shotgun.mp3', 95),
+    setN('Step', '=', 1), ...hitbox(-150, 220, -60, 124, 'OverheatDamage', false, 0.3), sound(SFX.overheat, 95),
   ]),
   cm('Overheat over: vent. He hunches over, frozen on a frame of the hit reaction, for VentTime seconds while his Heat drains.'),
   ev([st('Overheat'), ended()], [...go('Vent', 'FK_take_hit', 3), pause()]),
@@ -508,7 +511,7 @@ events.push(
   cm('Debug, Numpad6: fill his Heat, so he Overheats next. Remove before release.'),
   ev([key('Numpad6')], [setN('Heat', '=', 100)]),
   cm('Debug, Numpad6 in debug idle: he Overheats at once (his own Overheat event only acts in Neutral). Remove before release.'),
-  ev([key('Numpad6'), st('DebugIdle')], [...go('Overheat', 'FK_sp_atk'), sound('assets/Sfx/swing_2_lower.mp3', 90)]),
+  ev([key('Numpad6'), st('DebugIdle')], [...go('Overheat', 'FK_sp_atk'), sound(SFX.windup, 90)]),
   cm('Debug, Numpad0: debug idle on or off. A move in progress finishes first. Remove before release.'),
   ev([key('Numpad0')], [setN('DebugIdle', '=', `1 - ${V('DebugIdle')}`)]),
   cm('Debug idle switched off while he stands in it: back to Neutral. Remove before release.'),
@@ -591,8 +594,8 @@ writeJ('layouts/fire_knight_fight.json', scene);
 // ---------- 6. Register everything in the project ----------
 const proj = readJ('Soul Rush.json');
 const have = new Set(proj.resources.resources.map((r) => r.name));
-if (!have.has(MUSIC)) proj.resources.resources.push({
-  file: MUSIC, kind: 'audio', metadata: '', name: MUSIC, preloadAsMusic: false, preloadAsSound: false, preloadInCache: false, userAdded: false,
+for (const a of [MUSIC, ...Object.values(SFX)]) if (!have.has(a)) proj.resources.resources.push({
+  file: a, kind: 'audio', metadata: '', name: a, preloadAsMusic: false, preloadAsSound: false, preloadInCache: false, userAdded: false,
 });
 for (const f of resFiles) if (!have.has(f)) proj.resources.resources.push({
   file: f, kind: 'image', metadata: JSON.stringify({ localFilePath: f, extension: '.png' }), name: f, smoothed: false, userAdded: false,
