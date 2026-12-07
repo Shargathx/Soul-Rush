@@ -5,6 +5,7 @@ const os = require("os");
 const path = require("path");
 const vm = require("vm");
 const { pack, patchIndex, zipDir } = require("../web/pack.js");
+const release = require("../web/release.js");
 
 const INDEX_HTML = `<!DOCTYPE html><html><head><script src="gd.js"></script></head><body>
 \t<script>
@@ -130,6 +131,28 @@ module.exports = [
       }
       for (const n of Object.keys(got)) if (n.includes("\\")) bad.push("backslash in " + n);
       for (const [f, b] of Object.entries(want)) if (!got[f] || !got[f].equals(b)) bad.push(f + " missing or changed in the zip");
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+    return bad;
+  }],
+  ["web release (tools/web/release.js, /push-butler): stops on a missing export, one older than the project (a forgotten re-export) and one with DEBUG_KEYS on; pushes only with --push", () => {
+    const bad = [];
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "srrel-"));
+    try {
+      const kinds = (dir, ms) => release.checkExport(dir, ms).map(p => p.kind).sort().join(",");
+      if (kinds(path.join(tmp, "nothing"), 0) !== "missing") bad.push("a folder with no export should be 'missing'");
+      const dir = path.join(tmp, "export");
+      fakeExport(dir);
+      fs.writeFileSync(path.join(dir, "code0.js"), "const DEBUG_KEYS = false;");
+      const exported = fs.statSync(path.join(dir, "data.js")).mtimeMs;
+      if (kinds(dir, exported - 60000) !== "") bad.push("a fresh release export should pass, got: " + kinds(dir, exported - 60000));
+      if (kinds(dir, exported + 60000) !== "stale") bad.push("an export older than the project should be 'stale', got: " + kinds(dir, exported + 60000));
+      fs.writeFileSync(path.join(dir, "code3.js"), "foo(); const DEBUG_KEYS = true;");
+      if (kinds(dir, exported - 60000) !== "debug") bad.push("an export with DEBUG_KEYS = true should be 'debug', got: " + kinds(dir, exported - 60000));
+      const o = release.parseArgs([]);
+      if (o.push) bad.push("without --push it must not push");
+      if (o.target !== "shargathx/soul-rush:html5") bad.push("the default target should be shargathx/soul-rush:html5, is " + o.target);
+      if (!release.parseArgs(["--push"]).push) bad.push("--push should push");
+      try { release.parseArgs(["--pushh"]); bad.push("a mistyped option should be refused"); } catch (e) { /* refused */ }
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
     return bad;
   }],
