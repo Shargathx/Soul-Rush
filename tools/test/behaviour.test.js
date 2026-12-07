@@ -155,35 +155,52 @@ module.exports = [
     return bad;
   }],
 
-  // Every gate starts closed: on a fresh save only the first gate in the order can be woken; the Bladekeeper's and the Cat's are sealed until their turn, and debug key G still opens them.
-  ["hub gates: on a fresh save every gate starts closed (the Samurai's can be woken, the Bladekeeper's and the Cat's are sealed); debug key G wakes them, a second press seals them again", () => {
+  // Gate shards (hub.js SHARDS): one to start, one for each boss beaten, one spent on each gate woken, in any order. Out of them, a sleeping gate says so.
+  ["hub gates, shards: on a fresh save every gate sleeps and any of them can be woken with the one shard; that spends it, and then a sleeping gate says the player is out of shards and F does nothing; beating a boss gives one back; debug key G wakes every gate, a second press undoes it, the save untouched", () => {
     const code = script("HUB_Area", "Hub gates."), bad = [], saved = global.localStorage;
     const gate = (name, x, v) => Object.assign(obj(name, { vars: Object.assign({ Note: "", Shown: "" }, v), extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x, y: 420, h: 236 });
     const torii = gate("Hub_Gate_Torii", 1850, { Scene: "Samurai_Fight", Label: "The Samurai", State: "active", Order: "1" });
     const blades = gate("Hub_Gate_Blades", 960, { Scene: "Bladekeeper_Fight", Label: "The Bladekeeper", State: "active", Order: "5" });
     const cat = gate("Hub_Gate_Cat", 330, { Scene: "Cat_Fight", Label: "Ferocious Beast", State: "active", Order: "6" });
-    const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }); player.x = 2400; player.y = 600;
+    const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }), prompt = obj("Hub_Prompt"); player.x = 2400; player.y = 600;
     const gvars = vars(); gvars.get("JustBeaten").setString("");
-    const store = { "SoulRush.progress": "{\"awakened\":{},\"beaten\":{}}" };
+    const fresh = "{\"awakened\":{},\"beaten\":{}}", store = { "SoulRush.progress": fresh };
     global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
     let pressed = new Set();
     const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 2400, y: 360 }, createObject: n => new Proxy(obj(n), { get: (t, k) => k in t ? t[k] : () => {} }),
-      getObjects: n => ({ Player: [player], Hub_Prompt: [obj("Hub_Prompt")], Hub_Gate_Torii: [torii], Hub_Gate_Blades: [blades], Hub_Gate_Cat: [cat] })[n] || [],
+      getObjects: n => ({ Player: [player], Hub_Prompt: [prompt], Hub_Gate_Torii: [torii], Hub_Gate_Blades: [blades], Hub_Gate_Cat: [cat] })[n] || [],
       getTimeManager: TIME,
       getLayer: () => ({ getCameraX: () => 2400, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
       getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
     const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
     const fn = scriptFn(code), frame = (...keys) => { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); }, run = n => { for (let i = 0; i < n; i++) frame(); };
-    const shown = g => g.getVariables().get("Shown").getAsString();
+    const shown = g => g.getVariables().get("Shown").getAsString(), st = () => scene.__hubGates;
     try {
       run(2);
-      if (shown(torii) !== "ready") bad.push("the Samurai's gate shows " + JSON.stringify(shown(torii)) + ", not ready to wake");
-      for (const [g, l] of [[blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "locked") bad.push("the " + l + "'s gate starts " + JSON.stringify(shown(g)) + ", not sealed");
+      for (const [g, l] of [[torii, "Samurai"], [blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "ready") bad.push("on a fresh save the " + l + "'s gate shows " + JSON.stringify(shown(g)) + ", not ready to wake");
+      if (st().shards !== 1) bad.push("a fresh save should have 1 shard, has " + st().shards);
+      // G: every gate awake, and back; the save untouched.
       frame("g"); run(2);
       for (const [g, l] of [[torii, "Samurai"], [blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "active") bad.push("with G the " + l + "'s gate shows " + JSON.stringify(shown(g)) + ", not awake");
       frame("g"); run(2);
-      for (const [g, l] of [[blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "locked") bad.push("a second G left the " + l + "'s gate " + JSON.stringify(shown(g)));
-      if (store["SoulRush.progress"] !== "{\"awakened\":{},\"beaten\":{}}") bad.push("G touched the save: " + store["SoulRush.progress"]);
+      for (const [g, l] of [[blades, "Bladekeeper"], [cat, "Cat"]]) if (shown(g) !== "ready") bad.push("a second G left the " + l + "'s gate " + JSON.stringify(shown(g)));
+      if (store["SoulRush.progress"] !== fresh) bad.push("G touched the save: " + store["SoulRush.progress"]);
+      // Wake the Bladekeeper's gate first (out of the old order): it spends the shard.
+      player.x = 960; run(2);
+      if (prompt.text !== "[F] Awaken - The Bladekeeper  (Gate shards: 1)") bad.push("at the steel gate the prompt says " + JSON.stringify(prompt.text));
+      frame("f"); run(400);
+      if (!JSON.parse(store["SoulRush.progress"]).awakened.Bladekeeper_Fight) bad.push("F with a shard did not wake the Bladekeeper's gate");
+      if (shown(blades) !== "active") bad.push("the woken steel gate shows " + JSON.stringify(shown(blades)));
+      if (st().shards !== 0) bad.push("waking a gate should spend the shard, has " + st().shards);
+      // Out of shards at the cat tree: the prompt says so and F does nothing.
+      player.x = 330; run(2);
+      if (!/^Ferocious Beast - out of gate shards\. Defeat a gate guardian/.test(prompt.text)) bad.push("out of shards the prompt says " + JSON.stringify(prompt.text));
+      frame("f"); run(5);
+      if (st().cut || player.getVariables().get("ControlsLocked").getAsBoolean() || JSON.parse(store["SoulRush.progress"]).awakened.Cat_Fight) bad.push("F with no shards must do nothing");
+      // A boss beaten: one shard back, and the cat tree can be woken.
+      gvars.get("BossesBeaten").getChild("Bladekeeper_Fight").setBoolean(true); run(2);
+      if (st().shards !== 1) bad.push("beating a boss should give a shard back, has " + st().shards);
+      if (prompt.text !== "[F] Awaken - Ferocious Beast  (Gate shards: 1)") bad.push("with a shard again the prompt says " + JSON.stringify(prompt.text));
     } finally { global.localStorage = saved; }
     return bad;
   }],
@@ -211,7 +228,7 @@ module.exports = [
     const run = n => { for (let i = 0; i < n; i++) frame(); };
     run(2);
     if (infernal.getVariables().get("Shown").getAsString() !== "locked") bad.push("the Fire Knight's gate isn't sealed");
-    if (prompt.text !== "[F] Awaken - The Gunslinger") bad.push("at the desert door the prompt says " + JSON.stringify(prompt.text) + ", not \"[F] Awaken - The Gunslinger\"");
+    if (prompt.text !== "[F] Awaken - The Gunslinger  (Gate shards: 1)") bad.push("at the desert door the prompt says " + JSON.stringify(prompt.text) + ", not \"[F] Awaken - The Gunslinger  (Gate shards: 1)\"");
     frame("f"); run(300);
     if (!JSON.parse(store["SoulRush.progress"]).awakened.Gunslinger) bad.push("F didn't awaken the Gunslinger's gate");
     if (desert.anim !== "active") bad.push("the awakened desert door shows " + JSON.stringify(desert.anim) + ", not its active loop");
@@ -747,8 +764,8 @@ module.exports = [
     if (s.b("ControlsLocked") || s.b("DeflectDisabled")) bad.push("Cinder blade must not lock him or stop his deflect");
     s.run(60 * 5.8); if (!(s.n("CinderLeft") > 0)) bad.push("Cinder blade ended before 6 s");
     s.run(30); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade must end after 6 s");
-    s.run(60 * 12); s.frame(["r"]); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade has a 20 s cooldown (it worked again after about 19 s)");
-    s.run(60 * 2); s.frame(["r"]); if (!(s.n("CinderLeft") > 5)) bad.push("Cinder blade should work again after 20 s");
+    s.run(60 * 3); s.frame(["r"]); if (s.n("CinderLeft") !== 0) bad.push("Cinder blade has a 10 s cooldown (it worked again after about 9 s)");
+    s.run(60 * 1); s.frame(["r"]); if (!(s.n("CinderLeft") > 5)) bad.push("Cinder blade should work again after 10 s");
     s.set("Lives", 4); s.frame(); if (s.n("CinderLeft") !== 0) bad.push("losing a life must end Cinder blade");
     s = make("cinder_blade", { Health: 25 }); s.run(2); s.frame(["r"]); if (s.n("CinderLeft") !== 0 || s.n("SacrificeHP") !== 0) bad.push("Cinder blade must be refused when it would leave less than 20% of max HP");
     // The Flame attack: locked for the swing, the strike at 0.3 s on a boss ahead and in reach, free again after.
@@ -2751,9 +2768,9 @@ module.exports = [
       }
       // A boss lower than the start of the arrow: it comes DOWN at him (a declining angle), the reverse of the old chest-level upward shot.
       { const d = make({ BossY: 700 }); d.run(2); d.frame(["r"]); d.run(60); const fl = gfx.filter(g => g.history && g.history.length && g.history[0].length >= 3).pop(), ln = fl && fl.history[0][0]; if (!ln || !(ln[1][1] > ln[0][1])) bad.push("the arrow descends toward the boss (its tip lower than its tail)"); }
-      // The cooldown: 14 s.
+      // The cooldown: 7 s.
       s.frame(["r"]); if (s.active()) bad.push("Poison stab has a cooldown");
-      s.run(60 * 14); s.frame(["r"]); if (!s.active()) bad.push("Poison stab works again after 14 s");
+      s.run(60 * 7); s.frame(["r"]); if (!s.active()) bad.push("Poison stab works again after 7 s");
       // A boss that becomes invulnerable before the strike takes nothing.
       s = make(); s.run(2); s.frame(["r"]); s.pv.get("BossVulnerable").setNumber(0); s.run(60); if (s.n("StabFire") !== 0) bad.push("a boss that cannot be hurt at the strike takes nothing");
       // Dead: the lock is not left on (death owns it).
@@ -2849,9 +2866,9 @@ module.exports = [
     // A full refill (a deathblow, a new life) clears what is owed; and it is never more than what is missing.
     s = make({ Health: 100, SacrificedOwed: 30 }); s.run(2); if (s.n("SacrificedOwed") !== 0) bad.push("a full refill must clear the sacrificed HP owed");
     s = make({ Health: 90, SacrificedOwed: 30 }); s.run(2); if (s.n("SacrificedOwed") !== 10) bad.push("no more can be owed than is missing, got " + s.n("SacrificedOwed"));
-    // One patch at a time, a 20 s cooldown, and nothing left after a death.
+    // One patch at a time, a 10 s cooldown, and nothing left after a death.
     s = make({ Health: 10 }); s.run(2); s.frame(["r"]); s.run(60 * 8); s.frame(["r"]); if (s.active()) bad.push("Bloom has a cooldown");
-    s.run(60 * 12); s.frame(["r"]); if (!s.active()) bad.push("Bloom works again after 20 s");
+    s.run(60 * 3); s.frame(["r"]); if (!s.active()) bad.push("Bloom works again after 10 s");
     s.run(30); s.pv.get("IsDead").setNumber(1); const at = s.n("Health"); s.run(3); if (s.active() || !s.made[s.made.length - 1].deleted || s.n("Health") !== at) bad.push("a death ends the patch and removes it");
     // Debug U: plantable at full HP (to look at it), but still one patch at a time.
     s = make({ Health: 100 }); s.run(2); s.frame(["u"]); s.frame(["r"]); s.run(5); s.frame(["r"]); if (!s.active() || s.made.length !== 1) bad.push("debug U allows Bloom at full HP, one patch at a time; patches made: " + s.made.length);
@@ -2891,9 +2908,9 @@ module.exports = [
     // About 8 s in all, then everything is given back.
     s.run(60 * 6.8); if (!(s.n("BerserkLeft") > 0)) bad.push("it ended early, before 8 s");
     s.run(30); if (s.n("BerserkLeft") !== 0 || s.b("DeflectDisabled") || s.color() !== "255;255;255") bad.push("after 8 s it must end: time 0, deflecting back, the tint gone");
-    // 25 s from the press.
-    s.run(60 * 15); s.frame(["r"]); if (s.n("BerserkLeft") !== 0) bad.push("Berserk has a 25 s cooldown (worked again after about 24 s)");
-    s.run(60 * 2); s.frame(["r"]); if (!(s.n("BerserkLeft") > 7)) bad.push("Berserk should work again after 25 s");
+    // 12 s from the press.
+    s.run(60 * 3); s.frame(["r"]); if (s.n("BerserkLeft") !== 0) bad.push("Berserk has a 12 s cooldown (worked again after about 11 s)");
+    s.run(60 * 1); s.frame(["r"]); if (!(s.n("BerserkLeft") > 7)) bad.push("Berserk should work again after 12 s");
     // A death or a lost life ends it.
     s.run(30); s.set("Lives", 4); s.frame(); if (s.n("BerserkLeft") !== 0 || s.b("DeflectDisabled")) bad.push("losing a life must end it");
     s = make(); s.run(2); s.frame(["r"]); s.pv.get("IsDead").setNumber(1); s.frame(); if (s.n("BerserkLeft") !== 0 || s.b("DeflectDisabled")) bad.push("a death must end it");
@@ -2992,8 +3009,8 @@ module.exports = [
     // Berserk and cooldown.
     s = make({ BerserkLeft: 5 }); s.run(2); s.frame(["r"]); if (s.active() || !/Berserk/.test(s.msg())) bad.push("no Petal step in Berserk");
     s.pv.get("BerserkLeft").setNumber(0); s.frame(["r"]); if (!s.active()) bad.push("the refusal must not spend the cooldown");
-    s.run(60 * 12); s.frame(["r"]); if (s.active()) bad.push("Petal step has an 18 s cooldown");
-    s.run(60 * 7); s.frame(["r"]); if (!s.active()) bad.push("Petal step works again after 18 s");
+    s.run(60 * 8); s.frame(["r"]); if (s.active()) bad.push("Petal step has a 9 s cooldown");
+    s.run(60 * 2); s.frame(["r"]); if (!s.active()) bad.push("Petal step works again after 9 s");
     // A death on the way: cleaned up, visible.
     s = make(); s.run(2); s.frame(["r"]); s.run(3); s.pv.get("IsDead").setNumber(1); s.frame(); if (s.active() || s.op() !== 255 || !s.made[0].deleted) bad.push("a death must clean it up and show him");
     return bad;
@@ -3440,6 +3457,45 @@ module.exports = [
     const text = M.menuText(list, l, own, 0);
     if (!/> 1:  <  B  >/.test(text) || !/Dodge:  <  Roll  >/.test(text)) bad.push("the menu text should show the equipped power and the dodge: " + text.split("\n").slice(3, 9).join(" | "));
     if (!/nothing to choose yet/.test(M.menuText(list, PW.EMPTY_LOADOUT, [], 0))) bad.push("with nothing owned the rows should say there is nothing to choose");
+    return bad;
+  }],
+
+  // Power energy (tools/powers/runtime.js): 20 at the start of every fight, each power costs some, a deathblow gives 10 back up to 20.
+  ["Power energy: a fight starts at 20; each use takes the power's cost (Blood pact 2) and the readout shows what is left; with too little, R does nothing and says so; a deathblow gives 10 back once, never above 20; debug key U makes powers free; every active has a cost", () => {
+    const code = script("Combat_Shared", "const POWER = {"), bad = [], saved = global.PIXI, texts = [];
+    global.PIXI = Object.assign({}, saved, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; texts.push(this); } });
+    try {
+      const G = vars({ LoadoutSlot1: "blood_pact", LoadoutSlot2: "", LoadoutSlot3: "" });
+      const pv = vars({ MaxHealth: 100, Health: 100, Stamina: 20, MaxStamina: 100, SacrificeHP: 0, BloodPactCost: 0.15, BloodPactFloor: 0.2, ControlsLocked: 0, IsDead: 0, IsDeathblow: 0, IsGrabbed: 0, IsPostureBroken: 0 });
+      const player = obj("Player", { extra: { getVariables: () => pv } });
+      let pressed = new Set();
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k), isKeyPressed: () => false } } };
+      const scene = { getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getElapsedTime: FRAME,
+        getLayer: layerOf({ addChild() {} }), getGame: () => ({ getVariables: () => G, getGameResolutionHeight: () => 720 }) };
+      const fn = scriptFn(code), frame = keys => { pressed = new Set(keys || []); fn(scene, gd); pressed = new Set(); }, run = n => { for (let i = 0; i < n; i++) frame(); };
+      const energy = () => scene.__powers.energy, hud = () => (texts[texts.length - 1] || { text: "" }).text;
+      run(2);
+      if (energy() !== 20) bad.push("a fight should start with 20 energy, has " + energy());
+      frame(["r"]); run(2);
+      if (energy() !== 18 || pv.get("SacrificeHP").getAsNumber() !== 15) bad.push("Blood pact should take 2 energy (and its HP): energy " + energy());
+      if (!/Energy 18 \/ 20/.test(hud())) bad.push("the readout should show the energy left, got " + JSON.stringify(hud()));
+      for (let i = 0; i < 9; i++) { run(100); frame(["r"]); }
+      if (energy() !== 0) bad.push("ten Blood pacts should use all 20, left " + energy());
+      const paid = pv.get("SacrificeHP").getAsNumber(); run(100); frame(["r"]); run(1);
+      if (pv.get("SacrificeHP").getAsNumber() !== paid || energy() !== 0) bad.push("with no energy R must do nothing");
+      if (!/Not enough energy/.test(hud())) bad.push("with no energy the readout should say so, got " + JSON.stringify(hud()));
+      pv.get("IsDeathblow").setBoolean(true); run(30);
+      if (energy() !== 10) bad.push("a deathblow should give 10 back once (however long it lasts), has " + energy());
+      pv.get("IsDeathblow").setBoolean(false); run(2); pv.get("IsDeathblow").setBoolean(true); run(2); pv.get("IsDeathblow").setBoolean(false); run(2);
+      pv.get("IsDeathblow").setBoolean(true); run(2); pv.get("IsDeathblow").setBoolean(false); run(2);
+      if (energy() !== 20) bad.push("energy must never go above 20, has " + energy());
+      frame(["u"]); run(100); frame(["r"]); run(2);
+      if (energy() !== 20) bad.push("with debug key U powers should be free, energy " + energy());
+      // Every active has a cost, Requiem the most.
+      const costs = {}; for (const m of code.matchAll(/name: "([^"]+)", cooldown: [\d.]+, cost: (\d+),/g)) costs[m[1]] = +m[2];
+      for (const n of ["Poison stab", "Requiem", "Bloom", "Berserk", "Petal step", "Petal counter", "Pistol parry", "Zoomies", "Decoy", "Cinder blade", "Flame attack", "Blood pact"]) if (!(costs[n] > 0)) bad.push(n + " has no energy cost");
+      if (Math.max(...Object.values(costs)) !== costs.Requiem) bad.push("Requiem should cost the most");
+    } finally { global.PIXI = saved; }
     return bad;
   }],
 

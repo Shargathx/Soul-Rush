@@ -21,11 +21,12 @@
   //   (256x256). ground is the row of its 128px frame that stands on the floor (the lantern and pillar feet); steps
   //   and rubble below it spill forward over the floor, so the gate art is drawn in front of the floor tiles.
   //   Without art, a gate is a soft glow in its colour, always open.
-  // order: the art gates open one at a time, in this order. All start inert. The lowest unbeaten one can be awakened
-  //   (F, with a short camera move); beating its boss opens the next. state "locked" keeps a gate sealed whatever the
-  //   order. A sealed gate (locked, or no scene) doesn't hold up the order:
-  //   the next gate after it can still open. Progress is saved in the browser's local storage.
+  // Gate shards (SHARDS): awakening a gate (F, with a short camera move) costs one, and any gate whose boss is not beaten yet can be awakened, in
+  //   any order. The player starts with SHARDS.start and every boss beaten (killed or spared) gives one more, so the shards he has are
+  //   start + beaten - awakened (nothing new in the save). With none left, a sleeping gate says so. order: only the gates' order in this list
+  //   (the cutscenes and the boss count do not use it). state "locked" keeps a gate sealed. Progress is saved in the browser's local storage.
   // size: the art's drawn size, when it isn't the pack's 256x256; without ground, it stands on the floor.
+  const SHARDS = { start: 1, out: "out of gate shards. Defeat a gate guardian to earn one", count: "Gate shards" };
   const gates = [
     { label: "The Samurai", scene: "Samurai_Fight", art: "torii", ground: 121, order: 1, cx: 1850 },
     { label: "The Leaf Ranger", scene: "Leaf_Ranger_Fight", art: "eclipse", ground: 119, order: 2, cx: 2950 },
@@ -354,7 +355,7 @@
   };
 
   const HUB = {
-    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT, strays: STRAYS, decay: DECAY, spared: SPARED,
+    floor: FLOOR, parallax: PARALLAX, gates, shards: SHARDS, items, tiles, crow: CROW, cat: CAT, strays: STRAYS, decay: DECAY, spared: SPARED,
     // handmade: animations made in the editor (Piskel and the like) that a rebuild must keep: { objectName: [animation names] }. build.js copies them from the existing
     // scene before it regenerates the hub objects and puts them back, with the object's id. The desert door's completed loop (20 frames) is one.
     handmade: { Hub_Gate_Desert: ["completed"] },
@@ -376,7 +377,7 @@
     },
     // What the keeper says, by how far the player has come (cycles through the lines on each F).
     keeper: {
-      start: ["The fire still burns. Few walk these halls anymore.", "The torii stirs. Wake it, if you have the will."],
+      start: ["The fire still burns. Few walk these halls anymore.", "You carry a gate shard. It will wake one gate, any you choose; fell its guardian and another is yours."],
       samuraiAwake: ["He waits beneath the blossoms. He will bow before he draws.", "Watch his eyes. The blade follows a breath behind."],
       samuraiBeaten: ["The blossoms have settled. Can you hear the eclipse gate humming?", "Rest a while. The fire will keep."],
       leafBeaten: ["Two have fallen. The forge-gate sleeps still; even I cannot wake it.", "Rest. The fire will keep."],
@@ -400,7 +401,7 @@
       kept: "You stay as you are.", forgotten: "The embers settle. It is as if you never came." },
     // The lectern's pages (cycles on each F).
     lectern: [
-      "Of this hall: travellers rest by the hearth, and the gates wake one at a time.",
+      "Of this hall: travellers rest by the hearth. A gate shard wakes a gate; every guardian felled leaves a new shard.",
       "A and D to walk, Space to roll, J to strike, K to deflect, Q to lunge. F to finish a broken foe.",
       "Those who fall return to the fire. It remembers every step."
     ]

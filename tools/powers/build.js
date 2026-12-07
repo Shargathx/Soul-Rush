@@ -356,20 +356,22 @@ const found = { start: 0, cost: 0, iframe: 0, move: 0 };
   }
 })(pm.events);
 if (found.start !== 1 || found.cost !== 1 || found.iframe !== 1 || found.move !== 2) throw new Error("the roll events were not all found: " + JSON.stringify(found));
-// 3b. The player's posture break: he falls to his knees (Player_Pet: 3 frames, stand, half way, kneeling, not looping, so it holds the kneel) for the stun and stands
-// up when it ends. Until 2026-12-05 he just stood in the idle pose.
+// 3b. The player's posture break: he drops to one knee (Player_Stunned, tools/fx/player_stunned.js: not looping, so it holds the kneel) for the stun and stands
+// up when it ends. Until 2026-12-05 he just stood in the idle pose; until 2026-12-07 he knelt in Player_Pet.
 {
   const isBreak = e => (e.conditions || []).some(c => c.type.value === "BooleanObjectVariable" && c.parameters[1] === "IsPostureBroken" && c.parameters[2] === "True");
   const setName = (e, to) => (e.actions || []).some(x => x.type.value === "AnimatableCapability::AnimatableBehavior::SetName" && (x.parameters[3] = to, true));
-  const start = pm.events.find(e => isBreak(e) && e.conditions.some(c => c.type.value === "BuiltinCommonInstructions::Once") && (e.actions || []).some(x => JSON.stringify(x.parameters).includes("Player_Idle") || JSON.stringify(x.parameters).includes("Player_Pet")));
+  const start = pm.events.find(e => isBreak(e) && e.conditions.some(c => c.type.value === "BuiltinCommonInstructions::Once") && (e.actions || []).some(x => JSON.stringify(x.parameters).includes("Player_Idle") || JSON.stringify(x.parameters).includes("Player_Pet") || JSON.stringify(x.parameters).includes("Player_Stunned")));
   const end = pm.events.find(e => isBreak(e) && e.conditions.some(c => c.type.value === "CompareObjectTimer" && JSON.stringify(c.parameters).includes("StunTimer")));
   if (!start || !end) throw new Error("the player's posture break events were not found");
-  setName(start, '"Player_Pet"');
+  setName(start, '"Player_Stunned"');
   if (!end.actions.some(x => JSON.stringify(x.parameters).includes("Player_Idle"))) end.actions.push(L.act("AnimatableCapability::AnimatableBehavior::SetName", ["Player", "Animation", "=", '"Player_Idle"']));
+  // Where the kneel block already is, it stays (it was moved below the deflect events, so it puts back any pose they set); new, it goes after the end event.
+  const had = pm.events.findIndex(e => e.comment && e.comment.startsWith("Player kneel:"));
   L.removeBlocks(pm.events, "Player kneel:");
-  pm.events.splice(pm.events.indexOf(end) + 1, 0, L.comment("Player kneel: while his posture is broken he stays on his knees (Player_Pet); anything that set another pose (a hit, an attack's end) is put back."),
-    L.standard([L.cond("BooleanObjectVariable", ["Player", "IsPostureBroken", "True", ""]), L.cond("AnimatableCapability::AnimatableBehavior::Name", ["Player", "Animation", "!=", '"Player_Pet"'])], [
-      L.act("AnimatableCapability::AnimatableBehavior::SetName", ["Player", "Animation", "=", '"Player_Pet"']), L.act("AnimatableCapability::AnimatableBehavior::PlayAnimation", ["Player", "Animation"])], []));
+  pm.events.splice(had >= 0 ? had : pm.events.indexOf(end) + 1, 0, L.comment("Player kneel: while his posture is broken he stays on one knee (Player_Stunned); anything that set another pose (a hit, an attack's end, the idle pose) is put back."),
+    L.standard([L.cond("BooleanObjectVariable", ["Player", "IsPostureBroken", "True", ""]), L.cond("AnimatableCapability::AnimatableBehavior::Name", ["Player", "Animation", "!=", '"Player_Stunned"'])], [
+      L.act("AnimatableCapability::AnimatableBehavior::SetName", ["Player", "Animation", "=", '"Player_Stunned"']), L.act("AnimatableCapability::AnimatableBehavior::PlayAnimation", ["Player", "Animation"])], []));
 }
 L.writeJson("externalEvents/player_movement.json", pm);
 console.log("Powers and the dodge written (R, Blood pact, the dodge numbers, debug keys X and C).");

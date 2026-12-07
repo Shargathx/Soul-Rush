@@ -505,7 +505,7 @@ function pounceRun(opt) {
   return r;
 }
 
-tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown ready (12 s) and a boss that can be fooled fighting (the Cat or the Bladekeeper); it stands where the dodge began; no HP cost; R does not use it; it puffs when hit or after 2 s", () => {
+tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown ready (6 s) and a boss that can be fooled fighting (the Cat or the Bladekeeper); it stands where the dodge began; no HP cost; R does not use it; it puffs when hit or after 2 s", () => {
   const bad = [], { Scene } = require("./sim"), saved = global.PIXI;
   const cs = load().sheets.find(x => x.name === "Combat_Shared"); let code = null; walk(cs.events, e => { const c = e.type === "BuiltinCommonInstructions::JsCode" ? codeOf(e) : ""; if (c.includes("const POWER = {")) code = c; });
   const make = (opt) => {
@@ -527,8 +527,8 @@ tests.push(["Decoy spawns from a dodge: only with it in a slot, the cooldown rea
   if (r.pv.get("Health").getAsNumber() !== 100 || r.pv.get("SacrificeHP").getAsNumber() !== 0) bad.push("no HP cost");
   r.dodge(); if (r.made() !== 1) bad.push("a dodge during the cooldown leaves nothing");
   for (let i = 0; i < 60 * 2; i++) r.frame(); if (r.up() !== 0 || r.sc.__decoy.left > 0) bad.push("it is gone after 2 s");
-  for (let i = 0; i < 60 * 8; i++) r.frame(); r.dodge(); if (r.made() !== 1) bad.push("still cooling down at about 11 s");
-  for (let i = 0; i < 60 * 2; i++) r.frame(); r.dodge(); if (r.made() !== 2) bad.push("ready again after 12 s");
+  for (let i = 0; i < 60 * 2.8; i++) r.frame(); r.dodge(); if (r.made() !== 1) bad.push("still cooling down at about 5.6 s");
+  for (let i = 0; i < 60 * 1; i++) r.frame(); r.dodge(); if (r.made() !== 2) bad.push("ready again after 6 s");
   r.sc.__decoy.hit = true; r.frame(); if (r.up() !== 0) bad.push("a struck decoy puffs away at once");
   for (const [label, opt] of [["without Decoy equipped", { slot: "bloom" }], ["before the fight (Intro)", { state: "Intro" }], ["while the Cat is down", { state: "Stunned" }], ["against the Samurai in his intermission", { scene: "Samurai_Fight", boss: "Samurai_NPC", state: "Intermission" }], ["against the Fire Knight in his intro", { scene: "Fire_Knight_Fight", boss: "Fire_Knight", state: "Intro" }], ["in the hub", { scene: "HUB_Area" }]]) {
     const x = make(opt); x.frame(); x.dodge(); if (x.made() !== 0) bad.push(label + ": no afterimage");
