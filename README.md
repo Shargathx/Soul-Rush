@@ -76,7 +76,7 @@ These are for development. There is one switch for all of them: `DEBUG_KEYS` at 
 
 | Where | Keys |
 | --- | --- |
-| Every boss fight | Numpad 0 idle, 1 to 9 moves, Enter page 1/2 (Samurai, Leaf Ranger), + dodge, - take a life; F3 hitboxes, F5 restart |
+| Every boss fight | Numpad 0 idle, 1 to 9 moves, Enter page 1/2 (Samurai, Leaf Ranger), + dodge, - take a life; F3 hitboxes, F5 or F4 restart (F4 in the browser) |
 | Every fight, player and powers | F10 (your attack hitbox), left Alt, L, P (Desperation and perfect deflects), B, O (brands, mercies), X, C, U, Y (powers), M (mercy farewell) |
 | Hub | G (open every gate), C (cycle the dodge) |
 
@@ -89,6 +89,20 @@ Every key, with each boss's moves, is in [DEBUG_KEYS.md](DEBUG_KEYS.md).
 - Every boss gate is open now: the Fire Knight's since 2026-11-30 (his fight is in `development`), the Gunslinger's since 2026-11-12. To keep one shut for a demo, give it `state: "locked"` in `tools/hub/hub.js` and rebuild the hub.
 - Music is OGG now. The hub plays `assets/Music/cathedral_full.ogg` (about 4 min) as one looping sound. The old mp3 and wav files are no longer used or in the repository. One exception: the Fire Knight's fight plays `assets/Music/battleThemeA.mp3` (CC0, cynicmusic.com), still an MP3 because no converter was at hand; convert it to OGG and change `MUSIC` in `tools/fire_knight/build.js`.
 - If the music is a free-plan Suno track, it is non-commercial only: generate the final version on a paid plan before a paid release.
+
+## Web build for itch.io
+
+itch.io's browser player takes at most 1000 files in a zip, and the HTML5 export has over 4000 (every animation frame
+is its own PNG). `tools/web/pack.js` fixes that after the export, without changing the project:
+
+1. In GDevelop, export as HTML5 to a folder.
+2. `node tools/web/pack.js "<export folder>" "<out folder>"`. It copies the export, but puts every image and sound
+   into a few `pack/assets_N.bin` files and adds `soulrush-pack.js`, which downloads them when the page opens and
+   points GDevelop's resource loader at them. Objects, animations and hitboxes are untouched.
+3. It also writes `<out folder>.zip` with forward-slash paths (zips from Windows PowerShell's Compress-Archive use
+   backslashes, which itch.io can't find). Upload that zip to itch.io as an HTML game.
+
+The packed build needs a web server (itch.io, or a local one); opening its `index.html` from disk won't load the packs.
 
 ## Credits and licences
 
