@@ -191,7 +191,8 @@ module.exports = [
       for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
       R.bv.get("DeathHold").setNumber(1); R.bv.get("Lives").setNumber(0); R.bv.get("JustDied").setBoolean(true);   // (the deathblow of a kneeling shadow)
       for (let i = 0; i < 60 * 60; i++) { R.frame(); R.bv.get("JustDied").setBoolean(false); }
-      for (const t of ["You did it.", "You won. Truly. I felt every blow.", "You only carried it. Thank you.", "YOU WON.", "The shadow walks on."]) if (!said.includes(t)) bad.push("the ending never showed " + JSON.stringify(t));
+      for (const t of ["So. You won.", "Don't look so proud. None of it was you.", "Stand still. I'm taking it back.", "YOU WON.", "The shadow walks on."]) if (!said.includes(t)) bad.push("the ending never showed " + JSON.stringify(t));
+      for (const t of said) if (/thank|truly|you did it/i.test(String(t))) bad.push("the ending must not praise or thank the player: " + JSON.stringify(t));
       if (replaced.length) bad.push("it must wait for F before leaving");
       if (!R.sc.__ending) bad.push("scene.__ending should be set");
       key = "f"; R.frame(); key = null; R.frame();

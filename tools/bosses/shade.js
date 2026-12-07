@@ -468,9 +468,9 @@ function shadeAI(k) {
     yield* ending();
   }
   // ---- The ending (bleak, on purpose; docs/design-shade.md) --------------------------------------------------------------
-  // The Shade is down, and speaks: it congratulates the player on winning, and tells him where his strength came from. Then it takes the rest: his strength streams
+  // The Shade is down, and speaks: it mocks the player's win (no praise, no thanks: 2026-12-07, it was too warm) and tells him the strength was never his. Then it takes the rest: his strength streams
   // across, he fades, and it stands where he stood. Black, a card, and F goes back to the hub (the Shade is then counted as beaten: it does not come again).
-  const END_LINES = ["You did it.", "You won. Truly. I felt every blow.", "But look at what you used to do it.", "Every blade you swung was mine. Every deflect. Every kill.", "You only carried it. Thank you."];
+  const END_LINES = ["So. You won.", "Don't look so proud. None of it was you.", "Every blade you swung was mine. Every deflect. Every kill.", "You were a shell I wore to get here. A slow one.", "Stand still. I'm taking it back."];
   function* ending() {
     const last = k.CFG.anims.death.n - 1, P = k.player(), lock = b => { const v = k.pv("ControlsLocked"); if (v) v.setBoolean(b); };
     const hold = function* (secs) { for (let t = 0; t < secs; t += k.dt) { k.show("death", last); yield; } };
