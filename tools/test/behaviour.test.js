@@ -43,7 +43,7 @@ function samuraiPosture(E, P, timers) {
       else if (t === "SetNumberObjectVariable") { const v = num(q[3]); o[q[1]] = q[2] === "=" ? v : q[2] === "+" ? o[q[1]] + v : q[2] === "-" ? o[q[1]] - v : q[2] === "*" ? o[q[1]] * v : o[q[1]] / v; }
       else if (t === "SetBooleanObjectVariable") o[q[1]] = q[2] === "True"; }
     run((e.events || []).filter(std)); } };
-  return { own, step(d) { dt = d || 1 / 60; for (const k in timers) timers[k] += dt; run(regen); run(own); } };
+  return { own, step(d) { dt = d === undefined ? 1 / 60 : d; for (const k in timers) timers[k] += dt; run(regen); run(own); } };
 }
 module.exports = [
   ["hub crows: two per torii, never closer than their gap; caws only with the caw pose, roughly every 15 s", () => {
@@ -4624,6 +4624,25 @@ module.exports = [
       if (Math.abs(p3.lost / p2.lost - 0.5) > 0.02) bad.push("at " + hp * 100 + "% HP phase 3 should recover half as fast as phase 2: " + p3.lost.toFixed(2) + " against " + p2.lost.toFixed(2) + " in a second");
     }
     const r = loss(3, 1); if (Math.abs(r.E.PostureRegenFull - v0.PostureRegenFull * 0.5) > 1e-9 || Math.abs(r.E.PostureRegenEmpty - v0.PostureRegenEmpty * 0.5) > 1e-9) bad.push("the cut must be made once: Full " + r.E.PostureRegenFull + ", Empty " + r.E.PostureRegenEmpty);
+    return bad;
+  }],
+  ["Samurai, Thousand Cuts: while the ultimate runs (AIState Ultimate) his posture does not go down at all, even after the recovery delay and with a poison stab's free recovery on; once it is over it recovers again", () => {
+    const bad = [], { scenes } = load(), o = scenes.find(x => x.name === "Samurai_Fight").objects.find(x => x.name === "Samurai_NPC");
+    const v0 = Object.fromEntries(o.variables.map(v => [v.name, v.value]));
+    const E = Object.assign({}, v0, { Phase: 3, Posture: 60, Health: v0.MaxHealth * 0.7, IsPostureBroken: false, AIState: "Ultimate" }), P = { StabFree: 1 }, timers = { PostureRegenTimer: 5 };
+    const sim = samuraiPosture(E, P, timers);
+    if (!sim.own.some(e => JSON.stringify(e.conditions).includes('"AIState","=","\\"Ultimate\\""'))) bad.push("the Samurai sheet needs an event that holds his posture while AIState is Ultimate");
+    // The hold must come after the event that starts the ultimate (same sheet, same frame), so the frame it starts already holds the timer.
+    const sheet = load().sheets.find(x => x.name === "Samurai_Boss"), idx = f => sheet.events.findIndex(f), J = e => JSON.stringify(e);
+    const start = idx(e => (e.actions || []).some(a => a.parameters[1] === "AIState" && a.parameters[3] === '"Ultimate"')), hold = idx(e => J(e.conditions || []).includes('"AIState","=","\\"Ultimate\\""') && J(e.actions || []).includes("PostureRegenTimer"));
+    if (!(start >= 0 && hold > start)) bad.push("the hold (event " + hold + ") must come after the ultimate's start (event " + start + ") on the Samurai sheet");
+    sim.step(0);                                                                   // the frame it starts: the sheet sets AIState, then the hold runs
+    for (let i = 0; i < 60 * 6; i++) sim.step();
+    if (E.Posture !== 60) bad.push("during the ultimate (6 s) his posture should hold at 60, it is " + E.Posture.toFixed(2));
+    if (P.StabFree) bad.push("a poison stab's free recovery must not run under the held timer");
+    E.AIState = "AggroReady";
+    for (let i = 0; i < 60 * (v0.PostureRegenDelay + 1); i++) sim.step();
+    if (!(E.Posture < 60)) bad.push("after the ultimate his posture should recover again (PostureRegenDelay s on), it is " + E.Posture);
     return bad;
   }],
 ];

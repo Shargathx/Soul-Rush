@@ -29410,6 +29410,58 @@
         "textG": 0,
         "textR": 0
       },
+      "comment": "Thousand Cuts holds his posture: while the ultimate runs (AIState Ultimate: the petal teleport, the draw and the cuts) his recovery timer is held at zero, as the poison stab holds it, so his posture does not go down. It recovers again PostureRegenDelay s after the ultimate ends, as after any hit. A poison stab's free recovery (StabFree) is cut off too, or it would run under the held timer."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"Ultimate\""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"PostureRegenTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "StabFree",
+            "=",
+            "0"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
       "comment": "Afterimages, anchor: whenever he is not chasing, LastImageX follows him, so the first image after a dash or a skill is not left a whole arena away."
     },
     {
