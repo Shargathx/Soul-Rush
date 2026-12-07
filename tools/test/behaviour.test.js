@@ -574,6 +574,17 @@ module.exports = [
     return bad;
   }],
 
+  ["debug restart: F5 or F4 reloads the current scene (F4 for the browser build, where F5 reloads the whole page)", () => {
+    const bad = [], cs = load().sheets.find(s => s.name === "Combat_Shared");
+    const i = cs.events.findIndex(e => e.type === "BuiltinCommonInstructions::Comment" && String(e.comment).startsWith("Debug: F5"));
+    if (i < 0) return ["the restart event's comment (\"Debug: F5 ...\", which tools/debugkeys/build.js looks for) is gone"];
+    const ev = cs.events[i + 1], json = JSON.stringify(ev.conditions);
+    for (const k of ["F5", "F4"]) if (!json.includes('"\\"' + k + '\\""')) bad.push(k + " does not restart the scene");
+    if (ev.conditions.length !== 1 || ev.conditions[0].type.value !== "BuiltinCommonInstructions::Or") bad.push("F5 and F4 must be one Or condition");
+    if (!JSON.stringify(ev.actions).includes('"Scene"') || !JSON.stringify(ev.actions).includes("CurrentSceneName()")) bad.push("the event no longer reloads the current scene");
+    return bad;
+  }],
+
   ["hub decay tint: every object the decay tints can take it (the floor tile map has no setColor and gets a colour filter instead of crashing the hub)", () => {
     const code = script("HUB_Area", "DECAY.nearObjects"), bad = [];
     if (/o\.setColor\(DECAY\./.test(code)) bad.push("the decay calls setColor directly again: a tile map (Ruins_Tiles) has no setColor and the hub crashes");

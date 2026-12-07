@@ -15352,18 +15352,35 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Debug: F5 restarts the current scene. Remove before release."
+      "comment": "Debug: F5 or F4 restarts the current scene (F4 for the browser build, where F5 reloads the page). Remove before release."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
           "type": {
-            "value": "KeyFromTextJustPressed"
+            "value": "BuiltinCommonInstructions::Or"
           },
-          "parameters": [
-            "",
-            "\"F5\""
+          "parameters": [],
+          "subInstructions": [
+            {
+              "type": {
+                "value": "KeyFromTextJustPressed"
+              },
+              "parameters": [
+                "",
+                "\"F5\""
+              ]
+            },
+            {
+              "type": {
+                "value": "KeyFromTextJustPressed"
+              },
+              "parameters": [
+                "",
+                "\"F4\""
+              ]
+            }
           ]
         }
       ],

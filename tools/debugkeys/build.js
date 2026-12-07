@@ -2,7 +2,7 @@
 // (after tools/brand/build.js; then tools/bosses/build.js for the Cat's and the Bladekeeper's keys, which live in their .def.js files).
 // Safe to run again: moving an old key to its new one happens once (an already moved event is left alone), the events this file adds are replaced.
 //   Numpad 0 idle on/off    Numpad 1-9 moves of the page    Numpad Enter page 1/2 (Samurai, Leaf Ranger)    Numpad + dodge    Numpad - take a life
-//   F3 hitboxes (every fight)    F5 restart
+//   F3 hitboxes (every fight)    F5 or F4 restart (the event is hand-made in Combat_Shared)
 // Numpad digits with Shift are NOT used: Windows turns them into arrow / Home keys. DEBUG_KEYS.md lists every key.
 const L = require("../bosses/lib.js");
 

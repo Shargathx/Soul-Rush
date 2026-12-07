@@ -9,7 +9,7 @@ Keys are named as GDevelop names them. "Numpad" means the number pad (Num Lock o
 
 | Key                                           | What it does                                                                                                                                                                                                                                                             |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| F5                                            | Restart the current scene                                                                                                                                                                                                                                                |
+| F5 or F4                                      | Restart the current scene (F4 in the browser, where F5 reloads the page)                                                                                                                                                                                                                                                |
 | F3 | Show or hide every bounding box (blue) and hitbox (red), hidden ones too |
 | F10                                           | Show or hide the player's attack hitbox (stays on across scenes until pressed again)                                                                                                                                                                                     |
 | L                                             | Toggle permanent Desperation: the deflect window is always at its maximum and every deflect that lands counts as a Desperation deflect (teal blade, icon pulse). Press again to turn it off. |
@@ -50,7 +50,7 @@ The same keys in all the boss fights (Num Lock on). Shift with a numpad digit is
 | Numpad + | Dodge (the Leaf Ranger's is his escape slide) |
 | Numpad - | Take a life: the boss's HP goes to 0, so its own life-loss logic runs (the next life, or on the last one its kneel or death). Not while it cannot be hurt |
 | F3 | Hitboxes (see above) |
-| F5 | Restart the scene |
+| F5 or F4 | Restart the scene (F4 in the browser) |
 
 `/` on the numpad is free. `*` is the Leaf Ranger's **illusion** (her own decoys): it starts the one for the phase she is in, from Neutral, idle or between the phases (`tools/ranger/`).
 

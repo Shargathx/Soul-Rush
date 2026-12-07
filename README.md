@@ -76,7 +76,7 @@ These are for development. There is one switch for all of them: `DEBUG_KEYS` at 
 
 | Where | Keys |
 | --- | --- |
-| Every boss fight | Numpad 0 idle, 1 to 9 moves, Enter page 1/2 (Samurai, Leaf Ranger), + dodge, - take a life; F3 hitboxes, F5 restart |
+| Every boss fight | Numpad 0 idle, 1 to 9 moves, Enter page 1/2 (Samurai, Leaf Ranger), + dodge, - take a life; F3 hitboxes, F5 or F4 restart (F4 in the browser) |
 | Every fight, player and powers | F10 (your attack hitbox), left Alt, L, P (Desperation and perfect deflects), B, O (brands, mercies), X, C, U, Y (powers), M (mercy farewell) |
 | Hub | G (open every gate), C (cycle the dodge) |
 
