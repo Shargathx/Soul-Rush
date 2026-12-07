@@ -99,7 +99,8 @@ is its own PNG). `tools/web/pack.js` fixes that after the export, without changi
 2. `node tools/web/pack.js "<export folder>" "<out folder>"`. It copies the export, but puts every image and sound
    into a few `pack/assets_N.bin` files and adds `soulrush-pack.js`, which downloads them when the page opens and
    points GDevelop's resource loader at them. Objects, animations and hitboxes are untouched.
-3. Zip the out folder's contents (`index.html` at the top of the zip) and upload it to itch.io as an HTML game.
+3. It also writes `<out folder>.zip` with forward-slash paths (zips from Windows PowerShell's Compress-Archive use
+   backslashes, which itch.io can't find). Upload that zip to itch.io as an HTML game.
 
 The packed build needs a web server (itch.io, or a local one); opening its `index.html` from disk won't load the packs.
 

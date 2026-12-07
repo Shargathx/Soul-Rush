@@ -4,7 +4,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const vm = require("vm");
-const { pack, patchIndex } = require("../web/pack.js");
+const { pack, patchIndex, zipDir } = require("../web/pack.js");
 
 const INDEX_HTML = `<!DOCTYPE html><html><head><script src="gd.js"></script></head><body>
 \t<script>
@@ -107,6 +107,31 @@ module.exports = [
       }, e => { bad.push("loader failed: " + e.message); finished = true; });
       return finished ? bad : bad.concat(["the loader never finished"]);
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  }],
+  ["web pack: the zip uses forward-slash paths (itch.io 404s backslashes) and unpacks byte for byte", () => {
+    const bad = [];
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "srzip-"));
+    try {
+      fs.mkdirSync(path.join(tmp, "d", "pack"), { recursive: true });
+      const want = { "index.html": Buffer.from("<html>".repeat(50)), "pack/assets_0.bin": Buffer.from([0, 255, 3, 9]) };
+      for (const [f, b] of Object.entries(want)) fs.writeFileSync(path.join(tmp, "d", f), b);
+      const zip = path.join(tmp, "d.zip");
+      zipDir(path.join(tmp, "d"), zip);
+      const z = fs.readFileSync(zip), zlib = require("zlib");
+      const endAt = z.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+      let at = z.readUInt32LE(endAt + 16);
+      const got = {};
+      for (let i = 0; i < z.readUInt16LE(endAt + 10); i++) {
+        const method = z.readUInt16LE(at + 10), size = z.readUInt32LE(at + 20), nlen = z.readUInt16LE(at + 28);
+        const name = z.toString("utf8", at + 46, at + 46 + nlen), off = z.readUInt32LE(at + 42);
+        const body = z.subarray(off + 30 + z.readUInt16LE(off + 26), off + 30 + z.readUInt16LE(off + 26) + size);
+        got[name] = method === 8 ? zlib.inflateRawSync(body) : body;
+        at += 46 + nlen;
+      }
+      for (const n of Object.keys(got)) if (n.includes("\\")) bad.push("backslash in " + n);
+      for (const [f, b] of Object.entries(want)) if (!got[f] || !got[f].equals(b)) bad.push(f + " missing or changed in the zip");
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+    return bad;
   }],
   ["web pack: refuses a start-up script it does not know", () => {
     try { patchIndex("<html><script>start();</script></html>"); return ["patched an unknown index.html"]; }

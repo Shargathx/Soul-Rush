@@ -8,7 +8,7 @@
 // gdjs.ResourceLoader.getFullUrl (the one place the image, sound and JSON loaders get a file's URL) to return it.
 // Nothing in the project changes: objects, animations and their hitboxes are exactly as exported.
 //
-// Then zip the out folder's contents (index.html at the top of the zip) and upload that zip to itch.io.
+// It also writes "<out folder>.zip" (index.html at the top, forward-slash paths): upload that zip to itch.io.
 // It needs a web server to run (itch.io, or a local one): fetch() can't read packs from a file:// page.
 const fs = require("fs");
 const path = require("path");
@@ -95,7 +95,44 @@ function pack(exportDir, outDir) {
     bytes: packs.reduce((a, p) => a + p.size, 0) };
 }
 
-module.exports = { pack, patchIndex, resourceFiles, PACK_LIMIT };
+// Zips a folder's contents with forward-slash paths. (Windows PowerShell's Compress-Archive writes "pack\assets_0.bin",
+// which itch.io unpacks as one file of that name at the top, so every file in a subfolder 404s.)
+const zlib = require("zlib");
+const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+function crc32(buf) { let c = 0xffffffff; for (let i = 0; i < buf.length; i++) c = CRC[(c ^ buf[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function listFiles(dir, base = "") {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory()
+    ? listFiles(path.join(dir, e.name), base + e.name + "/") : [base + e.name]);
+}
+function zipDir(dir, zipPath) {
+  const parts = [], central = [];
+  let offset = 0;
+  for (const name of listFiles(dir)) {
+    const data = fs.readFileSync(path.join(dir, name));
+    const deflated = zlib.deflateRawSync(data, { level: 6 });
+    const useDeflate = deflated.length < data.length, body = useDeflate ? deflated : data;
+    const nameBuf = Buffer.from(name, "utf8"), crc = crc32(data);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt16LE(0x0800, 6);
+    local.writeUInt16LE(useDeflate ? 8 : 0, 8); local.writeUInt32LE(0x00210000, 10); // date 1980-01-01
+    local.writeUInt32LE(crc, 14); local.writeUInt32LE(body.length, 18); local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(nameBuf.length, 26);
+    const cen = Buffer.alloc(46);
+    cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(20, 4); cen.writeUInt16LE(20, 6); cen.writeUInt16LE(0x0800, 8);
+    cen.writeUInt16LE(useDeflate ? 8 : 0, 10); cen.writeUInt32LE(0x00210000, 12); cen.writeUInt32LE(crc, 16);
+    cen.writeUInt32LE(body.length, 20); cen.writeUInt32LE(data.length, 24); cen.writeUInt16LE(nameBuf.length, 28);
+    cen.writeUInt32LE(offset, 42);
+    parts.push(local, nameBuf, body); central.push(cen, nameBuf);
+    offset += 30 + nameBuf.length + body.length;
+  }
+  const cenBuf = Buffer.concat(central), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(central.length / 2, 8); end.writeUInt16LE(central.length / 2, 10);
+  end.writeUInt32LE(cenBuf.length, 12); end.writeUInt32LE(offset, 16);
+  fs.writeFileSync(zipPath, Buffer.concat([...parts, cenBuf, end]));
+  return central.length / 2;
+}
+
+module.exports = { pack, patchIndex, resourceFiles, zipDir, PACK_LIMIT };
 
 if (require.main === module) {
   const [src, dst] = process.argv.slice(2);
@@ -103,5 +140,7 @@ if (require.main === module) {
   const r = pack(src, dst);
   console.log("Packed " + r.resources + " resources into " + r.packs + " pack files (" + (r.bytes / 1048576).toFixed(1) +
     " MB). " + r.outDir + " has " + r.files + " files" + (r.files > 1000 ? " (STILL OVER itch.io's 1000!)" : "") + ".");
-  console.log("Zip the CONTENTS of that folder (index.html at the top of the zip) and upload it to itch.io as HTML.");
+  const zip = r.outDir + ".zip";
+  zipDir(r.outDir, zip);
+  console.log("Upload " + zip + " to itch.io as an HTML game (\"This file will be played in the browser\").");
 }
