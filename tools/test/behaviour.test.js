@@ -4429,7 +4429,7 @@ module.exports = [
     return bad;
   }],
 
-  ["main menu: the game starts in Main_Menu over the concept art; Continue only with a save (to the hub, the hub's music playing on into it); New Game to the tutorial with a fresh save, asking first (No picked) over a save; Exit quits; every choice clicks quietly (No and Esc lower)", () => {
+  ["main menu: the game starts in Main_Menu over the concept art; Continue only with a save (to the hub); New Game to the tutorial with a fresh save, asking first (No picked) over a save; Exit quits; its own track loops and fades out on leaving; every choice clicks quietly (No and Esc lower), moving swooshes", () => {
     const bad = [], { project, scenes } = load(), menu = scenes.find(s => s.name === "Main_Menu");
     if (project.firstLayout !== "Main_Menu") bad.push("the game starts in " + project.firstLayout + ", not Main_Menu");
     if (!menu) return bad.concat("no Main_Menu scene");
@@ -4466,13 +4466,21 @@ module.exports = [
       const SAVE = "{\"awakened\":{\"Samurai_Fight\":true},\"beaten\":{\"Samurai_Fight\":true}}";
       const SND = (code.match(/"sounds":({[^}]*})/) || [])[1], sounds = SND ? JSON.parse(SND) : null;
       if (!sounds) bad.push("couldn't read the menu's sounds from its CFG");
-      else for (const k of ["select", "back"]) {
+      else for (const k of ["select", "back", "move"]) {
         if (!exists(sounds[k])) bad.push("menu sound missing: " + sounds[k]);
         if (!project.resources.resources.some(x => x.name === sounds[k] && x.kind === "audio")) bad.push("menu sound not registered: " + sounds[k]);
       }
+      const MUS = (code.match(/"music":({[^}]*})/) || [])[1], music = MUS ? JSON.parse(MUS) : null;
+      if (!music) bad.push("couldn't read the menu's music from its CFG");
+      else {
+        if (music.file === require("../hub/hub.js").music.file) bad.push("the menu should play its own track, not the hub's");
+        if (!exists(music.file)) bad.push("menu music missing: " + music.file);
+        if (!project.resources.resources.some(x => x.name === music.file && x.kind === "audio" && x.preloadAsSound)) bad.push("menu music not registered (preloaded as a sound): " + music.file);
+      }
       let r = run(null, ["Return"]);
       if (r.clicks !== "select") bad.push("New Game should click once (select), got: " + r.clicks);
-      const nm = r.channels[require("../hub/hub.js").music.channel];
+      const nm = music && r.channels[music.channel];
+      if (!nm || nm.file !== music.file || !nm.loop || nm.plays !== 1) bad.push("the menu should start its track once, looping: " + JSON.stringify(nm));
       if (!nm || nm.volume > 0.001) bad.push("New Game should fade the menu music out with the screen");
       if (r.data.Tutorial_Level.sceneData.stopSoundsOnStartup !== true || r.data.HUB_Area.sceneData.stopSoundsOnStartup !== true) bad.push("New Game changed a scene's Stop sounds on startup");
       if (r.seen[0] !== "New Game/Exit") bad.push("with no save the rows should be New Game/Exit, got " + r.seen[0]);
@@ -4482,37 +4490,24 @@ module.exports = [
       r = run(SAVE, ["Return"]);
       if (r.seen[0] !== "Continue/New Game/Exit") bad.push("with a save the rows should be Continue/New Game/Exit, got " + r.seen[0]);
       if (r.went !== "HUB_Area" || r.save !== SAVE) bad.push("Continue should go to HUB_Area and keep the save (went " + r.went + ")");
-      const HM = require("../hub/hub.js").music, m = r.channels[HM.channel];
-      if (!m || m.file !== HM.file || !m.loop || m.plays !== 1) bad.push("the menu should play the hub's music once, looping, on its channel " + HM.channel + ": " + JSON.stringify(m));
-      else if (Math.abs(m.volume - HM.volume / 100) > 1e-9) bad.push("Continue faded the music out; it should play on into the hub");
-      if (r.data.HUB_Area.sceneData.stopSoundsOnStartup !== false) bad.push("Continue didn't let the hub skip stopping sounds on startup, so its music would restart");
-      // The hub's music script: a track carried in from the menu plays on (not restarted) and the hub's setting goes back on; a plain arrival starts it.
-      const hub = scriptFn(script("HUB_Area", "Hub music:"));
-      const hubRun = carried => {
-        const ch = {}, d = { sceneData: { stopSoundsOnStartup: !carried } }, plays = [];
-        if (carried) ch[HM.channel] = { playing: () => true };
-        const g = { getSoundManager: () => ({ getSoundOnChannel: c => ch[c] || null, playSoundOnChannel: (f, c) => plays.push(f) }), getSceneAndExtensionsData: n => (n === "HUB_Area" ? d : null) };
-        hub({ getGame: () => g, getName: () => "HUB_Area" }, {}); return { plays, d };
-      };
-      let h = hubRun(true);
-      if (h.plays.length) bad.push("the hub restarted the music the menu was already playing");
-      if (h.d.sceneData.stopSoundsOnStartup !== true) bad.push("the hub didn't turn its Stop sounds on startup back on (a fight's music would carry into it)");
-      h = hubRun(false);
-      if (h.plays.length !== 1 || h.plays[0] !== HM.file) bad.push("the hub didn't start its music when none was playing");
+      const cm = music && r.channels[music.channel];
+      if (!cm || cm.volume > 0.001) bad.push("Continue should fade the menu music out with the screen (the hub plays its own)");
+      if (r.data.HUB_Area.sceneData.stopSoundsOnStartup !== true) bad.push("Continue changed the hub's Stop sounds on startup");
       r = run(SAVE, ["Down", "Return", "Return"]);
       if (!r.seen.some(s => s === "No/Yes?")) bad.push("New Game over a save didn't ask first");
       if (r.went || r.save !== SAVE) bad.push("answering No still started a new game (went " + r.went + ")");
       if (r.menu.asking) bad.push("No didn't close the question");
-      if (r.clicks !== "select,back") bad.push("New Game then No should click select then back, got: " + r.clicks);
+      if (r.clicks !== "move,select,back") bad.push("Down, New Game, then No should swoosh, click select, then back, got: " + r.clicks);
       if (r.loud) bad.push("a menu click is played above volume 50; they should be quiet");
       r = run(SAVE, ["Down", "Return", "Escape"]);
       if (r.menu.asking || r.went) bad.push("Esc didn't close the question");
-      if (r.clicks !== "select,back") bad.push("Esc out of the question should click back, got: " + r.clicks);
+      if (r.clicks !== "move,select,back") bad.push("Esc out of the question should click back, got: " + r.clicks);
       r = run(SAVE, ["Down", "Return", "Down", "Return"]);
+      if (r.clicks !== "move,select,move,select") bad.push("Down, New Game, Down, Yes should swoosh and click each time, got: " + r.clicks);
       if (r.went !== "Tutorial_Level" || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("Yes should wipe the save and go to Tutorial_Level (went " + r.went + ", save " + r.save + ")");
       r = run(SAVE, ["Up", "Return"]);
       if (!r.stopped || r.went) bad.push("Exit didn't quit the game");
-      if (r.clicks !== "select") bad.push("Exit should click once, got: " + r.clicks);
+      if (r.clicks !== "move,select") bad.push("Up to Exit should swoosh, then click once, got: " + r.clicks);
     } finally { global.localStorage = savedStore; global.PIXI = savedPIXI; global.navigator = savedPads; }
     return bad;
   }],

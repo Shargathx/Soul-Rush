@@ -35736,6 +35736,26 @@
         "preloadAsSound": true,
         "preloadInCache": false,
         "userAdded": false
+      },
+      {
+        "file": "assets/Music/cathedral_of_ashes.ogg",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Music/cathedral_of_ashes.ogg",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/menu/move.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/menu/move.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
       }
     ]
   },

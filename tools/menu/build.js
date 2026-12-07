@@ -7,9 +7,10 @@ const L = require("../bosses/lib.js");
 
 const SCENE = "Main_Menu";
 const ART = "assets/Menu/main_menu.jpg";
-const HUB_MUSIC = require("../hub/hub.js").music;
-const CFG = { saveKey: "SoulRush.progress", newGame: "Tutorial_Level", continueScene: "HUB_Area", music: { file: HUB_MUSIC.file, volume: HUB_MUSIC.volume, channel: HUB_MUSIC.channel },
-  sounds: { select: "assets/Sfx/menu/select.wav", back: "assets/Sfx/menu/back.wav", volume: 35 } }; // The clicks: tools/fx/menu_sounds.js.
+// The music: Cathedral of Ashes (made by the developer in Suno; the mp3 original is in assets (raw)/music). Volume 16 matches its loudness
+// to the hub's track at 13.5 (it is about 1.5 dB quieter). The clicks and the swoosh: tools/fx/menu_sounds.js.
+const CFG = { saveKey: "SoulRush.progress", newGame: "Tutorial_Level", continueScene: "HUB_Area", music: { file: "assets/Music/cathedral_of_ashes.ogg", volume: 16, channel: 1 },
+  sounds: { select: "assets/Sfx/menu/select.wav", back: "assets/Sfx/menu/back.wav", move: "assets/Sfx/menu/move.wav", volume: 35 } };
 
 // The art is a JPEG: read its size from the SOF marker.
 function jpgSize(rel) {
@@ -40,7 +41,7 @@ const scene = {
   objects: [art],
   objectsFolderStructure: { folderName: "__ROOT", children: [{ objectName: "Menu_Art" }] },
   events: [
-    L.comment("Main_Menu: the game starts here. Made by tools/menu/build.js; edit tools/menu/menu.runtime.js and rerun it. New Game goes to " + CFG.newGame + " (with a fresh save), Continue to " + CFG.continueScene + " (shown only when there is a save), Exit quits. It plays the hub's music, which carries on into the hub on Continue."),
+    L.comment("Main_Menu: the game starts here. Made by tools/menu/build.js; edit tools/menu/menu.runtime.js and rerun it. New Game goes to " + CFG.newGame + " (with a fresh save), Continue to " + CFG.continueScene + " (shown only when there is a save), Exit quits. It plays its own track, Cathedral of Ashes, which fades out with the screen."),
     L.comment("The menu: draws the title and rows on the UI layer, reads keys, mouse and gamepad, and fades out to the chosen scene."),
     L.jsEvent("const CFG = " + JSON.stringify(CFG) + ";\n" + fs.readFileSync(path.join(__dirname, "menu.runtime.js"), "utf8"))
   ],
@@ -53,8 +54,8 @@ L.writeJson("layouts/" + SCENE.toLowerCase() + ".json", scene);
 const have = project.resources.resources.find(r => r.name === ART);
 const res = { file: ART, kind: "image", metadata: JSON.stringify({ localFilePath: ART, extension: ".jpg" }), name: ART, smoothed: true, userAdded: false };
 if (have) Object.assign(have, res); else project.resources.resources.push(res);
-// The clicks, preloaded as sounds so they play at once.
-for (const f of [CFG.sounds.select, CFG.sounds.back]) {
+// The music and the clicks, preloaded as sounds so they start at once (as the hub's music is).
+for (const f of [CFG.music.file, CFG.sounds.select, CFG.sounds.back, CFG.sounds.move]) {
   const want = { file: f, kind: "audio", metadata: "", name: f, preloadAsMusic: false, preloadAsSound: true, preloadInCache: false, userAdded: false };
   const had = project.resources.resources.find(r => r.name === f);
   if (had) Object.assign(had, want); else project.resources.resources.push(want);

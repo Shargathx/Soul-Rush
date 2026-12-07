@@ -1,9 +1,10 @@
 // Main menu: the title and New Game / Continue / Exit over the concept art (the Menu_Art object). tools/menu/build.js copies this file
-// into the Main_Menu scene as its one script event, after a line that sets CFG ({ saveKey, newGame, continueScene, music: the hub's { file, volume, channel }, sounds: { select, back, volume } }). It is not run by node
+// into the Main_Menu scene as its one script event, after a line that sets CFG ({ saveKey, newGame, continueScene, music: { file, volume, channel }, sounds: { select, back, move, volume } }). It is not run by node
 // as a module; tools/test/behaviour.test.js runs the copy in the scene.
 //
 // Continue is shown only when there is a save (the hub writes one, and New Game writes an empty one). New Game over a save asks first,
-// with No picked. Choosing a row makes a quiet click (sounds.select), No and Esc a lower one (sounds.back). The hub's music plays here and carries on into the hub on Continue (it fades out with the screen otherwise).
+// with No picked. Choosing a row makes a quiet click (sounds.select), No and Esc a lower one (sounds.back), and moving to another row a soft swoosh (sounds.move).
+// The menu's own track loops here and fades out with the screen when leaving.
 // Keys: Up/Down or W/S, Enter/Space/E to choose, Esc/Backspace to go back; a mouse and a gamepad (d-pad or left stick, A, B) work too.
 const FADE_IN = 1.0, FADE_OUT = 0.6;                  // Seconds of the fade from black at the start, and to black when leaving.
 const LEFT = 96, TITLE_Y = 150, FIRST_ROW = 330, ROW = 58; // Where the title and the rows sit (game pixels, the UI layer).
@@ -54,11 +55,9 @@ if (st.leaving) {
   const l = st.leaving; l.t += dt;
   st.fade.alpha = Math.min(1, l.t / FADE_OUT);
   const music = game.getSoundManager().getSoundOnChannel(CFG.music.channel);
-  if (music && !l.keepMusic) music.setVolume(CFG.music.volume / 100 * Math.max(0, 1 - l.t / FADE_OUT));
+  if (music) music.setVolume(CFG.music.volume / 100 * Math.max(0, 1 - l.t / FADE_OUT));
   if (l.t >= FADE_OUT && !l.done) {
     l.done = true;
-    // Continue: the hub's own music is already playing, so the hub skips its Stop sounds on startup this once (its music script turns it back on).
-    if (l.keepMusic) { const data = game.getSceneAndExtensionsData && game.getSceneAndExtensionsData(l.scene); if (data && data.sceneData) data.sceneData.stopSoundsOnStartup = false; }
     if (l.scene) gdjs.evtTools.runtimeScene.replaceScene(runtimeScene, l.scene, true);
     else gdjs.evtTools.runtimeScene.stopGame(runtimeScene);
   }
@@ -87,6 +86,7 @@ if (fresh("down")) move = 1;
 if (fresh("a")) choose = true;
 if (fresh("b")) back = true;
 st.pad = now;
+const rowBefore = st.row;
 const mx = input.getCursorX(runtimeScene, "UI", 0), my = input.getCursorY(runtimeScene, "UI", 0);
 const over = function () { for (let i = 0; i < st.items.length; i++) { const r = st.rows[i]; if (mx >= LEFT && mx <= LEFT + 300 && my >= r.y - 6 && my <= r.y + ROW - 6) return i; } return -1; };
 const moved = !st.mouse || st.mouse.x !== mx || st.mouse.y !== my;
@@ -97,11 +97,12 @@ if (input.isMouseButtonReleased(runtimeScene, "Left") && hover >= 0) { st.row = 
 
 if (move) st.row = (st.row + move + st.items.length) % st.items.length;
 const click = function (file) { game.getSoundManager().playSound(file, false, CFG.sounds.volume, 1); };
+if (st.row !== rowBefore && !choose && !back) click(CFG.sounds.move);
 if (back && st.asking) { click(CFG.sounds.back); st.asking = false; st.row = 1; }
 else if (choose) {
   const act = st.items[st.row].act;
   click(act === "back" ? CFG.sounds.back : CFG.sounds.select);
-  const leave = function (scene) { st.leaving = { t: 0, scene: scene, keepMusic: scene === CFG.continueScene }; };
+  const leave = function (scene) { st.leaving = { t: 0, scene: scene }; };
   if (act === "continue") leave(CFG.continueScene);
   else if (act === "exit") leave(null);
   else if (act === "back") { st.asking = false; st.row = hasSave() ? 1 : 0; }

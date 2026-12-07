@@ -1,6 +1,7 @@
 // Synthesizes the main menu's button sounds as 16-bit mono WAVs in assets/Sfx/menu (deterministic: the same files every run).
 //   select: a soft, low struck-metal "tink" (a few inharmonic partials of a small bell, a quick muffled attack, a short ring), played when a row is chosen.
 //   back:   the same strike a fourth lower and shorter, played for No / Esc.
+//   move:   a soft swoosh (noise through a band-pass that sweeps up and back down, swelling and fading), played when the picked row changes.
 // Quiet by design: the peak is well under the clash sounds, and the menu plays them at a low volume on top of that.
 // Usage: node tools/fx/menu_sounds.js, then node tools/menu/build.js (registers the files).
 const fs = require("fs");
@@ -44,3 +45,21 @@ function strike(base, len) {
 
 writeWav(path.join(OUT, "select.wav"), strike(392, 0.9), -9);  // G4
 writeWav(path.join(OUT, "back.wav"), strike(294, 0.6), -11);   // D4
+
+// A soft swoosh: white noise through a resonant band-pass whose centre sweeps 500 -> 1600 -> 700 Hz, under a smooth swell. Made after the
+// strikes so their noise (and so their files) stay the same.
+function swoosh(len) {
+  const n = Math.floor(RATE * len), out = new Float32Array(n);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0, lp = 0;
+  for (let i = 0; i < n; i++) {
+    const u = i / n, f = u < 0.45 ? 500 + 1100 * Math.sin((u / 0.45) * Math.PI / 2) : 1600 - 900 * ((u - 0.45) / 0.55);
+    const w = 2 * Math.PI * f / RATE, c = Math.cos(w), a = Math.sin(w) / (2 * 1.4);
+    const x = rnd() * 2 - 1, y = (a * x - a * x2 + 2 * c * y1 - (1 - a) * y2) / (1 + a);
+    x2 = x1; x1 = x; y2 = y1; y1 = y;
+    lp += 0.35 * (y - lp);                                  // take the hiss off the top
+    const env = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.7)), 2);
+    out[i] = lp * env;
+  }
+  return out;
+}
+writeWav(path.join(OUT, "move.wav"), swoosh(0.22), -14);
