@@ -20,6 +20,31 @@ const fs = require("fs"), path = require("path");
 
 global.PIXI = global.PIXI || { Graphics: function () { this.clear = () => {}; this.beginFill = () => {}; this.drawRect = () => {}; this.drawPolygon = () => {}; this.endFill = () => {}; this.destroy = () => {}; } };
 
+// The Samurai's posture recovery, as the engine runs it: Combat_Shared's recovery event (after PostureRegenDelay s, from PostureRegenEmpty at 0 HP up to
+// PostureRegenFull at full HP, a second) and the Samurai sheet's own events about it, on plain objects. E is Samurai_NPC (Enemy), P the player, timers
+// his timers in seconds. step(dt): one frame (the sheets in their link order: Combat_Shared, then Samurai_Boss); the timers run on by dt first.
+function samuraiPosture(E, P, timers) {
+  const { sheets } = load(), text = e => JSON.stringify(e), std = e => e.type === "BuiltinCommonInstructions::Standard";
+  const cs = sheets.find(x => x.name === "Combat_Shared"), sam = sheets.find(x => x.name === "Samurai_Boss");
+  const regen = []; walk(cs.events, e => { if (std(e) && text(e.actions || []).includes("PostureRegenEmpty") && text(e.conditions).includes("PostureRegenDelay") && !text(e).includes("StabFree")) regen.push(e); });
+  const own = []; walk(sam.events, e => { if (std(e) && /"Samurai_NPC","(PostureRegen\w+|\\"PostureRegenTimer\\")"/.test(text(e.actions || []))) own.push(e); });
+  let dt = 1 / 60;
+  const box = who => (who === "Enemy" || who === "Samurai_NPC" ? E : who === "Player" ? P : null);
+  const num = x => Number(new Function("E", "P", "TimeDelta", "min", "max", "clamp", "return (" + String(x).replace(/(Enemy|Samurai_NPC)\.Variable\((\w+)\)/g, "E.$2").replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(E, P, () => dt, Math.min, Math.max, (v, a, b) => Math.min(b, Math.max(a, v))));
+  const cmp = (a, op, b) => op === ">" ? a > b : op === ">=" ? a >= b : op === "<" ? a < b : op === "<=" ? a <= b : a === b;
+  const holds = c => { const q = c.parameters, t = c.type.value; let r;
+    if (t === "NumberObjectVariable") r = cmp(box(q[0])[q[1]], q[2], num(q[3])); else if (t === "BooleanObjectVariable") r = !!box(q[0])[q[1]] === (q[2] === "True");
+    else if (t === "StringObjectVariable") r = String(box(q[0])[q[1]]) === q[3].replace(/"/g, ""); else if (t === "CompareObjectTimer") r = cmp(timers[q[1].replace(/"/g, "")], q[2], num(q[3]));
+    else throw new Error("samuraiPosture: no stand-in for the condition " + t);
+    return c.type.inverted ? !r : r; };
+  const run = list => { for (const e of list) { if (!(e.conditions || []).every(holds)) continue;
+    for (const a of e.actions || []) { const q = a.parameters, t = a.type.value, o = box(q[0]);
+      if (t === "ResetObjectTimer") timers[q[1].replace(/"/g, "")] = 0;
+      else if (t === "SetNumberObjectVariable") { const v = num(q[3]); o[q[1]] = q[2] === "=" ? v : q[2] === "+" ? o[q[1]] + v : q[2] === "-" ? o[q[1]] - v : q[2] === "*" ? o[q[1]] * v : o[q[1]] / v; }
+      else if (t === "SetBooleanObjectVariable") o[q[1]] = q[2] === "True"; }
+    run((e.events || []).filter(std)); } };
+  return { own, step(d) { dt = d || 1 / 60; for (const k in timers) timers[k] += dt; run(regen); run(own); } };
+}
 module.exports = [
   ["hub crows: two per torii, never closer than their gap; caws only with the caw pose, roughly every 15 s", () => {
     const code = script("HUB_Area", "torii crow"), bad = [];
@@ -4582,6 +4607,23 @@ module.exports = [
     const c = run("Beam", "laser", true); c.frame(); c.rv.get("AIState").setString("Dead");
     for (let i = 0; i < 40; i++) c.frame(); if (c.st() !== "Dead" || c.sc.__laserReturn.shot || c.R("Posture") !== 10) bad.push("a bolt in flight when he dies (or another state takes him) does nothing and is gone");
     } finally { global.PIXI = savedPixi; }
+    return bad;
+  }],
+  ["Samurai, phase 3 (the two shadows: he is very mobile): his posture recovers 50% slower than in phase 2, at any HP, and the cut is made once (not again every frame)", () => {
+    const bad = [], { scenes } = load(), o = scenes.find(x => x.name === "Samurai_Fight").objects.find(x => x.name === "Samurai_NPC");
+    const v0 = Object.fromEntries(o.variables.map(v => [v.name, v.value]));
+    if (v0.PostureRegenScaleP3 !== 0.5) bad.push("PostureRegenScaleP3 should be 0.5, is " + v0.PostureRegenScaleP3);
+    const loss = (phase, hpFrac) => {
+      const E = Object.assign({}, v0, { Phase: phase, Posture: 60, Health: v0.MaxHealth * hpFrac, IsPostureBroken: false, AIState: "Aggressive" }), P = { StabFree: 0 }, timers = { PostureRegenTimer: 5 };
+      const sim = samuraiPosture(E, P, timers); for (let i = 0; i < 60; i++) sim.step();
+      return { lost: 60 - E.Posture, E, sim };
+    };
+    for (const hp of [1, 0.5, 0.1]) {
+      const p2 = loss(2, hp), p3 = loss(3, hp);
+      if (!(p2.lost > 0)) { bad.push("in phase 2 his posture should recover (" + hp * 100 + "% HP)"); continue; }
+      if (Math.abs(p3.lost / p2.lost - 0.5) > 0.02) bad.push("at " + hp * 100 + "% HP phase 3 should recover half as fast as phase 2: " + p3.lost.toFixed(2) + " against " + p2.lost.toFixed(2) + " in a second");
+    }
+    const r = loss(3, 1); if (Math.abs(r.E.PostureRegenFull - v0.PostureRegenFull * 0.5) > 1e-9 || Math.abs(r.E.PostureRegenEmpty - v0.PostureRegenEmpty * 0.5) > 1e-9) bad.push("the cut must be made once: Full " + r.E.PostureRegenFull + ", Empty " + r.E.PostureRegenEmpty);
     return bad;
   }],
 ];
