@@ -586,6 +586,22 @@ module.exports = [
     return bad;
   }],
 
+  ["Fire Knight music: his fight starts its own track (PlayMusic at scene start, looping, the other fights' volume), the file is in the repo and a project resource, and it is credited in assets/Music/READ.txt", () => {
+    const bad = [], { scenes } = load(), sc = scenes.find(s => s.name === "Fire_Knight_Fight");
+    if (!sc) return ["Fire_Knight_Fight not found"];
+    const start = sc.events.find(e => e.type === "BuiltinCommonInstructions::Standard" && (e.conditions || []).some(c => c.type.value === "SceneJustBegins") && (e.actions || []).some(a => a.type.value === "PlayMusic"));
+    const play = start && start.actions.find(a => a.type.value === "PlayMusic");
+    if (!play) return ["the Fire Knight fight plays no music at scene start"];
+    const [, file, loop, vol] = play.parameters;
+    if (loop !== "yes" || vol !== "30") bad.push("his music loops at volume 30, like the other fights; got " + loop + " / " + vol);
+    if (!exists(file)) bad.push("missing " + file);
+    const proj = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8"));
+    if (!proj.resources.resources.some(r => r.name === file && r.kind === "audio")) bad.push(file + " must be an audio resource of the project");
+    if (!fs.readFileSync(path.join(__dirname, "..", "..", "assets", "Music", "READ.txt"), "utf8").includes(path.basename(file))) bad.push("credit " + path.basename(file) + " in assets/Music/READ.txt");
+    if (/TODO: add a track/.test(JSON.stringify(sc.events))) bad.push("the music TODO comment should be gone");
+    return bad;
+  }],
+
   ["Fire Knight trophy: the ember block always stands in the hub, his sword (Scene Fire_Knight_Fight) is driven into it once he is beaten, drawn behind the block", () => {
     const bad = [], { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area"), inst = n => (hub.instances || []).filter(i => i.name === n);
     const block = inst("Hub_Ember_Block"), sword = inst("Hub_Relic_Fire_Sword");

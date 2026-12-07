@@ -35620,6 +35620,16 @@
         "name": "assets/Player/Stunned/Player_Stunned_2.png",
         "smoothed": false,
         "userAdded": false
+      },
+      {
+        "file": "assets/Music/battleThemeA.mp3",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Music/battleThemeA.mp3",
+        "preloadAsMusic": false,
+        "preloadAsSound": false,
+        "preloadInCache": false,
+        "userAdded": false
       }
     ]
   },

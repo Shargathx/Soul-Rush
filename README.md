@@ -86,7 +86,7 @@ Every key, with each boss's moves, is in [DEBUG_KEYS.md](DEBUG_KEYS.md).
 - Set `DEBUG_KEYS` to `false` (above).
 - The Bladekeeper and Cat gates are open (orders 5 and 6, after the Gunslinger): decide whether the demo includes them. Their numbers have not been playtested.
 - Every boss gate is open now: the Fire Knight's since 2026-11-30 (his fight is in `development`), the Gunslinger's since 2026-11-12. To keep one shut for a demo, give it `state: "locked"` in `tools/hub/hub.js` and rebuild the hub.
-- Music is OGG now. The hub plays `assets/Music/cathedral_full.ogg` (about 4 min) as one looping sound. The old mp3 and wav files are no longer used or in the repository.
+- Music is OGG now. The hub plays `assets/Music/cathedral_full.ogg` (about 4 min) as one looping sound. The old mp3 and wav files are no longer used or in the repository. One exception: the Fire Knight's fight plays `assets/Music/battleThemeA.mp3` (CC0, cynicmusic.com), still an MP3 because no converter was at hand; convert it to OGG and change `MUSIC` in `tools/fire_knight/build.js`.
 - If the music is a free-plan Suno track, it is non-commercial only: generate the final version on a paid plan before a paid release.
 
 ## Credits and licences
@@ -94,6 +94,7 @@ Every key, with each boss's moves, is in [DEBUG_KEYS.md](DEBUG_KEYS.md).
 - **Hub music:** made by the developer in Suno. A previous track, *Cathedral of Shadows* by mumusi_c21 (CC BY 4.0), is
   no longer used or in the repository (credit it if it comes back).
 - **Cat fight music:** *Faded Keys* (Broken Piano, Horror Music, Royalty Free) by Vivek Abhishek: the track's own note asks for a credit, a link to the channel or the video it came from (`assets/Music/READ.txt`).
+- **Fire Knight fight music:** *Battle Theme A* by cynicmusic.com / pixelsphere.org, from OpenGameArt, CC0 (the author asks for the credit "cynicmusic.com pixelsphere.org").
 - **Arrow sounds:** from Pixabay under the Pixabay Content License (`assets/Sfx/arrows/source/LICENSE.txt`).
 - **Sprites, tilesets and effects:** from the asset packs in `assets (raw)`. Check each pack's own licence before a
   release.
