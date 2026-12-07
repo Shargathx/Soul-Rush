@@ -1,9 +1,10 @@
 // Main menu: the title and New Game / Continue / Exit over the concept art (the Menu_Art object). tools/menu/build.js copies this file
-// into the Main_Menu scene as its one script event, after a line that sets CFG ({ saveKey, newGame, continueScene }). It is not run by node
+// into the Main_Menu scene as its one script event, after a line that sets CFG ({ saveKey, newGame, continueScene, music: the hub's { file, volume, channel } }). It is not run by node
 // as a module; tools/test/behaviour.test.js runs the copy in the scene.
 //
 // Continue is shown only when there is a save (the hub writes one, and New Game writes an empty one). New Game over a save asks first,
-// with No picked. Keys: Up/Down or W/S, Enter/Space/E to choose, Esc/Backspace to go back; a mouse and a gamepad (d-pad or left stick, A, B) work too.
+// with No picked. The hub's music plays here and carries on into the hub on Continue (it fades out with the screen otherwise).
+// Keys: Up/Down or W/S, Enter/Space/E to choose, Esc/Backspace to go back; a mouse and a gamepad (d-pad or left stick, A, B) work too.
 const FADE_IN = 1.0, FADE_OUT = 0.6;                  // Seconds of the fade from black at the start, and to black when leaving.
 const LEFT = 96, TITLE_Y = 150, FIRST_ROW = 330, ROW = 58; // Where the title and the rows sit (game pixels, the UI layer).
 const COLORS = { title: 0xe9e1d3, row: 0x9a9088, picked: 0xffffff, mark: 0xc8323c, ask: 0xd8cfc0 };
@@ -18,6 +19,7 @@ if (!st) {
   st = runtimeScene.__menu = { t: 0, row: 0, asking: false, leaving: null, pad: {}, mouse: null };
   const ui = runtimeScene.getLayer("UI").getRenderer().getRendererObject();
   st.box = new PIXI.Container(); ui.addChild(st.box);
+  game.getSoundManager().playSoundOnChannel(CFG.music.file, CFG.music.channel, true, CFG.music.volume, 1);
   // A dark band down the left so the text reads over the art: strips that fade out to the right.
   const shade = new PIXI.Graphics();
   for (let i = 0; i < 40; i++) { shade.beginFill(0x000000, 0.8 * (1 - i / 40)); shade.drawRect(i * 14, 0, 14, H); shade.endFill(); }
@@ -51,8 +53,12 @@ runtimeScene.getLayer("").setCameraZoom(1.025 + 0.015 * Math.sin(st.t * 0.35));
 if (st.leaving) {
   const l = st.leaving; l.t += dt;
   st.fade.alpha = Math.min(1, l.t / FADE_OUT);
+  const music = game.getSoundManager().getSoundOnChannel(CFG.music.channel);
+  if (music && !l.keepMusic) music.setVolume(CFG.music.volume / 100 * Math.max(0, 1 - l.t / FADE_OUT));
   if (l.t >= FADE_OUT && !l.done) {
     l.done = true;
+    // Continue: the hub's own music is already playing, so the hub skips its Stop sounds on startup this once (its music script turns it back on).
+    if (l.keepMusic) { const data = game.getSceneAndExtensionsData && game.getSceneAndExtensionsData(l.scene); if (data && data.sceneData) data.sceneData.stopSoundsOnStartup = false; }
     if (l.scene) gdjs.evtTools.runtimeScene.replaceScene(runtimeScene, l.scene, true);
     else gdjs.evtTools.runtimeScene.stopGame(runtimeScene);
   }
@@ -93,7 +99,7 @@ if (move) st.row = (st.row + move + st.items.length) % st.items.length;
 if (back && st.asking) { st.asking = false; st.row = 1; }
 else if (choose) {
   const act = st.items[st.row].act;
-  const leave = function (scene) { st.leaving = { t: 0, scene: scene }; };
+  const leave = function (scene) { st.leaving = { t: 0, scene: scene, keepMusic: scene === CFG.continueScene }; };
   if (act === "continue") leave(CFG.continueScene);
   else if (act === "exit") leave(null);
   else if (act === "back") { st.asking = false; st.row = hasSave() ? 1 : 0; }

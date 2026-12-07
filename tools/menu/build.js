@@ -7,7 +7,8 @@ const L = require("../bosses/lib.js");
 
 const SCENE = "Main_Menu";
 const ART = "assets/Menu/main_menu.jpg";
-const CFG = { saveKey: "SoulRush.progress", newGame: "Tutorial_Level", continueScene: "HUB_Area" };
+const HUB_MUSIC = require("../hub/hub.js").music;
+const CFG = { saveKey: "SoulRush.progress", newGame: "Tutorial_Level", continueScene: "HUB_Area", music: { file: HUB_MUSIC.file, volume: HUB_MUSIC.volume, channel: HUB_MUSIC.channel } };
 
 // The art is a JPEG: read its size from the SOF marker.
 function jpgSize(rel) {
@@ -38,7 +39,7 @@ const scene = {
   objects: [art],
   objectsFolderStructure: { folderName: "__ROOT", children: [{ objectName: "Menu_Art" }] },
   events: [
-    L.comment("Main_Menu: the game starts here. Made by tools/menu/build.js; edit tools/menu/menu.runtime.js and rerun it. New Game goes to " + CFG.newGame + " (with a fresh save), Continue to " + CFG.continueScene + " (shown only when there is a save), Exit quits."),
+    L.comment("Main_Menu: the game starts here. Made by tools/menu/build.js; edit tools/menu/menu.runtime.js and rerun it. New Game goes to " + CFG.newGame + " (with a fresh save), Continue to " + CFG.continueScene + " (shown only when there is a save), Exit quits. It plays the hub's music, which carries on into the hub on Continue."),
     L.comment("The menu: draws the title and rows on the UI layer, reads keys, mouse and gamepad, and fades out to the chosen scene."),
     L.jsEvent("const CFG = " + JSON.stringify(CFG) + ";\n" + fs.readFileSync(path.join(__dirname, "menu.runtime.js"), "utf8"))
   ],

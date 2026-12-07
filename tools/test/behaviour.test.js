@@ -4429,7 +4429,7 @@ module.exports = [
     return bad;
   }],
 
-  ["main menu: the game starts in Main_Menu over the concept art; Continue only with a save (to the hub); New Game to the tutorial with a fresh save, asking first (No picked) over a save; Exit quits", () => {
+  ["main menu: the game starts in Main_Menu over the concept art; Continue only with a save (to the hub, the hub's music playing on into it); New Game to the tutorial with a fresh save, asking first (No picked) over a save; Exit quits", () => {
     const bad = [], { project, scenes } = load(), menu = scenes.find(s => s.name === "Main_Menu");
     if (project.firstLayout !== "Main_Menu") bad.push("the game starts in " + project.firstLayout + ", not Main_Menu");
     if (!menu) return bad.concat("no Main_Menu scene");
@@ -4448,8 +4448,10 @@ module.exports = [
       global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => (k in store ? store[k] : null) };
       const gv = vars(); gv.get("BossesBeaten").kids.Samurai_Fight = { v: true };
       let went = null, stopped = false, frame = 0, pressed = null;
+      const channels = {}, data = { HUB_Area: { sceneData: { stopSoundsOnStartup: true } }, Tutorial_Level: { sceneData: { stopSoundsOnStartup: true } } };
+      const sm = { getSoundOnChannel: c => channels[c] || null, playSoundOnChannel: (file, c, loop, volume) => { channels[c] = { file, loop, volume: volume / 100, plays: ((channels[c] || {}).plays || 0) + 1, playing: () => true, setVolume(v) { this.volume = v; } }; } };
       const scene = { getTimeManager: TIME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => node() }), setCameraZoom() {} }),
-        getGame: () => ({ getVariables: () => gv, getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }) };
+        getGame: () => ({ getVariables: () => gv, getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getSoundManager: () => sm, getSceneAndExtensionsData: n => data[n] }) };
       const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === pressed, getCursorX: () => 0, getCursorY: () => 0, isMouseButtonReleased: () => false },
         runtimeScene: { replaceScene: (s, name) => { went = name; }, stopGame: () => { stopped = true; } } } };
       const rows = () => scene.__menu.items.map(i => i.label);
@@ -4457,11 +4459,14 @@ module.exports = [
       // A key on one frame, then a few frames with none; then time for the fade out.
       const frames = [null].concat(...keys.map(k => [k, null, null])).concat(Array(90).fill(null));
       for (const k of frames) { pressed = k; fn(scene, gd); seen.push(rows().join("/") + (scene.__menu.asking ? "?" : "")); frame++; if (went || stopped) break; }
-      return { went, stopped, save: store["SoulRush.progress"], seen, gv, menu: scene.__menu };
+      return { went, stopped, save: store["SoulRush.progress"], seen, gv, menu: scene.__menu, channels, data };
     };
     try {
       const SAVE = "{\"awakened\":{\"Samurai_Fight\":true},\"beaten\":{\"Samurai_Fight\":true}}";
       let r = run(null, ["Return"]);
+      const nm = r.channels[require("../hub/hub.js").music.channel];
+      if (!nm || nm.volume > 0.001) bad.push("New Game should fade the menu music out with the screen");
+      if (r.data.Tutorial_Level.sceneData.stopSoundsOnStartup !== true || r.data.HUB_Area.sceneData.stopSoundsOnStartup !== true) bad.push("New Game changed a scene's Stop sounds on startup");
       if (r.seen[0] !== "New Game/Exit") bad.push("with no save the rows should be New Game/Exit, got " + r.seen[0]);
       if (r.went !== "Tutorial_Level") bad.push("New Game with no save went to " + r.went + ", not Tutorial_Level");
       if (!r.save || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("New Game didn't write a fresh save: " + r.save);
@@ -4469,6 +4474,23 @@ module.exports = [
       r = run(SAVE, ["Return"]);
       if (r.seen[0] !== "Continue/New Game/Exit") bad.push("with a save the rows should be Continue/New Game/Exit, got " + r.seen[0]);
       if (r.went !== "HUB_Area" || r.save !== SAVE) bad.push("Continue should go to HUB_Area and keep the save (went " + r.went + ")");
+      const HM = require("../hub/hub.js").music, m = r.channels[HM.channel];
+      if (!m || m.file !== HM.file || !m.loop || m.plays !== 1) bad.push("the menu should play the hub's music once, looping, on its channel " + HM.channel + ": " + JSON.stringify(m));
+      else if (Math.abs(m.volume - HM.volume / 100) > 1e-9) bad.push("Continue faded the music out; it should play on into the hub");
+      if (r.data.HUB_Area.sceneData.stopSoundsOnStartup !== false) bad.push("Continue didn't let the hub skip stopping sounds on startup, so its music would restart");
+      // The hub's music script: a track carried in from the menu plays on (not restarted) and the hub's setting goes back on; a plain arrival starts it.
+      const hub = scriptFn(script("HUB_Area", "Hub music:"));
+      const hubRun = carried => {
+        const ch = {}, d = { sceneData: { stopSoundsOnStartup: !carried } }, plays = [];
+        if (carried) ch[HM.channel] = { playing: () => true };
+        const g = { getSoundManager: () => ({ getSoundOnChannel: c => ch[c] || null, playSoundOnChannel: (f, c) => plays.push(f) }), getSceneAndExtensionsData: n => (n === "HUB_Area" ? d : null) };
+        hub({ getGame: () => g, getName: () => "HUB_Area" }, {}); return { plays, d };
+      };
+      let h = hubRun(true);
+      if (h.plays.length) bad.push("the hub restarted the music the menu was already playing");
+      if (h.d.sceneData.stopSoundsOnStartup !== true) bad.push("the hub didn't turn its Stop sounds on startup back on (a fight's music would carry into it)");
+      h = hubRun(false);
+      if (h.plays.length !== 1 || h.plays[0] !== HM.file) bad.push("the hub didn't start its music when none was playing");
       r = run(SAVE, ["Down", "Return", "Return"]);
       if (!r.seen.some(s => s === "No/Yes?")) bad.push("New Game over a save didn't ask first");
       if (r.went || r.save !== SAVE) bad.push("answering No still started a new game (went " + r.went + ")");
