@@ -1973,6 +1973,18 @@
           "persistentUuid": "8f9b5187-5dbf-4d5f-9672-2dc97c2c221d",
           "type": "number",
           "value": 1
+        },
+        {
+          "name": "PostureRegenScaleP3",
+          "persistentUuid": "dd66147a-c5de-4bf3-ac6a-b06f6351b55f",
+          "type": "number",
+          "value": 0.5
+        },
+        {
+          "name": "PostureRegenP3Done",
+          "persistentUuid": "90b6fe3e-38e0-451e-9efd-378ae28c7a82",
+          "type": "boolean",
+          "value": false
         }
       ],
       "effects": [],

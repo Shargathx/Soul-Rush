@@ -132,6 +132,10 @@ function cut() {
       let ex = 0, ey = 0, en = 0;
       for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const q = (y * CW + x) * 4; if (img.data[q] === 255 && img.data[q + 1] === 40 && img.data[q + 2] === 40 && img.data[q + 3] === 255) { ex += x; ey += y; en++; } }
       points.Eye = en ? [Math.round(ex / en), Math.round(ey / en)] : [Math.round((mask[0] + mask[2]) / 2), mask[1] + 4];
+      // The Body point: the middle of the frame's drawn pixels (where the body really is, standing or lying on the floor), which the ending's drain flows into.
+      let bx0 = CW, by0 = CH, bx1 = -1, by1 = -1;
+      for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (img.data[(y * CW + x) * 4 + 3] > 0) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); }
+      points.Body = bx1 >= 0 ? [Math.round((bx0 + bx1) / 2), Math.round((by0 + by1) / 2)] : [CW / 2, CH - 20];
       return { image: file, origin: [CW / 2, CH - 1], mask, points };
     });
     out.push({ name, dt, loop: !!loop, frames });

@@ -200,6 +200,32 @@ module.exports = [
     } finally { global.localStorage = saved; global.PIXI = savedPixi; }
     return bad;
   }],
+  ["Shade, the ending's drain: the player's strength flows into the Shade's body lying on the floor (its Body point, low in the last death frame), not into the air above its feet", () => {
+    const sceneJson = load().scenes.find(s => s.name === "HUB_Shade"); if (!sceneJson) return [];
+    const bad = [], obj = sceneJson.objects.find(o => o.name === "Shade"), death = obj.animations.find(a => a.name === "death").directions[0].sprites;
+    for (const a of obj.animations) for (const s of a.directions[0].sprites) if (!(s.points || []).some(p => p.name === "Body")) { bad.push("every Shade frame needs a Body point (" + a.name + " has none)"); break; }
+    const lastF = death[death.length - 1], bp = (lastF.points || []).find(p => p.name === "Body");
+    if (!bp) return bad.concat("the last death frame has no Body point");
+    if (bp.y < 60) bad.push("the lying Shade's Body point should be low in the frame (row 60 or more of 80), it is at row " + bp.y);
+    const R = rig(); if (!R) return bad;
+    const savedPixi = global.PIXI, drawn = [];
+    const G = function () { this.zIndex = 0; this.dots = []; drawn.push(this); }; for (const m of ["beginFill", "endFill", "drawRect", "drawPolygon", "lineStyle", "moveTo", "lineTo", "clear", "drawRoundedRect"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawCircle = function (x, y, r) { this.dots.push([x, y, r].concat(at())); return this; }; G.prototype.destroy = function () {}; G.prototype.addChild = function () {};
+    global.PIXI = Object.assign({}, savedPixi, { Graphics: G, Container: G, Text: function () { this.anchor = { set() {} }; this.destroy = () => {}; } });
+    const S = 2.2, at = () => [R.boss.x + (bp.x - 70) * S * (R.boss.flipped ? -1 : 1), R.boss.y + (bp.y - 79) * S];
+    R.boss.getPointX = () => at()[0]; R.boss.getPointY = () => at()[1];
+    try {
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.bv.get("DeathHold").setNumber(1); R.bv.get("Lives").setNumber(0); R.bv.get("JustDied").setBoolean(true);
+      for (let i = 0; i < 60 * 40; i++) { R.frame(); R.bv.get("JustDied").setBoolean(false); }
+      const motes = drawn.filter(g => g.zIndex === 950000).flatMap(g => g.dots);
+      if (!motes.length) return bad.concat("the ending drew no drain motes");
+      const ends = motes.filter(d => d[2] < 1.55), off = ends.filter(d => Math.abs(d[0] - d[3]) > 60 || Math.abs(d[1] - d[4]) > 25);   // (x, y, radius: under 1.55 is the last 3% of its path; the body's x and y when it was drawn)
+      if (!ends.length) bad.push("no mote reached the end of its path");
+      if (off.length > ends.length * 0.05) bad.push(off.length + " of " + ends.length + " motes end away from the Shade's body, e.g. " + off[0].map(v => v.toFixed(0)).join(","));
+    } finally { global.PIXI = savedPixi; }
+    return bad;
+  }],
   ["Hub decay: the tints skip objects that cannot be tinted (a tile map or Tiled Sprite has no setColor: it once stopped the hub with a script error), in the hub and in HUB_Shade", () => {
     const bad = [];
     for (const name of ["HUB_Area", "HUB_Shade"]) {
@@ -492,7 +518,18 @@ module.exports = [
     const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8");
     if (!src.includes("const bladeAt = ")) bad.push("runtime.js has no bladeAt() helper");
     if (src.split('getPointX("Blade")').length !== 2) bad.push("the Blade point must be read in one place only (bladeAt), which falls back when the frame has none");
-    if (!src.includes("Math.abs(bx - player.getX()) > 2")) bad.push("bladeAt does not tell a missing point (the sprite's origin) from a real one");
+    // bladeAt itself, on a player stand-in shaped like the engine: a frame with no Blade point answers with its Origin, which facing LEFT is mirrored to the
+    // frame's top right (frame 120 wide, scale 2: getX() + 240), so it is not at getX() then (the glow once sat far up and behind a left-facing player).
+    const at = src.indexOf("const bladeAt = "), body = src.slice(at, src.indexOf("\n  };", at) + 5);
+    const mk = (left, blade) => { const X = 500, Y = 300, S = 2, origin = [left ? X + 120 * S : X, Y];
+      const player = { getX: () => X, getY: () => Y, getScaleX: () => S, getCenterXInScene: () => X + 60 * S, isFlippedX: () => left,
+        getPointX: n => (n === "Blade" && blade ? blade[0] : origin[0]), getPointY: n => (n === "Blade" && blade ? blade[1] : origin[1]) };
+      return new Function("player", body + "\nreturn bladeAt();")(player); };
+    for (const left of [false, true]) {
+      const side = left ? "facing left" : "facing right", [x, y] = mk(left, null);
+      if (Math.abs(x - (500 + 60 * 2)) > 60 || y < 300 || y > 300 + 80 * 2) bad.push(side + ", a frame with no Blade point: the glow should be at his body (" + (500 + 120) + ", 300 to 460), got " + x + ", " + y);
+      const r = mk(left, [600, 380]); if (r[0] !== 600 || r[1] !== 380) bad.push(side + ": a real Blade point should be used as it is, got " + r);
+    }
     const cs = JSON.stringify(load().sheets.find(x => x.name === "Combat_Shared").events);
     if (!cs.includes("const bladeAt")) bad.push("Combat_Shared does not have the built bladeAt (run node tools/powers/build.js)");
     return bad;
@@ -665,6 +702,29 @@ module.exports = [
       hold(B, 70, 14, seen);
     }
     if (seen.size !== 6) bad.push("six summons should be the six different bosses (a shuffled bag), saw " + seen.size);
+    return bad;
+  }],
+  ["Shade, the morph is quick and flows from a combo: with the player near, a new band gives two slashes and then the morph at once (no neutral beat; the Shade is gone within 0.15 s of the second swing); far off it morphs at once", () => {
+    const bad = [];
+    const run = near => {
+      const R = rig(); if (!R) return null; const K = R.sc.__bossKit;
+      for (let i = 0; i < 60 * 30 && K.state !== "Neutral"; i++) R.frame();
+      R.bv.get("Lives").setNumber(3); R.player.x = R.boss.x - (near ? 200 : 700);
+      const max = R.bv.get("MaxHealth").getAsNumber(), log = [];
+      for (let i = 0; i < 60 * 8; i++) { R.bv.get("Health").setNumber(max * 0.7); if (!near) R.player.x = R.boss.x - 700; R.clear(); R.frame(); log.push({ s: K.state, sum: !!K.AI.summoning(), anim: R.boss.anim, hidden: !!R.boss.hidden }); if (R.boss.hidden) break; }
+      return log;
+    };
+    const N = run(true); if (!N) return [];
+    const from = N.findIndex(f => f.sum), ghostAt = N.findIndex(f => f.s === "Ghost"), goneAt = N.findIndex(f => f.hidden);
+    if (from < 0 || ghostAt < 0 || goneAt < 0) return ["the summon never came (summon " + from + ", Ghost " + ghostAt + ", hidden " + goneAt + ")"];
+    const lead = N.slice(from, ghostAt);
+    if (lead.some(f => f.s === "Neutral")) bad.push("there should be no neutral beat between the lead-in and the morph");
+    if (!lead.some(f => f.anim === "atk1") || !lead.some(f => f.anim === "atk2")) bad.push("with the player near, the morph should follow two slashes (atk1, atk2), saw " + [...new Set(lead.map(f => f.anim))].join(", "));
+    const lastSwing = N.map(f => f.anim).lastIndexOf("atk2");
+    if ((goneAt - lastSwing) / 60 > 0.15) bad.push("the Shade should be gone within 0.15 s of the second swing, took " + ((goneAt - lastSwing) / 60).toFixed(2) + " s");
+    const F = run(false), fFrom = F.findIndex(f => f.sum), fGone = F.findIndex(f => f.hidden);
+    if (fFrom < 0 || fGone < 0) bad.push("far off, the summon never came");
+    else { if (F.slice(fFrom, fGone).some(f => /^atk/.test(f.anim))) bad.push("far off it should morph without slashing"); if ((fGone - fFrom) / 60 > 0.15) bad.push("far off, the morph should be done within 0.15 s, took " + ((fGone - fFrom) / 60).toFixed(2) + " s"); }
     return bad;
   }],
   ["Shade, the blade garden is a power of his own (330 px each way after a red warning and a swipe, in the shadow within's pool, debug key PageDown); a Bladekeeper summon is her leap (a ghost jumps over, hangs, dives and lands in a hitbox)", () => {

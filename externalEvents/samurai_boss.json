@@ -29333,6 +29333,135 @@
         "textG": 0,
         "textR": 0
       },
+      "comment": "Phase 3 posture: from phase 3 on (the two shadows: he is very mobile) his posture recovers at PostureRegenScaleP3 (0.5) of its rate: PostureRegenFull and PostureRegenEmpty are scaled once (PostureRegenP3Done). Checked every frame, so the debug jumps (PageUp) get it too."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Phase",
+            ">=",
+            "3"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "PostureRegenP3Done",
+            "False",
+            ""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "PostureRegenFull",
+            "*",
+            "Samurai_NPC.Variable(PostureRegenScaleP3)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "PostureRegenEmpty",
+            "*",
+            "Samurai_NPC.Variable(PostureRegenScaleP3)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "PostureRegenP3Done",
+            "True",
+            ""
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Thousand Cuts holds his posture: while the ultimate runs (AIState Ultimate: the petal teleport, the draw and the cuts) his recovery timer is held at zero, as the poison stab holds it, so his posture does not go down. It recovers again PostureRegenDelay s after the ultimate ends, as after any hit. A poison stab's free recovery (StabFree) is cut off too, or it would run under the held timer."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "StringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"Ultimate\""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"PostureRegenTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "StabFree",
+            "=",
+            "0"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
       "comment": "Afterimages, anchor: whenever he is not chasing, LastImageX follows him, so the first image after a dash or a skill is not left a whole arena away."
     },
     {

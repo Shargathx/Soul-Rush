@@ -20,6 +20,31 @@ const fs = require("fs"), path = require("path");
 
 global.PIXI = global.PIXI || { Graphics: function () { this.clear = () => {}; this.beginFill = () => {}; this.drawRect = () => {}; this.drawPolygon = () => {}; this.endFill = () => {}; this.destroy = () => {}; } };
 
+// The Samurai's posture recovery, as the engine runs it: Combat_Shared's recovery event (after PostureRegenDelay s, from PostureRegenEmpty at 0 HP up to
+// PostureRegenFull at full HP, a second) and the Samurai sheet's own events about it, on plain objects. E is Samurai_NPC (Enemy), P the player, timers
+// his timers in seconds. step(dt): one frame (the sheets in their link order: Combat_Shared, then Samurai_Boss); the timers run on by dt first.
+function samuraiPosture(E, P, timers) {
+  const { sheets } = load(), text = e => JSON.stringify(e), std = e => e.type === "BuiltinCommonInstructions::Standard";
+  const cs = sheets.find(x => x.name === "Combat_Shared"), sam = sheets.find(x => x.name === "Samurai_Boss");
+  const regen = []; walk(cs.events, e => { if (std(e) && text(e.actions || []).includes("PostureRegenEmpty") && text(e.conditions).includes("PostureRegenDelay") && !text(e).includes("StabFree")) regen.push(e); });
+  const own = []; walk(sam.events, e => { if (std(e) && /"Samurai_NPC","(PostureRegen\w+|\\"PostureRegenTimer\\")"/.test(text(e.actions || []))) own.push(e); });
+  let dt = 1 / 60;
+  const box = who => (who === "Enemy" || who === "Samurai_NPC" ? E : who === "Player" ? P : null);
+  const num = x => Number(new Function("E", "P", "TimeDelta", "min", "max", "clamp", "return (" + String(x).replace(/(Enemy|Samurai_NPC)\.Variable\((\w+)\)/g, "E.$2").replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(E, P, () => dt, Math.min, Math.max, (v, a, b) => Math.min(b, Math.max(a, v))));
+  const cmp = (a, op, b) => op === ">" ? a > b : op === ">=" ? a >= b : op === "<" ? a < b : op === "<=" ? a <= b : a === b;
+  const holds = c => { const q = c.parameters, t = c.type.value; let r;
+    if (t === "NumberObjectVariable") r = cmp(box(q[0])[q[1]], q[2], num(q[3])); else if (t === "BooleanObjectVariable") r = !!box(q[0])[q[1]] === (q[2] === "True");
+    else if (t === "StringObjectVariable") r = String(box(q[0])[q[1]]) === q[3].replace(/"/g, ""); else if (t === "CompareObjectTimer") r = cmp(timers[q[1].replace(/"/g, "")], q[2], num(q[3]));
+    else throw new Error("samuraiPosture: no stand-in for the condition " + t);
+    return c.type.inverted ? !r : r; };
+  const run = list => { for (const e of list) { if (!(e.conditions || []).every(holds)) continue;
+    for (const a of e.actions || []) { const q = a.parameters, t = a.type.value, o = box(q[0]);
+      if (t === "ResetObjectTimer") timers[q[1].replace(/"/g, "")] = 0;
+      else if (t === "SetNumberObjectVariable") { const v = num(q[3]); o[q[1]] = q[2] === "=" ? v : q[2] === "+" ? o[q[1]] + v : q[2] === "-" ? o[q[1]] - v : q[2] === "*" ? o[q[1]] * v : o[q[1]] / v; }
+      else if (t === "SetBooleanObjectVariable") o[q[1]] = q[2] === "True"; }
+    run((e.events || []).filter(std)); } };
+  return { own, step(d) { dt = d === undefined ? 1 / 60 : d; for (const k in timers) timers[k] += dt; run(regen); run(own); } };
+}
 module.exports = [
   ["hub crows: two per torii, never closer than their gap; caws only with the caw pose, roughly every 15 s", () => {
     const code = script("HUB_Area", "torii crow"), bad = [];
@@ -1344,7 +1369,7 @@ module.exports = [
     for (const [scene, boss] of [["Samurai_Fight", "Samurai_NPC"], ["Leaf_Ranger_Fight", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"], ["Tutorial_Level", "Samurai_NPC"]]) { const o = scenes.find(s => s.name === scene).objects.find(x => x.name === boss); for (const n of ["PostureRegenDelay", "PostureRegenFull", "PostureRegenEmpty"]) if (!o.variables.some(x => x.name === n)) bad.push(scene + ": " + boss + " needs " + n); }
     const sam = scenes.find(s => s.name === "Samurai_Fight").objects.find(x => x.name === "Samurai_NPC"), leaf = scenes.find(s => s.name === "Leaf_Ranger_Fight").objects.find(x => x.name === "Leaf_Ranger"), val = (o, n) => (o.variables.find(x => x.name === n) || {}).value;
     if (!(rate(sam, val(sam, "MaxHealth")) > rate(sam, val(sam, "MaxHealth") / 2) && rate(sam, val(sam, "MaxHealth") / 2) > rate(sam, 1))) bad.push("the Samurai's posture must go down faster the higher his HP");
-    if (val(leaf, "PostureRegenDelay") !== 0 || !(rate(leaf, val(leaf, "MaxHealth")) > 0 && rate(leaf, val(leaf, "MaxHealth")) <= 3)) bad.push("the Leaf Ranger's posture must always be going down (delay 0), fairly slowly (up to 3 a second)");
+    if (val(leaf, "PostureRegenDelay") !== 0 || !(rate(leaf, val(leaf, "MaxHealth")) > 0 && rate(leaf, val(leaf, "MaxHealth")) <= 0.5 && rate(leaf, 1) <= 0.5)) bad.push("the Leaf Ranger's posture must always be going down (delay 0), very slowly (at most 0.5 a second, 2026-12-07)");
     for (const [scene, boss] of [["Gunslinger", "Gunslinger_NPC"], ["Tutorial_Level", "Samurai_NPC"]]) { const o = scenes.find(s => s.name === scene).objects.find(x => x.name === boss); if (!(val(o, "PostureRegenDelay") === 1.5 && rate(o, 1) === 5 && rate(o, val(o, "MaxHealth")) === 5)) bad.push(scene + ": the old flat decay (5 a second after 1.5 s) must stay as it was"); }
     return bad;
   }],
@@ -4538,6 +4563,86 @@ module.exports = [
       if (!r.stopped || r.went) bad.push("Exit didn't quit the game");
       if (r.clicks !== "move,select") bad.push("Up to Exit should swoosh, then click once, got: " + r.clicks);
     } finally { global.localStorage = savedStore; global.PIXI = savedPIXI; global.navigator = savedPads; }
+    return bad;
+  }],
+  ["Leaf Ranger, laser return: a deflected laser (the ground beam, Kind laser, or the perch's) sends a bolt from the player at him that knocks him down when it lands (the kneel on the ground, the fall off the branch), with PerchPostureDamage posture; a laser that hit, or a deflected arrow, sends nothing", () => {
+    const bad = [], { Scene } = require("./sim"), json = load().scenes.find(x => x.name === "Leaf_Ranger_Fight"), sheet = load().sheets.find(x => x.name === "Leaf_Ranger_Boss");
+    let ev = null; walk(sheet.events, e => { if (!ev && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("tools/ranger/laser_return.js")) ev = e; });
+    if (!ev) return ["no laser return script on Leaf_Ranger_Boss (node tools/ranger/build.js)"];
+    // The sheet's side: the ground beam marks its hitbox and clears DeflectBlocked as it fires; the perch's old knock-off-at-once event is gone.
+    let beam = null, perchOld = false; walk(sheet.events, e => { const j = JSON.stringify(e); if (!beam && (e.conditions || []).some(c => c.parameters[1] === "AIState" && c.parameters[3] === '"Beam"') && j.includes('"Create"') && j.includes("Ranger_Hitbox")) beam = j; if (j.includes('"Kind","=","\\"perch\\""') && j.includes('"HasHit","True"') && e.type !== "BuiltinCommonInstructions::JsCode") perchOld = true; });
+    if (!beam || !beam.includes('"Ranger_Hitbox","Kind","=","\\"laser\\""') || !beam.includes('"Player","DeflectBlocked","False"')) bad.push("the ground beam must set its hitbox Kind \"laser\" and clear Player.DeflectBlocked as it fires");
+    if (perchOld) bad.push("the perch's own deflect event (knocked off at once) must be gone: the bolt does it when it lands");
+    const savedPixi = global.PIXI, G = function () { for (const m of ["clear", "lineStyle", "moveTo", "lineTo", "beginFill", "endFill", "drawCircle"]) this[m] = () => this; this.destroy = () => {}; };
+    global.PIXI = Object.assign({}, savedPixi, { Graphics: G });
+    try {
+    const run = (state, kind, deflected) => {
+      const fn = new Function("runtimeScene", "gdjs", codeOf(ev)), sc = new Scene(json, "Leaf_Ranger_Fight");
+      const player = sc.spawn("Player", 300, 481), ranger = sc.spawn("Leaf_Ranger", 900, state === "Perch" ? 206 : 533), hb = sc.spawn("Ranger_Hitbox", 600, 600), pv = player.vars, rv = ranger.vars;
+      rv.get("AIState").setString(state); rv.get("Posture").setNumber(10); rv.get("Invulnerable").setBoolean(state === "Perch");
+      hb.vars.get("Kind").setString(kind); hb.vars.get("HasHit").setBoolean(true); pv.get("DeflectBlocked").setBoolean(deflected);
+      const frame = () => { sc.time += 1 / 60; fn(sc, {}); };
+      return { sc, player, ranger, hb, rv, pv, frame, st: () => rv.get("AIState").getAsString(), R: n => rv.get(n).getAsNumber() };
+    };
+    for (const [label, state, kind, after, anim] of [["ground beam", "Beam", "laser", "PerchStun", "Ranger_kneel"], ["perch laser", "Perch", "perch", "PerchFall", "Ranger_take_hit"]]) {
+      const r = run(state, kind, true); r.frame();
+      if (r.st() !== "LaserHit") { bad.push(label + ": a deflect should start the bolt (state LaserHit), state " + r.st()); continue; }
+      if (r.sc.list("Ranger_Hitbox").length) bad.push(label + ": the laser's hitbox is used up");
+      const q = r.sc.__laserReturn.shot; if (!q || Math.abs(q.x - 300) > 120) bad.push(label + ": the bolt should leave from the player");
+      let landed = -1, lastD = Infinity, closer = true;
+      for (let i = 1; i <= 60 && landed < 0; i++) { const s = r.sc.__laserReturn.shot; if (s && s.landed < 0) { const d = Math.hypot(900 - s.x, r.ranger.y + 80 - s.y); if (d > lastD) closer = false; lastD = d; } r.frame(); if (r.st() !== "LaserHit") landed = i; }
+      if (!closer) bad.push(label + ": the bolt should fly straight at him");
+      if (landed < 3) bad.push(label + ": the bolt should take a moment to fly (it landed on frame " + landed + ")");
+      if (landed < 0) { bad.push(label + ": the bolt never landed"); continue; }
+      if (r.st() !== after || r.ranger.anim !== anim) bad.push(label + ": when it lands he should go down (" + after + ", " + anim + "), got " + r.st() + ", " + r.ranger.anim);
+      if (r.R("Posture") !== 45) bad.push(label + ": he takes PerchPostureDamage (35) posture, posture " + r.R("Posture"));
+      if (state === "Perch" && r.rv.get("Invulnerable").getAsBoolean()) bad.push("perch laser: knocked off the branch he can be hit again");
+      if (state === "Beam" && !(r.pv.get("ShakeLeft").getAsNumber() > 0)) bad.push("ground beam: the knockdown shakes the screen");
+      for (let i = 0; i < 30; i++) r.frame(); if (r.sc.__laserReturn.shot) bad.push(label + ": the bolt's ring should be gone after a moment");
+    }
+    for (const [label, state, kind, deflected] of [["a ground beam that hit the player", "Beam", "laser", false], ["a deflected arrow", "Shot", "", true]]) {
+      const r = run(state, kind, deflected); for (let i = 0; i < 20; i++) r.frame();
+      if (r.sc.__laserReturn.shot || r.st() !== state || r.R("Posture") !== 10) bad.push(label + " must send nothing back (state " + r.st() + ")");
+    }
+    const c = run("Beam", "laser", true); c.frame(); c.rv.get("AIState").setString("Dead");
+    for (let i = 0; i < 40; i++) c.frame(); if (c.st() !== "Dead" || c.sc.__laserReturn.shot || c.R("Posture") !== 10) bad.push("a bolt in flight when he dies (or another state takes him) does nothing and is gone");
+    } finally { global.PIXI = savedPixi; }
+    return bad;
+  }],
+  ["Samurai, phase 3 (the two shadows: he is very mobile): his posture recovers 50% slower than in phase 2, at any HP, and the cut is made once (not again every frame)", () => {
+    const bad = [], { scenes } = load(), o = scenes.find(x => x.name === "Samurai_Fight").objects.find(x => x.name === "Samurai_NPC");
+    const v0 = Object.fromEntries(o.variables.map(v => [v.name, v.value]));
+    if (v0.PostureRegenScaleP3 !== 0.5) bad.push("PostureRegenScaleP3 should be 0.5, is " + v0.PostureRegenScaleP3);
+    const loss = (phase, hpFrac) => {
+      const E = Object.assign({}, v0, { Phase: phase, Posture: 60, Health: v0.MaxHealth * hpFrac, IsPostureBroken: false, AIState: "Aggressive" }), P = { StabFree: 0 }, timers = { PostureRegenTimer: 5 };
+      const sim = samuraiPosture(E, P, timers); for (let i = 0; i < 60; i++) sim.step();
+      return { lost: 60 - E.Posture, E, sim };
+    };
+    for (const hp of [1, 0.5, 0.1]) {
+      const p2 = loss(2, hp), p3 = loss(3, hp);
+      if (!(p2.lost > 0)) { bad.push("in phase 2 his posture should recover (" + hp * 100 + "% HP)"); continue; }
+      if (Math.abs(p3.lost / p2.lost - 0.5) > 0.02) bad.push("at " + hp * 100 + "% HP phase 3 should recover half as fast as phase 2: " + p3.lost.toFixed(2) + " against " + p2.lost.toFixed(2) + " in a second");
+    }
+    const r = loss(3, 1); if (Math.abs(r.E.PostureRegenFull - v0.PostureRegenFull * 0.5) > 1e-9 || Math.abs(r.E.PostureRegenEmpty - v0.PostureRegenEmpty * 0.5) > 1e-9) bad.push("the cut must be made once: Full " + r.E.PostureRegenFull + ", Empty " + r.E.PostureRegenEmpty);
+    return bad;
+  }],
+  ["Samurai, Thousand Cuts: while the ultimate runs (AIState Ultimate) his posture does not go down at all, even after the recovery delay and with a poison stab's free recovery on; once it is over it recovers again", () => {
+    const bad = [], { scenes } = load(), o = scenes.find(x => x.name === "Samurai_Fight").objects.find(x => x.name === "Samurai_NPC");
+    const v0 = Object.fromEntries(o.variables.map(v => [v.name, v.value]));
+    const E = Object.assign({}, v0, { Phase: 3, Posture: 60, Health: v0.MaxHealth * 0.7, IsPostureBroken: false, AIState: "Ultimate" }), P = { StabFree: 1 }, timers = { PostureRegenTimer: 5 };
+    const sim = samuraiPosture(E, P, timers);
+    if (!sim.own.some(e => JSON.stringify(e.conditions).includes('"AIState","=","\\"Ultimate\\""'))) bad.push("the Samurai sheet needs an event that holds his posture while AIState is Ultimate");
+    // The hold must come after the event that starts the ultimate (same sheet, same frame), so the frame it starts already holds the timer.
+    const sheet = load().sheets.find(x => x.name === "Samurai_Boss"), idx = f => sheet.events.findIndex(f), J = e => JSON.stringify(e);
+    const start = idx(e => (e.actions || []).some(a => a.parameters[1] === "AIState" && a.parameters[3] === '"Ultimate"')), hold = idx(e => J(e.conditions || []).includes('"AIState","=","\\"Ultimate\\""') && J(e.actions || []).includes("PostureRegenTimer"));
+    if (!(start >= 0 && hold > start)) bad.push("the hold (event " + hold + ") must come after the ultimate's start (event " + start + ") on the Samurai sheet");
+    sim.step(0);                                                                   // the frame it starts: the sheet sets AIState, then the hold runs
+    for (let i = 0; i < 60 * 6; i++) sim.step();
+    if (E.Posture !== 60) bad.push("during the ultimate (6 s) his posture should hold at 60, it is " + E.Posture.toFixed(2));
+    if (P.StabFree) bad.push("a poison stab's free recovery must not run under the held timer");
+    E.AIState = "AggroReady";
+    for (let i = 0; i < 60 * (v0.PostureRegenDelay + 1); i++) sim.step();
+    if (!(E.Posture < 60)) bad.push("after the ultimate his posture should recover again (PostureRegenDelay s on), it is " + E.Posture);
     return bad;
   }],
 ];
