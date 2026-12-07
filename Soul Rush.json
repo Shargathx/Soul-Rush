@@ -35716,6 +35716,26 @@
         "name": "assets/Menu/main_menu.jpg",
         "smoothed": true,
         "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/menu/select.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/menu/select.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/menu/back.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/menu/back.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
       }
     ]
   },

@@ -8,7 +8,8 @@ const L = require("../bosses/lib.js");
 const SCENE = "Main_Menu";
 const ART = "assets/Menu/main_menu.jpg";
 const HUB_MUSIC = require("../hub/hub.js").music;
-const CFG = { saveKey: "SoulRush.progress", newGame: "Tutorial_Level", continueScene: "HUB_Area", music: { file: HUB_MUSIC.file, volume: HUB_MUSIC.volume, channel: HUB_MUSIC.channel } };
+const CFG = { saveKey: "SoulRush.progress", newGame: "Tutorial_Level", continueScene: "HUB_Area", music: { file: HUB_MUSIC.file, volume: HUB_MUSIC.volume, channel: HUB_MUSIC.channel },
+  sounds: { select: "assets/Sfx/menu/select.wav", back: "assets/Sfx/menu/back.wav", volume: 35 } }; // The clicks: tools/fx/menu_sounds.js.
 
 // The art is a JPEG: read its size from the SOF marker.
 function jpgSize(rel) {
@@ -52,6 +53,12 @@ L.writeJson("layouts/" + SCENE.toLowerCase() + ".json", scene);
 const have = project.resources.resources.find(r => r.name === ART);
 const res = { file: ART, kind: "image", metadata: JSON.stringify({ localFilePath: ART, extension: ".jpg" }), name: ART, smoothed: true, userAdded: false };
 if (have) Object.assign(have, res); else project.resources.resources.push(res);
+// The clicks, preloaded as sounds so they play at once.
+for (const f of [CFG.sounds.select, CFG.sounds.back]) {
+  const want = { file: f, kind: "audio", metadata: "", name: f, preloadAsMusic: false, preloadAsSound: true, preloadInCache: false, userAdded: false };
+  const had = project.resources.resources.find(r => r.name === f);
+  if (had) Object.assign(had, want); else project.resources.resources.push(want);
+}
 L.registerSplit(project, "layouts", "/layouts/" + SCENE.toLowerCase());
 // First in the scene list, and the first scene.
 project.layouts.sort((a, b) => (b.referenceTo === "/layouts/" + SCENE.toLowerCase()) - (a.referenceTo === "/layouts/" + SCENE.toLowerCase()));

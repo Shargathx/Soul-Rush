@@ -4429,7 +4429,7 @@ module.exports = [
     return bad;
   }],
 
-  ["main menu: the game starts in Main_Menu over the concept art; Continue only with a save (to the hub, the hub's music playing on into it); New Game to the tutorial with a fresh save, asking first (No picked) over a save; Exit quits", () => {
+  ["main menu: the game starts in Main_Menu over the concept art; Continue only with a save (to the hub, the hub's music playing on into it); New Game to the tutorial with a fresh save, asking first (No picked) over a save; Exit quits; every choice clicks quietly (No and Esc lower)", () => {
     const bad = [], { project, scenes } = load(), menu = scenes.find(s => s.name === "Main_Menu");
     if (project.firstLayout !== "Main_Menu") bad.push("the game starts in " + project.firstLayout + ", not Main_Menu");
     if (!menu) return bad.concat("no Main_Menu scene");
@@ -4449,7 +4449,8 @@ module.exports = [
       const gv = vars(); gv.get("BossesBeaten").kids.Samurai_Fight = { v: true };
       let went = null, stopped = false, frame = 0, pressed = null;
       const channels = {}, data = { HUB_Area: { sceneData: { stopSoundsOnStartup: true } }, Tutorial_Level: { sceneData: { stopSoundsOnStartup: true } } };
-      const sm = { getSoundOnChannel: c => channels[c] || null, playSoundOnChannel: (file, c, loop, volume) => { channels[c] = { file, loop, volume: volume / 100, plays: ((channels[c] || {}).plays || 0) + 1, playing: () => true, setVolume(v) { this.volume = v; } }; } };
+      const clicks = [];
+      const sm = { playSound: (file, loop, volume) => clicks.push({ file, volume }), getSoundOnChannel: c => channels[c] || null, playSoundOnChannel: (file, c, loop, volume) => { channels[c] = { file, loop, volume: volume / 100, plays: ((channels[c] || {}).plays || 0) + 1, playing: () => true, setVolume(v) { this.volume = v; } }; } };
       const scene = { getTimeManager: TIME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => node() }), setCameraZoom() {} }),
         getGame: () => ({ getVariables: () => gv, getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getSoundManager: () => sm, getSceneAndExtensionsData: n => data[n] }) };
       const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === pressed, getCursorX: () => 0, getCursorY: () => 0, isMouseButtonReleased: () => false },
@@ -4459,11 +4460,18 @@ module.exports = [
       // A key on one frame, then a few frames with none; then time for the fade out.
       const frames = [null].concat(...keys.map(k => [k, null, null])).concat(Array(90).fill(null));
       for (const k of frames) { pressed = k; fn(scene, gd); seen.push(rows().join("/") + (scene.__menu.asking ? "?" : "")); frame++; if (went || stopped) break; }
-      return { went, stopped, save: store["SoulRush.progress"], seen, gv, menu: scene.__menu, channels, data };
+      return { went, stopped, save: store["SoulRush.progress"], seen, gv, menu: scene.__menu, channels, data, clicks: clicks.map(c => c.file.replace(/^.*\//, "").replace(".wav", "")).join(","), loud: clicks.filter(c => c.volume > 50).length };
     };
     try {
       const SAVE = "{\"awakened\":{\"Samurai_Fight\":true},\"beaten\":{\"Samurai_Fight\":true}}";
+      const SND = (code.match(/"sounds":({[^}]*})/) || [])[1], sounds = SND ? JSON.parse(SND) : null;
+      if (!sounds) bad.push("couldn't read the menu's sounds from its CFG");
+      else for (const k of ["select", "back"]) {
+        if (!exists(sounds[k])) bad.push("menu sound missing: " + sounds[k]);
+        if (!project.resources.resources.some(x => x.name === sounds[k] && x.kind === "audio")) bad.push("menu sound not registered: " + sounds[k]);
+      }
       let r = run(null, ["Return"]);
+      if (r.clicks !== "select") bad.push("New Game should click once (select), got: " + r.clicks);
       const nm = r.channels[require("../hub/hub.js").music.channel];
       if (!nm || nm.volume > 0.001) bad.push("New Game should fade the menu music out with the screen");
       if (r.data.Tutorial_Level.sceneData.stopSoundsOnStartup !== true || r.data.HUB_Area.sceneData.stopSoundsOnStartup !== true) bad.push("New Game changed a scene's Stop sounds on startup");
@@ -4495,12 +4503,16 @@ module.exports = [
       if (!r.seen.some(s => s === "No/Yes?")) bad.push("New Game over a save didn't ask first");
       if (r.went || r.save !== SAVE) bad.push("answering No still started a new game (went " + r.went + ")");
       if (r.menu.asking) bad.push("No didn't close the question");
+      if (r.clicks !== "select,back") bad.push("New Game then No should click select then back, got: " + r.clicks);
+      if (r.loud) bad.push("a menu click is played above volume 50; they should be quiet");
       r = run(SAVE, ["Down", "Return", "Escape"]);
       if (r.menu.asking || r.went) bad.push("Esc didn't close the question");
+      if (r.clicks !== "select,back") bad.push("Esc out of the question should click back, got: " + r.clicks);
       r = run(SAVE, ["Down", "Return", "Down", "Return"]);
       if (r.went !== "Tutorial_Level" || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("Yes should wipe the save and go to Tutorial_Level (went " + r.went + ", save " + r.save + ")");
       r = run(SAVE, ["Up", "Return"]);
       if (!r.stopped || r.went) bad.push("Exit didn't quit the game");
+      if (r.clicks !== "select") bad.push("Exit should click once, got: " + r.clicks);
     } finally { global.localStorage = savedStore; global.PIXI = savedPIXI; global.navigator = savedPads; }
     return bad;
   }],
