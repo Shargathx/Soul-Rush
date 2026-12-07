@@ -1423,7 +1423,7 @@ module.exports = [
     if (evs.length !== 3) return ["left Alt needs three events (snapshot, on, off), found " + evs.length];
     // A tiny interpreter for these events: number-variable conditions, SetNumberObjectVariable "=" actions, the key held down for one frame.
     const P = { Lives: 3, CurseStacks: 1, MaxHealth: 80, Health: 50, BaseMaxHealth: 100, CursePercent: 15, BrandFraction: 0, HpFloorPercent: 10, DbgDesperation: 0, DbgSnap: 0, DbgLives: 0, DbgCurse: 0, DbgMaxHealth: 0, DbgHealth: 0, IsDead: false };
-    const ev = ex => new Function("P", "max", "min", "round", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, Math.max, Math.min, Math.round);
+    const ev = ex => new Function("P", "max", "min", "round", "pow", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, Math.max, Math.min, Math.round, Math.pow);
     const frame = () => { for (const e of evs) {
       const ok = e.conditions.every(c => c.type.value !== "NumberObjectVariable" || ({ "=": (x, y) => x === y })[c.parameters[2]](P[c.parameters[1]], Number(c.parameters[3])));
       if (ok) for (const a of e.actions) P[a.parameters[1]] = ev(a.parameters[3]); } };
@@ -1612,12 +1612,13 @@ module.exports = [
     }
     // 4. The page texts: the curse facts are right, lines fit (30 px font on a 1280 px screen), pages say what to press.
     const t21 = text(at(20)[0]), t22 = text(at(21)[0]), t24 = text(at(23).find(e => J(e.actions).includes('"TutStep","=","24"')));
-    if (!/15%/.test(t21) || !/5 lives/.test(t21)) bad.push("page 1 must say 5 lives and 15% max HP per stack");
-    if (!/DEATHBLOW/.test(t22) || !/100, 85, 70, 55/.test(t22)) bad.push("page 2 must explain the deathblow lifting the curse and the 100, 85, 70, 55, 40 max HP of the lives");
+    if (!/5 lives/.test(t21) || !/less max HP/.test(t21)) bad.push("page 1 must say 5 lives, and that the curse takes max HP");
+    if (!/DEATHBLOW/.test(t22) || !/one curse stack/.test(t22)) bad.push("page 2 must say a deathblow lifts ONE curse stack");
+    for (const [n, t] of [[1, t21], [2, t22], ["Desperation", t24]]) if (/%|\d\d, \d\d/.test(t)) bad.push("page " + n + " must not show percentages or HP numbers: the player sees the bar");
     if (!/DESPERATION/.test(t24) || !/teal/.test(t24)) bad.push("the Desperation page must explain Desperation and the teal flash");
     if (/0\.0\d|up to \d|seconds| s per/.test(t24)) bad.push("the Desperation page must not give the numbers (how much the window widens, the stack cap): they may change and the player does not need them");
     const P = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")), pl = P.objects.find(o => o.name === "Player"), pv = n => (pl.variables.find(x => x.name === n) || {}).value;
-    if (pv("CursePercent") !== 15 || pv("Lives") !== 5) bad.push("the lesson's numbers (15%, 5 lives) no longer match the Player's variables");
+    if (pv("Lives") !== 5) bad.push("the lesson's 5 lives no longer match the Player's variables");
     if (!J(s20.actions).includes('"DeflectDisabled","True"')) bad.push("step 20 must block deflecting while the player is frozen (DeflectDisabled True)");
     { const e24 = at(24).find(x => J(x.actions).includes('"TutStep","=","6"')); if (!e24 || !J(e24.actions).includes('"DeflectDisabled","False"')) bad.push("the lesson must allow deflecting again at the end"); }
     { const pm = load().sheets.find(s => s.name === "Player_Movement"); let ok = false; walk(pm.events, e => { if (J(e.actions).includes("Player_Deflect_") && J(e.actions).includes('"IsDeflecting","True"') && J(e.conditions).includes('"DeflectDisabled","False"')) ok = true; }); if (!ok) bad.push("starting a deflect must need DeflectDisabled false (Player_Movement)"); }
@@ -1849,7 +1850,7 @@ module.exports = [
     const removal = find(e => (e.conditions || []).some(c => c.parameters && c.parameters[1] === "DeathblowLanded"));
     if (!lifeEvent || !removal) return ["the life-lost or the curse-removal event is missing"];
     const make = P => {
-      const ev = ex => new Function("P", "G", "max", "min", "round", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, {}, Math.max, Math.min, Math.round);
+      const ev = ex => new Function("P", "G", "max", "min", "round", "pow", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, {}, Math.max, Math.min, Math.round, Math.pow);
       const holds = c => {
         const p = c.parameters, t = c.type.value;
         if (t === "BuiltinCommonInstructions::Once") return true;
@@ -1877,13 +1878,19 @@ module.exports = [
       for (let i = 0; i < 6; i++) { P.Health = 0; run(lifeEvent); if (P.BreachDeath || P.Lives <= 0) break; stacks++; }
       return stacks;
     };
-    for (const [brands, want] of [[0, 4], [1, 4], [2, 4], [3, 4], [4, 3], [5, 2], [6, 2]]) { const got = survivable(brands); if (got !== want) bad.push(brands + " brands: " + got + " curse stacks survivable, the design's table says " + want); }
+    for (const [brands, want] of [[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4]]) { const got = survivable(brands); if (got !== want) bad.push(brands + " brands: " + got + " curse stacks survivable, wanted " + want + " (the stacks compound, so even 6 brands never breach the floor in 5 lives)"); }
+    // The stacks compound: each takes CursePercent of the max HP left (100, 85, 72, 61, 52), and the brands a fixed share of the base.
+    for (const [brands, start, want] of [[6, 40, "34,29,25,21"], [0, 100, "85,72,61,52"]]) {
+      const P = fresh(brands, 6); P.MaxHealth = P.Health = start; const run = make(P), seen = [];
+      for (let i = 0; i < 4; i++) { P.Health = 0; run(lifeEvent); seen.push(P.MaxHealth); }
+      if (seen.join() !== want) bad.push(brands + " brands: 4 stacks should leave " + want + " max HP; got " + seen);
+    }
     // One life lost with no brands: 85 max HP, one stack, the life counted, HP refilled; and no breach on the normal death.
     const P0 = fresh(0, 5); P0.MaxHealth = 100; P0.Health = 0; make(P0)(lifeEvent);
     if (P0.MaxHealth !== 85 || P0.CurseStacks !== 1 || P0.Lives !== 4 || P0.Health !== 85 || P0.BreachDeath) bad.push("one life lost with no brands: " + JSON.stringify(P0));
     // The deathblow clears exactly one stack and keeps the brands' loss (2 of 5 brands = -24%).
     const P1 = fresh(2, 5); P1.CurseStacks = 3; P1.MaxHealth = 31; P1.Health = 5; P1.DeathblowLanded = true; make(P1)(removal);
-    if (P1.CurseStacks !== 2 || P1.MaxHealth !== 46 || P1.Health !== 46 || P1.DeathblowLanded) bad.push("a deathblow with 3 stacks and 2 brands should leave 2 stacks, max/HP 46; got " + JSON.stringify(P1));
+    if (P1.CurseStacks !== 2 || P1.MaxHealth !== 55 || P1.Health !== 55 || P1.DeathblowLanded) bad.push("a deathblow with 3 stacks and 2 brands should leave 2 stacks, max/HP 55 (76 x 0.85 x 0.85); got " + JSON.stringify(P1));
     const P2 = fresh(2, 5); P2.MaxHealth = 76; P2.Health = 10; P2.DeathblowLanded = true; make(P2)(removal);
     if (P2.CurseStacks !== 0 || P2.MaxHealth !== 76 || P2.Health !== 76) bad.push("a deathblow with no stacks must keep the brands' loss (max 76) and refill HP; got " + JSON.stringify(P2));
     return bad;
@@ -4154,7 +4161,7 @@ module.exports = [
     const kill = (cut.events || []).find(e => JSON.stringify(e.conditions || []).includes('"Enemy","Lives","<=","1"'));
     if (!kill || !JSON.stringify(kill.actions).includes('"Player","BrandDue","=","Player.Variable(BrandStep)"')) bad.push("the cut on a boss's last life must set BrandDue to BrandStep");
     const run = P => {
-      const val = ex => new Function("P", "max", "min", "round", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, Math.max, Math.min, Math.round);
+      const val = ex => new Function("P", "max", "min", "round", "pow", "return (" + ex.replace(/Player\.Variable\((\w+)\)/g, "P.$1") + ");")(P, Math.max, Math.min, Math.round, Math.pow);
       for (const a of removal.actions) { const p = a.parameters;
         if (a.type.value === "SetNumberObjectVariable") { const v = val(p[3]); P[p[1]] = p[2] === "=" ? v : p[2] === "+" ? P[p[1]] + v : P[p[1]] - v; }
         if (a.type.value === "SetBooleanObjectVariable") P[p[1]] = p[2] === "True"; }
@@ -4187,7 +4194,7 @@ module.exports = [
     return bad;
   }],
 
-  ["Tutorial, the choice (tools/tutorial/build.js): his posture breaks on his last life, the game stops on two pages (kill and brand, spare and mercy) while his kneel waits, then the player chooses; a kill shows the brand page once the brand has taken its HP, a spare shows the mercy page once he is gone; the fade to the hub waits (HoldVictory) until the last page is read", () => {
+  ["Tutorial, the choice (tools/tutorial/build.js): his posture breaks on his last life, the game stops on one short page (kill and brand, spare and mercy; no numbers) while his kneel waits, then the player chooses; a kill shows the brand page once the brand has taken its HP, a spare shows the mercy page once he is gone; the fade to the hub waits (HoldVictory) until the last page is read", () => {
     const bad = [], { scenes, sheets } = load(), tl = scenes.find(s => s.name === "Tutorial_Level"), J = x => JSON.stringify(x || []);
     const top = tl.events.filter(e => e.type === "BuiltinCommonInstructions::Standard");
     const from = n => top.filter(e => J(e.conditions).includes('"TutStep","=","' + n + '"'));
@@ -4199,18 +4206,19 @@ module.exports = [
     else { if (!J(startE.actions).includes('"ControlsLocked","True"') || !J(startE.actions).includes('"HoldVictory","=","1"') || !J(startE.actions).includes("THE CHOICE")) bad.push("the lesson start freezes the player, holds the fade and shows THE CHOICE"); }
     const waitE = top.find(e => J(e.conditions).includes('"TutStep",">=","30"') && J(e.conditions).includes('"TutStep","<=","34"'));
     if (!waitE || !J(waitE.actions).includes('"Samurai_NPC","\\"StunTimer\\""') || !J(waitE.actions).includes('"Samurai_NPC","\\"KneelTimer\\""')) bad.push("his kneel must not run out during the pages, the choice or the spare (StunTimer and KneelTimer held)");
-    const p2 = from(30).find(e => goes(e, 31));
-    if (!p2 || !J(p2.conditions).includes('\\"f\\"') || !J(p2.actions).includes("DEATHBLOW") || !J(p2.actions).includes("Hold [E]")) bad.push("page 1 read (F) shows page 2: F kills, hold E spares");
-    const open = from(31).find(e => goes(e, 32));
-    if (!open || !J(open.actions).includes('"ControlsLocked","False"')) bad.push("page 2 read gives the controls back to choose");
+    if (startE && (!J(startE.actions).includes("[F] Kill") || !J(startE.actions).includes("Hold [E] Spare"))) bad.push("the page says F kills and holding E spares");
+    const open = from(30).find(e => goes(e, 32));
+    if (!open || !J(open.conditions).includes('\\"f\\"') || !J(open.actions).includes('"ControlsLocked","False"')) bad.push("the page read (F) gives the controls back to choose");
     const spared = from(32).find(e => goes(e, 34)), killed = from(32).find(e => goes(e, 33)), early = from(7).find(e => goes(e, 33));
     if (!spared || !J(spared.conditions).includes('"SparedBoss","True"')) bad.push("a spare (Player.SparedBoss) goes to step 34");
     if (!killed || !J(killed.conditions).includes('"AIState","=","\\"Dead\\""')) bad.push("a kill (he is Dead) goes to step 33");
     if (!early || !J(early.actions).includes('"HoldVictory","=","1"')) bad.push("a kill before the lesson could start still holds the fade and goes to step 33");
     const brand = from(33).find(e => goes(e, 35)), mercy = from(34).find(e => goes(e, 36));
-    if (!brand || !J(brand.conditions).includes('"BrandFraction",">","0"') || !J(brand.conditions).includes('"IsDeathblow","False"') || !J(brand.actions).includes("THE BRAND") || !J(brand.actions).includes("BrandFraction")) bad.push("the brand page comes once the brand has taken its HP and says how much");
+    if (!brand || !J(brand.conditions).includes('"BrandFraction",">","0"') || !J(brand.conditions).includes('"IsDeathblow","False"') || !J(brand.actions).includes("THE BRAND")) bad.push("the brand page comes once the brand has taken its HP");
     if (!mercy || !J(mercy.conditions).includes('"Samurai_NPC","=","0"') || !J(mercy.actions).includes("MERCY")) bad.push("the mercy page comes once he is gone");
-    for (const e of [brand, mercy]) if (e && !J(e.actions).includes("not kept")) bad.push("the pages say this is practice");
+    const shown = e => (e.actions || []).filter(a => a.type.value.endsWith("SetValue")).map(a => a.parameters[3]).join(" ");
+    for (const e of [startE, brand, mercy]) if (e && /%|\d/.test(shown(e))) bad.push("the lesson's pages show no numbers: " + shown(e));
+    for (const e of [brand, mercy]) if (e && !shown(e).includes("In a real fight")) bad.push("the brand and mercy pages say a real fight is different (this is practice)");
     const end = top.find(e => J(e.conditions).includes('"TutStep",">=","35"') && J(e.conditions).includes('"TutStep","<=","36"'));
     if (!goes(end, 8) || !J(end.actions).includes('"HoldVictory","=","0"') || !J(end.conditions).includes('\\"f\\"')) bad.push("F on the last page ends the tutorial and lets the fade go");
     // Every lesson event has its comment above it.

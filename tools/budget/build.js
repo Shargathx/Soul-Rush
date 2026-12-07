@@ -11,8 +11,13 @@ const L = require("../bosses/lib.js");
 
 const P = "Player.Variable";
 const FLOOR = `${P}(BaseMaxHealth) * ${P}(HpFloorPercent) / 100`;
-// Max HP with the brands' loss and `stacks` curse stacks, never below the floor.
-const maxAfter = stacks => `max(${FLOOR}, round(${P}(BaseMaxHealth) * (1 - ${P}(BrandFraction) - (${stacks}) * ${P}(CursePercent) / 100)))`;
+// Max HP with the brands' loss and `stacks` curse stacks, never below the floor. The brands take a fixed share of the base; each curse
+// stack takes CursePercent of the max HP that is left (they compound: 100, 85, 72, 61, 52), so the bar never gets very short.
+const CURSED = stacks => `${P}(BaseMaxHealth) * (1 - ${P}(BrandFraction)) * pow(1 - ${P}(CursePercent) / 100, ${stacks})`;
+const maxAfter = stacks => `max(${FLOOR}, round(${CURSED(stacks)}))`;
+// The formulas this build wrote before (the curse took CursePercent of the BASE each stack): replaced on a rerun.
+const linearAfter = stacks => `max(${FLOOR}, round(${P}(BaseMaxHealth) * (1 - ${P}(BrandFraction) - (${stacks}) * ${P}(CursePercent) / 100)))`;
+const OLD_BREACH = `${P}(BaseMaxHealth) * (1 - ${P}(BrandFraction) - ${P}(CurseStacks) * ${P}(CursePercent) / 100)`;
 const OLD_LIFE_MAX = `max(1, ${P}(MaxHealth) - ${P}(BaseMaxHealth) * ${P}(CursePercent) / 100)`;
 const OLD_ALT_MAX = `max(1, ${P}(BaseMaxHealth) * (1 - 4 * ${P}(CursePercent) / 100))`;
 
@@ -69,11 +74,13 @@ walk(cs.events, e => {
   if (e.type !== "BuiltinCommonInstructions::Standard") return;
   // A life lost.
   const lifeMax = setNum(e, "MaxHealth", "=");
-  if (lifeMax && [OLD_LIFE_MAX, maxAfter(`${P}(CurseStacks) + 1`)].includes(lifeMax.parameters[3]) && (e.actions || []).some(a => a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "Lives" && a.parameters[2] === "-")) {
+  if (lifeMax && [OLD_LIFE_MAX, linearAfter(`${P}(CurseStacks) + 1`), maxAfter(`${P}(CurseStacks) + 1`)].includes(lifeMax.parameters[3]) && (e.actions || []).some(a => a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "Lives" && a.parameters[2] === "-")) {
     lifeMax.parameters[3] = maxAfter(`${P}(CurseStacks) + 1`);
-    if (!e.events.some(k => isComment(k, "Curse breach:"))) {
+    const breachAt = e.events.findIndex(k => isComment(k, "Curse breach:"));
+    if (breachAt >= 0) { const c = e.events[breachAt + 1].conditions.find(k => k.type.value === "BuiltinCommonInstructions::CompareNumbers"); if (c && [OLD_BREACH, CURSED(`${P}(CurseStacks)`)].includes(c.parameters[0])) c.parameters[0] = CURSED(`${P}(CurseStacks)`); }
+    if (breachAt < 0) {
       const breach = L.standard(
-        [L.cond("BuiltinCommonInstructions::CompareNumbers", [`${P}(BaseMaxHealth) * (1 - ${P}(BrandFraction) - ${P}(CurseStacks) * ${P}(CursePercent) / 100)`, "<", `${FLOOR} - 0.001`])],
+        [L.cond("BuiltinCommonInstructions::CompareNumbers", [CURSED(`${P}(CurseStacks)`), "<", `${FLOOR} - 0.001`])],
         [L.act("SetNumberObjectVariable", ["Player", "Lives", "=", "0"]), L.act("SetBooleanObjectVariable", ["Player", "BreachDeath", "True", ""])], []);
       e.events.unshift(L.comment(BREACH_COMMENT), breach);
     }
@@ -82,7 +89,7 @@ walk(cs.events, e => {
   // The deathblow clears one stack.
   if ((e.conditions || []).some(c => c.type.value === "BooleanObjectVariable" && c.parameters[1] === "DeathblowLanded")) {
     const m = setNum(e, "MaxHealth", "="), c = setNum(e, "CurseStacks", "=");
-    if (m && c && [`${P}(BaseMaxHealth)`, maxAfter(`max(0, ${P}(CurseStacks) - 1)`)].includes(m.parameters[3])) {
+    if (m && c && [`${P}(BaseMaxHealth)`, linearAfter(`max(0, ${P}(CurseStacks) - 1)`), maxAfter(`max(0, ${P}(CurseStacks) - 1)`)].includes(m.parameters[3])) {
       m.parameters[3] = maxAfter(`max(0, ${P}(CurseStacks) - 1)`);
       c.parameters[3] = `max(0, ${P}(CurseStacks) - 1)`;
       changed.removal = true;
@@ -90,12 +97,12 @@ walk(cs.events, e => {
   }
   // The Alt debug key's "on" event.
   const alt = setNum(e, "MaxHealth", "=");
-  if (alt && (e.conditions || []).some(c => JSON.stringify(c).includes("LAlt")) && [OLD_ALT_MAX, maxAfter("4")].includes(alt.parameters[3])) { alt.parameters[3] = maxAfter("4"); changed.alt = true; }
+  if (alt && (e.conditions || []).some(c => JSON.stringify(c).includes("LAlt")) && [OLD_ALT_MAX, linearAfter("4"), maxAfter("4")].includes(alt.parameters[3])) { alt.parameters[3] = maxAfter("4"); changed.alt = true; }
 });
 
 // The comments that describe the changed events.
 for (const e of cs.events) {
-  if (isComment(e, "Player loses a life:")) e.comment = "Player loses a life: applies the curse (one more CurseStacks; max HP is the base minus the brands' loss and the curse stacks, never below the HP floor), clears rally and posture, and starts respawn invulnerability. On the last life, or when the stack breaches the floor, the player dies instead.";
+  if (isComment(e, "Player loses a life:")) e.comment = "Player loses a life: applies the curse (one more CurseStacks; max HP is the base less the brands' share, then less CursePercent of what is left for each curse stack, never below the HP floor), clears rally and posture, and starts respawn invulnerability. On the last life, or when the stack breaches the floor, the player dies instead.";
   if (isComment(e, "Curse removal:")) e.comment = "Curse removal: the deathblow sets Player.DeathblowLanded. This takes the brand of a kill (BrandDue, set by the cut that took a boss's last life) into BrandFraction, clears ONE curse stack and gives its max HP back (the brands' loss stays), refills HP, and clears rally.";
 }
 // The sacrificed HP event goes right after the curse removal event (its comment, then the event).

@@ -28430,7 +28430,7 @@
             "Tutorial_Prompt",
             "Text",
             "=",
-            "\"THE CURSE\" + NewLine() + \"You have 5 lives. At 0 HP you lose one,\" + NewLine() + \"then get back up cursed.\" + NewLine() + \"Each curse stack cuts your max HP by 15%.\" + NewLine() + \"A flame by your HP bar counts the stacks.\" + NewLine() + \"[F] Continue\""
+            "\"THE CURSE\" + NewLine() + \"At 0 HP you lose one of your 5 lives\" + NewLine() + \"and get back up cursed, with less max HP.\" + NewLine() + \"[F] Continue\""
           ]
         },
         {
@@ -28520,7 +28520,7 @@
             "Tutorial_Prompt",
             "Text",
             "=",
-            "\"THE CURSE\" + NewLine() + \"Lives are worth 100, 85, 70, 55, then 40 max HP.\" + NewLine() + \"The curse stays until a DEATHBLOW (F on a broken enemy):\" + NewLine() + \"it lifts every stack and heals you.\" + NewLine() + \"Lose your last life and the fight is lost.\" + NewLine() + \"[F] Continue. You cannot move: he strikes you down.\""
+            "\"THE CURSE\" + NewLine() + \"A DEATHBLOW lifts one curse stack and heals you.\" + NewLine() + \"Lose your last life and the fight is lost.\" + NewLine() + \"[F] Continue\""
           ]
         }
       ]
@@ -29118,7 +29118,7 @@
             "Tutorial_Prompt",
             "Text",
             "=",
-            "\"DESPERATION\" + NewLine() + \"You are cursed now: 1 stack. The curse gives something back:\" + NewLine() + \"each stack gives you a little more time to deflect.\" + NewLine() + \"A deflect that only worked thanks to it flashes your blade\" + NewLine() + \"teal and pulses the icon by the flame.\" + NewLine() + \"[F] Continue\""
+            "\"DESPERATION\" + NewLine() + \"Each curse stack gives you a little more time to deflect.\" + NewLine() + \"Your blade flashes teal when that saved you.\" + NewLine() + \"[F] Continue\""
           ]
         }
       ]
@@ -29354,7 +29354,7 @@
             "Tutorial_Prompt",
             "Text",
             "=",
-            "\"DESPERATION\" + NewLine() + \"You are cursed now: 1 stack. The curse gives something back:\" + NewLine() + \"each stack gives you a little more time to deflect.\" + NewLine() + \"A deflect that only worked thanks to it flashes your blade\" + NewLine() + \"teal and pulses the icon by the flame.\" + NewLine() + \"[F] Continue\""
+            "\"DESPERATION\" + NewLine() + \"Each curse stack gives you a little more time to deflect.\" + NewLine() + \"Your blade flashes teal when that saved you.\" + NewLine() + \"[F] Continue\""
           ]
         }
       ]
@@ -29935,7 +29935,7 @@
             "Tutorial_Prompt",
             "Text",
             "=",
-            "\"THE CHOICE\" + NewLine() + \"His posture is broken on his last life.\" + NewLine() + \"Every boss ends like this, and you choose:\" + NewLine() + \"kill him, or spare him.\" + NewLine() + \"[F] Continue\""
+            "\"THE CHOICE\" + NewLine() + \"[F] Kill him: a BRAND. His power, less max HP.\" + NewLine() + \"Hold [E] Spare him: MERCY. A gift, no HP lost.\" + NewLine() + \"[F] Continue\""
           ]
         }
       ],
@@ -29951,7 +29951,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Tutorial choice, his kneel waits: while a page is up or the choice is open (steps 30 to 32), and while he is spared (34), his stun does not run out (Combat_Shared's StunTimer and his sheet's KneelTimer are held at zero)."
+      "comment": "Tutorial choice, his kneel waits: while the page is up or the choice is open (steps 30 to 32), and while he is spared (34), his stun does not run out (Combat_Shared's StunTimer and his sheet's KneelTimer are held at zero)."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -30023,7 +30023,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Tutorial choice, page 1 read: F (after a second, so a mashed key does not skip it) shows page 2."
+      "comment": "Tutorial choice, page read: F (after a second, so a mashed key does not skip it) gives the player their controls back to choose. The deathblow and the mercy prompt work as in a real fight."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -30037,89 +30037,6 @@
             "TutStep",
             "=",
             "30"
-          ]
-        },
-        {
-          "type": {
-            "inverted": false,
-            "value": "CompareObjectTimer"
-          },
-          "parameters": [
-            "Player",
-            "\"TutTimer\"",
-            ">=",
-            "1.2"
-          ]
-        },
-        {
-          "type": {
-            "inverted": false,
-            "value": "KeyFromTextJustPressed"
-          },
-          "parameters": [
-            "",
-            "\"f\""
-          ]
-        }
-      ],
-      "actions": [
-        {
-          "type": {
-            "value": "SetNumberVariable"
-          },
-          "parameters": [
-            "TutStep",
-            "=",
-            "31"
-          ]
-        },
-        {
-          "type": {
-            "value": "ResetObjectTimer"
-          },
-          "parameters": [
-            "Player",
-            "\"TutTimer\""
-          ]
-        },
-        {
-          "type": {
-            "value": "TextContainerCapability::TextContainerBehavior::SetValue"
-          },
-          "parameters": [
-            "Tutorial_Prompt",
-            "Text",
-            "=",
-            "\"THE CHOICE\" + NewLine() + \"[F] DEATHBLOW: kill him. You take a BRAND:\" + NewLine() + \"his shadow power, but less max HP for good.\" + NewLine() + \"Hold [E]: spare him. That is MERCY:\" + NewLine() + \"he leaves you a gift, and your HP stays whole.\" + NewLine() + \"[F] Continue\""
-          ]
-        }
-      ],
-      "events": []
-    },
-    {
-      "type": "BuiltinCommonInstructions::Comment",
-      "color": {
-        "b": 109,
-        "g": 230,
-        "r": 255,
-        "textB": 0,
-        "textG": 0,
-        "textR": 0
-      },
-      "comment": "Tutorial choice, page 2 read: F gives the player their controls back to choose. The deathblow and the mercy prompt work as in a real fight."
-    },
-    {
-      "type": "BuiltinCommonInstructions::Standard",
-      "conditions": [
-        {
-          "type": {
-            "inverted": false,
-            "value": "NumberVariable"
-          },
-          "parameters": [
-            "TutStep",
-            "=",
-            "31"
           ]
         },
         {
@@ -30184,7 +30101,7 @@
             "Tutorial_Prompt",
             "Text",
             "=",
-            "\"Walk up to him and choose.\" + NewLine() + \"[F] Deathblow: kill him, take a brand.\" + NewLine() + \"Hold [E]: spare him.\""
+            "\"[F] Kill\" + NewLine() + \"Hold [E] Spare\""
           ]
         }
       ],
@@ -30429,7 +30346,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Tutorial choice, the brand page: the brand has taken its max HP (BrandFraction above 0: the tutorial starts with none) and the deathblow is over. Freeze the player and say what the brand cost."
+      "comment": "Tutorial choice, the brand page: the brand has taken its max HP (BrandFraction above 0: the tutorial starts with none) and the deathblow is over. Freeze the player and say what the brand did."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -30529,7 +30446,7 @@
             "Tutorial_Prompt",
             "Text",
             "=",
-            "\"THE BRAND\" + NewLine() + \"You killed him, so you took a brand.\" + NewLine() + \"It took \" + ToString(round(Player.Variable(BaseMaxHealth) * Player.Variable(BrandFraction))) + \" of your max HP for good: look at your HP bar.\" + NewLine() + \"Each boss you kill brands you once and gives you\" + NewLine() + \"his shadow power: strong, but you grow frail.\" + NewLine() + \"(Practice: this one is not kept.)\" + NewLine() + \"[F] Continue\""
+            "\"THE BRAND\" + NewLine() + \"The kill cost you max HP, for good.\" + NewLine() + \"In a real fight it also gives you his power.\" + NewLine() + \"[F] Continue\""
           ]
         }
       ],
@@ -30602,7 +30519,7 @@
             "Tutorial_Prompt",
             "Text",
             "=",
-            "\"MERCY\" + NewLine() + \"You spared him. No brand: your max HP stays whole.\" + NewLine() + \"Each boss you spare leaves you a gift instead,\" + NewLine() + \"a power of his own. Kills and mercy lead to different endings.\" + NewLine() + \"(Practice: this one is not kept.)\" + NewLine() + \"[F] Continue\""
+            "\"MERCY\" + NewLine() + \"You spared him and kept all your HP.\" + NewLine() + \"In a real fight he leaves you a gift.\" + NewLine() + \"[F] Continue\""
           ]
         }
       ],

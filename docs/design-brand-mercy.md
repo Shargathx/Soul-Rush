@@ -115,7 +115,7 @@ This replaces the earlier sketch (curse as the one dial, "mercy makes the curse 
 | --- | --- | --- | --- |
 | Source | losing a life in a fight | killing a boss (no mercy shown) | sparing a boss (hold E at the last kneel, built) |
 | Lasts | temporary: each deathblow clears ONE stack | permanent | permanent |
-| Cost | -15% max HP per stack (as now) | -`BrandBudget / N` max HP per brand | none |
+| Cost | -15% of the max HP left, per stack (compounding since 2026-12-07) | -`BrandBudget / N` max HP per brand | none |
 | Gives | Desperation (wider deflect window, as now) | the shadow powers (glass cannon: strong, frail) | the boss's gift (tools, the Cat's life) |
 
 - **Curse stays as it is, with one change:** a deathblow clears one stack, not all of them (the `Curse removal` event in Combat_Shared clears all of them today and must change; the Desperation tests and the left-Alt debug key need a look). The deathblow still refills HP to the current max.
@@ -132,7 +132,7 @@ The terms of this design, so the words stay fixed. Existing game terms are marke
 
 | Term | Meaning |
 | --- | --- |
-| **Curse / curse stack** | The temporary penalty for losing a life in a fight: one stack per life, -15% max HP each (existing). A deathblow clears ONE stack (a change). |
+| **Curse / curse stack** | The temporary penalty for losing a life in a fight: one stack per life, each takes 15% of the max HP that is left (compounding since 2026-12-07; it was 15% of the base). A deathblow clears ONE stack (a change). |
 | **Desperation** | The curse's silver lining: each stack (up to 3) widens the deflect window a little (existing). |
 | **Brand** | The permanent mark for killing a boss with no mercy shown: one per boss, -`BrandBudget / N` max HP each. Opens the Brand tree. |
 | **Mercy** | Sparing a boss (hold E at the last kneel; existing). A flag per boss; the count is derived from the flags. Opens the Mercy tree. |
@@ -164,7 +164,7 @@ The terms of this design, so the words stay fixed. Existing game terms are marke
 N comes from one place, the gate list in `tools/hub/hub.js`, so adding a boss there changes everything below. Everything is a ratio of N, so a new boss never needs a rebalance:
 
 - Brand cost per kill = `BrandBudget / N`, with `BrandBudget` 60% of max HP. Killing everything always ends at -60%, whatever N is.
-- Curse stays flat: 15% per stack (it comes from the 5 lives, not from N).
+- Curse: 15% of the max HP that is left, per stack (it comes from the 5 lives, not from N). **Changed 2026-12-07:** it compounds (100, 85, 72, 61, 52) instead of taking 15% of the base each time (100, 85, 70, 55, 40), so the bar never gets very short. The brands still take a fixed share of the base. A side effect: with 5 lives no curse stack can breach the 10% floor any more (6 brands of 6: 40, 34, 29, 25, 21), so the early bad ending below cannot happen as things stand; the table below is the old linear one.
 - Floor: max HP may not fall below 10%; the stack that would breach it is fatal.
 - Free kills (no life lost to the budget) are about N/2. Each kill after that costs a life from the budget.
 - The power pool grows by one per boss, but the loadout stays at 3 active slots (see Powers), so more bosses mean more choice, not more power.

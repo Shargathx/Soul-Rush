@@ -547,7 +547,7 @@ function shadeAI(k) {
     if (P) {
       const pv = P.getVariables(), n = x => pv.get(x).getAsNumber();
       pv.get("BrandFraction").setNumber(0);                                            // the brands' HP cost is given back: base max HP less the curse stacks only
-      const max = Math.max(n("BaseMaxHealth") * n("HpFloorPercent") / 100, Math.round(n("BaseMaxHealth") * (1 - n("CurseStacks") * n("CursePercent") / 100)));
+      const max = Math.max(n("BaseMaxHealth") * n("HpFloorPercent") / 100, Math.round(n("BaseMaxHealth") * Math.pow(1 - n("CursePercent") / 100, n("CurseStacks"))));
       pv.get("MaxHealth").setNumber(max); pv.get("Health").setNumber(max);
     }
   }

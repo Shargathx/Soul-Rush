@@ -33,7 +33,7 @@ A 2D boss-rush action game (GDevelop 5). You fight a string of bosses, one gate 
 - **Stamina.** 100 stamina. A swing costs 15, a roll 30, a lunge 50. It refills at 20 a second after 1.2 s of rest.
   Attacking costs rolls, so you cannot mash.
 - **Rally.** Hitting an enemy gives back 25% of the damage you took in the last 2.5 s.
-- **Curse.** Each time you die on a life you gain one curse stack (up to 3): max HP drops 15% per stack and the
+- **Curse.** Each time you die on a life you gain one curse stack (up to 3): each stack takes 15% of the max HP that is left and the
   curse icon (a flame) shows it. A deathblow removes one stack. On your last life with all stacks, *Desperation*
   gives you more timing room.
 - **Fixed timings.** Boss patterns are never randomised, so you can learn them (a deliberate design call).

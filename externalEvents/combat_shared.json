@@ -11397,7 +11397,7 @@
             "Player",
             "MaxHealth",
             "=",
-            "max(Player.Variable(BaseMaxHealth) * Player.Variable(HpFloorPercent) / 100, round(Player.Variable(BaseMaxHealth) * (1 - Player.Variable(BrandFraction) - (4) * Player.Variable(CursePercent) / 100)))"
+            "max(Player.Variable(BaseMaxHealth) * Player.Variable(HpFloorPercent) / 100, round(Player.Variable(BaseMaxHealth) * (1 - Player.Variable(BrandFraction)) * pow(1 - Player.Variable(CursePercent) / 100, 4)))"
           ]
         },
         {
@@ -13863,7 +13863,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Player loses a life: applies the curse (one more CurseStacks; max HP is the base minus the brands' loss and the curse stacks, never below the HP floor), clears rally and posture, and starts respawn invulnerability. On the last life, or when the stack breaches the floor, the player dies instead."
+      "comment": "Player loses a life: applies the curse (one more CurseStacks; max HP is the base less the brands' share, then less CursePercent of what is left for each curse stack, never below the HP floor), clears rally and posture, and starts respawn invulnerability. On the last life, or when the stack breaches the floor, the player dies instead."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -13906,7 +13906,7 @@
             "Player",
             "MaxHealth",
             "=",
-            "max(Player.Variable(BaseMaxHealth) * Player.Variable(HpFloorPercent) / 100, round(Player.Variable(BaseMaxHealth) * (1 - Player.Variable(BrandFraction) - (Player.Variable(CurseStacks) + 1) * Player.Variable(CursePercent) / 100)))"
+            "max(Player.Variable(BaseMaxHealth) * Player.Variable(HpFloorPercent) / 100, round(Player.Variable(BaseMaxHealth) * (1 - Player.Variable(BrandFraction)) * pow(1 - Player.Variable(CursePercent) / 100, Player.Variable(CurseStacks) + 1)))"
           ]
         },
         {
@@ -14018,7 +14018,7 @@
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
-                "Player.Variable(BaseMaxHealth) * (1 - Player.Variable(BrandFraction) - Player.Variable(CurseStacks) * Player.Variable(CursePercent) / 100)",
+                "Player.Variable(BaseMaxHealth) * (1 - Player.Variable(BrandFraction)) * pow(1 - Player.Variable(CursePercent) / 100, Player.Variable(CurseStacks))",
                 "<",
                 "Player.Variable(BaseMaxHealth) * Player.Variable(HpFloorPercent) / 100 - 0.001"
               ]
@@ -14670,7 +14670,7 @@
             "Player",
             "MaxHealth",
             "=",
-            "max(Player.Variable(BaseMaxHealth) * Player.Variable(HpFloorPercent) / 100, round(Player.Variable(BaseMaxHealth) * (1 - Player.Variable(BrandFraction) - (max(0, Player.Variable(CurseStacks) - 1)) * Player.Variable(CursePercent) / 100)))"
+            "max(Player.Variable(BaseMaxHealth) * Player.Variable(HpFloorPercent) / 100, round(Player.Variable(BaseMaxHealth) * (1 - Player.Variable(BrandFraction)) * pow(1 - Player.Variable(CursePercent) / 100, max(0, Player.Variable(CurseStacks) - 1))))"
           ]
         },
         {
