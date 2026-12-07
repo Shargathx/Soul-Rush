@@ -1711,6 +1711,12 @@
           "persistentUuid": "33e705bf-362d-48bc-8c22-4694798645c7",
           "type": "number",
           "value": 2.5
+        },
+        {
+          "name": "LaserShotSpeed",
+          "persistentUuid": "84b5ce88-217b-4d63-a225-9e49601302a5",
+          "type": "number",
+          "value": 2400
         }
       ],
       "effects": [],

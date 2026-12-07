@@ -380,7 +380,7 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       const state = boss && boss.getVariables && boss.getVariables().has("AIState") ? boss.getVariables().get("AIState").getAsString() : "";   // (the Gunslinger has no AIState: "")
       // Not before the fight, nor while the boss is down, gone or in its farewell: it would be wasted.
       if (boss && ["Intro", "Befriend", "Curious", "Petting", "Dead", "Spared", "Idle", "Stunned", "LifeLost",
-        "Inactive", "InactiveNow", "PerchStun", "PerchFall", "Rally", "Overgrowth", "OverOpen", "Illusion",   // (the second line: the Leaf Ranger's)
+        "Inactive", "InactiveNow", "PerchStun", "PerchFall", "Rally", "Overgrowth", "OverOpen", "Illusion", "LaserHit",   // (the second line: the Leaf Ranger's)
         "Rekindle", "Stagger", "DebugIdle", "Waiting", "Intermission", "Ultimate", "GrabTell", "GrabReach", "GrabHold", "GrabWhiff", "GrabRecover"].indexOf(state) < 0) {   // (the third: the Fire Knight's and the Samurai's)
         if (st.decoy && st.decoy.o) st.decoy.o.deleteFromScene(runtimeScene);
         if (st.decoy && st.decoy.mark && st.decoy.mark.text && st.decoy.mark.text.destroy) st.decoy.mark.text.destroy();

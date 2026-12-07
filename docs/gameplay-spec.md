@@ -80,7 +80,7 @@ an ability is planned).
 | Who | Lives, HP | What the fight is about |
 | --- | --- | --- |
 | **Samurai** (cherry blossom arena) | 3 lives, 200 HP | Phase 1: quickdraw swings, single and triple cuts, grabs, petal casts. Phase 2: he dashes through you, so you turn to deflect. Phase 3: mirror images, afterimages, tornado, petal waves, and the Thousand Cuts finisher. Dodges your hits (more often as the fight goes on). A flawless fight earns a hidden petal ending. Attacking him during his prayer starts him in phase 2. |
-| **Leaf Ranger** (Deep Forest) | 2 lives, 200 HP | A ranged fight: arrows, arrow rain, snares, a thorn wall, the Bramble Grasp, a beam. In phase 2 he leaps to a perch and fires lasers, and only a deflected laser brings him down. |
+| **Leaf Ranger** (Deep Forest) | 2 lives, 200 HP | A ranged fight: arrows, arrow rain, snares, a thorn wall, the Bramble Grasp, a beam. In phase 2 he leaps to a perch and fires lasers, and only a deflected laser brings him down. A deflected laser (the beam on the ground too) sends a bolt of green light back from the player's blade that knocks him down where it lands (tools/ranger/laser_return.js). |
 | **Gunslinger** (moonlit desert) | 600 HP | Bullets, shotgun and grenades. A fight by another team member, tuned on its own numbers. |
 | **Cat** | 3 lives, 120 HP | A fast, reading-heavy fight in short strings: swipes, pounce, zoomies, burrow, claw flurry, maul. |
 | **Bladekeeper** | 2 lives, 200 HP | A close duelist: combos, a guard that punishes mashing, then traps and a blade garden. |

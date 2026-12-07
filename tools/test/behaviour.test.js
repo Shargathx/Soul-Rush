@@ -4540,4 +4540,48 @@ module.exports = [
     } finally { global.localStorage = savedStore; global.PIXI = savedPIXI; global.navigator = savedPads; }
     return bad;
   }],
+  ["Leaf Ranger, laser return: a deflected laser (the ground beam, Kind laser, or the perch's) sends a bolt from the player at him that knocks him down when it lands (the kneel on the ground, the fall off the branch), with PerchPostureDamage posture; a laser that hit, or a deflected arrow, sends nothing", () => {
+    const bad = [], { Scene } = require("./sim"), json = load().scenes.find(x => x.name === "Leaf_Ranger_Fight"), sheet = load().sheets.find(x => x.name === "Leaf_Ranger_Boss");
+    let ev = null; walk(sheet.events, e => { if (!ev && e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("tools/ranger/laser_return.js")) ev = e; });
+    if (!ev) return ["no laser return script on Leaf_Ranger_Boss (node tools/ranger/build.js)"];
+    // The sheet's side: the ground beam marks its hitbox and clears DeflectBlocked as it fires; the perch's old knock-off-at-once event is gone.
+    let beam = null, perchOld = false; walk(sheet.events, e => { const j = JSON.stringify(e); if (!beam && (e.conditions || []).some(c => c.parameters[1] === "AIState" && c.parameters[3] === '"Beam"') && j.includes('"Create"') && j.includes("Ranger_Hitbox")) beam = j; if (j.includes('"Kind","=","\\"perch\\""') && j.includes('"HasHit","True"') && e.type !== "BuiltinCommonInstructions::JsCode") perchOld = true; });
+    if (!beam || !beam.includes('"Ranger_Hitbox","Kind","=","\\"laser\\""') || !beam.includes('"Player","DeflectBlocked","False"')) bad.push("the ground beam must set its hitbox Kind \"laser\" and clear Player.DeflectBlocked as it fires");
+    if (perchOld) bad.push("the perch's own deflect event (knocked off at once) must be gone: the bolt does it when it lands");
+    const savedPixi = global.PIXI, G = function () { for (const m of ["clear", "lineStyle", "moveTo", "lineTo", "beginFill", "endFill", "drawCircle"]) this[m] = () => this; this.destroy = () => {}; };
+    global.PIXI = Object.assign({}, savedPixi, { Graphics: G });
+    try {
+    const run = (state, kind, deflected) => {
+      const fn = new Function("runtimeScene", "gdjs", codeOf(ev)), sc = new Scene(json, "Leaf_Ranger_Fight");
+      const player = sc.spawn("Player", 300, 481), ranger = sc.spawn("Leaf_Ranger", 900, state === "Perch" ? 206 : 533), hb = sc.spawn("Ranger_Hitbox", 600, 600), pv = player.vars, rv = ranger.vars;
+      rv.get("AIState").setString(state); rv.get("Posture").setNumber(10); rv.get("Invulnerable").setBoolean(state === "Perch");
+      hb.vars.get("Kind").setString(kind); hb.vars.get("HasHit").setBoolean(true); pv.get("DeflectBlocked").setBoolean(deflected);
+      const frame = () => { sc.time += 1 / 60; fn(sc, {}); };
+      return { sc, player, ranger, hb, rv, pv, frame, st: () => rv.get("AIState").getAsString(), R: n => rv.get(n).getAsNumber() };
+    };
+    for (const [label, state, kind, after, anim] of [["ground beam", "Beam", "laser", "PerchStun", "Ranger_kneel"], ["perch laser", "Perch", "perch", "PerchFall", "Ranger_take_hit"]]) {
+      const r = run(state, kind, true); r.frame();
+      if (r.st() !== "LaserHit") { bad.push(label + ": a deflect should start the bolt (state LaserHit), state " + r.st()); continue; }
+      if (r.sc.list("Ranger_Hitbox").length) bad.push(label + ": the laser's hitbox is used up");
+      const q = r.sc.__laserReturn.shot; if (!q || Math.abs(q.x - 300) > 120) bad.push(label + ": the bolt should leave from the player");
+      let landed = -1, lastD = Infinity, closer = true;
+      for (let i = 1; i <= 60 && landed < 0; i++) { const s = r.sc.__laserReturn.shot; if (s && s.landed < 0) { const d = Math.hypot(900 - s.x, r.ranger.y + 80 - s.y); if (d > lastD) closer = false; lastD = d; } r.frame(); if (r.st() !== "LaserHit") landed = i; }
+      if (!closer) bad.push(label + ": the bolt should fly straight at him");
+      if (landed < 3) bad.push(label + ": the bolt should take a moment to fly (it landed on frame " + landed + ")");
+      if (landed < 0) { bad.push(label + ": the bolt never landed"); continue; }
+      if (r.st() !== after || r.ranger.anim !== anim) bad.push(label + ": when it lands he should go down (" + after + ", " + anim + "), got " + r.st() + ", " + r.ranger.anim);
+      if (r.R("Posture") !== 45) bad.push(label + ": he takes PerchPostureDamage (35) posture, posture " + r.R("Posture"));
+      if (state === "Perch" && r.rv.get("Invulnerable").getAsBoolean()) bad.push("perch laser: knocked off the branch he can be hit again");
+      if (state === "Beam" && !(r.pv.get("ShakeLeft").getAsNumber() > 0)) bad.push("ground beam: the knockdown shakes the screen");
+      for (let i = 0; i < 30; i++) r.frame(); if (r.sc.__laserReturn.shot) bad.push(label + ": the bolt's ring should be gone after a moment");
+    }
+    for (const [label, state, kind, deflected] of [["a ground beam that hit the player", "Beam", "laser", false], ["a deflected arrow", "Shot", "", true]]) {
+      const r = run(state, kind, deflected); for (let i = 0; i < 20; i++) r.frame();
+      if (r.sc.__laserReturn.shot || r.st() !== state || r.R("Posture") !== 10) bad.push(label + " must send nothing back (state " + r.st() + ")");
+    }
+    const c = run("Beam", "laser", true); c.frame(); c.rv.get("AIState").setString("Dead");
+    for (let i = 0; i < 40; i++) c.frame(); if (c.st() !== "Dead" || c.sc.__laserReturn.shot || c.R("Posture") !== 10) bad.push("a bolt in flight when he dies (or another state takes him) does nothing and is gone");
+    } finally { global.PIXI = savedPixi; }
+    return bad;
+  }],
 ];
