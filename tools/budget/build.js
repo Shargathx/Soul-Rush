@@ -16,14 +16,14 @@ const maxAfter = stacks => `max(${FLOOR}, round(${P}(BaseMaxHealth) * (1 - ${P}(
 const OLD_LIFE_MAX = `max(1, ${P}(MaxHealth) - ${P}(BaseMaxHealth) * ${P}(CursePercent) / 100)`;
 const OLD_ALT_MAX = `max(1, ${P}(BaseMaxHealth) * (1 - 4 * ${P}(CursePercent) / 100))`;
 
-const SCRIPT_COMMENT = "Brand budget: on the first frame of a fight, the brands the player has earned take max HP (BrandBudget / N each, never below the HP floor) and the Cat's mercy adds a life. Not in the tutorial. The curse stacks of this fight work on top of it.";
+const SCRIPT_COMMENT = "Brand budget: on the first frame of a fight, the brands the player has earned take max HP (BrandBudget / N each, never below the HP floor) and the Cat's mercy adds a life. Not in the tutorial. The curse stacks of this fight work on top of it. It also sets BrandStep, the brand a kill in this fight gives at once (a hub gate's fight, or the tutorial as practice).";
 const BREACH_COMMENT = "Curse breach: a curse stack that takes max HP below the HP floor (HpFloorPercent of the base) is fatal. The life count is set to 0, so the last-life-gone event below plays the death, and BreachDeath marks it for the ending. (A player with many brands cannot afford many curse stacks.)";
 const SACRIFICE_COMMENT = "Sacrificed HP: a power that pays in HP sets Player.SacrificeHP. The HP comes off at once, never kills (at least 1 is left), and is not written into the rally pool, so rally cannot win it back. It is added up in SacrificedOwed so Bloom cannot mend it either. The deathblow's refill still restores it.";
 
 // 1. The Player's variables.
 const project = L.readJson("Soul Rush.json");
 const player = project.objects.find(o => o.name === "Player");
-const add = L.variables({ BrandBudget: 60, HpFloorPercent: 10, BrandFraction: 0, SacrificeHP: 0, SacrificedOwed: 0, BreachDeath: false });
+const add = L.variables({ BrandBudget: 60, HpFloorPercent: 10, BrandFraction: 0, SacrificeHP: 0, SacrificedOwed: 0, BreachDeath: false, BrandStep: 0, BrandDue: 0 });
 for (const v of add) if (!player.variables.some(x => x.name === v.name)) player.variables.push(v);
 L.writeJson("Soul Rush.json", project);
 
@@ -35,7 +35,34 @@ const walk = (events, fn) => { for (const e of events) { fn(e); if (e.events) wa
 
 // The script event: replace an earlier copy, then put it right after the scene start event (a comment and a standard event).
 L.removeBlocks(cs.events, "Brand budget:");
-L.insertAfter(cs.events, "Scene start: remember", [L.comment(SCRIPT_COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "budget.js"), "utf8"))], "the scene start event is not in Combat_Shared");
+// The scenes whose kill is a brand: the hub's boss gates, worked out as the hub does (a gate with a scene that is not sealed).
+const HUB = require("../hub/hub.js");
+const brandScenes = HUB.gates.filter(g => g.scene && g.state !== "locked").map(g => g.scene);
+const budgetCode = fs.readFileSync(path.join(__dirname, "budget.js"), "utf8").replace("const BRAND_SCENES = [];", "const BRAND_SCENES = " + JSON.stringify(brandScenes) + ";");
+if (!budgetCode.includes(JSON.stringify(brandScenes))) throw new Error("budget.js has no BRAND_SCENES line to fill in");
+L.insertAfter(cs.events, "Scene start: remember", [L.comment(SCRIPT_COMMENT), L.jsEvent(budgetCode)], "the scene start event is not in Combat_Shared");
+
+// The brand of a kill, at once: the deathblow cut that takes a boss's LAST life sets BrandDue (BrandStep: 0 where a kill is no brand), and
+// the curse removal event adds it to BrandFraction before it works out max HP, so the HP bar shrinks in the frame the HP refills.
+const KILL_COMMENT = "Brand of the kill: this cut takes the boss's last life (it is not spared), so the player takes a brand now: BrandDue is the brand's share of max HP (BrandStep, set by the Brand budget script: 0 where a kill is no brand). The curse removal event applies it when the life wisps arrive.";
+let cutDone = false, dueDone = false;
+walk(cs.events, e => {
+  if (e.type !== "BuiltinCommonInstructions::Standard") return;
+  const c = JSON.stringify(e.conditions || []);
+  if (c.includes('"IsDeathblow","True"') && c.includes('"DeathblowStep","=","1"') && (e.actions || []).some(a => a.parameters[0] === "Enemy" && a.parameters[1] === "Health" && a.parameters[3] === "0")) {
+    L.removeBlocks(e.events, "Brand of the kill:");
+    e.events.push(L.comment(KILL_COMMENT), L.standard([L.cond("NumberObjectVariable", ["Enemy", "Lives", "<=", "1"])], [L.act("SetNumberObjectVariable", ["Player", "BrandDue", "=", `${P}(BrandStep)`])], []));
+    cutDone = true;
+  }
+  if ((e.conditions || []).some(k => k.type.value === "BooleanObjectVariable" && k.parameters[1] === "DeathblowLanded")) {
+    e.actions = e.actions.filter(a => !(a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "BrandDue") && !(a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "BrandFraction"));
+    const at = e.actions.findIndex(a => a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "MaxHealth");
+    if (at < 0) return;
+    e.actions.splice(at, 0, L.act("SetNumberObjectVariable", ["Player", "BrandFraction", "+", `${P}(BrandDue)`]), L.act("SetNumberObjectVariable", ["Player", "BrandDue", "=", "0"]));
+    dueDone = true;
+  }
+});
+if (!cutDone || !dueDone) throw new Error("the deathblow cut or the curse removal event was not found: " + JSON.stringify({ cutDone, dueDone }));
 
 let changed = { life: false, removal: false, alt: false, sacrifice: false };
 walk(cs.events, e => {
@@ -69,7 +96,7 @@ walk(cs.events, e => {
 // The comments that describe the changed events.
 for (const e of cs.events) {
   if (isComment(e, "Player loses a life:")) e.comment = "Player loses a life: applies the curse (one more CurseStacks; max HP is the base minus the brands' loss and the curse stacks, never below the HP floor), clears rally and posture, and starts respawn invulnerability. On the last life, or when the stack breaches the floor, the player dies instead.";
-  if (isComment(e, "Curse removal:")) e.comment = "Curse removal: the deathblow sets Player.DeathblowLanded. This clears ONE curse stack and gives its max HP back (the brands' loss stays), refills HP, and clears rally.";
+  if (isComment(e, "Curse removal:")) e.comment = "Curse removal: the deathblow sets Player.DeathblowLanded. This takes the brand of a kill (BrandDue, set by the cut that took a boss's last life) into BrandFraction, clears ONE curse stack and gives its max HP back (the brands' loss stays), refills HP, and clears rally.";
 }
 // The sacrificed HP event goes right after the curse removal event (its comment, then the event).
 L.removeBlocks(cs.events, "Sacrificed HP:");

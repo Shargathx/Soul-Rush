@@ -462,7 +462,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Brand budget: on the first frame of a fight, the brands the player has earned take max HP (BrandBudget / N each, never below the HP floor) and the Cat's mercy adds a life. Not in the tutorial. The curse stacks of this fight work on top of it."
+      "comment": "Brand budget: on the first frame of a fight, the brands the player has earned take max HP (BrandBudget / N each, never below the HP floor) and the Cat's mercy adds a life. Not in the tutorial. The curse stacks of this fight work on top of it. It also sets BrandStep, the brand a kill in this fight gives at once (a hub gate's fight, or the tutorial as practice)."
     },
     {
       "type": "BuiltinCommonInstructions::JsCode",
@@ -472,13 +472,21 @@
         "// BonusLives): each brand costs BrandBudget / N of the base max HP (BrandFraction), never below the HP floor (HpFloorPercent), and the Cat's",
         "// mercy adds a life. The curse stacks are the fight's own (events in this sheet: Player loses a life, Curse removal) and work on top of it.",
         "// The tutorial is practice: no brands, no bonus lives. With no hub counts (a scene opened straight from the editor) nothing changes.",
+        "// It also sets BrandStep, the brand a kill in THIS fight gives at once: the deathblow that takes a boss's last life sets Player.BrandDue to",
+        "// it, and the curse removal event adds it to BrandFraction in the same frame it refills HP, so the HP bar shrinks right away. A fight of a",
+        "// hub gate gives one (the hub counts it as a brand too, on the way back), and so does the tutorial, as practice that is not saved.",
         "const EXEMPT = [\"Tutorial_Level\"];",
+        "const BRAND_SCENES = [\"Samurai_Fight\",\"Leaf_Ranger_Fight\",\"Fire_Knight_Fight\",\"Gunslinger\",\"Bladekeeper_Fight\",\"Cat_Fight\"]; // The hub's boss gates (written in by tools/budget/build.js from tools/hub/hub.js).",
         "const players = runtimeScene.getObjects(\"Player\");",
         "if (players.length && !runtimeScene.__brandBudget) {",
         "  runtimeScene.__brandBudget = true;",
-        "  if (!EXEMPT.includes(runtimeScene.getName())) {",
-        "    const g = runtimeScene.getGame().getVariables(), pv = players[0].getVariables();",
-        "    const gn = k => g.get(k).getAsNumber(), pn = k => pv.get(k).getAsNumber();",
+        "  const g = runtimeScene.getGame().getVariables(), pv = players[0].getVariables();",
+        "  const gn = k => g.get(k).getAsNumber(), pn = k => pv.get(k).getAsNumber();",
+        "  const name = runtimeScene.getName();",
+        "  // N for the kill: the hub's count, or the gate list's when the scene was opened straight from the editor.",
+        "  const killN = gn(\"BossCount\") > 0 ? gn(\"BossCount\") : Math.max(1, BRAND_SCENES.length);",
+        "  pv.get(\"BrandStep\").setNumber(BRAND_SCENES.includes(name) || EXEMPT.includes(name) ? Math.round(pn(\"BrandBudget\") / 100 / killN * 10000) / 10000 : 0);",
+        "  if (!EXEMPT.includes(name)) {",
         "    const n = Math.max(1, gn(\"BossCount\"));",
         "    const fraction = Math.round(pn(\"BrandBudget\") / 100 * gn(\"BrandCount\") / n * 10000) / 10000;   // Rounded so the floor check below has no float noise.",
         "    const base = pn(\"BaseMaxHealth\"), floor = base * pn(\"HpFloorPercent\") / 100;",
@@ -6553,10 +6561,13 @@
         "    for (let t = 0; t < 1; t += c.dt) { b.setOpacity(Math.round(255 * (1 - t))); yield* wait(c.dt); }   // and fades away where he stands",
         "    c.leave();",
         "  }",
+        "  // The tutorial is practice: the spare plays, but it is not saved as a mercy.",
+        "  const PRACTICE = [\"Tutorial_Level\"];",
         "  const SPARE = {",
         "    // ok: when the prompt may show. hold: kept up every frame of the farewell so the boss's own death script stays out of it.",
         "    // prep: puts the boss into its kneel for the debug key.",
         "    Samurai_Fight: { obj: \"Samurai_NPC\", run: samurai, ok: v => num(v, \"DeathStep\") <= 2, prep: (o, v) => { if (v.has(\"AIState\")) v.get(\"AIState\").setString(\"Dead\"); o.setAnimationName(\"Samurai_Posture_Broken\"); }, hold: v => { if (v.has(\"DeathStep\")) v.get(\"DeathStep\").setNumber(99); } },",
+        "    Tutorial_Level: { obj: \"Samurai_NPC\", run: samurai, ok: v => num(v, \"DeathStep\") <= 2, prep: (o, v) => { if (v.has(\"AIState\")) v.get(\"AIState\").setString(\"Dead\"); o.setAnimationName(\"Samurai_Posture_Broken\"); }, hold: v => { if (v.has(\"DeathStep\")) v.get(\"DeathStep\").setNumber(99); } },   // the tutorial's Samurai (practice: see PRACTICE)",
         "    Gunslinger: { obj: \"Gunslinger_NPC\", run: gunslinger },",
         "    Leaf_Ranger_Fight: { obj: \"Leaf_Ranger\", run: ranger, prep: (o, v) => { if (v.has(\"AIState\")) v.get(\"AIState\").setString(\"Stunned\"); o.setAnimationName(\"Ranger_kneel\"); } },",
         "    Bladekeeper_Fight: { obj: \"Bladekeeper\", kit: true },",
@@ -6619,7 +6630,8 @@
         "        st.phase = \"run\";",
         "        for (const n of [\"IsAttacking\", \"IsDeflecting\", \"IsRolling\", \"IsLunging\", \"AllowCombo\", \"RollQueued\", \"DeflectQueued\", \"IsHurt\"]) if (pv.has(n)) pv.get(n).setBoolean(false);",
         "        pv.get(\"ControlsLocked\").setBoolean(true); if (pv.has(\"Iframe\")) pv.get(\"Iframe\").setBoolean(true);",
-        "        scene.getGame().getVariables().get(\"BossesBeaten\").getChild(scene.getName() + \"_Spared\").setBoolean(true);",
+        "        if (!PRACTICE.includes(scene.getName())) scene.getGame().getVariables().get(\"BossesBeaten\").getChild(scene.getName() + \"_Spared\").setBoolean(true);",
+        "        pv.get(\"SparedBoss\").setBoolean(true);                                  // for the scene's own events (the tutorial's mercy page)",
         "        scene.__hideBars = true;                                                 // the boss's bars (HP, posture, name, life marks) go at once: the fight UI reads this",
         "        if (st.ring) { st.ring.destroy(); st.ring = null; }",
         "        if (S.kit) { if (bv.has(\"Spared\")) bv.get(\"Spared\").setNumber(1); }   // the boss's own script plays the farewell",
@@ -10180,6 +10192,49 @@
               ]
             }
           ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::Comment",
+          "color": {
+            "b": 109,
+            "g": 230,
+            "r": 255,
+            "textB": 0,
+            "textG": 0,
+            "textR": 0
+          },
+          "comment": "Brand of the kill: this cut takes the boss's last life (it is not spared), so the player takes a brand now: BrandDue is the brand's share of max HP (BrandStep, set by the Brand budget script: 0 where a kill is no brand). The curse removal event applies it when the life wisps arrive."
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Enemy",
+                "Lives",
+                "<=",
+                "1"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "SetNumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "BrandDue",
+                "=",
+                "Player.Variable(BrandStep)"
+              ]
+            }
+          ],
+          "events": []
         }
       ]
     },
@@ -14556,7 +14611,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Curse removal: the deathblow sets Player.DeathblowLanded. This clears ONE curse stack and gives its max HP back (the brands' loss stays), refills HP, and clears rally."
+      "comment": "Curse removal: the deathblow sets Player.DeathblowLanded. This takes the brand of a kill (BrandDue, set by the cut that took a boss's last life) into BrandFraction, clears ONE curse stack and gives its max HP back (the brands' loss stays), refills HP, and clears rally."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -14583,6 +14638,28 @@
             "DeathblowLanded",
             "False",
             ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "BrandFraction",
+            "+",
+            "Player.Variable(BrandDue)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "BrandDue",
+            "=",
+            "0"
           ]
         },
         {
@@ -15296,6 +15373,7 @@
         "}",
         "if (alive > 0) { st.seen = true; return; }",
         "if (!st.seen) return;",
+        "if (runtimeScene.getVariables().has(\"HoldVictory\") && runtimeScene.getVariables().get(\"HoldVictory\").getAsNumber() === 1) return; // A lesson page is up (the tutorial's choice): wait for it.",
         "if (runtimeScene.getObjects(\"Player_Death_Fade\").length > 0) return; // The player died too: the death fade handles it.",
         "const time = runtimeScene.getTimeManager();",
         "const dt = time.getElapsedTime() / 1000 / time.getTimeScale(); // Real seconds, through hit-stops.",

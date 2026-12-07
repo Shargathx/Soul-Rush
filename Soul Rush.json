@@ -38515,6 +38515,24 @@
           "persistentUuid": "70c1456f-1b07-4179-95ac-33acadb2c67f",
           "type": "number",
           "value": 0
+        },
+        {
+          "name": "BrandStep",
+          "persistentUuid": "444788e8-2680-4b59-9f2a-0f69bc329419",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "BrandDue",
+          "persistentUuid": "b128edd7-8ed4-40fc-be31-0ab7b37130d4",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "SparedBoss",
+          "persistentUuid": "7444de62-bd88-4700-b59d-824ae20842e2",
+          "type": "boolean",
+          "value": false
         }
       ],
       "effects": [],

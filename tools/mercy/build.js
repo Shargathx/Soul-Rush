@@ -13,4 +13,8 @@ const at = cs.events.findIndex(e => e.type === "BuiltinCommonInstructions::JsCod
 if (at < 0) throw new Error("the fight UI event is not in Combat_Shared");
 cs.events.splice(at + 1, 0, L.comment(COMMENT), L.jsEvent(code));
 L.writeJson("externalEvents/combat_shared.json", cs);
+// Player.SparedBoss: set when E is held through, for a scene's own events (the tutorial's mercy page).
+const project = L.readJson("Soul Rush.json"), player = project.objects.find(o => o.name === "Player");
+for (const v of L.variables({ SparedBoss: false })) if (!player.variables.some(x => x.name === v.name)) player.variables.push(v);
+L.writeJson("Soul Rush.json", project);
 console.log("Mercy event written after event " + at + " of Combat_Shared");

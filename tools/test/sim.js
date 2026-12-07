@@ -56,8 +56,8 @@ class Obj {
 class Scene {
   constructor(sceneJson, name) {
     this.json = sceneJson; this.sceneName = name; this.objs = []; this.time = 0; this.sounds = []; this.created = {}; this.maxLive = {};
-    const node = () => { const n = { v: 0, kids: {}, getChild(k) { return this.kids[k] || (this.kids[k] = node()); }, get(k) { return this.getChild(k); }, setBoolean(b) { this.v = !!b; }, setString(s) { this.v = String(s); }, setNumber(x) { this.v = x; }, getAsBoolean() { return !!this.v; }, getAsString() { return String(this.v); }, getAsNumber() { return Number(this.v) || 0; } }; return n; };
-    this.globals = node();
+    const node = () => { const n = { v: 0, kids: {}, getChild(k) { return this.kids[k] || (this.kids[k] = node()); }, get(k) { return this.getChild(k); }, has(k) { return k in this.kids; }, setBoolean(b) { this.v = !!b; }, setString(s) { this.v = String(s); }, setNumber(x) { this.v = x; }, getAsBoolean() { return !!this.v; }, getAsString() { return String(this.v); }, getAsNumber() { return Number(this.v) || 0; } }; return n; };
+    this.globals = node(); this.sceneVars = node();
     this.groups = {}; for (const g of sceneJson.objectsGroups || []) this.groups[g.name] = g.objects.map(o => o.name);
   }
   def(name) { return this.json.objects.find(o => o.name === name) || load().project.objects.find(o => o.name === name); }
@@ -67,6 +67,7 @@ class Scene {
   getObjects(n) { return this.list(n); }
   createObject(n) { return this.spawn(n, 0, 0); }
   getName() { return this.sceneName; }
+  getVariables() { return this.sceneVars; }
   getElapsedTime() { return 1000 / 60; }
   getGame() { return { getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getSoundManager: () => ({ playSound: (f) => this.sounds.push(f) }), getVariables: () => this.globals }; }
   hasLayer() { return false; }
