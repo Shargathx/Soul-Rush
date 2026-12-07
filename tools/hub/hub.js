@@ -315,8 +315,39 @@
     nearObjects: ["Hub_Cathedral_Mid", "Hub_Banner", "Hub_Banner_Ragged", "Hub_Banner_Worn", "Hub_Banner_Ripped", "Ruins_Tiles", "Hub_Torch", "Hub_Cobweb", "Hub_Cobweb_Left", "Hub_Rubble_A", "Hub_Rubble_B", "Hub_Pew", "Hub_Bench", "Hub_Lectern", "Hub_Hearth", "Hub_Candelabra", "Hub_Chandelier", "Hub_Keeper", "Hub_Altar", "Hub_Rug", "Hub_Candles"]
   };
 
+  // Spared bosses (tools/hub/spared.runtime.js): a boss shown mercy (progress.beaten.<scene>_Spared) comes to the hall and practises by its gate.
+  // It idles, walks about (range: px each way of home, its gate's cx + offset; no walk = it stays put) and goes through its moves, all with its own
+  // fight sheet: build.js copies the animations of `object` in `layout` into Hub_Spared_<id>. Scenery only: no hitboxes, it ignores the player.
+  // Placing, as in the Shade's ghosts (tools/bosses/shade.js, GHOSTS): scale = drawn size, native = the way the sheet faces (1 right, -1 left),
+  // up = from the origin point down to the feet (at scale), cc = the body's centre column in the frame, W = the frame's width.
+  // shot: the Leaf Ranger's bow shot looses a real arrow (Hub_Spared_Arrow, from Ranger_Arrow) on that frame, which flies off and fades.
+  // The Cat is not here: spared or befriended, it already lives in the hall (CAT, STRAYS).
+  const gateX = label => gates.find(g => g.label === label).cx;
+  const SPARED = {
+    z: 1150,   // In front of the gate art (1100) and the rug (1050), behind the stray cats (1160) and the light glows (1500).
+    idle: [1.5, 4], walkW: 3, moveW: 4, idleW: 1,   // how long an idle lasts (s); how often (weights) it walks, practises or idles on after one
+    arrow: { speed: 900, life: 0.55, fade: 0.15, dx: 64, up: 64, scale: 2 },
+    bosses: [
+      { id: "Samurai", scene: "Samurai_Fight", layout: "samurai_fight.json", object: "Samurai_NPC", home: gateX("The Samurai") + 40, range: 170,
+        scale: 8 / 3, native: 1, up: 76, cc: 45.5, W: 96, idle: "Idle", walk: "Samurai_Idle_Walk", speed: 70,
+        moves: ["Samurai_Attack", "Samurai_Dash_QuickDraw", "Samurai_Sword_Point", "Samurai_Dash_Slash", "Samurai_Bow"] },
+      { id: "Ranger", scene: "Leaf_Ranger_Fight", layout: "leaf_ranger_fight.json", object: "Leaf_Ranger", home: gateX("The Leaf Ranger"), range: 170,
+        scale: 2, native: 1, up: 124, cc: 144, W: 288, idle: "Ranger_idle", walk: "Ranger_run", speed: 170,
+        moves: ["Ranger_2_atk", "Ranger_2_atk", "Ranger_1_atk", "Ranger_3_atk", "Ranger_sp_atk", "Ranger_defend"], shot: { anim: "Ranger_2_atk", frame: 8 } },
+      { id: "FireKnight", scene: "Fire_Knight_Fight", layout: "fire_knight_fight.json", object: "Fire_Knight", home: gateX("The Fire Knight"), range: 150,
+        scale: 2, native: 1, up: 126, cc: 129.5, W: 288, idle: "FK_idle", walk: "FK_run", speed: 160,
+        moves: ["FK_1_atk", "FK_2_atk", "FK_3_atk", "FK_sp_atk", "FK_defend"] },
+      { id: "Gunslinger", scene: "Gunslinger", layout: "gunslinger.json", object: "Gunslinger_NPC", home: gateX("The Gunslinger") + 150, range: 0,
+        scale: 139 / 256, native: -1, up: 139, cc: 197, W: 256, idle: "idle", walk: null, speed: 0,
+        moves: ["attack_pistol", "attack_pistol", "attack_shotgun", "attack_sniper"] },
+      { id: "Bladekeeper", scene: "Bladekeeper_Fight", layout: "bladekeeper_fight.json", object: "Bladekeeper", home: gateX("The Bladekeeper"), range: 170,
+        scale: 2, native: 1, up: 0, cc: 142, W: 288, idle: "idle", walk: "run", speed: 160,
+        moves: ["atk1", "atk2", "atk3", "special", "defend", "cast"] }
+    ]
+  };
+
   const HUB = {
-    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT, strays: STRAYS, decay: DECAY,
+    floor: FLOOR, parallax: PARALLAX, gates, items, tiles, crow: CROW, cat: CAT, strays: STRAYS, decay: DECAY, spared: SPARED,
     // handmade: animations made in the editor (Piskel and the like) that a rebuild must keep: { objectName: [animation names] }. build.js copies them from the existing
     // scene before it regenerates the hub objects and puts them back, with the object's id. The desert door's completed loop (20 frames) is one.
     handmade: { Hub_Gate_Desert: ["completed"] },

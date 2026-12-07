@@ -68,6 +68,58 @@ module.exports = [
     return bad;
   }],
 
+  // Spared bosses in the hall: a boss shown mercy practises by its gate (tools/hub/spared.runtime.js, hub.js SPARED).
+  ["hub, spared bosses: a boss shown mercy (and only one) appears by its gate on the floor, idles, walks within its range and goes through its own moves; the Leaf Ranger's shot looses an arrow that flies off and goes; Start over sends them away", () => {
+    const bad = [], code = script("HUB_Area", "Hub_Spared_"), HUB = require("../hub/hub.js"), SP = HUB.spared, { scenes } = load(), hub = scenes.find(s => s.name === "HUB_Area");
+    // The objects: each one's animations are its fight sheet's (the same images), and the arrow is there.
+    for (const b of SP.bosses) {
+      const o = hub.objects.find(x => x.name === "Hub_Spared_" + b.id), src = scenes.find(s => s.objects.some(x => x.name === b.object)).objects.find(x => x.name === b.object);
+      if (!o) { bad.push("no Hub_Spared_" + b.id); continue; }
+      for (const n of [b.idle, b.walk, ...b.moves].filter(Boolean)) {
+        const a = o.animations.find(x => x.name === n), f = src.animations.find(x => x.name === n);
+        if (!a) bad.push("Hub_Spared_" + b.id + " has no " + n);
+        else if (JSON.stringify(a.directions[0].sprites.map(x => x.image)) !== JSON.stringify(f.directions[0].sprites.map(x => x.image))) bad.push("Hub_Spared_" + b.id + " " + n + " is not the fight sheet's");
+      }
+    }
+    if (!hub.objects.some(x => x.name === "Hub_Spared_Arrow")) bad.push("no Hub_Spared_Arrow");
+    const seen = {}, made = [], progress = { beaten: { Samurai_Fight: true, Leaf_Ranger_Fight: true, Leaf_Ranger_Fight_Spared: true, Bladekeeper_Fight: true, Bladekeeper_Fight_Spared: true } };
+    const make = n => {
+      const o = obj(n, { extra: { flipX(f) { this.flip = f; }, setPosition(x, y) { this.x = x; this.y = y; }, resumeAnimation() {}, getAnimationFrame() { return Math.floor(this.t / 0.07); }, deleteFromScene() { this.dead = true; } } });
+      o.setAnimationName = function (a) { this.anim = a; this.t = 0; (seen[n] = seen[n] || new Set()).add(a); };
+      made.push(o); return o;
+    };
+    const scene = { __hubGates: { progress }, getTimeManager: TIME, createObject: make };
+    const fn = scriptFn(code), rand = Math.random, spec = id => SP.bosses.find(b => b.id === id);
+    let seed = 7; Math.random = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    try {
+      for (let i = 0; i < 60 * 180 && bad.length < 5; i++) {
+        fn(scene, {});
+        for (const o of made) o.t += 1 / 60;
+        for (const id of ["Ranger", "Bladekeeper"]) {
+          const S = spec(id), b = scene.__hubSpared.bosses[id]; if (!b) continue;
+          if (Math.abs(b.x - S.home) > S.range + 0.01) bad.push(id + " left its range: x " + b.x);
+          if (b.o.y !== HUB.floor - S.up) bad.push(id + " is not on the floor: y " + b.o.y);
+          if (b.o.layer !== "Background") bad.push(id + " is on layer " + JSON.stringify(b.o.layer));
+        }
+      }
+      const names = made.filter(o => o.name !== "Hub_Spared_Arrow").map(o => o.name).sort();
+      if (JSON.stringify(names) !== JSON.stringify(["Hub_Spared_Bladekeeper", "Hub_Spared_Ranger"])) bad.push("the spared ones in the hall are " + JSON.stringify(names) + ", not the Bladekeeper and the Leaf Ranger (once each)");
+      for (const id of ["Ranger", "Bladekeeper"]) {
+        const S = spec(id), s = seen["Hub_Spared_" + id] || new Set();
+        if (!s.has(S.idle)) bad.push(id + " never idled");
+        if (!s.has(S.walk)) bad.push(id + " never walked");
+        const moves = S.moves.filter(m => s.has(m)); if (new Set(moves).size < 3) bad.push(id + " practised only " + JSON.stringify(moves));
+      }
+      const arrows = made.filter(o => o.name === "Hub_Spared_Arrow");
+      if (!arrows.length) bad.push("the Leaf Ranger never loosed an arrow");
+      if (arrows.some(a => !/^Fly[RL]$/.test(a.anim))) bad.push("an arrow is not flying");
+      if (arrows.filter(a => !a.dead).length > 2) bad.push("the arrows are not going away");
+      progress.beaten = {}; fn(scene, {});
+      if (made.some(o => o.name !== "Hub_Spared_Arrow" && !o.dead)) bad.push("Start over left a spared boss in the hall");
+    } finally { Math.random = rand; }
+    return bad;
+  }],
+
   // Every gate starts closed: on a fresh save only the first gate in the order can be woken; the Bladekeeper's and the Cat's are sealed until their turn, and debug key G still opens them.
   ["hub gates: on a fresh save every gate starts closed (the Samurai's can be woken, the Bladekeeper's and the Cat's are sealed); debug key G wakes them, a second press seals them again", () => {
     const code = script("HUB_Area", "Hub gates."), bad = [], saved = global.localStorage;

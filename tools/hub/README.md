@@ -9,6 +9,7 @@ The files:
 - `lights.js`: draws the light sources: the brazier, the hearth, the candelabra, the chandelier, 4-frame flame animations, and a smooth glow texture. Run `node tools/hub/lights.js`.
 - `props.js`: draws the furniture and trophies: bench, keeper (2 frames), lectern, pew, rug, candles, plinth, the ember block, the katana, bow and fire sword relics, and the god-ray texture. Run `node tools/hub/props.js`.
 - `sounds.js`: synthesizes the hub's sounds into `assets/Sfx/hub`: the gate gong (deep, bass-heavy), the hearth loop, and a distant bell. Run `node tools/hub/sounds.js`.
+- `spared.runtime.js`: the bosses shown mercy, in the hall. Each one spared (`progress.beaten.<scene>_Spared`) stands by its gate and practises with its own fight sheet: it idles, walks about and goes through its moves, and the Leaf Ranger's shot looses an arrow. `hub.js` (`SPARED`) says where each stands, how far it walks and which moves it practises; `build.js` copies the animations into `Hub_Spared_<id>` and puts the script in a `Hub spared:` event. To see one, spare its boss (debug key M in the fight).
 - `pixel.js`: the pixel-art helpers shared by `cathedral.js` and `lights.js`.
 - `hub.js`: the layout (every piece, position, scale, layer and animation), the tile pieces, and the gates (label, scene, colour). Edit this to move things.
 - `crops.ps1`: rebuilds the other images in `assets/backgrounds/hub` and the tinted atlas `assets/tilemaps/ruins/ruins_hub.png` from the raw packs. Run `powershell -File tools/hub/crops.ps1`.
