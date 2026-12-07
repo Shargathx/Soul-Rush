@@ -189,18 +189,40 @@ module.exports = [
     if (seen.join("|") !== "Finally... I can manifest.") bad.push("the repeat should show only the last line, got " + seen.join("|"));
     return bad;
   }],
-  ["Shade, the ending: when it falls it speaks, takes the player, the card says YOU WON., and F saves it as beaten and goes back to the hub (no automatic fade)", () => {
+  ["Shade, the ending: when it falls it speaks, takes the player, the card says YOU WON. and a beat later it reads YOU WON (YOU WON? masked) and a beat later the ? fades in slowly (a second YOU WON? masked to the ?), and F saves it as beaten and goes back to the hub (no automatic fade)", () => {
     const replaced = []; let key = null;
     const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === key }, runtimeScene: { replaceScene: (s, n) => replaced.push(n) } } };
     const R = rig(null, gd); if (!R) return [];
     const bad = [], store = {}, said = [], saved = global.localStorage, savedPixi = global.PIXI;
     global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
-    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.x = 0; this.y = 0; this.alpha = 1; this.anchor = { set() {} }; this.destroy = () => {}; said.push(t); } });
+    const texts = [];   // every Text made, with the time it was made (widths: 40 px a character, enough for the card's mask edge)
+    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.width = String(t).length * 40; this.x = 0; this.y = 0; this.alpha = 1; this.anchor = { set() {} }; this.destroy = () => {}; said.push(t); texts.push({ o: this, born: R.sc.time }); } });
+    let qFrom = null, qTo = null;   // seconds from the card showing to the ? starting to show, and to it being fully up
     try {
       for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
       R.bv.get("DeathHold").setNumber(1); R.bv.get("Lives").setNumber(0); R.bv.get("JustDied").setBoolean(true);   // (the deathblow of a kneeling shadow)
-      for (let i = 0; i < 60 * 60; i++) { R.frame(); R.bv.get("JustDied").setBoolean(false); }
-      for (const t of ["So. You won.", "Don't look so proud. None of it was you.", "Stand still. I'm taking it back.", "YOU WON.", "The shadow walks on."]) if (!said.includes(t)) bad.push("the ending never showed " + JSON.stringify(t));
+      for (let i = 0; i < 60 * 60; i++) {
+        R.frame(); R.bv.get("JustDied").setBoolean(false);
+        const two = texts.filter(x => x.o.text === "YOU WON?");
+        if (two.length === 2) {
+          if (qFrom === null && two[1].o.alpha > 0.02) qFrom = R.sc.time - two[0].born;
+          if (qTo === null && two[1].o.alpha >= 1) qTo = R.sc.time - two[0].born;
+        }
+      }
+      const two = texts.filter(x => x.o.text === "YOU WON?");
+      if (two.length !== 2) bad.push("the card should be two copies of YOU WON?, got " + two.length);
+      else {
+        if (!two[0].o.mask || !two[1].o.mask) bad.push("both copies should be masked (YOU WON, and the ? alone)");
+        if (two[0].o.x !== two[1].o.x || two[0].o.y !== two[1].o.y) bad.push("the two copies should sit on the same spot");
+        if (two[0].o.alpha < 1) bad.push("YOU WON should stay fully shown");
+        if (qFrom === null || qTo === null) bad.push("the ? should fade in");
+        else {
+          if (qFrom < 1.5 || qFrom > 3.5) bad.push("the ? should start a beat after the card (1.5-3.5 s), started after " + qFrom.toFixed(2) + " s");
+          if (qTo - qFrom < 1.0) bad.push("the ? should fade in slowly (1 s or more), took " + (qTo - qFrom).toFixed(2) + " s");
+        }
+      }
+      if (texts.some(x => x.o.text === "." || x.o.text === "?")) bad.push("no separate full stop or ? on the card");
+      for (const t of ["So. You won.", "Don't look so proud. None of it was you.", "Stand still. I'm taking it back.", "YOU WON?", "The shadow walks on."]) if (!said.includes(t)) bad.push("the ending never showed " + JSON.stringify(t));
       for (const t of said) if (/thank|truly|you did it/i.test(String(t))) bad.push("the ending must not praise or thank the player: " + JSON.stringify(t));
       if (replaced.length) bad.push("it must wait for F before leaving");
       if (!R.sc.__ending) bad.push("scene.__ending should be set");

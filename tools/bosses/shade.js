@@ -493,8 +493,26 @@ function shadeAI(k) {
     k.scene.__blackedOut = true;
     const W = k.scene.getGame().getGameResolutionWidth(), H = k.scene.getGame().getGameResolutionHeight();
     const word = (txt, y, size, fill) => { if (!top) return null; const t = new PIXI.Text(txt, { fontFamily: "Georgia, serif", fontSize: size, fill, letterSpacing: 6 }); if (t.anchor) t.anchor.set(0.5); t.x = W / 2; t.y = y; t.zIndex = 2000001; t.alpha = 0; top.addChild(t); card.push(t); return t; };
-    const won = word("YOU WON.", H * 0.42, 64, 0xd9c27a), then = word("The shadow walks on.", H * 0.42 + 70, 28, 0x9a86c8), ask = word("F  to return", H * 0.9, 18, 0x6f6878);
-    for (let t = 0; t < 2.2; t += k.dt) { if (won) won.alpha = Math.min(1, t / 1.2); yield; }
+    const won = word("YOU WON?", H * 0.42, 64, 0xd9c27a), then = word("The shadow walks on.", H * 0.42 + 70, 28, 0x9a86c8), ask = word("F  to return", H * 0.9, 18, 0x6f6878);
+    // The card reads "YOU WON", and a beat later a "?" fades in slowly at its end (2026-12-07: the Shade doubts the win). Two copies of "YOU WON?" on the same spot:
+    // the first masked to "YOU WON" (shown as usual), the second masked to the "?" alone and faded in. Same Text twice, so nothing shifts; the masks meet where
+    // "YOU WON" ends (a Text of it measured in the same style, then dropped). Without masks (no Graphics) the card just shows "YOU WON?".
+    let doubt = null;
+    if (won && top && PIXI.Graphics) {
+      try {
+        const probe = new PIXI.Text("YOU WON", won.style), edge = (probe.width || 0) + 1, full = won.width || 0; if (probe.destroy) probe.destroy();
+        if (edge > 1 && full > edge) {
+          const left = won.x - full / 2, veil = (x0, x1) => { const g = new PIXI.Graphics(); g.beginFill(0xffffff, 1); g.drawRect(x0, won.y - 80, x1 - x0, 160); g.endFill(); top.addChild(g); card.push(g); return g; };
+          won.mask = veil(left - 20, left + edge);
+          doubt = word("YOU WON?", won.y, 64, 0xd9c27a); if (doubt) doubt.mask = veil(left + edge, left + full + 20);
+        }
+      } catch (e) { doubt = null; }
+    }
+    for (let t = 0; t < 4.0; t += k.dt) {
+      if (won) won.alpha = Math.min(1, t / 1.2);
+      if (doubt) doubt.alpha = Math.min(1, Math.max(0, (t - 2.2) / 1.6));
+      yield;
+    }
     for (let t = 0; t < 2.0; t += k.dt) { if (then) then.alpha = Math.min(1, t / 1.2); yield; }
     for (let t = 0; t < 1.0; t += k.dt) { if (ask) ask.alpha = Math.min(1, t / 1.0) * 0.8; yield; }
     // The Shade is beaten for good: the hub will not call it again.
