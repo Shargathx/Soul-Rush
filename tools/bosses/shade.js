@@ -666,6 +666,17 @@ function shadeAI(k) {
     const id = summonBag.pop();
     summon = { id, moves: BOSSES[id].moves, n: 0 };
   }
+  // The lead-in to a morph: two quick slashes when the player is near (LEAD_REACH), and the morph follows at once (no recovery after the second swing, no neutral beat), so a
+  // combo flows into the summon. Far off, it morphs at once.
+  const LEAD_REACH = 300;
+  function* leadIn() {
+    k.setState("Combo"); k.facePlayer();
+    if (k.dist() > LEAD_REACH) return;
+    yield* approach(135, 0.4);
+    const w = fast(byPhase(0.3, 0.22, 0.17)) * 0.8, D = dmg("SlashDamage");
+    yield* slash("atk1", w, { 1: blade(D) });
+    yield* slash("atk2", w * 0.6, { 2: blade(D, 150, -105, 100, 0.22) });
+  }
   // One turn of the summon (one move per call of the director, so the director's pace is kept).
   function* summonTurn() {
     k.facePlayer(); k.setFlag("WillDodgeHit", false);
@@ -745,12 +756,13 @@ function shadeAI(k) {
   // The attack's shots and hitboxes are the Shade's (this script), fired on the frame of the boss's own animation where its attack leaves.
   let ghost = null;
   const GHOST_ALPHA = 200, GHOST_FADE = 0.2, GHOST_TINT = "205;175;255";   // every ghost is tinted with GHOST_TINT, whoever it is
+  const MORPH_OUT = 0.08, MORPH_IN = 0.1;   // the morph (the hand-over into a ghost) is quick, so it flows on from a combo: the Shade goes in MORPH_OUT s, the ghost forms in MORPH_IN s (leaving and coming back keep GHOST_FADE)
   function ghostSet(g, a) { g.a = a; g.o.setOpacity(Math.round(a)); }
   function* ghostFadeTo(g, to, secs, mx) { const from = g.a; for (let t = 0; t < secs; t += k.dt) { if (mx !== undefined) mist(mx, 3); ghostSet(g, from + (to - from) * Math.min(1, t / secs)); yield; } ghostSet(g, to); }
   // The Shade dissolves where it stands (motes rise off it) and, later, forms again at x.
   function* shadeAway() {
     k.invuln(true); k.clearHits(); mistBurst(k.x, 26);
-    for (let t = 0; t < GHOST_FADE; t += k.dt) { k.o.setOpacity(Math.round(255 * Math.pow(1 - t / GHOST_FADE, 1.5))); k.show("idle", 0); mist(k.x, 3); yield; }
+    for (let t = 0; t < MORPH_OUT; t += k.dt) { k.o.setOpacity(Math.round(255 * Math.pow(1 - t / MORPH_OUT, 1.5))); k.show("idle", 0); mist(k.x, 3); yield; }
     k.o.hide(true); k.o.setOpacity(255);
   }
   function* shadeBack(x) {
@@ -774,8 +786,8 @@ function shadeAI(k) {
     ghost = g; g.o.setScale(2); g.o.flipX(dir < 0); g.o.setColor(GHOST_TINT); g.o.setAnimationName("shot"); g.o.pauseAnimation(); g.o.setAnimationFrame(0); ghostSet(g, 0);
     if (g.o.setZOrder && k.o.getZOrder) g.o.setZOrder(k.o.getZOrder());
     k.set("AimX", gx);                                                              // the arrows come from the ghost: a deflect has to face it
-    k.telegraph(GHOST_FADE + RANGER_RELEASE * RANGER_DT);
-    yield* ghostFadeTo(g, GHOST_ALPHA, GHOST_FADE, gx);
+    k.telegraph(MORPH_IN + RANGER_RELEASE * RANGER_DT);
+    yield* ghostFadeTo(g, GHOST_ALPHA, MORPH_IN, gx);
     const loose = () => { swish(); k.shoot({ object: "Ghost_Arrow", x: gx + dir * 64, y: k.y - 64, vx: dir * k.num("GhostArrowSpeed"), vy: 0, dmg: dmg("GhostArrowDamage"), anim: dir > 0 ? "FlyR" : "FlyL", scale: 2, life: 3 }); };
     for (let i = 0; i < 3; i++) {
       yield* ghostFrames(g, "shot", i ? 4 : 0, RANGER_RELEASE, RANGER_DT, { [RANGER_RELEASE]: loose });
@@ -819,8 +831,8 @@ function shadeAI(k) {
     yield* shadeAway();
     const g = ghostMake(S, L.gx, L.dir, anim, frame); if (!g) { yield* shadeBack(k.x); return null; }
     mistBurst(L.gx, 26);
-    k.set("AimX", L.gx); k.telegraph(GHOST_FADE + tellSecs);                         // the attacks come from the ghost: a deflect has to face it
-    yield* ghostFadeTo(g, GHOST_ALPHA, GHOST_FADE, L.gx);
+    k.set("AimX", L.gx); k.telegraph(MORPH_IN + tellSecs);                         // the attacks come from the ghost: a deflect has to face it
+    yield* ghostFadeTo(g, GHOST_ALPHA, MORPH_IN, L.gx);
     return g;
   }
   function* ghostLeave(g) {
@@ -945,10 +957,11 @@ function shadeAI(k) {
     if (k.state === "Intro") yield* intro();
     if (k.debugIdle) { k.setState("DebugIdle"); k.facePlayer(); yield* k.idleFor(0.1); return; }   // debug idle (Numpad 0): no moves of its own, only the one a debug key starts
     k.setState("Neutral"); k.facePlayer();
-    yield* k.idleFor(fast(byPhase(0.4, 0.25, 0.18)));
     if (summon && summon.n >= summon.moves.length) summon = null;                 // its last move was cut off
-    if (!summon && wantSummon()) startSummon();
+    if (!summon && wantSummon()) { startSummon(); yield* leadIn(); }               // a new summon: no neutral beat, a combo flows straight into the morph
     if (summon) { yield* summonTurn(); return; }
+    yield* k.idleFor(fast(byPhase(0.4, 0.25, 0.18)));
+    if (!summon && wantSummon()) { startSummon(); yield* leadIn(); yield* summonTurn(); return; }   // (a band reached during that beat)
     const list = BASE[phase()], every = phase() === 3 ? 2 : 3;
     let pick = (rot % every === every - 1 ? borrowed() : null) || list[rot % list.length]; rot++;
     if (pick === "lunge" && k.dist() < LUNGE_MIN) pick = "combo";               // a lunge is for range: up close it fights with the blade
@@ -959,7 +972,7 @@ function shadeAI(k) {
   }
 
   restore();
-  const moves = { ghostVolley, ghostQuickdraw, ghostFlame, ghostShotgun, ghostClaws, ghostLeap, garden, summon: function* () { if (!summon) startSummon(); while (summon) yield* summonTurn(); }, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
+  const moves = { ghostVolley, ghostQuickdraw, ghostFlame, ghostShotgun, ghostClaws, ghostLeap, garden, summon: function* () { if (!summon) { startSummon(); yield* leadIn(); } while (summon) yield* summonTurn(); }, combo, lunge: () => lunge(false), wraith: () => { k.setState("Wraith"); return wraithIn(150); }, cinder, requiem, gloom, phantoms: phantomsMove, berserk, pact, dodge, stagger, lifeLost };
   return {
     forceOk: () => !(ghost || k.state === "Ghost"),                         // a debug key cannot cut into a ghost summon (it would leave the Shade hidden)
     summoning: () => (summon ? summon.id : null),                           // which boss is summoned now (the tests read it)

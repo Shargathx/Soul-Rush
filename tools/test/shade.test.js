@@ -693,6 +693,29 @@ module.exports = [
     if (seen.size !== 6) bad.push("six summons should be the six different bosses (a shuffled bag), saw " + seen.size);
     return bad;
   }],
+  ["Shade, the morph is quick and flows from a combo: with the player near, a new band gives two slashes and then the morph at once (no neutral beat; the Shade is gone within 0.15 s of the second swing); far off it morphs at once", () => {
+    const bad = [];
+    const run = near => {
+      const R = rig(); if (!R) return null; const K = R.sc.__bossKit;
+      for (let i = 0; i < 60 * 30 && K.state !== "Neutral"; i++) R.frame();
+      R.bv.get("Lives").setNumber(3); R.player.x = R.boss.x - (near ? 200 : 700);
+      const max = R.bv.get("MaxHealth").getAsNumber(), log = [];
+      for (let i = 0; i < 60 * 8; i++) { R.bv.get("Health").setNumber(max * 0.7); if (!near) R.player.x = R.boss.x - 700; R.clear(); R.frame(); log.push({ s: K.state, sum: !!K.AI.summoning(), anim: R.boss.anim, hidden: !!R.boss.hidden }); if (R.boss.hidden) break; }
+      return log;
+    };
+    const N = run(true); if (!N) return [];
+    const from = N.findIndex(f => f.sum), ghostAt = N.findIndex(f => f.s === "Ghost"), goneAt = N.findIndex(f => f.hidden);
+    if (from < 0 || ghostAt < 0 || goneAt < 0) return ["the summon never came (summon " + from + ", Ghost " + ghostAt + ", hidden " + goneAt + ")"];
+    const lead = N.slice(from, ghostAt);
+    if (lead.some(f => f.s === "Neutral")) bad.push("there should be no neutral beat between the lead-in and the morph");
+    if (!lead.some(f => f.anim === "atk1") || !lead.some(f => f.anim === "atk2")) bad.push("with the player near, the morph should follow two slashes (atk1, atk2), saw " + [...new Set(lead.map(f => f.anim))].join(", "));
+    const lastSwing = N.map(f => f.anim).lastIndexOf("atk2");
+    if ((goneAt - lastSwing) / 60 > 0.15) bad.push("the Shade should be gone within 0.15 s of the second swing, took " + ((goneAt - lastSwing) / 60).toFixed(2) + " s");
+    const F = run(false), fFrom = F.findIndex(f => f.sum), fGone = F.findIndex(f => f.hidden);
+    if (fFrom < 0 || fGone < 0) bad.push("far off, the summon never came");
+    else { if (F.slice(fFrom, fGone).some(f => /^atk/.test(f.anim))) bad.push("far off it should morph without slashing"); if ((fGone - fFrom) / 60 > 0.15) bad.push("far off, the morph should be done within 0.15 s, took " + ((fGone - fFrom) / 60).toFixed(2) + " s"); }
+    return bad;
+  }],
   ["Shade, the blade garden is a power of his own (330 px each way after a red warning and a swipe, in the shadow within's pool, debug key PageDown); a Bladekeeper summon is her leap (a ghost jumps over, hangs, dives and lands in a hitbox)", () => {
     const bad = [], R = rig(); if (!R) return [];
     for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
