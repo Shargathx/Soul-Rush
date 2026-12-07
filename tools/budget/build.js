@@ -10,6 +10,10 @@ const path = require("path");
 const L = require("../bosses/lib.js");
 
 const P = "Player.Variable";
+// The HP floor, as a percent of the base. A curse stack that would take max HP below it ends the run (the early bad ending). The curse
+// compounds (each stack 15% of the max HP left), so the floor is high: at N = 6, 0 to 3 brands survive 4 stacks (all 5 lives), 4 brands 3,
+// 5 brands 2 and 6 brands 1. Raised from 10 on 2026-12-07, when the curse began to compound (at 10 no stack could breach it).
+const HP_FLOOR = 32;
 const FLOOR = `${P}(BaseMaxHealth) * ${P}(HpFloorPercent) / 100`;
 // Max HP with the brands' loss and `stacks` curse stacks, never below the floor. The brands take a fixed share of the base; each curse
 // stack takes CursePercent of the max HP that is left (they compound: 100, 85, 72, 61, 52), so the bar never gets very short.
@@ -28,8 +32,9 @@ const SACRIFICE_COMMENT = "Sacrificed HP: a power that pays in HP sets Player.Sa
 // 1. The Player's variables.
 const project = L.readJson("Soul Rush.json");
 const player = project.objects.find(o => o.name === "Player");
-const add = L.variables({ BrandBudget: 60, HpFloorPercent: 10, BrandFraction: 0, SacrificeHP: 0, SacrificedOwed: 0, BreachDeath: false, BrandStep: 0, BrandDue: 0 });
+const add = L.variables({ BrandBudget: 60, HpFloorPercent: HP_FLOOR, BrandFraction: 0, SacrificeHP: 0, SacrificedOwed: 0, BreachDeath: false, BrandStep: 0, BrandDue: 0 });
 for (const v of add) if (!player.variables.some(x => x.name === v.name)) player.variables.push(v);
+player.variables.find(x => x.name === "HpFloorPercent").value = HP_FLOOR;   // kept in step with HP_FLOOR on a rerun
 L.writeJson("Soul Rush.json", project);
 
 // 2 and 3. The events.

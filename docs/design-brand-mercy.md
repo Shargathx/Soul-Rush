@@ -139,7 +139,7 @@ The terms of this design, so the words stay fixed. Existing game terms are marke
 | **Pet ending** | The Cat's hidden outcome: do not attack, sit, pet it. Counts as neither a brand nor a mercy; gives the Cat's ability. |
 | **N** | The boss count, read from the hub's gate list. Every budget and ending threshold is a ratio of N. |
 | **BrandBudget** | The total max HP a full killer loses: 60%, split over N bosses. |
-| **HP floor** | The minimum max HP (10%). A curse stack that would take it lower is fatal and ends the run. |
+| **HP floor** | The minimum max HP (32%; 10% before the curse compounded). A curse stack that would take it lower is fatal and ends the run. |
 | **Effective lives** | How many lives the player can lose before the next curse stack breaches the floor. It shrinks as brands grow. |
 | **Sacrificed HP** | HP paid as a cost (Blood pact, Wraith dash, Berserk's entry). Removed directly; rally cannot win it back; the deathblow refill restores it. |
 | **Rally** | Hitting an enemy gives back part of the HP you recently lost (existing). |
@@ -164,22 +164,22 @@ The terms of this design, so the words stay fixed. Existing game terms are marke
 N comes from one place, the gate list in `tools/hub/hub.js`, so adding a boss there changes everything below. Everything is a ratio of N, so a new boss never needs a rebalance:
 
 - Brand cost per kill = `BrandBudget / N`, with `BrandBudget` 60% of max HP. Killing everything always ends at -60%, whatever N is.
-- Curse: 15% of the max HP that is left, per stack (it comes from the 5 lives, not from N). **Changed 2026-12-07:** it compounds (100, 85, 72, 61, 52) instead of taking 15% of the base each time (100, 85, 70, 55, 40), so the bar never gets very short. The brands still take a fixed share of the base. A side effect: with 5 lives no curse stack can breach the 10% floor any more (6 brands of 6: 40, 34, 29, 25, 21), so the early bad ending below cannot happen as things stand; the table below is the old linear one.
-- Floor: max HP may not fall below 10%; the stack that would breach it is fatal.
+- Curse: 15% of the max HP that is left, per stack (it comes from the 5 lives, not from N). **Changed 2026-12-07:** it compounds (100, 85, 72, 61, 52) instead of taking 15% of the base each time (100, 85, 70, 55, 40), so the bar never gets very short. The brands still take a fixed share of the base. At the old 10% floor no stack could breach it any more (6 brands of 6: 40, 34, 29, 25, 21), so the floor was raised to 32% the same day (`HP_FLOOR` in `tools/budget/build.js`), which brings the early bad ending back (the table below).
+- Floor: max HP may not fall below 32% (10% until 2026-12-07); the stack that would breach it is fatal.
 - Free kills (no life lost to the budget) are about N/2. Each kill after that costs a life from the budget.
 - The power pool grows by one per boss, but the loadout stays at 3 active slots (see Powers), so more bosses mean more choice, not more power.
 - Existing saves: when a boss is added, the HP lost per brand shrinks, which only helps the player.
 
-Example at N = 6 (brand 10%, curse 15%, floor 10%, 5 lives; the Cat's extra life shifts it one row):
+Example at N = 6 (brand 10%, curse 15% of what is left, floor 32%, 5 lives; the Cat's extra life shifts it one row). Max HP by brands and stacks: 0 brands 100, 85, 72, 61, 52; 3 brands 70, 60, 51, 43, 37; 4 brands 60, 51, 43, 37 (then 31, fatal); 5 brands 50, 43, 36 (then 31); 6 brands 40, 34 (then 29).
 
 | Brands | Curse stacks survivable (the next one is fatal) | Effective lives |
 | --- | --- | --- |
 | 0 to 3 | 4 (all of them) | 5 |
 | 4 | 3 | 4 |
 | 5 | 2 | 3 |
-| 6 | 2 | 3 |
+| 6 | 1 | 2 |
 
-Five and six give the same lives, so the per-brand cost may want to be 12%. Tune it in a playtest.
+(With the old linear curse and 10% floor, 5 and 6 brands both gave 3 lives.) The floor gives this ladder from 32 to 34%: at 31, four brands keep every life; at 35, six brands have none to spare. Tune it in a playtest; a test checks the ladder (`behaviour.test.js`, Curse events).
 
 **Healing is left alone.** The deathblow refills to the current max, so a lower max already means a smaller absolute heal; taxing it again per stack would double-charge. Check that rally healing is a % of max, not a flat amount.
 
@@ -320,7 +320,7 @@ Nothing here is started. Each phase is its own feature branch off `development`,
 - Sacrificed HP: a direct HP removal that skips the rally record (rally must not win it back; the deathblow refill still restores it). Check rally healing is a % of max.
 - The Cat's +1 life (a sixth life): the lives count comes from a saved value.
 - Tests: the budget table at N = 6 and at another N, the floor and the breaching stack, the deathblow clearing exactly one, sacrificed HP not recoverable by rally.
-- **As built** (`node tools/budget/build.js` writes it, safe to rerun): the Player gets the variables `BrandBudget` (60), `HpFloorPercent` (10), `BrandFraction`, `SacrificeHP` and `BreachDeath`. A script event in Combat_Shared (`tools/budget/budget.js`) runs on the first frame of a fight: max HP and HP become the base minus `BrandBudget / N` per brand (never below the floor), and the Cat's mercy adds a life (`BonusLives`, a global the hub fills in from the gate's `mercyLives`). The tutorial is exempt. The life-lost event takes max HP as `max(floor, round(base * (1 - BrandFraction - stacks * CursePercent / 100)))`, and a new sub-event makes a stack that would breach the floor fatal (Lives set to 0, `BreachDeath` true: the death plays as on the last life; the real bad ending is phase 8). The deathblow clears one stack and keeps the brands' loss. A new event takes `Player.SacrificeHP` off Health at once, never below 1, without touching the rally pool (a power sets `SacrificeHP`; none does yet). The left-Alt debug key uses the same formula. The black bar on the HP bar shows the brands' loss too for now (it has no look of its own yet). Tests: `behaviour.test.js` (the budget script, the curse events against the design's table at N = 6, sacrificed HP, the hub's `BonusLives`).
+- **As built** (`node tools/budget/build.js` writes it, safe to rerun): the Player gets the variables `BrandBudget` (60), `HpFloorPercent` (10, now 32), `BrandFraction`, `SacrificeHP` and `BreachDeath`. A script event in Combat_Shared (`tools/budget/budget.js`) runs on the first frame of a fight: max HP and HP become the base minus `BrandBudget / N` per brand (never below the floor), and the Cat's mercy adds a life (`BonusLives`, a global the hub fills in from the gate's `mercyLives`). The tutorial is exempt. The life-lost event takes max HP as `max(floor, round(base * (1 - BrandFraction - stacks * CursePercent / 100)))`, and a new sub-event makes a stack that would breach the floor fatal (Lives set to 0, `BreachDeath` true: the death plays as on the last life; the real bad ending is phase 8). The deathblow clears one stack and keeps the brands' loss. A new event takes `Player.SacrificeHP` off Health at once, never below 1, without touching the rally pool (a power sets `SacrificeHP`; none does yet). The left-Alt debug key uses the same formula. The black bar on the HP bar shows the brands' loss too for now (it has no look of its own yet). Tests: `behaviour.test.js` (the budget script, the curse events against the design's table at N = 6, sacrificed HP, the hub's `BonusLives`).
 
 ### Phase 3: perfect deflect (BUILT 2026-11-24, branch `perfect-deflect`, not yet playtested)
 

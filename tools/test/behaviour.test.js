@@ -1870,7 +1870,9 @@ module.exports = [
       };
       return run;
     };
-    const fresh = (brands, n) => ({ Lives: 5, MaxHealth: 0, Health: 0, BaseMaxHealth: 100, CursePercent: 15, CurseStacks: 0, HpFloorPercent: 10, BrandFraction: Math.round(0.6 * brands / n * 10000) / 10000, PendingRally: 0, MaxRally: 0, Posture: 0, BreachDeath: false, DeathblowLanded: false, IsDead: false, BrandDue: 0 });
+    const project = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")), pvar = n => project.objects.find(o => o.name === "Player").variables.find(x => x.name === n).value;
+    const FLOOR = pvar("HpFloorPercent");
+    const fresh = (brands, n) => ({ Lives: 5, MaxHealth: 0, Health: 0, BaseMaxHealth: 100, CursePercent: 15, CurseStacks: 0, HpFloorPercent: FLOOR, BrandFraction: Math.round(0.6 * brands / n * 10000) / 10000, PendingRally: 0, MaxRally: 0, Posture: 0, BreachDeath: false, DeathblowLanded: false, IsDead: false, BrandDue: 0 });
     // How many curse stacks a player with this many brands (N = 6) can take before the next one is fatal: the design's table.
     const survivable = brands => {
       const P = fresh(brands, 6); P.MaxHealth = P.Health = Math.round(100 * (1 - P.BrandFraction));
@@ -1878,9 +1880,10 @@ module.exports = [
       for (let i = 0; i < 6; i++) { P.Health = 0; run(lifeEvent); if (P.BreachDeath || P.Lives <= 0) break; stacks++; }
       return stacks;
     };
-    for (const [brands, want] of [[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4]]) { const got = survivable(brands); if (got !== want) bad.push(brands + " brands: " + got + " curse stacks survivable, wanted " + want + " (the stacks compound, so even 6 brands never breach the floor in 5 lives)"); }
+    for (const [brands, want] of [[0, 4], [1, 4], [2, 4], [3, 4], [4, 3], [5, 2], [6, 1]]) { const got = survivable(brands); if (got !== want) bad.push(brands + " brands: " + got + " curse stacks survivable, wanted " + want + " (the stacks compound; the floor is set so heavy brands cost lives: the early bad ending)"); }
+    if (pvar("CursePercent") !== 15 || pvar("BrandBudget") !== 60) bad.push("the ladder above assumes CursePercent 15 and BrandBudget 60: retune HP_FLOOR in tools/budget/build.js with them");
     // The stacks compound: each takes CursePercent of the max HP left (100, 85, 72, 61, 52), and the brands a fixed share of the base.
-    for (const [brands, start, want] of [[6, 40, "34,29,25,21"], [0, 100, "85,72,61,52"]]) {
+    for (const [brands, start, want] of [[3, 70, "60,51,43,37"], [0, 100, "85,72,61,52"]]) {
       const P = fresh(brands, 6); P.MaxHealth = P.Health = start; const run = make(P), seen = [];
       for (let i = 0; i < 4; i++) { P.Health = 0; run(lifeEvent); seen.push(P.MaxHealth); }
       if (seen.join() !== want) bad.push(brands + " brands: 4 stacks should leave " + want + " max HP; got " + seen);
