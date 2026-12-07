@@ -4428,4 +4428,58 @@ module.exports = [
     }
     return bad;
   }],
+
+  ["main menu: the game starts in Main_Menu over the concept art; Continue only with a save (to the hub); New Game to the tutorial with a fresh save, asking first (No picked) over a save; Exit quits", () => {
+    const bad = [], { project, scenes } = load(), menu = scenes.find(s => s.name === "Main_Menu");
+    if (project.firstLayout !== "Main_Menu") bad.push("the game starts in " + project.firstLayout + ", not Main_Menu");
+    if (!menu) return bad.concat("no Main_Menu scene");
+    const art = (menu.objects.find(o => o.name === "Menu_Art") || { animations: [] }).animations.flatMap(a => a.directions[0].sprites.map(s => s.image));
+    if (!art.length || !art.every(exists)) bad.push("Menu_Art's image is missing: " + JSON.stringify(art));
+    const inst = menu.instances.find(i => i.name === "Menu_Art"), W = project.properties.windowWidth, H = project.properties.windowHeight;
+    if (!inst || inst.x > 0 || inst.y > 0 || inst.x + inst.width < W || inst.y + inst.height < H) bad.push("the art doesn't cover the screen");
+    if (!project.layouts.some(l => l.referenceTo === "/layouts/main_menu")) bad.push("Main_Menu isn't registered in the project");
+    const code = script("Main_Menu", "New Game"), fn = scriptFn(code);
+    const savedStore = global.localStorage, savedPIXI = global.PIXI, savedPads = global.navigator;
+    const node = () => ({ x: 0, y: 0, alpha: 1, text: "", style: {}, addChild() {}, beginFill() {}, drawRect() {}, drawPolygon() {}, endFill() {} });
+    global.PIXI = { Container: function () { return node(); }, Graphics: function () { return node(); }, Text: function (t, style) { return Object.assign(node(), { text: t, style: Object.assign({}, style) }); } };
+    // One menu run: `start` is the save (or null), `keys` one key name per frame (null = no key). Returns where it went and the save after.
+    const run = (start, keys) => {
+      const store = start === null ? {} : { "SoulRush.progress": start };
+      global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => (k in store ? store[k] : null) };
+      const gv = vars(); gv.get("BossesBeaten").kids.Samurai_Fight = { v: true };
+      let went = null, stopped = false, frame = 0, pressed = null;
+      const scene = { getTimeManager: TIME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => node() }), setCameraZoom() {} }),
+        getGame: () => ({ getVariables: () => gv, getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }) };
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === pressed, getCursorX: () => 0, getCursorY: () => 0, isMouseButtonReleased: () => false },
+        runtimeScene: { replaceScene: (s, name) => { went = name; }, stopGame: () => { stopped = true; } } } };
+      const rows = () => scene.__menu.items.map(i => i.label);
+      const seen = [];
+      // A key on one frame, then a few frames with none; then time for the fade out.
+      const frames = [null].concat(...keys.map(k => [k, null, null])).concat(Array(90).fill(null));
+      for (const k of frames) { pressed = k; fn(scene, gd); seen.push(rows().join("/") + (scene.__menu.asking ? "?" : "")); frame++; if (went || stopped) break; }
+      return { went, stopped, save: store["SoulRush.progress"], seen, gv, menu: scene.__menu };
+    };
+    try {
+      const SAVE = "{\"awakened\":{\"Samurai_Fight\":true},\"beaten\":{\"Samurai_Fight\":true}}";
+      let r = run(null, ["Return"]);
+      if (r.seen[0] !== "New Game/Exit") bad.push("with no save the rows should be New Game/Exit, got " + r.seen[0]);
+      if (r.went !== "Tutorial_Level") bad.push("New Game with no save went to " + r.went + ", not Tutorial_Level");
+      if (!r.save || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("New Game didn't write a fresh save: " + r.save);
+      if (Object.keys(r.gv.get("BossesBeaten").kids).length) bad.push("New Game left BossesBeaten set");
+      r = run(SAVE, ["Return"]);
+      if (r.seen[0] !== "Continue/New Game/Exit") bad.push("with a save the rows should be Continue/New Game/Exit, got " + r.seen[0]);
+      if (r.went !== "HUB_Area" || r.save !== SAVE) bad.push("Continue should go to HUB_Area and keep the save (went " + r.went + ")");
+      r = run(SAVE, ["Down", "Return", "Return"]);
+      if (!r.seen.some(s => s === "No/Yes?")) bad.push("New Game over a save didn't ask first");
+      if (r.went || r.save !== SAVE) bad.push("answering No still started a new game (went " + r.went + ")");
+      if (r.menu.asking) bad.push("No didn't close the question");
+      r = run(SAVE, ["Down", "Return", "Escape"]);
+      if (r.menu.asking || r.went) bad.push("Esc didn't close the question");
+      r = run(SAVE, ["Down", "Return", "Down", "Return"]);
+      if (r.went !== "Tutorial_Level" || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("Yes should wipe the save and go to Tutorial_Level (went " + r.went + ", save " + r.save + ")");
+      r = run(SAVE, ["Up", "Return"]);
+      if (!r.stopped || r.went) bad.push("Exit didn't quit the game");
+    } finally { global.localStorage = savedStore; global.PIXI = savedPIXI; global.navigator = savedPads; }
+    return bad;
+  }],
 ];
