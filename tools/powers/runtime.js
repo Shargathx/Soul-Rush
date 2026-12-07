@@ -715,8 +715,16 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       }
     }
   }
-  // Cinder blade's time (see its entry above): it runs down, and his blade smoulders: deep red flame and dark smoke off the Blade point, a dull glow round
-  // it. Not the Flame attack's bright yellow-orange. No countdown text (taken off 2026-12-07: it sat in the middle of the arena; the glow is enough).
+  // Cinder blade's time (see its entry above): it runs down, and he BURNS from the chest (2026-12-07: the blade's own spot was too small to read and drifted
+  // off him): a pulsing ember glow over his chest, drawn additively so it lights him, flame tongues licking up off it and embers rising. It dims over the last
+  // second and a half. No countdown text (taken off 2026-12-07: it sat in the middle of the arena; the glow is enough).
+  // chestAt: his chest from the frame itself (his frames are CHEST_FRAME[0] px wide, the body's middle at column CHEST_FRAME[1], the chest on row CHEST_FRAME[2],
+  // origin top left), mirrored when he faces left, as the engine draws him. No sprite point is read: a frame without one answers with its origin.
+  const CHEST_FRAME = [120, 54.5, 58];
+  const chestAt = () => {
+    const S = player.getScaleX ? Math.abs(player.getScaleX()) : 1, left = player.isFlippedX && player.isFlippedX();
+    return [player.getX() + (left ? CHEST_FRAME[0] - CHEST_FRAME[1] : CHEST_FRAME[1]) * S, player.getY() + CHEST_FRAME[2] * S];
+  };
   if (st.cinder) {
     const q = st.cinder, left = Math.max(0, pn("CinderLeft") - dt);
     q.age += dt; pv.get("CinderLeft").setNumber(left);
@@ -725,13 +733,24 @@ if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
       for (const o of [q.gfx, q.text]) if (o && o.destroy) o.destroy();
       st.cinder = null;
     } else {
-      const [bx, by] = bladeAt();
-      const ending = Math.min(1, left / 1.5), beat = 0.5 + 0.5 * Math.sin(q.age * 11);   // It dims over the last second and a half.
-      q.acc += dt * 26 * ending; while (q.acc >= 1) { q.acc -= 1; addSpore(bx + rnd(-8, 8), by + rnd(-8, 8), rnd(-12, 12), -rnd(30, 80), rnd(0.3, 0.7), rnd(1.4, 3), [0x9a1a0c, 0xd8401a, 0x3a2c2c, 0x4a3a38][Math.floor(rnd(0, 4))]); }
+      const [cx, cy] = chestAt(), S = player.getScaleX ? Math.abs(player.getScaleX()) : 1;
+      const ending = Math.min(1, left / 1.5), beat = 0.5 + 0.5 * Math.sin(q.age * 11);
+      q.acc += dt * 34 * ending; while (q.acc >= 1) { q.acc -= 1; addSpore(cx + rnd(-10, 10) * S, cy + rnd(-12, 6) * S, rnd(-18, 18), -rnd(50, 110), rnd(0.35, 0.8), rnd(1.6, 3.2), [0xff5a1e, 0xffa030, 0xd8401a, 0xffd060][Math.floor(rnd(0, 4))]); }
       if (!q.gfx && typeof PIXI !== "undefined" && PIXI.Graphics) {
-        try { q.gfx = new PIXI.Graphics(); q.gfx.zIndex = 1000001; runtimeScene.getLayer("").getRenderer().getRendererObject().addChild(q.gfx); } catch (e) { q.gfx = null; }
+        try {
+          q.gfx = new PIXI.Graphics(); q.gfx.zIndex = 1000001; if (PIXI.BLEND_MODES && PIXI.BLEND_MODES.ADD !== undefined) q.gfx.blendMode = PIXI.BLEND_MODES.ADD;
+          runtimeScene.getLayer("").getRenderer().getRendererObject().addChild(q.gfx);
+        } catch (e) { q.gfx = null; }
       }
-      if (q.gfx) { const g = q.gfx; g.clear(); for (const [r, al] of [[22, 0.08], [14, 0.12], [7, 0.2]]) { g.beginFill(0xc0301a, al * (0.6 + 0.4 * beat) * ending); g.drawCircle(bx, by, r + 2 * beat); g.endFill(); } }
+      if (q.gfx) {
+        const g = q.gfx, pulse = (0.7 + 0.3 * beat) * ending; g.clear();
+        for (const [r, col, al] of [[30, 0xc0301a, 0.16], [20, 0xff5a1e, 0.26], [11, 0xffa040, 0.38], [5, 0xffe08a, 0.5]]) { g.beginFill(col, al * pulse); g.drawCircle(cx, cy, (r + 3 * beat) * S * 0.5); g.endFill(); }
+        // Five flame tongues licking up off his chest, each flickering on its own.
+        for (let i = 0; i < 5; i++) {
+          const off = (i - 2) * 5 * S, h = (14 + 9 * Math.sin(q.age * (9 + i * 1.7) + i * 2.1)) * S * ending, w = (3.5 - Math.abs(i - 2) * 0.6) * S, sway = Math.sin(q.age * 6 + i) * 2 * S;
+          for (const [k, col, al] of [[1, 0xff5a1e, 0.55], [0.55, 0xffd060, 0.6]]) { g.beginFill(col, al * pulse); g.drawPolygon([cx + off - w * k, cy - 2 * S, cx + off + w * k, cy - 2 * S, cx + off + sway, cy - 2 * S - h * k]); g.endFill(); }
+        }
+      }
     }
   }
   // Burning (Cinder blade's hits, the Flame attack): the damage is in the events of Combat_Shared; this is its look, for any boss: flames licking up from
