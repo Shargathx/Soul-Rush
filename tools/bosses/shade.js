@@ -478,7 +478,7 @@ function shadeAI(k) {
     yield* hold(1.8);
     for (const line of END_LINES) yield* speak("The Shade", line, 0, () => k.show("death", last));
     // It takes the rest of him.
-    const flow = drain(3.4);
+    const flow = drain(3.4, true);
     for (let r = flow.next(); !r.done; r = flow.next()) { k.show("death", last); yield; }
     if (P) { P.hide(true); P.setOpacity(255); }
     const at = P ? P.getCenterXInScene() : k.x;
@@ -553,17 +553,21 @@ function shadeAI(k) {
   }
   function restore() { const game = k.scene.getGame(); if (game.__shadeStash) { const g = G(); for (const n in game.__shadeStash) g.get(n).setString(game.__shadeStash[n]); game.__shadeStash = null; } }
   // Motes of the player's strength stream from him to the Shade: violet sparks along curved paths for DRAIN seconds.
-  function* drain(secs) {
+  // The middle of the Shade's drawn body in its current frame (the Body point, shade.def.js; the engine applies the flip and the scale). A stand-in without points: just above the floor.
+  function bodyAt() { const o = k.o; return o && o.getPointX ? [o.getPointX("Body"), o.getPointY("Body")] : [k.x, k.y - 12]; }
+  // intoBody (the ending, the Shade lying on the floor): they flow into its body (the frame's Body point, spread a little along it), not into the air above its feet.
+  function* drain(secs, intoBody) {
     let root = null; try { root = typeof PIXI !== "undefined" ? k.scene.getLayer("").getRenderer().getRendererObject() : null; } catch (e) { root = null; }
     const g = root ? new PIXI.Graphics() : null; if (g) { g.zIndex = 950000; root.addChild(g); }
     const P = k.player(), motes = [];
     for (let t = 0; t < secs; t += k.dt) {
       if (g && P) {
-        if (motes.length < 70 && Math.random() < 0.9) motes.push({ t: 0, sp: 0.55 + Math.random() * 0.5, a: Math.random() * 6.28, r: 20 + Math.random() * 40 });
+        if (motes.length < 70 && Math.random() < 0.9) motes.push({ t: 0, sp: 0.55 + Math.random() * 0.5, a: Math.random() * 6.28, r: 20 + Math.random() * 40, dx: (Math.random() - 0.5) * 50, dy: (Math.random() - 0.5) * 10 });
         g.clear();
+        const to = intoBody ? bodyAt() : null;
         for (const m of motes.slice()) {
           m.t += k.dt * m.sp; if (m.t >= 1) { motes.splice(motes.indexOf(m), 1); continue; }
-          const x0 = P.getCenterXInScene(), y0 = P.getY() + P.getHeight() - 70, x1 = k.x, y1 = k.y - 70, u = m.t, bend = Math.sin(u * Math.PI) * m.r;
+          const x0 = P.getCenterXInScene(), y0 = P.getY() + P.getHeight() - 70, x1 = to ? to[0] + m.dx : k.x, y1 = to ? to[1] + m.dy : k.y - 70, u = m.t, bend = Math.sin(u * Math.PI) * m.r * (to ? 0.6 : 1);
           g.beginFill(0x9a5aff, 1 - u * 0.4); g.drawCircle(x0 + (x1 - x0) * u + Math.cos(m.a) * bend, y0 + (y1 - y0) * u - Math.abs(Math.sin(m.a)) * bend, 3 - u * 1.5); g.endFill();
         }
       }

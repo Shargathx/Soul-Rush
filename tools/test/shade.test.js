@@ -200,6 +200,32 @@ module.exports = [
     } finally { global.localStorage = saved; global.PIXI = savedPixi; }
     return bad;
   }],
+  ["Shade, the ending's drain: the player's strength flows into the Shade's body lying on the floor (its Body point, low in the last death frame), not into the air above its feet", () => {
+    const sceneJson = load().scenes.find(s => s.name === "HUB_Shade"); if (!sceneJson) return [];
+    const bad = [], obj = sceneJson.objects.find(o => o.name === "Shade"), death = obj.animations.find(a => a.name === "death").directions[0].sprites;
+    for (const a of obj.animations) for (const s of a.directions[0].sprites) if (!(s.points || []).some(p => p.name === "Body")) { bad.push("every Shade frame needs a Body point (" + a.name + " has none)"); break; }
+    const lastF = death[death.length - 1], bp = (lastF.points || []).find(p => p.name === "Body");
+    if (!bp) return bad.concat("the last death frame has no Body point");
+    if (bp.y < 60) bad.push("the lying Shade's Body point should be low in the frame (row 60 or more of 80), it is at row " + bp.y);
+    const R = rig(); if (!R) return bad;
+    const savedPixi = global.PIXI, drawn = [];
+    const G = function () { this.zIndex = 0; this.dots = []; drawn.push(this); }; for (const m of ["beginFill", "endFill", "drawRect", "drawPolygon", "lineStyle", "moveTo", "lineTo", "clear", "drawRoundedRect"]) G.prototype[m] = function () { return this; };
+    G.prototype.drawCircle = function (x, y, r) { this.dots.push([x, y, r].concat(at())); return this; }; G.prototype.destroy = function () {}; G.prototype.addChild = function () {};
+    global.PIXI = Object.assign({}, savedPixi, { Graphics: G, Container: G, Text: function () { this.anchor = { set() {} }; this.destroy = () => {}; } });
+    const S = 2.2, at = () => [R.boss.x + (bp.x - 70) * S * (R.boss.flipped ? -1 : 1), R.boss.y + (bp.y - 79) * S];
+    R.boss.getPointX = () => at()[0]; R.boss.getPointY = () => at()[1];
+    try {
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.bv.get("DeathHold").setNumber(1); R.bv.get("Lives").setNumber(0); R.bv.get("JustDied").setBoolean(true);
+      for (let i = 0; i < 60 * 40; i++) { R.frame(); R.bv.get("JustDied").setBoolean(false); }
+      const motes = drawn.filter(g => g.zIndex === 950000).flatMap(g => g.dots);
+      if (!motes.length) return bad.concat("the ending drew no drain motes");
+      const ends = motes.filter(d => d[2] < 1.55), off = ends.filter(d => Math.abs(d[0] - d[3]) > 60 || Math.abs(d[1] - d[4]) > 25);   // (x, y, radius: under 1.55 is the last 3% of its path; the body's x and y when it was drawn)
+      if (!ends.length) bad.push("no mote reached the end of its path");
+      if (off.length > ends.length * 0.05) bad.push(off.length + " of " + ends.length + " motes end away from the Shade's body, e.g. " + off[0].map(v => v.toFixed(0)).join(","));
+    } finally { global.PIXI = savedPixi; }
+    return bad;
+  }],
   ["Hub decay: the tints skip objects that cannot be tinted (a tile map or Tiled Sprite has no setColor: it once stopped the hub with a script error), in the hub and in HUB_Shade", () => {
     const bad = [];
     for (const name of ["HUB_Area", "HUB_Shade"]) {
