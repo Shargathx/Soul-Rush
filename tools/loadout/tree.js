@@ -18,8 +18,8 @@ const TREE = [
         icon: [[-10, 8, -7, -2, 1, -8, 11, -10, 7, 0, -1, 6, -10, 8], [-12, 12, 3, -2]] },
       { id: "grace", name: "Grace", text: "Passive. Hits cost 30% less of your posture.",
         icon: [[0, -12, 10, -7, 9, 4, 0, 13, -9, 4, -10, -7, 0, -12], [0, -5, 0, 6], [-4, -1, 4, -1]] }],
-    choice: ["Kindred", "Halo"], choiceId: ["kindred", "halo"], choiceBuilt: [false, true],
-    choiceText: ["A spared boss's spirit strikes, charged by perfect deflects. (Not built yet.)", "Composure works down to 50% HP, not 80%: all five passives stay on most of the time."] },
+    choice: ["Kindred", "Halo"], choiceId: ["kindred", "halo"], choiceBuilt: [true, true],
+    choiceText: ["4 perfect deflects fill a gauge; the next one sends a spared boss's spirit to strike. Up to 3 a fight.", "Composure works down to 50% HP, not 80%: all five passives stay on most of the time."] },
   { title: "BRAND", unit: "slain", count: "BrandCount", note: "Power taken from the fallen",
     nodes: [
       { id: "shadow_echo", name: "Shadow echo", text: "Passive. A shadow repeats each swing that hits, a second later.",

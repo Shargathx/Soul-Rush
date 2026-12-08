@@ -1892,7 +1892,7 @@ module.exports = [
     walk(cs.events, e => { if (JSON.stringify(e.actions || []).includes("\"BloodSprite\"") && JSON.stringify(e.actions).includes("\"Create\"") && JSON.stringify(e.conditions).includes("Player.CenterX()") && !JSON.stringify(e.conditions).includes("SrcX")) made.push(e); });   // The player's own (the shadow's copies, in tools/brand, use RiposteSrcX and EchoX).
     if (made.length !== 2) return bad.concat("expected two events that make blood (hit from the left, hit from the right), found " + made.length);
     const roll = []; walk(cs.events, e => { for (const a of e.actions || []) if (a.parameters[1] === "BloodRoll" && a.parameters[2] === "=") roll.push(a.parameters[3]); });
-    if (roll.length !== 6 || roll.some(r => r !== "RandomInRange(0, " + (n - 1) + ")")) bad.push("the roll (the player's, and the copies for Riposte, the echo, Projectile return, Requiem and Poison stab) must be RandomInRange(0, " + (n - 1) + ") for the " + n + " animations, got " + JSON.stringify(roll));
+    if (roll.length !== 7 || roll.some(r => r !== "RandomInRange(0, " + (n - 1) + ")")) bad.push("the roll (the player's, and the copies for Riposte, the echo, Projectile return, Requiem, Poison stab and Kindred) must be RandomInRange(0, " + (n - 1) + ") for the " + n + " animations, got " + JSON.stringify(roll));
     for (const [e, flip, side] of [[made[0], "no", "-"], [made[1], "yes", "+"]]) {
       const acts = JSON.stringify(e.actions);
       if (!acts.includes("\"SetIndex\"".slice(1, -1)) || !acts.includes("Player.Variable(BloodRoll)")) bad.push("a blood event doesn't play the rolled animation");
@@ -2078,7 +2078,7 @@ module.exports = [
       for (const a of e.actions || []) if (a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "DeflectWindowNow") win = a.parameters[3];
       if (J(e.actions).includes("DespUsed") && J(e.conditions).includes("DespForced")) forced = e;
       if (J(e.conditions).includes('\\"l\\"') && J(e.actions).includes("DespForced")) toggle = e;
-      if (J(e.actions).includes("BloodSprite") && J(e.actions).includes("FlipX") && !J(e.conditions).includes("RiposteSrcX") && !J(e.conditions).includes("EchoX") && !J(e.conditions).includes("ReturnSrcX") && !J(e.conditions).includes("RequiemSrcX") && !J(e.conditions).includes("StabSrcX")) for (const c of e.conditions) if (c.type.value === "BuiltinCommonInstructions::CompareNumbers") blood++;
+      if (J(e.actions).includes("BloodSprite") && J(e.actions).includes("FlipX") && !J(e.conditions).includes("RiposteSrcX") && !J(e.conditions).includes("EchoX") && !J(e.conditions).includes("ReturnSrcX") && !J(e.conditions).includes("RequiemSrcX") && !J(e.conditions).includes("StabSrcX") && !J(e.conditions).includes("KindredSrcX")) for (const c of e.conditions) if (c.type.value === "BuiltinCommonInstructions::CompareNumbers") blood++;
     });
     if (!win || !/DespForced/.test(win) || !/DesperationMax/.test(win)) bad.push("the window must count the stacks as the maximum when DespForced is on: " + win);
     // The window with the real expression: forced and not forced.
@@ -4974,6 +4974,66 @@ module.exports = [
       const x0 = 400 + (left ? W - r : l) * S, x1 = 400 + (left ? W - l : r) * S, y0 = 300 + (t + 8) * S, y1 = 300 + (t + 22) * S;
       if (!(x >= x0 && x <= x1 && y >= y0 && y <= y1)) bad.push((left ? "facing left" : "facing right") + ", scale " + S + ": the glow is at " + x.toFixed(1) + ", " + y.toFixed(1) + ", outside his chest (" + x0 + " to " + x1 + ", " + y0 + " to " + y1 + ")");
     }
+    return bad;
+  }],
+["Kindred (mercy tier VI, 2026-12-08): with 6 spared and Kindred taken, 4 perfect deflects fill the gauge and the next one asks for a spirit; the events' answer sends a spared boss's gold spirit (a shuffled bag: no repeat before each has come) that strikes on its frame; a lapsed request keeps the gauge full; 3 uses a fight; off with Halo, below 6 spared and in the tutorial; the events take a share of max HP but never the last point and make the boss flinch; the spirits and the tree's choice exist", () => {
+    const code = script("Combat_Shared", "Kindred (the Mercy tree"), bad = [];
+    const run = (opts) => {
+      const G = vars({ MercyCount: opts.mercy === undefined ? 6 : opts.mercy, MercyCapstone: opts.cap === undefined ? "kindred" : opts.cap });
+      const flags = { Samurai_Fight_Spared: true, Cat_Fight_Spared: true };
+      const beaten = { hasChild: k => k in flags, getChild: k => ({ getAsBoolean: () => !!flags[k] }) };
+      const G2 = { has: k => k === "BossesBeaten" || G.has(k), get: k => k === "BossesBeaten" ? beaten : G.get(k) };
+      const pv = vars({ PerfectCount: 0, IsDead: false, KindredNeed: 4, KindredMaxUses: 3, KindredFire: 0, KindredX: 0, KindredY: 0, KindredStrike: 0, KindredSrcX: 0 });
+      const player = obj("Player", { extra: { getVariables: () => pv, x: 300, getCenterYInScene() { return 400; } } });
+      const made = [];
+      const scene = { getName: () => opts.scene || "Samurai_Fight", getElapsedTime: FRAME, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G2 }),
+        createObject: n => { const o = obj(n, { extra: { flipX() {}, pauseAnimation() {}, getCenterYInScene() { return this.y; }, deleteFromScene() { this.gone = true; } } }); made.push(o); return o; } };
+      const fn = new Function("runtimeScene", code);
+      let fires = 0, strikes = 0;
+      const frame = () => {
+        fn(scene);
+        if (pv.get("KindredFire").getAsNumber() === 1) { fires++; if (opts.lapse && fires === 1) pv.get("KindredFire").setNumber(0); else { pv.get("KindredX").setNumber(500); pv.get("KindredY").setNumber(380); pv.get("KindredFire").setNumber(2); } }
+        if (pv.get("KindredStrike").getAsNumber() === 1) { strikes++; pv.get("KindredStrike").setNumber(0); }
+      };
+      const deflect = () => { pv.get("PerfectCount").setNumber(pv.get("PerfectCount").getAsNumber() + 1); frame(); for (let i = 0; i < 150; i++) frame(); };
+      frame();                                                  // the scene starts
+      return { deflect, made, stat: () => ({ fires, strikes }) };
+    };
+    let r = run({});
+    for (let i = 0; i < 4; i++) r.deflect();
+    if (r.made.length) bad.push("4 perfect deflects only fill the gauge: no spirit yet, got " + r.made.length);
+    r.deflect();
+    if (r.made.length !== 1) bad.push("the 5th perfect deflect should send one spirit, got " + r.made.length);
+    else {
+      if (!/^Kindred_(Samurai|Cat)$/.test(r.made[0].name)) bad.push("the spirit should be a spared boss (Samurai or Cat), got " + r.made[0].name);
+      if (r.made[0].x <= 500 - 400 || !r.made[0].gone) bad.push("the spirit should stand by the boss and be gone after its blow");
+    }
+    if (r.stat().strikes !== 1) bad.push("the spirit should strike once, struck " + r.stat().strikes);
+    for (let i = 0; i < 5; i++) r.deflect();
+    if (r.made.length !== 2 || r.made[0].name === r.made[1].name) bad.push("the second spirit should be the other spared boss (the bag), got " + r.made.map(o => o.name).join());
+    for (let i = 0; i < 15; i++) r.deflect();
+    if (r.made.length !== 3) bad.push("3 uses a fight, got " + r.made.length);
+    r = run({ lapse: true });
+    for (let i = 0; i < 5; i++) r.deflect();
+    if (r.made.length) bad.push("a request the events let lapse sends no spirit");
+    r.deflect();
+    if (r.made.length !== 1) bad.push("after a lapse the gauge stays full: the next perfect deflect should send the spirit, got " + r.made.length);
+    for (const [why, opts] of [["with Halo", { cap: "halo" }], ["below 6 spared", { mercy: 5 }], ["in the tutorial", { scene: "Tutorial_Level" }], ["in the hub", { scene: "HUB_Area" }]]) {
+      const q = run(opts); for (let i = 0; i < 8; i++) q.deflect();
+      if (q.stat().fires || q.made.length) bad.push("no Kindred " + why);
+    }
+    const { sheets, project } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), acts = [];
+    walk(cs.events, e => { if (JSON.stringify(e.conditions || []).includes("KindredStrike")) for (const a of e.actions || []) acts.push(a); });
+    const hp = acts.find(a => a.parameters[0] === "Enemy" && a.parameters[1] === "Health");
+    if (!hp || !hp.parameters[3].includes("max(min(Enemy.Variable(Health), 1)") || !hp.parameters[3].includes("KindredFrac")) bad.push("the strike should take KindredFrac of max HP and never the last point");
+    if (!acts.some(a => a.type.value === "SetBooleanObjectVariable" && a.parameters[1] === "JustStaggered")) bad.push("the strike should make the boss flinch (JustStaggered)");
+    for (const n of ["Samurai", "Ranger", "FireKnight", "Gunslinger", "Bladekeeper", "Cat", "Necromancer"]) {
+      const o = project.objects.find(x => x.name === "Kindred_" + n);
+      if (!o || !o.animations.length || o.animations[0].name !== "strike") { bad.push("the global object Kindred_" + n + " with a strike animation is missing"); continue; }
+      for (const sp of o.animations[0].directions[0].sprites) if (!exists(sp.image) || !project.resources.resources.some(r => r.file === sp.image)) { bad.push(sp.image + " is not a project image"); break; }
+    }
+    const T = require("../loadout/tree.js"), k = T.TREE[0].choiceId.indexOf("kindred");
+    if (k < 0 || !T.treeCanTake(T.TREE, { col: 0, row: 5, pick: k }, [6, 0])) bad.push("F should take Kindred at 6 spared");
     return bad;
   }],
 ];
