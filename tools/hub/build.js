@@ -333,7 +333,8 @@ const gatesJs = [
   "if (!st.progress) {",
   "  let p = null;",
   "  try { p = JSON.parse(localStorage.getItem(SAVE_KEY) || \"null\"); } catch (e) {}",
-  "  st.progress = { awakened: (p && p.awakened) || {}, beaten: (p && p.beaten) || {}, attempts: (p && p.attempts) || {}, loadout: (p && p.loadout) || null };",
+  "  // Everything saved is kept (the capstones, shadeDefeated, metalCoatUsed...): this object is saved back whole, so a key left out here was lost on the next save.",
+  "  st.progress = Object.assign({}, p || {}, { awakened: (p && p.awakened) || {}, beaten: (p && p.beaten) || {}, attempts: (p && p.attempts) || {}, loadout: (p && p.loadout) || null });",
   "  // The win we just came back from, if any, and whether it's new (not in the save yet): only a new one gets the cutscene.",
   "  const jb = game.getVariables().get(\"JustBeaten\");",
   "  st.returnFrom = jb.getAsString(); jb.setString(\"\");",
@@ -374,6 +375,7 @@ const gatesJs = [
   "for (let i = 0; i < 3; i++) counts.get(\"LoadoutSlot\" + (i + 1)).setString(st.progress.loadout.slots[i]);",
   "counts.get(\"LoadoutDodge\").setString(gdjs.__soulRushDebugDodge || st.progress.loadout.dodge);   // (debug key C sets the override; the altar clears it)",
   "counts.get(\"MercyCapstone\").setString(mercy >= 6 ? (st.progress.mercyCapstone || \"\") : \"\");   // the Mercy tree's tier VI (Halo: tools/composure)",
+  "counts.get(\"BrandCapstone\").setString(brand >= 6 ? (st.progress.capstone || \"\") : \"\");   // the Brand tree's tier VI (Soul Rush: tools/soulrush)",
   "counts.get(\"BrandCount\").setNumber(brand); counts.get(\"MercyCount\").setNumber(mercy); counts.get(\"BossCount\").setNumber(BOSSES.length); counts.get(\"BonusLives\").setNumber(bonusLives);",
   "const glows = runtimeScene.getObjects(\"Hub_Gate_Glow\");",
   "const arts = [];",
@@ -1082,6 +1084,6 @@ if (!p.variables.some(v => v.name === "BossesBeaten")) p.variables.push({ name: 
 // BrandCount, MercyCount, BossCount: worked out by the hub gates script from the saved progress, read by the fights (docs/design-brand-mercy.md).
 for (const name of ["BrandCount", "MercyCount", "BossCount", "BonusLives"]) if (!p.variables.some(v => v.name === name)) p.variables.push({ name, persistentUuid: uuid(), type: "number", value: 0 });
 // PowersOwned, LoadoutSlot1 to 3 and LoadoutDodge: the powers the player owns and has equipped, worked out by the hub gates script (tools/powers/powers.js).
-for (const [name, value] of [["MercyCapstone", ""], ["PowersOwned", ""], ["LoadoutSlot1", ""], ["LoadoutSlot2", ""], ["LoadoutSlot3", ""], ["LoadoutDodge", "roll"]]) if (!p.variables.some(v => v.name === name)) p.variables.push({ name, persistentUuid: uuid(), type: "string", value });
+for (const [name, value] of [["MercyCapstone", ""], ["BrandCapstone", ""], ["PowersOwned", ""], ["LoadoutSlot1", ""], ["LoadoutSlot2", ""], ["LoadoutSlot3", ""], ["LoadoutDodge", "roll"]]) if (!p.variables.some(v => v.name === name)) p.variables.push({ name, persistentUuid: uuid(), type: "string", value });
 save("Soul Rush.json", p);
 console.log("HUB_Area:", HUB.items.length, "piece types,", HUB.tiles.length, "tile pieces,", HUB.gates.length, "gates | images:", images.size);

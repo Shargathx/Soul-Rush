@@ -1892,7 +1892,7 @@ module.exports = [
     walk(cs.events, e => { if (JSON.stringify(e.actions || []).includes("\"BloodSprite\"") && JSON.stringify(e.actions).includes("\"Create\"") && JSON.stringify(e.conditions).includes("Player.CenterX()") && !JSON.stringify(e.conditions).includes("SrcX")) made.push(e); });   // The player's own (the shadow's copies, in tools/brand, use RiposteSrcX and EchoX).
     if (made.length !== 2) return bad.concat("expected two events that make blood (hit from the left, hit from the right), found " + made.length);
     const roll = []; walk(cs.events, e => { for (const a of e.actions || []) if (a.parameters[1] === "BloodRoll" && a.parameters[2] === "=") roll.push(a.parameters[3]); });
-    if (roll.length !== 7 || roll.some(r => r !== "RandomInRange(0, " + (n - 1) + ")")) bad.push("the roll (the player's, and the copies for Riposte, the echo, Projectile return, Requiem, Poison stab and Kindred) must be RandomInRange(0, " + (n - 1) + ") for the " + n + " animations, got " + JSON.stringify(roll));
+    if (roll.length !== 8 || roll.some(r => r !== "RandomInRange(0, " + (n - 1) + ")")) bad.push("the roll (the player's, and the copies for Riposte, the echo, Projectile return, Requiem, Poison stab, Kindred and Soul Rush) must be RandomInRange(0, " + (n - 1) + ") for the " + n + " animations, got " + JSON.stringify(roll));
     for (const [e, flip, side] of [[made[0], "no", "-"], [made[1], "yes", "+"]]) {
       const acts = JSON.stringify(e.actions);
       if (!acts.includes("\"SetIndex\"".slice(1, -1)) || !acts.includes("Player.Variable(BloodRoll)")) bad.push("a blood event doesn't play the rolled animation");
@@ -2078,7 +2078,7 @@ module.exports = [
       for (const a of e.actions || []) if (a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "DeflectWindowNow") win = a.parameters[3];
       if (J(e.actions).includes("DespUsed") && J(e.conditions).includes("DespForced")) forced = e;
       if (J(e.conditions).includes('\\"l\\"') && J(e.actions).includes("DespForced")) toggle = e;
-      if (J(e.actions).includes("BloodSprite") && J(e.actions).includes("FlipX") && !J(e.conditions).includes("RiposteSrcX") && !J(e.conditions).includes("EchoX") && !J(e.conditions).includes("ReturnSrcX") && !J(e.conditions).includes("RequiemSrcX") && !J(e.conditions).includes("StabSrcX") && !J(e.conditions).includes("KindredSrcX")) for (const c of e.conditions) if (c.type.value === "BuiltinCommonInstructions::CompareNumbers") blood++;
+      if (J(e.actions).includes("BloodSprite") && J(e.actions).includes("FlipX") && !J(e.conditions).includes("RiposteSrcX") && !J(e.conditions).includes("EchoX") && !J(e.conditions).includes("ReturnSrcX") && !J(e.conditions).includes("RequiemSrcX") && !J(e.conditions).includes("StabSrcX") && !J(e.conditions).includes("KindredSrcX") && !J(e.conditions).includes("RushSrcX")) for (const c of e.conditions) if (c.type.value === "BuiltinCommonInstructions::CompareNumbers") blood++;
     });
     if (!win || !/DespForced/.test(win) || !/DesperationMax/.test(win)) bad.push("the window must count the stacks as the maximum when DespForced is on: " + win);
     // The window with the real expression: forced and not forced.
@@ -5034,6 +5034,67 @@ module.exports = [
     }
     const T = require("../loadout/tree.js"), k = T.TREE[0].choiceId.indexOf("kindred");
     if (k < 0 || !T.treeCanTake(T.TREE, { col: 0, row: 5, pick: k }, [6, 0])) bad.push("F should take Kindred at 6 spared");
+    return bad;
+  }],
+["Soul Rush (brand tier VI, 2026-12-08): with 6 slain and Soul Rush taken, a dodge whose i-frames meet a live attack (the touch) gives one shard per dodge, up to 3; a perfect Wraith dash gives its HP back; with 3 shards the next swing near the boss crosses him and asks for the rush strike, spending them; out of range it is a plain swing; off with Reap, below 6 slain, in the tutorial and once the Shade steals the powers; the deflect waits for 0 shards; the events and the hub's BrandCapstone exist", () => {
+    const code = script("Combat_Shared", "Soul Rush (the Brand tree"), bad = [];
+    const run = (opts) => {
+      const G = vars({ BrandCount: opts.brand === undefined ? 6 : opts.brand, BrandCapstone: opts.cap === undefined ? "soul_rush" : opts.cap });
+      const pv = vars({ IsDead: false, IsRolling: false, IsAttacking: false, SoulShards: 0, SoulShardsNeed: 3, SoulDodgeTouch: 0, SoulRushRange: 450, SoulRushGap: 90, SoulRushMult: 4, RushStrike: 0, RushSrcX: 0,
+        BossX: opts.bossX === undefined ? 600 : opts.bossX, BossVulnerable: 1, MaxHealth: 100, Health: 80, WraithCost: 0.05, SacrificedOwed: 5 });
+      let flip = false;
+      const player = obj("Player", { extra: { getVariables: () => pv, x: 300, getCenterYInScene() { return 400; }, flipX(v) { flip = v; }, setColor() {} } });
+      const scene = { getName: () => opts.scene || "Samurai_Fight", getElapsedTime: FRAME, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }),
+        createObject: n => obj(n, { extra: { flipX() {}, setWidth() {}, setHeight() {}, deleteFromScene() {} } }), __powersStolen: !!opts.stolen, __dodge: { active: "" } };
+      const fn = new Function("runtimeScene", code);
+      fn(scene);
+      const dodge = (kind, touches) => {
+        pv.get("IsRolling").setBoolean(true); scene.__dodge.active = kind; fn(scene);
+        for (let i = 0; i < touches; i++) { pv.get("SoulDodgeTouch").setNumber(1); fn(scene); }
+        pv.get("IsRolling").setBoolean(false); scene.__dodge.active = ""; fn(scene);
+      };
+      const swing = () => { pv.get("IsAttacking").setBoolean(true); fn(scene); const s = pv.get("RushStrike").getAsNumber(); pv.get("RushStrike").setNumber(0); pv.get("IsAttacking").setBoolean(false); fn(scene); return s; };
+      return { pv, player, dodge, swing, flip: () => flip };
+    };
+    let r = run({});
+    r.dodge("roll", 0);
+    if (r.pv.get("SoulShards").getAsNumber() !== 0) bad.push("a dodge through nothing gives no shard");
+    r.dodge("roll", 3);
+    if (r.pv.get("SoulShards").getAsNumber() !== 1) bad.push("one dodge gives one shard however long it touches, got " + r.pv.get("SoulShards").getAsNumber());
+    r.dodge("wraith_dash", 1);
+    if (r.pv.get("Health").getAsNumber() !== 85 || r.pv.get("SacrificedOwed").getAsNumber() !== 0) bad.push("a perfect Wraith dash should give its 5 HP back and owe nothing, health " + r.pv.get("Health").getAsNumber() + ", owed " + r.pv.get("SacrificedOwed").getAsNumber());
+    r.dodge("flash_step", 1);
+    if (r.pv.get("Health").getAsNumber() !== 85) bad.push("only the Wraith dash gets HP back");
+    r.dodge("roll", 1);
+    if (r.pv.get("SoulShards").getAsNumber() !== 3) bad.push("shards stop at 3, got " + r.pv.get("SoulShards").getAsNumber());
+    const x0 = r.player.x;
+    if (r.swing() !== 1) bad.push("with 3 shards a swing near the boss should be a rush strike");
+    if (r.pv.get("SoulShards").getAsNumber() !== 0) bad.push("the rush spends the shards");
+    if (Math.abs(r.player.x - (x0 + (600 + 90 - x0))) > 1) bad.push("the rush should put him 90 px past the boss, at " + r.player.x);
+    if (!r.flip()) bad.push("past the boss on his right, the player should face left (flipped) toward him");
+    if (r.swing() !== 0) bad.push("without shards a swing is a swing");
+    r = run({ bossX: 2000 });
+    for (let i = 0; i < 3; i++) r.dodge("roll", 1);
+    if (r.swing() !== 0 || r.pv.get("SoulShards").getAsNumber() !== 3) bad.push("out of range the swing is plain and the shards are kept");
+    for (const [why, opts] of [["with Reap", { cap: "reap" }], ["below 6 slain", { brand: 5 }], ["in the tutorial", { scene: "Tutorial_Level" }], ["once the Shade steals the powers", { stolen: true }]]) {
+      const q = run(opts); for (let i = 0; i < 3; i++) q.dodge("roll", 1);
+      if (q.pv.get("SoulShards").getAsNumber() !== 0 || q.swing() !== 0) bad.push("no Soul Rush " + why);
+    }
+    const { sheets, project } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), pm = sheets.find(x => x.name === "Player_Movement");
+    let touch = null, strike = null;
+    walk(cs.events, e => { const A = JSON.stringify(e.actions || []), C = JSON.stringify(e.conditions || []); if (A.includes('"SoulDodgeTouch","=","1"')) touch = C; if (C.includes("RushStrike") && A.includes("SoulRushMult")) strike = A; });
+    if (!touch || !touch.includes("EnemyHitbox") || !touch.includes('"Iframe","True"') || !touch.includes('"HasHit","False"')) bad.push("the touch event should be a live EnemyHitbox on the player while Iframe is on");
+    if (!strike || strike.includes("Posture")) bad.push("the rush strike should take health only");
+    let deflect = null; for (let i = 0; i < pm.events.length - 1; i++) if (String(pm.events[i].comment || "").startsWith("Deflect: raise the sword")) deflect = pm.events[i + 1];
+    if (!deflect || !JSON.stringify(deflect.conditions).includes('"SoulShards","=","0"')) bad.push("the deflect should wait for 0 shards");
+    if (!(project.variables || []).some(v => v.name === "BrandCapstone" && v.type === "string")) bad.push("the global string BrandCapstone is not declared");
+    if (!/BrandCapstone"\)\.setString\(brand >= 6/.test(script("HUB_Area", "Hub gates"))) bad.push("the hub gates script should write BrandCapstone (only at 6 slain)");
+    return bad;
+  }],
+
+  ["The hub keeps the whole save (2026-12-08): loading the progress keeps every saved key (the capstones, shadeDefeated, metalCoatUsed), not only the gates and the loadout, since the hub saves that object back whole", () => {
+    const hub = script("HUB_Area", "Hub gates"), bad = [];
+    if (!/st\.progress = Object\.assign\(\{\}, p \|\| \{\}/.test(hub)) bad.push("the hub should load the progress with Object.assign({}, p || {}, ...), keeping the keys it does not know");
     return bad;
   }],
 ];

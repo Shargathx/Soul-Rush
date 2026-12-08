@@ -33,7 +33,7 @@ const TREE = [
       { id: "roll_deflect", name: "Roll deflect", text: "Passive. A perfectly timed deflect blocks the Samurai's grab.",
         icon: [[-9, 3, -9, -4, -3, -10, 4, -10, 10, -4, 10, 4, 3, 10], [7, 5, 3, 10, 9, 12], [-4, -4, 5, 5]] }],
     choice: ["Reap", "Soul Rush"], choiceId: ["reap", "soul_rush"], choiceBuilt: [true, true],   // (taking either calls the Shade: the powers themselves wait)
-    choiceText: ["Spend a life to take a boss life outright. (The power itself is not built yet.)", "After each deathblow, a short rush with free dodges. (The power itself is not built yet.)"] }
+    choiceText: ["Spend a life to take a boss life outright. (The power itself is not built yet.)", "A dodge through a live attack rips a soul shard; with 3, your next swing rushes through the boss. A perfect Wraith dash is free. No deflecting while you hold shards."] }
 ];
 const TREE_TOP = 5;   // The row of the tier VI choice.
 

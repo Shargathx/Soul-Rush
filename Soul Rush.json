@@ -42779,6 +42779,54 @@
           "persistentUuid": "98051605-0a23-4eda-b568-069586729eaa",
           "type": "number",
           "value": 0
+        },
+        {
+          "name": "SoulShards",
+          "persistentUuid": "5a427ad7-0aba-4d17-b88f-de44f5fcb623",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "SoulShardsNeed",
+          "persistentUuid": "58cedfab-157d-4d97-81f8-e94535672615",
+          "type": "number",
+          "value": 3
+        },
+        {
+          "name": "SoulDodgeTouch",
+          "persistentUuid": "20ef7fdc-41a0-4ebb-85fd-8e680ad69fa2",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "SoulRushRange",
+          "persistentUuid": "054919c3-ca10-41ae-89f8-7582eda5b6b6",
+          "type": "number",
+          "value": 450
+        },
+        {
+          "name": "SoulRushGap",
+          "persistentUuid": "6d93cbc8-30ba-47f6-8e81-9978972c838a",
+          "type": "number",
+          "value": 90
+        },
+        {
+          "name": "SoulRushMult",
+          "persistentUuid": "e263a148-3561-4f51-b3f8-19cd1b40ed42",
+          "type": "number",
+          "value": 4
+        },
+        {
+          "name": "RushStrike",
+          "persistentUuid": "602b7210-64d1-4049-996e-2c68732609e8",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "RushSrcX",
+          "persistentUuid": "6ea99f31-4300-4d11-bfad-90eec839569e",
+          "type": "number",
+          "value": 0
         }
       ],
       "effects": [],
@@ -57143,6 +57191,12 @@
     {
       "name": "MercyCapstone",
       "persistentUuid": "b5afdaad-4848-4714-b680-0bca9a6b8e8b",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "name": "BrandCapstone",
+      "persistentUuid": "9b9197d9-e64a-4641-ac90-6159ebc0cf26",
       "type": "string",
       "value": ""
     }
