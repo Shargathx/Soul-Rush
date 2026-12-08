@@ -6,6 +6,8 @@
 //   Steady hand  (mercy 3): PerfectFractionNow = the perfect window plus SteadyHandBonus (the perfect deflect events read it).
 //   Grace        (mercy 5): PostureTakenNow = 1 minus GraceBonus (the two places where the player's posture goes up read it: a hit in Combat_Shared and the
 //                Gunslinger's bullet), so hits cost less of his own posture.
+// Halo (the Mercy tree's tier VI, taken at the altar at 6 spared): the band drops to HaloBand (half of max HP), so the passives above work most of
+// the time. The hub writes the choice into the global MercyCapstone ("halo", or empty).
 // MercyCount is a global the hub fills in. The tutorial is practice: no passives. Light step (4) is in tools/powers/dodge.js.
 const EXEMPT = ["Tutorial_Level"];
 const players = runtimeScene.getObjects("Player");
@@ -13,8 +15,9 @@ if (players.length) {
   const pv = players[0].getVariables(), g = runtimeScene.getGame().getVariables();
   const pn = k => pv.get(k).getAsNumber();
   const mercy = EXEMPT.includes(runtimeScene.getName()) ? 0 : g.get("MercyCount").getAsNumber();
-  const max = pn("MaxHealth");
-  const on = mercy > 0 && max > 0 && pn("Health") / max > pn("ComposureBand") && !pv.get("IsDead").getAsBoolean();
+  const max = pn("MaxHealth"), halo = mercy >= 6 && g.has("MercyCapstone") && g.get("MercyCapstone").getAsString() === "halo";
+  const band = halo ? pn("HaloBand") : pn("ComposureBand");
+  const on = mercy > 0 && max > 0 && pn("Health") / max > band && !pv.get("IsDead").getAsBoolean();
   pv.get("ComposureOn").setNumber(on ? 1 : 0);
   pv.get("StaminaRegenNow").setNumber(pn("StaminaRegenRate") * (on && mercy >= 1 ? 1 + pn("PoiseBonus") : 1));
   pv.get("PerfectFractionNow").setNumber(pn("PerfectFraction") + (on && mercy >= 3 ? pn("SteadyHandBonus") : 0));

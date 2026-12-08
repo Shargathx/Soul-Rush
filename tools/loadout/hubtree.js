@@ -25,7 +25,8 @@ const openTree = function () {
     const k = LOOKS[col], have = counts[col];
     say(t.title, k.cx, 64, { fontSize: 36, fill: k.litCss, letterSpacing: 8 });
     say(have + " " + t.unit, k.cx, 100, {});
-    say(t.note, k.cx, 126, { fontSize: 15, fontStyle: "italic", fill: k.dimCss });
+    const halo = col === 0 && have >= 6 && progress.mercyCapstone === "halo";
+    say(halo ? "Composure: active above 50% HP (Halo)" : t.note, k.cx, 126, { fontSize: 15, fontStyle: "italic", fill: k.dimCss });
     // The trunk: solid where it joins two unlocked talents.
     for (let i = 0; i < 5; i++) {
       const on = i + 1 < have, to = i === 4 ? CHOICE_Y - 30 : TREE_Y[i + 1] - 32;
@@ -46,7 +47,7 @@ const openTree = function () {
     t.choice.forEach(function (name, p) {
       const x = k.cx + CHOICE_DX[p];
       art.lineStyle(2, 0x3a3440, 1); art.moveTo(k.cx, CHOICE_Y - 30); art.lineTo(x, CHOICE_Y - 22);
-      const open = col === 1 && have >= 6, taken = open && progress.capstone === t.choiceId[p];   // the Brand tree's tier VI opens at 6 slain
+      const open = have >= 6 && !!t.choiceBuilt[p], taken = have >= 6 && (col ? progress.capstone : progress.mercyCapstone) === t.choiceId[p];   // each tree's tier VI opens at 6
       art.lineStyle(2, open ? k.lit : 0x4a4452, 1); art.beginFill(taken ? k.fill : 0x14111a, 1); art.drawPolygon(diamond(x, CHOICE_Y, 22)); art.endFill(); art.lineStyle(0);
       say(open ? name.charAt(0) : "?", x, CHOICE_Y, { fontSize: 21, fill: open ? k.litCss : "#5a5464" });
       say(name, x, CHOICE_Y + 36, { fontSize: 15, fill: open ? "#f4ead2" : "#6f6878" });
@@ -54,16 +55,16 @@ const openTree = function () {
   });
   box.addChild(ring);
   const name = say("", 640, 642, { fontSize: 21 }), text = say("", 640, 668, { fontSize: 16 });
-  say("W A S D choose    T back    F or Esc close" + (counts[1] >= 6 ? "    F on a tier VI power takes it" : ""), 640, 708, { fontSize: 14, fill: "#8a8272" });
+  say("W A S D choose    T back    F or Esc close" + (counts[0] >= 6 || counts[1] >= 6 ? "    F on a tier VI power takes it" : ""), 640, 708, { fontSize: 14, fill: "#8a8272" });
   root.addChild(box);
-  for (const o of [m.panel, m.text]) o.visible = false;
+  if (m.box) m.box.visible = false;
   m.tree = { box: box, ring: ring, name: name, text: text, counts: counts, cursor: { col: 0, row: 0, pick: 0 } };
   drawTree();
 };
 const drawTree = function () {
   const v = st.menu && st.menu.tree;
   if (!v) return;
-  const c = v.cursor, k = LOOKS[c.col], info = treeInfo(TREE, c, v.counts, progress.capstone), g = v.ring;
+  const c = v.cursor, k = LOOKS[c.col], info = treeInfo(TREE, c, v.counts, [progress.mercyCapstone, progress.capstone]), g = v.ring;
   g.clear(); g.lineStyle(2, 0xffffff, 0.95);
   if (c.row === 5) { const x = k.cx + CHOICE_DX[c.pick]; g.drawPolygon([x, CHOICE_Y - 29, x + 29, CHOICE_Y, x, CHOICE_Y + 29, x - 29, CHOICE_Y]); }
   else g.drawCircle(k.cx, TREE_Y[c.row], 42);
@@ -76,6 +77,6 @@ const closeTree = function () {
   const box = m.tree.box;
   if (box.parent) box.parent.removeChild(box);
   if (box.destroy) box.destroy({ children: true });
-  for (const o of [m.panel, m.text]) o.visible = true;
+  if (m.box) m.box.visible = true;
   m.tree = null;
 };

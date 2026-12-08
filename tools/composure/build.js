@@ -14,7 +14,7 @@ const COMMENT = "Composure: while the player is above ComposureBand of max HP (a
 // 1. The Player's variables.
 const project = L.readJson("Soul Rush.json");
 const player = project.objects.find(o => o.name === "Player");
-for (const v of L.variables({ ComposureBand: 0.8, ComposureOn: 0, PoiseBonus: 0.5, SteadyHandBonus: 0.12, RespiteStamina: 15, StaminaRegenNow: 20, PerfectFractionNow: 0.33, GraceBonus: 0.3, PostureTakenNow: 1 })) if (!player.variables.some(x => x.name === v.name)) player.variables.push(v);
+for (const v of L.variables({ ComposureBand: 0.8, ComposureOn: 0, PoiseBonus: 0.5, SteadyHandBonus: 0.12, RespiteStamina: 15, StaminaRegenNow: 20, PerfectFractionNow: 0.33, GraceBonus: 0.3, PostureTakenNow: 1, HaloBand: 0.5 })) if (!player.variables.some(x => x.name === v.name)) player.variables.push(v);
 L.writeJson("Soul Rush.json", project);
 
 // 2. The stamina regen event reads StaminaRegenNow.

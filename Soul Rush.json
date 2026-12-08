@@ -41989,6 +41989,12 @@
           "persistentUuid": "e2f704f7-b3b8-4350-bf0d-069bc20eaa9e",
           "type": "number",
           "value": 8
+        },
+        {
+          "name": "HaloBand",
+          "persistentUuid": "0eb3ae30-31f2-4c90-b6e1-7cf190653749",
+          "type": "number",
+          "value": 0.5
         }
       ],
       "effects": [],
@@ -54535,6 +54541,12 @@
       "persistentUuid": "ff6486ff-be9d-4354-960e-3e6285609bd7",
       "type": "string",
       "value": "roll"
+    },
+    {
+      "name": "MercyCapstone",
+      "persistentUuid": "b5afdaad-4848-4714-b680-0bca9a6b8e8b",
+      "type": "string",
+      "value": ""
     }
   ],
   "layouts": [

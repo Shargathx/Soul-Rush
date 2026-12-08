@@ -2392,6 +2392,34 @@ module.exports = [
   }],
 
 
+  ["Halo (mercy tier VI, 2026-12-08): with 6 spared and Halo taken at the altar, composure holds down to half HP (HaloBand 0.5) instead of the usual band; Kindred or fewer spared keep the usual band; the tree lets F take Halo only at 6 spared, and the hub writes MercyCapstone for the fights", () => {
+    const code = script("Combat_Shared", "Composure (docs"), bad = [], T = require("../loadout/tree.js");
+    const run = (mercy, cap, hp) => {
+      const G = vars(Object.assign({ MercyCount: mercy }, cap === null ? {} : { MercyCapstone: cap })), pv = vars({ Health: hp, MaxHealth: 100, ComposureBand: 0.8, HaloBand: 0.5, StaminaRegenRate: 20, PoiseBonus: 0.5, PerfectFraction: 0.33, SteadyHandBonus: 0.12,
+        PerfectCount: 0, Stamina: 50, MaxStamina: 100, RespiteStamina: 15, IsDead: false, ComposureOn: 0, StaminaRegenNow: 20, PerfectFractionNow: 0.33 });
+      const player = obj("Player", { extra: { getVariables: () => pv } });
+      new Function("runtimeScene", code)({ getName: () => "Samurai_Fight", getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }) });
+      return pv.get("ComposureOn").getAsNumber();
+    };
+    if (run(6, "halo", 60) !== 1) bad.push("Halo at 60% HP: composure should hold");
+    if (run(6, "halo", 49) !== 0) bad.push("Halo below half HP: composure should go");
+    if (run(6, "kindred", 60) !== 0) bad.push("Kindred keeps the usual band (off at 60%)");
+    if (run(5, "halo", 60) !== 0) bad.push("Halo needs 6 spared");
+    if (run(6, null, 60) !== 0) bad.push("no capstone global: the usual band");
+    if (run(6, "", 90) !== 1) bad.push("the usual band still works without Halo");
+    const halo = T.TREE[0].choiceId.indexOf("halo");
+    if (halo < 0) bad.push("the Mercy tree has no Halo choice");
+    else {
+      if (!T.treeCanTake(T.TREE, { col: 0, row: 5, pick: halo }, [6, 0])) bad.push("F should take Halo at 6 spared");
+      if (T.treeCanTake(T.TREE, { col: 0, row: 5, pick: halo }, [5, 0])) bad.push("Halo must not be taken below 6 spared");
+    }
+    const hub = script("HUB_Area", "Hub gates");
+    if (!/MercyCapstone"\)\.setString\(mercy >= 6/.test(hub)) bad.push("the hub gates script should write MercyCapstone (only at 6 spared)");
+    const { project } = load();
+    if (!(project.variables || []).some(v => v.name === "MercyCapstone" && v.type === "string")) bad.push("the global string MercyCapstone is not declared");
+    return bad;
+  }],
+
   ["Riposte (phase 5, brand 2): a NEW perfect deflect sends the player's shadow (2 or more brands, never in the tutorial or when dead): it appears on a random side of the boss (never through a wall; no shadow when walls are on both sides), its cut sets RiposteStrike once, it fades and is deleted; the events find the boss, take health (never posture) off a vulnerable enemy and clear the flags", () => {
     const code = script("Combat_Shared", "The Brand tree"), bad = [];
     const setup = (brand, extra, sceneName) => {
@@ -2909,7 +2937,7 @@ module.exports = [
     const bad = [], { scenes, sheets } = load();
     const hub = scenes.find(x => x.name === "HUB_Area");
     let gates = "", altar = "";
-    walk(hub.events, ev => { if (ev.type === "BuiltinCommonInstructions::JsCode") { const c = codeOf(ev); if (c.includes('get("LoadoutDodge").setString')) gates += c; if (c.includes("progress.loadout = cycle(")) altar += c; } });
+    walk(hub.events, ev => { if (ev.type === "BuiltinCommonInstructions::JsCode") { const c = codeOf(ev); if (c.includes('get("LoadoutDodge").setString')) gates += c; if (c.includes("progress.loadout = choose(")) altar += c; } });
     if (!gates.includes('setString(gdjs.__soulRushDebugDodge || st.progress.loadout.dodge)')) bad.push("the hub must write LoadoutDodge as the debug override when there is one, else the saved loadout");
     if (!altar.includes("gdjs.__soulRushDebugDodge = null")) bad.push("the altar must clear the debug dodge when the player changes the loadout, or the altar's choice would be ignored");
     const cs = sheets.find(x => x.name === "Combat_Shared"); let dodge = "";
@@ -3632,88 +3660,98 @@ module.exports = [
       const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean(), view = () => scene.__hubInteract && scene.__hubInteract.menu;
       const shows = s => texts.some(t => String(t.text).includes(s));
       frame(); frame(); frame("f"); frame();
-      if (!shows("T  talent trees")) bad.push("the loadout screen should say T opens the trees");
+      if (!shows("T talent trees")) bad.push("the loadout screen should say T opens the trees");
       frame("t");
-      if (root.children.length !== 3) { bad.push("T should add the tree screen, got " + root.children.length + " things"); return bad; }
+      if (root.children.length !== 2) { bad.push("T should add the tree screen, got " + root.children.length + " things"); return bad; }
       for (const s of ["MERCY", "BRAND", "3 spared", "2 slain", "Poise", "Grace", "Shadow echo", "Roll deflect", "Kindred", "Soul Rush", "Passive. Stamina comes back faster."]) if (!shows(s)) bad.push("the tree screen should show " + s);
       frame("d"); if (!shows("Passive. A shadow repeats each swing")) bad.push("D should move to the Brand tree");
       frame("s"); frame("s"); if (!shows("Requiem   (needs 3 slain)")) bad.push("a locked talent should say what it needs");
       if (progress.loadout.slots.join("") !== "" || progress.loadout.dodge !== "roll") bad.push("moving in the trees must not change the loadout");
-      frame("t"); if (root.children.length !== 2 || !locked()) bad.push("T should go back to the loadout screen");
+      frame("t"); if (root.children.length !== 1 || !locked()) bad.push("T should go back to the loadout screen");
       frame("t"); frame("Escape"); frame();
       if (root.children.length || locked()) bad.push("Esc in the trees should close everything and free the player, " + root.children.length + " left");
     } finally { global.PIXI = saved; }
     return bad;
   }],
 
-  ["Altar loadout screen (phase 4): F opens it and locks the player; W/S pick a row, A/D change it (only built, owned powers; one power in one slot; the dodge slot), it is saved at once, and F or Esc close it and free the player", () => {
-    const code0 = script("HUB_Area", "Hub interactions"), bad = [], saved = global.PIXI;
-    // Blood pact (an active) and the Flash step (a dodge) are built. For this test Poison stab (a second active) counts as built too.
-    let code = code0;
-    for (const id of ["poison_stab"]) { const re = new RegExp("(\"id\":\"" + id + "\"[^}]*\\}[^}]*\"built\":)false"); if (re.test(code)) code = code.replace(re, "$1true"); else if (!new RegExp("\"id\":\"" + id + "\"[^}]*\}[^}]*\"built\":true").test(code)) bad.push(id + " is not in the baked power list"); }   // (built for real since 2026-11-26: nothing to force)
-    const objs = [];
-    global.PIXI = Object.assign({}, saved, {
-      Graphics: function () { for (const m of ["beginFill", "drawRect", "endFill", "clear"]) this[m] = () => this; this.destroy = () => { this.destroyed = true; }; },
-      Text: function (t) { this.text = t; this.x = 0; this.y = 0; this.destroy = () => { this.destroyed = true; }; objs.push(this); }
-    });
+  ["Altar loadout screen (phase 4, slots and choices 2026-12-08): F opens it and locks the player; four slots (three powers, the dodge); F or a click on a slot opens its choices, F or a click puts one in and it is saved at once; a power in another slot is shown and refused; Esc goes back, then closes and frees the player", () => {
+    const code = script("HUB_Area", "Hub interactions"), bad = [], saved = global.PIXI, texts = [];
+    const Node = function () { this.children = []; this.visible = true; this.addChild = o => { o.parent = this; this.children.push(o); }; this.removeChild = o => { o.parent = null; this.children = this.children.filter(x => x !== o); }; for (const m of ["beginFill", "endFill", "drawRect", "drawCircle", "drawPolygon", "lineStyle", "moveTo", "lineTo", "clear"]) this[m] = () => this; this.destroy = () => { this.destroyed = true; }; };
+    global.PIXI = Object.assign({}, saved, { Graphics: Node, Container: Node, Text: function (s) { this.text = s; this.destroy = () => { this.destroyed = true; }; texts.push(this); } });
     try {
       const altar = obj("Hub_Altar", { vars: { Action: "loadout" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
       altar.x = 500; altar.w = 52; player.x = 500; prompt.hidden = true;
-      const gvars = vars(); const unbuilt = require("../powers/powers.js").POWERS.find(p => p.kind === "active" && !p.built);   // an owned power that is not ready yet, if any is left (none since the Fire Knight's two, 2026-11-30)
-      gvars.get("PowersOwned").setString("blood_pact,poison_stab," + (unbuilt ? unbuilt.id + "," : "") + "flash_step,poise");
-      let pressed = new Set(); const store = {};
+      const gvars = vars(); gvars.get("PowersOwned").setString("blood_pact,poison_stab,flash_step,poise");
+      let pressed = new Set(), mouse = [0, 0], released = false; const store = {};
       global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
-      const root = { children: [], addChild(o) { o.parent = root; this.children.push(o); }, removeChild(o) { o.parent = null; this.children = this.children.filter(x => x !== o); } };
+      const root = new Node();
       const scene = { __hubGates: { progress: { awakened: {}, beaten: {}, loadout: { slots: ["", "", ""], dodge: "roll" } } }, getName: () => "HUB_Area",
         getObjects: n => ({ Player: [player], Hub_Altar: [altar], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
-        getTimeManager: TIME,
-        getLayer: layerOf(root),
+        getTimeManager: TIME, getLayer: layerOf(root),
         getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars }) };
-      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
-      const fn = scriptFn(code);
-      const frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
-      const loadout = () => scene.__hubGates.progress.loadout, text = () => (objs.filter(o => typeof o.text === "string" && o.text.includes("THE ALTAR")).pop() || { text: "" }).text;
-      const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean();
-      frame(); frame(); if (!prompt.hidden === false && prompt.text !== "[F] Altar") bad.push("the prompt at the altar should say [F] Altar, got " + JSON.stringify(prompt.text));
-      frame("f"); frame();
-      if (!/THE ALTAR/.test(text()) || !locked()) { bad.push("F at the altar should open the screen and lock the player (text " + JSON.stringify(text().slice(0, 30)) + ", locked " + locked() + ")"); return bad; }
-      if (!/> 1:  <  nothing  >/.test(text())) bad.push("the first row should start marked and on nothing: " + JSON.stringify(text().split("\n").slice(3, 8)));
-      if (unbuilt && !new RegExp("Owned, not ready yet:  .*" + unbuilt.name).test(text())) bad.push("an owned power that is not built should be listed as not ready yet");
-      if (!/Always on:  .*Poise/.test(text())) bad.push("an owned passive should be listed under Always on");
-      frame("d"); if (loadout().slots[0] !== "poison_stab") bad.push("A/D on row 1 should equip the first built active (Poison stab), got " + JSON.stringify(loadout().slots));
-      if (!/poison_stab/.test(store["SoulRush.progress"] || "")) bad.push("the loadout was not saved when changed: " + store["SoulRush.progress"]);
-      frame("d"); if (loadout().slots[0] !== "blood_pact") bad.push("the next step should be Blood pact, got " + JSON.stringify(loadout().slots));
-      frame("d"); if (loadout().slots[0] !== "") bad.push("a third step should wrap back to nothing, got " + JSON.stringify(loadout().slots));
-      frame("d"); frame("s"); frame("d");
-      if (loadout().slots.join(",") !== ",poison_stab,") bad.push("Poison stab moved to row 2 must leave row 1, got " + JSON.stringify(loadout().slots));
-      frame("s"); frame("s"); frame("d");
-      if (loadout().dodge !== "flash_step") bad.push("A/D on the dodge row should pick the Flash step, got " + loadout().dodge);
-      frame("a"); if (loadout().dodge !== "roll") bad.push("stepping back should give the roll, got " + loadout().dodge);
-      frame("w"); frame("w"); frame("w"); frame("w"); frame("w");   // back round the rows
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k), getCursorX: (s, l) => l === "UI" ? mouse[0] : -1, getCursorY: (s, l) => l === "UI" ? mouse[1] : -1, isMouseButtonReleased: (s, b) => b === "Left" && released }, runtimeScene: { replaceScene() {} } } };
+      const fn = scriptFn(code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); released = false; };
+      const click = (x, y) => { mouse = [x, y]; released = true; frame(); };
+      const loadout = () => scene.__hubGates.progress.loadout, m = () => scene.__hubTalk && scene.__hubTalk.menu;
+      const locked = () => player.getVariables().get("ControlsLocked").getAsBoolean(), live = () => texts.filter(t => !t.destroyed).map(t => String(t.text));
+      const ids = () => m().list.map(c => c.id).join(",");
+      frame(); frame(); frame("f"); frame();
+      if (!m() || !locked() || !live().includes("THE ALTAR")) { bad.push("F at the altar should open the screen and lock the player (" + !!m() + " " + locked() + " " + live().slice(0, 3) + ")"); return bad; }
+      for (const s of ["Power 1", "Power 2", "Power 3", "Dodge", "Empty", "Roll"]) if (!live().includes(s)) bad.push("the slots screen should show " + s);
+      if (!live().some(t => /Always on:  .*Poise/.test(t))) bad.push("an owned passive should be listed under Always on");
+      if (live().filter(t => t === "Empty").length !== 3) bad.push("the three power slots should start empty");
+      // Slot 1: F opens the choices (nothing, then the owned actives), the cursor on what is in it; D and F put Poison stab in.
+      frame("f"); if (!m().pick || ids() !== ",blood_pact,poison_stab" && ids() !== ",poison_stab,blood_pact") { bad.push("F on slot 1 should open its choices (empty and the two actives), got " + (m().list && ids())); return bad; }
+      if (m().cursor !== 0) bad.push("the cursor should start on what is in the slot (empty)");
+      const k = m().list.findIndex(c => c.id === "poison_stab");
+      for (let i = 0; i < k; i++) frame("d");
+      frame("f"); if (loadout().slots[0] !== "poison_stab" || m().pick) bad.push("F on a choice should put it in and go back to the slots, got " + JSON.stringify(loadout().slots));
+      if (!/poison_stab/.test(store["SoulRush.progress"] || "")) bad.push("the loadout was not saved when changed");
+      if (!live().includes("Poison stab") || !live().includes("PS")) bad.push("the slot should show the power's name and initials");
+      // Slot 2: Poison stab is in slot 1, so it shows so and F refuses it (the bug: a second slot used to take it from the first).
+      frame("d"); frame("f"); for (let i = 0; i < k; i++) frame("d");
+      if (!live().some(t => /Poison stab  \(slot 1\)/.test(t))) bad.push("a power in another slot should say which");
+      frame("f"); if (loadout().slots.join(",") !== "poison_stab,," || !m().pick) bad.push("a power in another slot must be refused (the choices stay), got " + JSON.stringify(loadout().slots));
+      frame("Escape"); if (m().pick || !locked()) bad.push("Esc in the choices should go back to the slots");
+      // The dodge: F, D, F gives the Flash step.
+      frame("d"); frame("d"); if (m().slot !== 3) bad.push("D should walk to the dodge slot, at " + m().slot);
+      frame("f"); if (ids() !== "roll,flash_step") bad.push("the dodge slot offers roll and the Flash step, got " + ids());
+      frame("d"); frame("f"); if (loadout().dodge !== "flash_step") bad.push("the dodge slot should take the Flash step, got " + loadout().dodge);
+      // The mouse: a click on slot 3 opens it, a click on a choice puts it in.
+      click(690, 250); if (!m().pick || m().slot !== 2) bad.push("a click on slot 3 should open its choices (slot " + m().slot + ", open " + m().pick + ")");
+      const b = m().list.findIndex(c => c.id === "blood_pact"), n = m().list.length, row = 640 + (b - (n - 1) / 2) * 132;
+      click(row, 470); if (loadout().slots[2] !== "blood_pact") bad.push("a click on Blood pact should put it in slot 3, got " + JSON.stringify(loadout().slots));
+      // An empty choice clears a slot.
+      frame("a"); frame("a"); frame("f"); frame("a"); frame("a"); frame("a");
+      while (m().list[m().cursor].id !== "") frame("a");
+      frame("f"); if (loadout().slots[0] !== "") bad.push("the empty choice should clear the slot, got " + JSON.stringify(loadout().slots));
       frame("Escape"); frame();
-      if (locked()) bad.push("Esc should free the player");
-      if (root.children.length) bad.push("closing should remove the panel and the text, " + root.children.length + " left");
-      frame("f"); frame(); if (!/THE ALTAR/.test(text()) || !locked()) bad.push("F at the altar again should open it again"); frame("f"); frame(); if (locked()) bad.push("F should close the screen");
+      if (locked() || m()) bad.push("Esc on the slots should close the screen and free the player");
+      if (root.children.length) bad.push("closing should remove the screen, " + root.children.length + " left");
     } finally { global.PIXI = saved; }
     return bad;
   }],
 
-  ["Altar menu rules (phase 4): a row offers nothing (or the roll) and every built, owned power of its kind, and stepping wraps both ways", () => {
+  ["Altar menu rules (phase 4): a slot offers nothing (or the roll) and every built, owned power of its kind; the choices say which other slot holds one, and choosing it there is refused; initials and where a power came from", () => {
     const bad = [], PW = require("../powers/powers.js"), M = require("../loadout/menu.js");
-    const list = [{ id: "a", name: "A", kind: "active", built: true, source: {} }, { id: "b", name: "B", kind: "active", built: true, source: {} }, { id: "x", name: "X", kind: "active", built: false, source: {} },
-      { id: "d", name: "D", kind: "dodge", built: true, source: {} }, { id: "p", name: "P", kind: "passive", built: true, source: {} }];
+    const list = [{ id: "a", name: "Pistol parry", kind: "active", built: true, source: { spare: "Gunslinger" } }, { id: "b", name: "Requiem", kind: "active", built: true, source: { brand: 3 } }, { id: "x", name: "X", kind: "active", built: false, source: {} },
+      { id: "d", name: "D", kind: "dodge", built: true, source: { kill: "Samurai_Fight" } }, { id: "p", name: "P", kind: "passive", built: true, source: {} }];
     const own = ["a", "b", "x", "d", "p"];
-    if (M.candidates(list, own, 0).join(",") !== ",a,b") bad.push("row 1 should offer nothing, a, b: " + M.candidates(list, own, 0));
-    if (M.candidates(list, own, 3).join(",") !== "roll,d") bad.push("the dodge row should offer roll, d: " + M.candidates(list, own, 3));
+    if (M.candidates(list, own, 0).join(",") !== ",a,b") bad.push("slot 1 should offer nothing, a, b: " + M.candidates(list, own, 0));
+    if (M.candidates(list, own, 3).join(",") !== "roll,d") bad.push("the dodge slot should offer roll, d: " + M.candidates(list, own, 3));
     if (M.candidates(list, ["a"], 1).join(",") !== ",a") bad.push("only owned powers are offered");
-    let l = PW.EMPTY_LOADOUT;
-    l = M.cycle(list, l, own, 0, 1); if (l.slots[0] !== "a") bad.push("first step: a, got " + l.slots);
-    l = M.cycle(list, l, own, 0, 1); if (l.slots[0] !== "b") bad.push("second step: b, got " + l.slots);
-    l = M.cycle(list, l, own, 0, 1); if (l.slots[0] !== "") bad.push("third step wraps to nothing, got " + l.slots);
-    l = M.cycle(list, l, own, 0, -1); if (l.slots[0] !== "b") bad.push("stepping back from nothing wraps to the last, got " + l.slots);
-    const text = M.menuText(list, l, own, 0);
-    if (!/> 1:  <  B  >/.test(text) || !/Dodge:  <  Roll  >/.test(text)) bad.push("the menu text should show the equipped power and the dodge: " + text.split("\n").slice(3, 9).join(" | "));
-    if (!/nothing to choose yet/.test(M.menuText(list, PW.EMPTY_LOADOUT, [], 0))) bad.push("with nothing owned the rows should say there is nothing to choose");
+    let l = M.choose(list, PW.EMPTY_LOADOUT, own, 0, "a");
+    if (l.slots.join(",") !== "a,,") bad.push("choose should put a in slot 1, got " + l.slots);
+    const pl = M.pickList(list, l, own, 1);
+    if (JSON.stringify(pl.map(c => [c.id, c.other, c.current])) !== JSON.stringify([["", -1, true], ["a", 0, false], ["b", -1, false]])) bad.push("slot 2's list should mark a as in slot 1: " + JSON.stringify(pl));
+    if (M.pickList(list, l, own, 0).find(c => c.id === "a").other !== -1) bad.push("a power is not 'in another slot' in its own slot");
+    if (M.choose(list, l, own, 1, "a") !== l) bad.push("choosing a power that sits in another slot must be refused");
+    l = M.choose(list, l, own, 1, "b"); l = M.choose(list, l, own, 0, ""); if (l.slots.join(",") !== ",b,") bad.push("the empty choice should clear a slot, got " + l.slots);
+    if (M.choose(list, l, own, 2, "x") !== l) bad.push("a power that is not built is refused");
+    l = M.choose(list, l, own, 3, "d"); if (l.dodge !== "d") bad.push("the dodge slot takes d");
+    if (M.initials("Pistol parry") !== "PP" || M.initials("Requiem") !== "R") bad.push("initials: PP and R");
+    const labels = { Gunslinger: "the Gunslinger", Samurai_Fight: "the Samurai" };
+    if (M.sourceLine(list[0], labels) !== "A gift from the Gunslinger, spared" || M.sourceLine(list[1], labels) !== "The Brand tree, tier 3" || M.sourceLine(list[3], labels) !== "Taken from the Samurai, slain") bad.push("source lines are wrong: " + [0, 1, 3].map(i => M.sourceLine(list[i], labels)));
     return bad;
   }],
 
