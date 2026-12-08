@@ -411,7 +411,7 @@ module.exports = [
     return bad;
   }],
 
-  ["Leaf Ranger dodge: the roll has i-frames (Invulnerable for its whole length) and the dodge interval is re-rolled between 2 and 4", () => {
+  ["Leaf Ranger dodge: the roll has i-frames (Invulnerable for its whole length) and the dodge interval is re-rolled between 1 and 3 (2 to 4 until the user asked for more rolls, 2026-12-08)", () => {
     const bad = [], sheet = load().sheets.find(s => s.name === "Leaf_Ranger_Boss");
     if (!sheet) return ["Leaf_Ranger_Boss not found"];
     const has = (e, s) => JSON.stringify(e.actions || []).includes(s);
@@ -424,11 +424,11 @@ module.exports = [
       if (has(e, "\"AIState\",\"=\",\"\\\"Roll\\\"\"") && has(e, "Ranger_roll")) { enter++; if (!has(e, "\"Invulnerable\",\"True\"")) bad.push("entering the roll must set Invulnerable True"); }
       // Leaving the roll: AIState back to Neutral when the roll animation has ended.
       if (prev.startsWith("Roll over") && JSON.stringify(e.conditions).includes("HasAnimationEnded") && has(e, "\"AIState\",\"=\",\"\\\"Neutral\\\"\"")) { leave++; if (!has(e, "\"Invulnerable\",\"False\"")) bad.push("the end of the roll must clear Invulnerable"); }
-      if (has(e, "\"DodgeEvery\",\"=\",\"RandomInRange(2, 4)\"")) reroll++;
+      if (has(e, "\"DodgeEvery\",\"=\",\"RandomInRange(1, 3)\"")) reroll++;
     });
-    if (enter !== 1) bad.push("expected one roll entry, found " + enter);
+    if (enter !== 2) bad.push("expected two roll entries (the dodge and the escape roll-away), found " + enter);
     if (leave !== 1) bad.push("expected one roll exit, found " + leave);
-    if (reroll !== 1) bad.push("the dodge must re-roll DodgeEvery with RandomInRange(2, 4) after each dodge");
+    if (reroll !== 1) bad.push("the dodge must re-roll DodgeEvery with RandomInRange(1, 3) after each dodge");
     return bad;
   }],
 
@@ -1610,15 +1610,83 @@ module.exports = [
     return bad;
   }],
 
-  ["Leaf Ranger feedback: the slide-through goes well past the player, exactly 1 snare per slide in both phases (even a short slide by a wall lays it), at least 2 s (phase 1) and 1.75 s (phase 2) between his actions, he jumps away in phase 1, and dodges more often", () => {
+  ["Leaf Ranger perch and illusion feel: the perch laser leaves from the bow's green star (his centre column, Y + 72), the bolt's knock-off reels on the branch before a slower fall in the falling pose, and a hit on her in the illusion's kneel bleeds like any stun without a flinch", () => {
+    const bad = [], { sheets, scenes } = load(), sh = sheets.find(s => s.name === "Leaf_Ranger_Boss"), sc = scenes.find(s => s.name === "Leaf_Ranger_Fight");
+    const v = n => (sc.objects.find(o => o.name === "Leaf_Ranger").variables.find(x => x.name === n) || {}).value;
+    let aim = null, fall = null;
+    walk(sh.events, e => { const a = JSON.stringify(e.actions || []); if (a.includes('"BeamBX","="') && JSON.stringify(e.conditions || []).includes('"\\"Perch\\""')) aim = e; if (JSON.stringify(e.conditions || []).includes('"\\"PerchFall\\""') && a.includes('"SetY"')) fall = e; });
+    // The green star of the release frame (sp_atk frame 9, 288x128, origin 144,64) is centred at about (143, 100): his centre column, 36 px down, 72 at 2x.
+    if (!aim) bad.push("no perch aim event"); else {
+      const p = n => (aim.actions.find(a => a.parameters[1] === n) || { parameters: [] }).parameters[3];
+      if (p("BeamBX") !== "Leaf_Ranger.CenterX()") bad.push("the perch laser must start on his centre column (the green star), not " + p("BeamBX"));
+      if (p("BeamBY") !== "Leaf_Ranger.Y() + 72") bad.push("the perch laser must start at Y + 72 (the green star at 2x), not " + p("BeamBY"));
+    }
+    if (!fall) bad.push("no perch fall event"); else {
+      const j = JSON.stringify(fall);
+      if (!j.includes("Leaf_Ranger.Variable(StateT) - Leaf_Ranger.Variable(PerchHitHold)")) bad.push("the fall must wait PerchHitHold on the branch before it drops");
+      if (!j.includes("Leaf_Ranger.Variable(PerchPop)")) bad.push("the fall should pop up a little first (PerchPop)");
+      if (!j.includes("Ranger_jump_down")) bad.push("he should fall in the falling pose (Ranger_jump_down)");
+      if (!j.includes("Leaf_Ranger.Variable(PerchHitHold) + Leaf_Ranger.Variable(PerchFallTime)")) bad.push("he lands after the reel and the fall together");
+      if (!(v("PerchHitHold") >= 0.2) || !(v("PerchFallTime") >= 1)) bad.push("the reel (" + v("PerchHitHold") + " s) and fall (" + v("PerchFallTime") + " s) were too quick to read: at least 0.2 and 1 s (the user, 2026-12-08: 0.7 was still too fast)");
+      if (!/landed = q\.age;[\s\S]{0,300}WillDodgeHit"\)\.setBoolean\(false\)/.test(fs.readFileSync(path.join(__dirname, "..", "ranger", "laser_return.js"), "utf8"))) bad.push("the bolt's knock-down must clear a dodge armed before it (it rolled him out of the kneel: no hit, no blood)");
+    }
+    const ill = fs.readFileSync(path.join(__dirname, "..", "ranger", "illusion.js"), "utf8");
+    const open = (ill.match(/if \(run\.stage === "open"\) \{[\s\S]*?finish\(\);/) || [""])[0];
+    if (!open) bad.push("no open stage in illusion.js"); else {
+      if (open.includes("Ranger_take_hit") || open.includes("pose(")) bad.push("a hit in the illusion's kneel must not re-pose her (the odd flinch): the kneel plays on like any stun");
+      if (!/struck\(\)\)[^\n]*blood\(\)/.test(open)) bad.push("a hit in the illusion's kneel must bleed");
+    }
+    if (!/const found = function[\s\S]*?blood\(\)[\s\S]*?"Ranger_kneel"/.test(ill)) bad.push("finding her bleeds and drops her into the kneel at once");
+    // A script's createObject leaves z at 0, behind every backdrop on the Background layer (z 101 to 1000): the illusion's kneel never showed its blood
+    // (found in the engine, 2026-12-08). The Create action sets the layer's default z, so a script-made splash must too.
+    for (const file of ["ranger/illusion.js", "bosses/cat.js"]) {
+      const src = fs.readFileSync(path.join(__dirname, "..", file), "utf8"), parts = src.split('createObject("BloodSprite")').slice(1);
+      if (!parts.length) bad.push(file + " no longer makes blood: update this check");
+      parts.forEach((p, i) => { if (!/setZOrder\([^)]*getDefaultZOrder\(\)\)/.test(p.slice(0, 500))) bad.push(file + ": blood splash " + (i + 1) + " must take the Background layer's default z (z 0 hides it behind the forest)"); });
+    }
+    if (!ill.includes('createObject("BloodSprite")')) bad.push("the illusion's blood should be Combat_Shared's BloodSprite splashes");
+    return bad;
+  }],
+
+  ["Leaf Ranger rolls more and slides less (the user, 2026-12-08): his escape rolls away RollAwayChance % of the time before a slide is tried, and he dodges a swing every 1 to 3", () => {
+    const bad = [], { sheets, scenes } = load(), sh = sheets.find(s => s.name === "Leaf_Ranger_Boss"), sc = scenes.find(s => s.name === "Leaf_Ranger_Fight");
+    const v = n => (sc.objects.find(o => o.name === "Leaf_Ranger").variables.find(x => x.name === n) || {}).value;
+    if (!(v("RollAwayChance") >= 50)) bad.push("RollAwayChance should be at least 50, got " + v("RollAwayChance"));
+    if (!(v("RollAwayDist") > 0)) bad.push("RollAwayDist is missing");
+    if (!(v("DodgeCooldown") <= 1.5) || !(v("DodgeEvery") <= 2)) bad.push("the dodge should come more often: DodgeCooldown " + v("DodgeCooldown") + ", DodgeEvery " + v("DodgeEvery"));
+    const at = sh.events.findIndex(e => e.comment && e.comment.startsWith("Neutral, player crowding him: escape.")), subs = at >= 0 ? sh.events[at + 1].events : [];
+    const roll = subs.findIndex(e => e.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(e).includes("RollAwayChance")), slide = subs.findIndex(e => JSON.stringify(e.actions || []).includes('"\\"Slide\\""'));
+    if (roll < 0) bad.push("no roll-away in the escape"); else {
+      const s = JSON.stringify(subs[roll]);
+      if (!s.includes('"\\"Roll\\""') || !s.includes("Ranger_roll") || !s.includes("RollAwayDist")) bad.push("the roll-away must be the Roll state, with room behind him checked");
+      if (!(slide > roll)) bad.push("the roll-away must be tried before the slide");
+      if (!subs[roll - 1] || subs[roll - 1].type !== "BuiltinCommonInstructions::Comment") bad.push("the roll-away needs its comment");
+    }
+    if (!JSON.stringify(sh.events).includes('"DodgeEvery","=","RandomInRange(1, 3)"')) bad.push("DodgeEvery should be re-rolled between 1 and 3");
+    return bad;
+  }],
+
+  ["Leaf Ranger feedback: the slide-through goes well past the player, exactly 1 snare per slide in both phases, laid beside him on the player's side as the slide ends (even a short slide by a wall lays it), at least 2 s (phase 1) and 1.75 s (phase 2) between his actions, he jumps away in phase 1, and dodges more often", () => {
     const bad = [], { sheets, scenes } = load(), sh = sheets.find(s => s.name === "Leaf_Ranger_Boss"), sc = scenes.find(s => s.name === "Leaf_Ranger_Fight");
     const v = n => (sc.objects.find(o => o.name === "Leaf_Ranger").variables.find(x => x.name === n) || {}).value;
     if (v("TrapCountP1") !== 1 || v("TrapCountP2") !== 1) bad.push("snares per slide must be 1 in both phases (got " + v("TrapCountP1") + " and " + v("TrapCountP2") + ")");
     // Playtest: his combos came too fast to hit him. A second more between actions than before (1 and 0.75 s).
     if (!(v("ActionDelayP1") >= 2) || !(v("ActionDelayP2") >= 1.75)) bad.push("the pause between his actions must be at least 2 s in phase 1 and 1.75 s in phase 2 (got " + v("ActionDelayP1") + " and " + v("ActionDelayP2") + ")");
-    // The snare drops after TrapGap px or half the slide, whichever is shorter, so every slide lays one.
+    // The snare drops as he comes out of the slide (Step 1, which every slide reaches, even a short one by a wall), TrapSide px beside him
+    // on the side he turns to face (the player's), never mid-slide: after a slide through the player that put it at their feet.
     let trap = null; walk(sh.events, e => { if (!trap && JSON.stringify(e.actions || []).includes('"Ranger_Trap"') && JSON.stringify(e.conditions || []).includes("TrapsLeft")) trap = e; });
-    if (!trap) bad.push("no snare trail event"); else if (!JSON.stringify(trap.conditions).includes("min(Leaf_Ranger.Variable(TrapGap), Leaf_Ranger.Variable(SlideGo) / 2)")) bad.push("the snare must drop after min(TrapGap, SlideGo / 2), so a short slide still lays one");
+    if (!trap) bad.push("no snare trail event"); else {
+      const c = JSON.stringify(trap.conditions), sub = JSON.stringify(trap.events || []);
+      if (!c.includes('"Step","=","1"') || !c.includes('"\\"Slide\\""')) bad.push("the snare must drop as the escape slide ends (AIState Slide, Step 1)");
+      if (c.includes("TrapGap") || c.includes("LastTrapX")) bad.push("the snare must not drop mid-slide (a slide through the player put it at their feet)");
+      if (!JSON.stringify(trap.actions).includes('"TrapsLeft","=","0"')) bad.push("one snare per slide: TrapsLeft goes to 0 when it drops");
+      for (const [side, want] of [[">=", "+ Leaf_Ranger.Variable(TrapSide)"], ["<", "- Leaf_Ranger.Variable(TrapSide)"]]) {
+        const e = (trap.events || []).find(x => JSON.stringify(x.conditions || []).includes('"Player.Variable(SeenX)","' + side + '","Leaf_Ranger.CenterX()"'));
+        if (!e || !JSON.stringify(e.actions).includes("clamp(Leaf_Ranger.CenterX() " + want)) bad.push("with the player " + (side === ">=" ? "right" : "left") + " of him the snare must go TrapSide px to that side");
+      }
+      if (!sub.includes("ArmedR") || !sub.includes("ArmedL")) bad.push("the snare must face the side it is on (ArmedR / ArmedL)");
+      if (!(v("TrapSide") >= 60 && v("TrapSide") <= 160)) bad.push("TrapSide should put the snare just beside him (60 to 160 px), is " + v("TrapSide"));
+    }
     if (!(v("SlideThrough") >= 250)) bad.push("SlideThrough is too short: he would still end close to the player");
     if (!(v("DodgeCooldown") <= 2)) bad.push("the dodge cooldown should be 2 s or less");
     const json = JSON.stringify(sh.events);
@@ -2054,6 +2122,34 @@ module.exports = [
     want("the tutorial is practice: no brands, no bonus life", run("Tutorial_Level", { BrandCount: 5, BossCount: 5, BonusLives: 1 }), 100, 5, 0);
     want("a scene opened with no hub counts is unchanged", run("Samurai_Fight", {}), 100, 5, 0);
     want("a very high fraction stops at the HP floor", run("Samurai_Fight", { BrandCount: 5, BossCount: 5, BonusLives: 0 }, { BrandBudget: 200 }), 10, 5, 2);
+    return bad;
+  }],
+
+  ["Brand budget in the hub: back from a kill the hub counts the new brand after the budget's first frame, so in HUB_Area it applies again when the counts change (full HP stays full, a hurt player is only cut down, the Cat's life is added once); a fight never applies twice", () => {
+    const code = script("Combat_Shared", "const EXEMPT"), bad = [];
+    const setup = (sceneName, g) => {
+      const G = vars(g), pv = vars({ BaseMaxHealth: 100, MaxHealth: 100, Health: 100, Lives: 5, BrandBudget: 60, HpFloorPercent: 10, BrandFraction: 0, BrandStep: 0 });
+      const player = obj("Player", { extra: { getVariables: () => pv } });
+      const scene = { getName: () => sceneName, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }) };
+      const fn = new Function("runtimeScene", code);
+      return { G, frame: () => fn(scene), n: k => pv.get(k).getAsNumber(), pv };
+    };
+    const hub = setup("HUB_Area", { BrandCount: 1, BossCount: 5, BonusLives: 0 });
+    hub.frame();
+    if (hub.n("MaxHealth") !== 88) bad.push("hub, 1 brand of 5: max HP should be 88, is " + hub.n("MaxHealth"));
+    hub.G.get("BrandCount").setNumber(2); hub.frame();                       // the hub counts the kill we came back from
+    if (hub.n("MaxHealth") !== 76) bad.push("hub, the new brand counted: max HP should drop to 76 at once, is " + hub.n("MaxHealth"));
+    if (hub.n("Health") !== 76) bad.push("hub, full HP should stay full at the new max (76), is " + hub.n("Health"));
+    if (hub.n("BrandFraction") !== 0.24) bad.push("hub, BrandFraction should follow (0.24), is " + hub.n("BrandFraction"));
+    hub.pv.get("Health").setNumber(30); hub.G.get("BrandCount").setNumber(3); hub.frame();
+    if (hub.n("MaxHealth") !== 64 || hub.n("Health") !== 30) bad.push("hub, a hurt player keeps their HP (30) under the new max (64): got " + hub.n("Health") + " / " + hub.n("MaxHealth"));
+    hub.pv.get("Health").setNumber(100); hub.G.get("BrandCount").setNumber(4); hub.frame();
+    if (hub.n("Health") !== 52) bad.push("hub, HP above the new max is cut down to it (52), is " + hub.n("Health"));
+    hub.G.get("BonusLives").setNumber(1); hub.frame(); hub.frame();
+    if (hub.n("Lives") !== 6) bad.push("hub, the Cat's life should be added once (6 lives), got " + hub.n("Lives"));
+    const fight = setup("Samurai_Fight", { BrandCount: 1, BossCount: 5, BonusLives: 0 });
+    fight.frame(); fight.pv.get("Health").setNumber(20); fight.G.get("BrandCount").setNumber(3); fight.frame();
+    if (fight.n("MaxHealth") !== 88 || fight.n("Health") !== 20) bad.push("a fight must not apply again mid-fight: got " + fight.n("Health") + " / " + fight.n("MaxHealth"));
     return bad;
   }],
 

@@ -1117,6 +1117,37 @@ tests.push(["Mercy (Samurai): choosing the deathblow gives the death kneel its o
   return bad;
 }]);
 
+tests.push(["Mercy prompt: the E sits just above the deathblow orb, centred on it, the same size (the user, 2026-12-08; it was beside the orb)", () => {
+  const bad = [], saved = global.PIXI, r = mercyRun("Leaf_Ranger_Fight", "Leaf_Ranger", null, kneelLast);
+  const made = []; const G = global.PIXI.Graphics, C = global.PIXI.Container;
+  global.PIXI.Container = function () { C.call(this); made.push(this); };
+  global.PIXI.Graphics = function () { G.call(this); const g = this; g.circles = []; g.drawCircle = (x, y, rad) => { g.circles.push(rad); return g; }; g.clear = () => { g.circles = []; return g; }; made.push(g); };
+  try {
+    const orb = r.sc.spawn("Deathblow_Prompt", 0, 0); orb.w = 38; orb.h = 38; orb.x = 980; orb.y = 400; orb.getX = () => orb.x; orb.getY = () => orb.y; orb.getWidth = () => 38; orb.getHeight = () => 38; orb.isHidden = () => false;
+    for (let i = 0; i < 3; i++) r.frame(false);
+    const box = made.find(o => o.circles === undefined && typeof o.x === "number"), g = made.find(o => o.circles);
+    if (!box || !g) return ["no prompt was drawn"];
+    if (Math.abs(box.x - (orb.x + 19)) > 1) bad.push("the E should be centred on the orb (x " + (orb.x + 19) + "), it is at " + box.x);
+    if (!(box.y + 19 <= orb.y && box.y + 19 >= orb.y - 16)) bad.push("the E should sit just above the orb (its bottom at most 16 px over the orb's top " + orb.y + "), its centre is at " + box.y);
+    const rad = Math.max(...g.circles); if (Math.abs(rad * 2 - 38) > 3) bad.push("the E should be the orb's size (38 px), its circle is " + rad * 2);
+  } finally { r.restore(); global.PIXI = saved; }
+  return bad;
+}]);
+
+tests.push(["Mercy (Leaf Ranger): a last-life stun he gets up from (no deathblow, no mercy) gives StunDuration back its own length, so the next break is not 7 s long too; the next break opens its own window", () => {
+  const bad = [], r = mercyRun("Leaf_Ranger_Fight", "Leaf_Ranger", null, kneelLast);
+  try {
+    const own = r.bv.get("StunDuration").getAsNumber(), sd = () => r.bv.get("StunDuration").getAsNumber();
+    for (let i = 0; i < 5; i++) r.frame(false);
+    if (sd() < 7) bad.push("while the choice is open the stun should last 7 s, it is " + sd());
+    r.bv.get("IsPostureBroken").setBoolean(false); r.frame(false);
+    if (sd() !== own) bad.push("after he got up StunDuration is " + sd() + " s, not his own " + own + " s");
+    r.bv.get("IsPostureBroken").setBoolean(true); for (let i = 0; i < 5; i++) r.frame(false);
+    if (sd() < 7) bad.push("the next last-life break should open its own window, StunDuration " + sd());
+  } finally { r.restore(); }
+  return bad;
+}]);
+
 for (const [label, scene, boss, kit] of [["Bladekeeper", "Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss"], ["Samurai", "Samurai_Fight", "Samurai_NPC", null], ["Gunslinger", "Gunslinger", "Gunslinger_NPC", null], ["Leaf Ranger", "Leaf_Ranger_Fight", "Leaf_Ranger", null], ["Cat", "Cat_Fight", "Cat", "Cat_Boss"]]) {
   tests.push(["Mercy (" + label + "): holding E for a second at the last kneel, in range, spares the boss; it is not hurt and leaves, which ends the fight; E does nothing on an earlier life, out of range, or when only tapped", () => {
     const bad = [];
@@ -1476,6 +1507,30 @@ tests.push(["Leaf Ranger's illusion, first: after her first life (Rally) she and
   if (r.state() !== "Neutral") bad.push("at full HP in phase 2 nothing more happens");
   r.rv.get("Phase").setNumber(1); r.rv.get("AIState").setString("Rally"); r.frame(); if (r.state() !== "Rally") bad.push("the first one happens once");
   global.PIXI = saved;
+  return bad;
+}]);
+
+tests.push(["Leaf Ranger's illusion shot: they all draw her regular shot (Ranger_2_atk, released on frame 8), only her bow glints, and a copy's arrow that reaches the player bursts into leaves without hurting", () => {
+  const bad = [], saved = global.PIXI;
+  const fills = []; global.PIXI = { Graphics: function () { this.clear = () => {}; this.beginFill = () => {}; this.endFill = () => {}; this.drawCircle = (x, y) => fills.push([x, y]); this.drawPolygon = () => {}; this.destroy = () => {}; } };
+  try {
+    const r = illusionRun(); r.frame();
+    if (!r.placed()) return ["they never appeared"];
+    // The player steps up to a copy, in its line of fire.
+    const c = r.up()[0]; r.player.x = c.x + 160; r.player.y = c.y;
+    let anims = new Set(), fake = 0, glints = 0;
+    for (let i = 0; i < 170; i++) {
+      fills.length = 0; r.frame(); if (r.R("SpawnArrow") === 1) r.rv.get("SpawnArrow").setNumber(0);
+      for (const o of r.up().concat([r.ranger])) if (o.anim) anims.add(o.anim);
+      fake = Math.max(fake, r.sc.list("Ranger_Copy_Arrow").length);
+      const rx = r.ranger.getCenterXInScene() + r.R("Facing") * 64;
+      if (fills.length) { glints++; if (fills.some(([x]) => Math.abs(x - rx) > 1)) { bad.push("a glint away from her bow"); break; } }
+    }
+    if (anims.has("Ranger_1_atk") || !anims.has("Ranger_2_atk")) bad.push("the shot should be Ranger_2_atk, saw " + [...anims]);
+    if (!glints) bad.push("her bow never glinted");
+    if (r.hp() !== 100) bad.push("a copy's arrow hurt the player: HP " + r.hp());
+    if (!fake) bad.push("the copies never shot");
+  } finally { global.PIXI = saved; }
   return bad;
 }]);
 
