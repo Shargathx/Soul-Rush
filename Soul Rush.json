@@ -39664,6 +39664,118 @@
         "name": "assets/Kindred/Necromancer/strike_13.png",
         "smoothed": false,
         "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_11.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_11.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_11.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_12.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_12.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_12.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_13.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_13.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_13.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_14.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_14.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_14.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_15.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_15.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_15.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_16.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_16.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_16.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_17.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_17.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_17.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_18.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_18.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_18.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_19.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_19.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_19.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_20.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_20.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_20.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_21.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_21.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_21.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_22.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_22.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_22.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Kindred/Gunslinger/strike_23.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Kindred/Gunslinger/strike_23.png\",\"extension\":\".png\"}",
+        "name": "assets/Kindred/Gunslinger/strike_23.png",
+        "smoothed": false,
+        "userAdded": false
       }
     ]
   },
@@ -56018,6 +56130,244 @@
                 {
                   "hasCustomCollisionMask": false,
                   "image": "assets/Kindred/Gunslinger/strike_9.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_10.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_11.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_12.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_13.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_14.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_15.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_16.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_17.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_18.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_19.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_20.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_21.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_22.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Kindred/Gunslinger/strike_23.png",
                   "points": [],
                   "originPoint": {
                     "name": "origine",

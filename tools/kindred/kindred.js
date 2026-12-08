@@ -11,7 +11,7 @@
 //      life (never the last point, so a spirit never takes a life) and make it flinch (JustStaggered), which is the free punish.
 //   5. A gold ring on the HUD, right of the HP bar, fills a quarter per charge and shows a pip per use left.
 const EXEMPT = ["Tutorial_Level", "HUB_Area"];
-// The spirits, made by tools/kindred/build.js: flag = the spared flag in BossesBeaten, obj = the global object, frames and dt = its strike animation,
+// The spirits, made by tools/kindred/build.js: flag = the spared flag in BossesBeaten, obj = the global object, frames and dt = its strike animation (played from frame first),
 // strike = the frame its blow lands on, native = which way the sheet faces (1 right), scale, W x H = the frame, cc = the body's centre column,
 // feet = the row of its feet (both in frame pixels).
 const SPIRITS = /*SPIRITS*/[];
@@ -57,7 +57,7 @@ if (players.length) {
       const o = S && runtimeScene.createObject(S.obj);
       if (o) {
         const face = side ? -side : (player.getCenterXInScene() < bx ? -1 : 1);   // Toward the boss (or, on top of him, the way he would be struck from).
-        o.setAnimationName("strike"); if (o.pauseAnimation) o.pauseAnimation(); o.setAnimationFrame(0);
+        o.setAnimationName("strike"); if (o.pauseAnimation) o.pauseAnimation(); o.setAnimationFrame(S.first);
         o.setScale(S.scale); if (o.flipX) o.flipX(face !== S.native); o.setOpacity(0);
         o.setZOrder(player.getZOrder() + 1);
         const sgn = face === S.native ? 1 : -1;
@@ -83,7 +83,7 @@ if (players.length) {
   const s = st.spirit;
   if (s) {
     s.age += dt;
-    const S = s.S, f = Math.min(S.frames - 1, Math.floor(s.age / S.dt)), end = S.frames * S.dt;
+    const S = s.S, f = Math.min(S.frames - 1, S.first + Math.floor(s.age / S.dt)), end = (S.frames - S.first) * S.dt;
     s.o.setAnimationFrame(f);
     if (!s.struck && f >= S.strike) { s.struck = true; if (!dead) { pv.get("KindredSrcX").setNumber(s.x); pv.get("KindredStrike").setNumber(1); } }
     const a = s.age < FADE_IN ? s.age / FADE_IN : s.age > end ? Math.max(0, 1 - (s.age - end) / FADE_OUT) : 1;

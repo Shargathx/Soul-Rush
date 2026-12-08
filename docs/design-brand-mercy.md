@@ -284,7 +284,7 @@ Only tier 6 is a choice node for now; more choice nodes below it need two powers
 - Damage is a ratio so it scales with every boss: 8% of the boss's max HP for the life (was 5%: too weak next to Halo, which is always on). It never takes the last point of a life, so a spirit never takes a life and never skips the kill or spare choice.
 - The hold: the boss flinches (JustStaggered: it stops what it is doing), which gives the player a free punish. That is the real value.
 - Not while the boss is invulnerable (an intermission, a protected sequence, the Shade away in a summon) or posture-broken (the kneel); a deflect then still counts, and the spirit waits for the next one.
-- The spirits (each boss's own sheet, recoloured to a warm gold-white): Samurai, a cut. Ranger, a bow shot. Fire Knight, his flame blast. Gunslinger, a pistol shot. Bladekeeper, a sword bash. Cat, a pounce. Necromancer, a cast (bone hands rising from the ground are a later look).
+- The spirits (each boss's own sheet, recoloured to a warm gold-white): Samurai, a cut. Ranger, a bow shot. Fire Knight, his flame blast. Gunslinger, a shotgun blast. Bladekeeper, a sword bash. Cat, a pounce. Necromancer, a cast (bone hands rising from the ground are a later look).
 - Its fights: taking Kindred (or Halo) calls the Shade, which is easier on the merciful path on purpose, and after the Shade the planned end boss of the good path (in planning).
 
 **Halo (Mercy 6).** The Composure HP band drops to about 50%, so all five Composure passives work most of the time. Simple and always useful.

@@ -10,13 +10,13 @@ const png = require("../bosses/png.js");
 const { hitEffects } = require("../brand/hitfx.js");
 
 const P = "Player.Variable";
-// [spared flag, object made here, source scene file, source object, source animation, strike frame, scale in its fight, which way the sheet faces]
+// [spared flag, object made here, source scene file, source object, source animation, strike frame, scale in its fight, which way the sheet faces, first frame played (default 0)]
 // The strike frames are a first guess (where the blow or the shot leaves): tune them in a playtest.
 const SPIRITS = [
   ["Samurai_Fight_Spared", "Kindred_Samurai", "samurai_fight.json", "Samurai_NPC", "Samurai_Attack", 3, 8 / 3, 1],
   ["Leaf_Ranger_Fight_Spared", "Kindred_Ranger", "leaf_ranger_fight.json", "Leaf_Ranger", "Ranger_2_atk", 8, 2, 1],
   ["Fire_Knight_Fight_Spared", "Kindred_FireKnight", "fire_knight_fight.json", "Fire_Knight", "FK_sp_atk", 11, 2, 1],
-  ["Gunslinger_Spared", "Kindred_Gunslinger", "gunslinger.json", "Gunslinger_NPC", "attack_pistol", 5, 0.543, -1],
+  ["Gunslinger_Spared", "Kindred_Gunslinger", "gunslinger.json", "Gunslinger_NPC", "attack_shotgun", 14, 0.543, -1, 8],   // (fires on 14, as the Shade's ghost does; the start of the raise is skipped)
   ["Bladekeeper_Fight_Spared", "Kindred_Bladekeeper", "bladekeeper_fight.json", "Bladekeeper", "atk1", 3, 2, 1],
   ["Cat_Fight_Spared", "Kindred_Cat", "cat_fight.json", "Cat", "pounce", 5, 7, 1],
   ["Boss_Necromancer_Spared", "Kindred_Necromancer", "boss_necromancer.json", "Necromancer", "Cast", 8, 3, 1]
@@ -44,7 +44,7 @@ for (const v of L.variables({ KindredNeed: 4, KindredMaxUses: 3, KindredFrac: 0.
 
 // 2. The spirits.
 const specs = [], files = [];
-for (const [flag, name, scene, from, anim, strike, scale, native] of SPIRITS) {
+for (const [flag, name, scene, from, anim, strike, scale, native, first] of SPIRITS) {
   const src = L.readJson("layouts/" + scene).objects.find(o => o.name === from);
   if (!src) throw new Error(from + " is not in " + scene);
   const a = src.animations.find(x => x.name === anim); if (!a) throw new Error(from + " has no animation " + anim);
@@ -65,7 +65,7 @@ for (const [flag, name, scene, from, anim, strike, scale, native] of SPIRITS) {
   const obj = L.spriteObject(name, {}, [L.animation("strike", frames, dir.timeBetweenFrames, false)]);
   const at = project.objects.findIndex(o => o.name === name);
   if (at >= 0) { obj.persistentUuid = project.objects[at].persistentUuid; project.objects[at] = obj; } else project.objects.push(obj);
-  specs.push({ flag, obj: name, frames: frames.length, dt: dir.timeBetweenFrames, strike, native, scale, W, H, cc: (l + r) / 2, feet });
+  specs.push({ flag, obj: name, frames: frames.length, first: first || 0, dt: dir.timeBetweenFrames, strike, native, scale, W, H, cc: (l + r) / 2, feet });
 }
 L.registerImages(project, files);
 L.addToFolder(project.objectsFolderStructure, "Kindred", SPIRITS.map(s => s[1]));
