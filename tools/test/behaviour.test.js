@@ -2138,7 +2138,7 @@ module.exports = [
     // Powers (phase 4): what the player owns comes from the saved progress and the counts, and the loadout only ever holds built, owned powers.
     const has = (r, id) => r.owned.indexOf(id) >= 0;
     let r = run({ Samurai_Fight: true });
-    if (!has(r, "wraith_dash") || has(r, "flash_step") || !has(r, "shadow_echo") || has(r, "riposte")) bad.push("a killed Samurai (1 brand) should give the Wraith dash and Shadow echo only: " + r.owned);
+    if (!has(r, "wraith_dash") || has(r, "flash_step") || !has(r, "shadow_echo") || !has(r, "riposte") || has(r, "roll_deflect")) bad.push("a killed Samurai (1 brand) should give the Wraith dash and tier I's Shadow echo and Riposte (the tree picks one) only: " + r.owned);
     r = run({ Samurai_Fight: true, Samurai_Fight_Spared: true });
     if (!has(r, "flash_step") || has(r, "wraith_dash") || !has(r, "poise") || has(r, "shadow_echo")) bad.push("a spared Samurai (1 mercy) should give the Flash step and Poise only: " + r.owned);
     r = run({ Samurai_Fight: true, Samurai_Fight_Spared: true, Leaf_Ranger_Fight: true, Gunslinger: true, Gunslinger_Spared: true, Samurai_Petal: true });
@@ -2481,10 +2481,10 @@ module.exports = [
     return bad;
   }],
 
-  ["Riposte (phase 5, brand 2): a NEW perfect deflect sends the player's shadow (2 or more brands, never in the tutorial or when dead): it appears on a random side of the boss (never through a wall; no shadow when walls are on both sides), its cut sets RiposteStrike once, it fades and is deleted; the events find the boss, take health (never posture) off a vulnerable enemy and clear the flags", () => {
+  ["Riposte (phase 5, brand tier I since 2026-12-08, a choice against Shadow echo): a NEW perfect deflect sends the player's shadow (1 or more brands with Riposte taken, never in the tutorial or when dead): it appears on a random side of the boss (never through a wall; no shadow when walls are on both sides), its cut sets RiposteStrike once, it fades and is deleted; the events find the boss, take health (never posture) off a vulnerable enemy and clear the flags", () => {
     const code = script("Combat_Shared", "The Brand tree"), bad = [];
     const setup = (brand, extra, sceneName) => {
-      const G = vars({ BrandCount: brand }), pv = vars(Object.assign({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, RiposteX: 0, RiposteSrcX: 0, IsDead: false }, extra || {}));
+      const G = vars({ BrandCount: brand, BrandTier1: (extra && extra.tier) || "riposte" }), pv = vars(Object.assign({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, RiposteX: 0, RiposteSrcX: 0, IsDead: false }, extra || {}));
       pv.get("IsDead").setBoolean(!!(extra && extra.IsDead));
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, getCenterYInScene: () => 500, getHitBoxes: () => [{ vertices: [[280, 460], [320, 460], [320, 540], [280, 540]] }] } });
       const walls = (extra && extra.walls || []).map(w => ({ getHitBoxes: () => [{ vertices: [[w[0], w[1]], [w[2], w[1]], [w[2], w[3]], [w[0], w[3]]] }] }));
@@ -2497,7 +2497,9 @@ module.exports = [
     };
     const perfect = s => { s.run(); s.pv.get("PerfectMeleeCount").setNumber(s.n("PerfectMeleeCount") + 1); s.run(); };
     let s = setup(2); perfect(s); if (s.n("RiposteFire") !== 1) bad.push("2 brands: a perfect deflect should ask for the shadow");
-    s = setup(1); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("1 brand must not fire Riposte");
+    s = setup(1); perfect(s); if (s.n("RiposteFire") !== 1) bad.push("1 brand with Riposte taken should fire it");
+    s = setup(0); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("0 brands must not fire Riposte");
+    s = setup(3, { tier: "shadow_echo" }); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("with Shadow echo taken at tier I, no Riposte");
     s = setup(2, null, "Tutorial_Level"); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("no Riposte in the tutorial");
     s = setup(2, { IsDead: true }); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("no Riposte when dead");
     s = setup(2); s.run(); if (s.n("RiposteFire") !== 0 || s.made.length) bad.push("no deflect, no Riposte");
@@ -2552,10 +2554,10 @@ module.exports = [
     return bad;
   }],
 
-  ["Shadow echo (phase 5, brand 1): a swing that hits is replayed one second later by a fainter shadow on the spot where the player stood (his facing and attack kept); its slash sets EchoStrike once; not with 0 brands, in the tutorial or when dead; the event takes health only, from an enemy within reach of the spot", () => {
+  ["Shadow echo (phase 5, brand tier I, unless Riposte was taken there): a swing that hits is replayed one second later by a fainter shadow on the spot where the player stood (his facing and attack kept); its slash sets EchoStrike once; not with 0 brands, in the tutorial or when dead; the event takes health only, from an enemy within reach of the spot", () => {
     const code = script("Combat_Shared", "The Brand tree"), bad = [];
-    const setup = (brand, sceneName) => {
-      const G = vars({ BrandCount: brand }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, RiposteX: 0, EchoStrike: 0, EchoX: 0, IsDead: false, HasHitThisSwing: false });
+    const setup = (brand, sceneName, tier) => {
+      const G = vars(Object.assign({ BrandCount: brand }, tier ? { BrandTier1: tier } : {})), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, RiposteX: 0, EchoStrike: 0, EchoX: 0, IsDead: false, HasHitThisSwing: false });
       const me = { anim: "Player_Attack_Two", flip: false };
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => me.cx || 300, getScaleX: () => 2.2, getX: () => me.px || 240, getY: () => 500, getZOrder: () => 10, getCenterYInScene: () => 500, getAnimationName: () => me.anim, isFlippedX: () => me.flip, getHitBoxes: () => [] } });
       const made = [];
@@ -2581,6 +2583,8 @@ module.exports = [
     if (!s.made[0] || s.made[0].anim !== "Strike1" || s.made[0].flip !== true) bad.push("a light attack facing left should echo as Strike1, flipped");
     s = setup(0); s.run(); s.hit(); frames(s, 100); if (s.made.length) bad.push("no echo without a brand");
     s = setup(1, "Tutorial_Level"); s.run(); s.hit(); frames(s, 100); if (s.made.length) bad.push("no echo in the tutorial");
+    s = setup(3, null, "riposte"); s.run(); s.hit(); frames(s, 100); if (s.made.length) bad.push("no echo with Riposte taken at tier I");
+    s = setup(1, null, "shadow_echo"); s.run(); s.hit(); frames(s, 100); if (s.made.length !== 1) bad.push("Shadow echo taken at tier I echoes");
     s = setup(1); s.run(); s.hit(); s.pv.get("IsDead").setBoolean(true); frames(s, 100); if (s.made.length) bad.push("a dead player's pending echo must vanish");
     s = setup(1); s.run(); for (let i = 0; i < 8; i++) s.hit(); frames(s, 75); if (s.made.length !== 4) bad.push("at most 4 echoes wait at once, found " + s.made.length);
     s = setup(1); s.run(); s.pv.get("HasHitThisSwing").setBoolean(true); for (let i = 0; i < 5; i++) s.run(); frames(s, 75); if (s.made.length !== 1) bad.push("one swing is one echo however long the flag stays on, found " + s.made.length);
@@ -2650,13 +2654,13 @@ module.exports = [
     return bad;
   }],
 
-  ["Roll deflect (phase 5, brand 5): RollDeflectOn from 5 brands (not in the tutorial); the sword can block the Samurai's grab only in the perfect window (it whiffs and costs the boss posture); a dodge gets no bonus (no posture, no perfect count, nothing in the boss kit)", () => {
+  ["Roll deflect (phase 5, brand tier II since 2026-12-08, was 5): RollDeflectOn from 2 brands (not in the tutorial); the sword can block the Samurai's grab only in the perfect window (it whiffs and costs the boss posture); a dodge gets no bonus (no posture, no perfect count, nothing in the boss kit)", () => {
     const bad = [], code = script("Combat_Shared", "The Brand tree");
     const flag = (brand, sceneName) => { const G = vars({ BrandCount: brand }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, EchoStrike: 0, ReturnStrike: 0, RollDeflectOn: 0, Health: 100, IsDead: false, HasHitThisSwing: false, DeflectBlocked: false, BossX: 0, BossY: 0 });
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getCenterYInScene: () => 500, getScaleX: () => 2.2, getX: () => 240, getY: () => 500, getZOrder: () => 10, getHitBoxes: () => [] } });
       new Function("runtimeScene", code)({ getName: () => sceneName || "Samurai_Fight", getElapsedTime: FRAME, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null });
       return pv.get("RollDeflectOn").getAsNumber(); };
-    if (flag(5) !== 1 || flag(4) !== 0 || flag(5, "Tutorial_Level") !== 0) bad.push("RollDeflectOn should be 1 from 5 brands, and 0 below that and in the tutorial");
+    if (flag(2) !== 1 || flag(1) !== 0 || flag(2, "Tutorial_Level") !== 0) bad.push("RollDeflectOn should be 1 from 2 brands, and 0 below that and in the tutorial");
     const { sheets } = load(), sb = sheets.find(x => /samurai_boss/i.test(x.name) && !/tutorial/i.test(x.name));
     if (!sb) return bad.concat("Samurai_Boss sheet not found");
     let list = null;
@@ -3672,8 +3676,9 @@ module.exports = [
       if ((s.brand || s.mercy) && !(Number.isInteger(s.brand || s.mercy) && (s.brand || s.mercy) >= 1 && (s.brand || s.mercy) <= 6)) bad.push(p.id + " has a bad count " + JSON.stringify(s));
     }
     // The Brand and Mercy trees of the design: one power per count from 1 to 5.
-    for (const [key, names] of [["brand", ["shadow_echo", "riposte", "requiem", "projectile_return", "roll_deflect"]], ["mercy", ["poise", "respite", "steady_hand", "light_step", "grace"]]])
-      names.forEach((id, i) => { const p = PW.POWERS.find(x => x.id === id); if (!p || p.source[key] !== i + 1) bad.push(id + " should be " + key + " " + (i + 1)); });
+    // (Brand tier I is a choice of two, both at 1: the tree's brand_tier1 node says which is on.)
+    for (const [key, names] of [["brand", [["shadow_echo", "riposte"], "roll_deflect", "requiem", "projectile_return", "last_breath"]], ["mercy", ["poise", "respite", "steady_hand", "light_step", "grace"]]])
+      names.forEach((ids, i) => [].concat(ids).forEach(id => { const p = PW.POWERS.find(x => x.id === id); if (!p || p.source[key] !== i + 1) bad.push(id + " should be " + key + " " + (i + 1)); }));
     // equip(): with a test list where two actives and a dodge are built.
     const list = [{ id: "a", kind: "active", built: true, source: {} }, { id: "b", kind: "active", built: true, source: {} }, { id: "c", kind: "active", built: true, source: {} },
       { id: "u", kind: "active", built: false, source: {} }, { id: "p", kind: "passive", built: true, source: {} }, { id: "d1", kind: "dodge", built: true, source: {} }];
@@ -3697,9 +3702,15 @@ module.exports = [
     const bad = [], PW = require("../powers/powers.js"), T = require("../loadout/tree.js");
     // The trees show exactly the count powers of the registry, tier by tier.
     for (const [col, key] of [[0, "mercy"], [1, "brand"]]) for (let i = 0; i < 5; i++) {
-      const p = PW.POWERS.find(x => x.source[key] === i + 1), n = T.TREE[col].nodes[i];
-      if (!p || p.id !== n.id || p.name !== n.name) bad.push(key + " tier " + (i + 1) + ": the tree shows " + n.name + ", the registry has " + (p && p.name));
+      const ps = PW.POWERS.filter(x => x.source[key] === i + 1), n = T.TREE[col].nodes[i], shown = n.options || [n];   // a choice node (Brand's tier I) shows two
+      if (ps.length !== shown.length || shown.some(o => !ps.some(p => p.id === o.id && p.name === o.name))) bad.push(key + " tier " + (i + 1) + ": the tree shows " + shown.map(o => o.name).join(" or ") + ", the registry has " + ps.map(p => p.name).join(", "));
     }
+    // Brand's tier I is a choice: A/D walk Mercy's node and Brand's two; F takes one once it is unlocked; Shadow echo until one is taken.
+    let c1 = { col: 0, row: 0, pick: 0 }; const walk1 = []; for (let i = 0; i < 3; i++) { c1 = T.treeMove(c1, 1, 0); walk1.push(c1.col + "/" + c1.pick); }
+    if (walk1.join() !== "1/0,1/1,0/0") bad.push("A/D on tier I should walk Mercy's node and Brand's two options, got " + walk1);
+    if (!T.treeCanTake(T.TREE, { col: 1, row: 0, pick: 1 }, [0, 1]) || T.treeCanTake(T.TREE, { col: 1, row: 0, pick: 1 }, [0, 0])) bad.push("F takes a tier I option from 1 slain, not before");
+    if (T.treePicked(T.TREE[1].nodes[0], {}) !== "shadow_echo" || T.treePicked(T.TREE[1].nodes[0], { brand_tier1: "riposte" }) !== "riposte") bad.push("tier I is Shadow echo until Riposte is taken");
+    if (!script("HUB_Area", "Hub gates").includes("BrandTier1\").setString(brand >= 1")) bad.push("the hub gates script should write BrandTier1");
     if (T.treeState(0, 0) !== "next" || T.treeState(2, 3) !== "unlocked" || T.treeState(4, 3) !== "locked") bad.push("node states are wrong");
     let c = { col: 0, row: 5, pick: 0 }; const walk = []; for (let i = 0; i < 4; i++) { c = T.treeMove(c, 1, 0); walk.push(c.col * 2 + c.pick); }
     if (walk.join() !== "1,2,3,0") bad.push("A/D on tier VI should walk the four diamonds, got " + walk);
@@ -3726,6 +3737,10 @@ module.exports = [
       if (root.children.length !== 2) { bad.push("T should add the tree screen, got " + root.children.length + " things"); return bad; }
       for (const s of ["MERCY", "BRAND", "3 spared", "2 slain", "Poise", "Grace", "Shadow echo", "Roll deflect", "Kindred", "Soul Rush", "Passive. Stamina comes back faster."]) if (!shows(s)) bad.push("the tree screen should show " + s);
       frame("d"); if (!shows("Passive. A shadow repeats each swing")) bad.push("D should move to the Brand tree");
+      if (!shows("Shadow echo   (taken)")) bad.push("tier I should be Shadow echo until Riposte is taken");
+      frame("d"); frame("f");
+      if ((progress.treePicks || {}).brand_tier1 !== "riposte") bad.push("F on Riposte at tier I should take it (progress.treePicks.brand_tier1), got " + JSON.stringify(progress.treePicks));
+      if (root.children.length !== 2 || !shows("Riposte   (taken)")) bad.push("taking a tier I option keeps the trees open and shows it taken");
       frame("s"); frame("s"); if (!shows("Requiem   (needs 3 slain)")) bad.push("a locked talent should say what it needs");
       if (progress.loadout.slots.join("") !== "" || progress.loadout.dodge !== "roll") bad.push("moving in the trees must not change the loadout");
       frame("t"); if (root.children.length !== 1 || !locked()) bad.push("T should go back to the loadout screen");

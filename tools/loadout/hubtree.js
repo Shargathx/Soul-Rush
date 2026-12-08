@@ -4,7 +4,7 @@
 const LOOKS = [
   { cx: 340, back: 0x17120c, lit: 0xf2d27a, litCss: "#f2d27a", fill: 0x4a3815, dim: 0x7a6a46, dimCss: "#8f7d55" },
   { cx: 940, back: 0x130a10, lit: 0xff6a78, litCss: "#ff6a78", fill: 0x4a0f1c, dim: 0x7a3f4c, dimCss: "#9a5260" }];
-const TREE_Y = [190, 266, 342, 418, 494], CHOICE_Y = 574, CHOICE_DX = [-58, 58];
+const TREE_Y = [190, 266, 342, 418, 494], CHOICE_Y = 574, CHOICE_DX = [-58, 58], OPTION_DX = [-40, 40];   // OPTION_DX: the two circles of a choice node below tier VI
 const openTree = function () {
   const m = st.menu, game = runtimeScene.getGame(), root = runtimeScene.getLayer("UI").getRenderer().getRendererObject();
   const counts = TREE.map(function (t) { return game.getVariables().get(t.count).getAsNumber(); });
@@ -32,8 +32,26 @@ const openTree = function () {
       const on = i + 1 < have, to = i === 4 ? CHOICE_Y - 30 : TREE_Y[i + 1] - 32;
       art.lineStyle(on ? 4 : 2, on ? k.lit : 0x3a3440, 1); art.moveTo(k.cx, TREE_Y[i] + 32); art.lineTo(k.cx, to); art.lineStyle(0);
     }
+    const icon = function (n, x, y, size, color) {
+      art.lineStyle(2.5, color, 1);
+      for (const line of n.icon) { art.moveTo(x + line[0] * size, y + line[1] * size); for (let j = 2; j < line.length; j += 2) art.lineTo(x + line[j] * size, y + line[j + 1] * size); }
+      art.lineStyle(0);
+    };
     t.nodes.forEach(function (n, i) {
       const y = TREE_Y[i], state = treeState(i, have), on = state === "unlocked", next = state === "next";
+      if (n.options) {                                                    // A choice node (Brand's tier I): two smaller circles, the taken one lit.
+        const picked = treePicked(n, progress.treePicks);
+        n.options.forEach(function (o, p) {
+          const x = k.cx + OPTION_DX[p], taken = on && o.id === picked;
+          if (taken) { art.lineStyle(5, k.lit, 0.3); art.drawCircle(x, y, 30); }
+          art.lineStyle(taken ? 2.5 : 1.5, taken ? k.lit : on || next ? k.dim : 0x4a4452, 1); art.beginFill(taken ? k.fill : 0x14111a, 1); art.drawCircle(x, y, 25); art.endFill();
+          icon(o, x, y, 1, taken ? k.lit : on || next ? k.dim : 0x5a5464);
+        });
+        say("I", k.cx - 100, y, { fontSize: 17, fill: on ? k.litCss : "#5a5464" });
+        say(on ? n.options.find(function (o) { return o.id === picked; }).name : n.name, k.cx + 76, y - 11, { fontSize: 21, fill: on ? "#f4ead2" : next ? "#b3a995" : "#6f6878" }, true);
+        say(on ? "Unlocked: F swaps" : next ? "Next: pick one" : "Locked", k.cx + 76, y + 15, { fontSize: 14, fill: on ? k.litCss : "#6f6878" }, true);
+        return;
+      }
       if (on) { art.lineStyle(5, k.lit, 0.3); art.drawCircle(k.cx, y, 36); }
       art.lineStyle(next ? 1.5 : 2.5, on ? k.lit : next ? k.dim : 0x4a4452, 1); art.beginFill(on ? k.fill : 0x14111a, 1); art.drawCircle(k.cx, y, 30); art.endFill();
       art.lineStyle(2.5, on ? k.lit : next ? k.dim : 0x5a5464, 1);
@@ -55,7 +73,7 @@ const openTree = function () {
   });
   box.addChild(ring);
   const name = say("", 640, 642, { fontSize: 21 }), text = say("", 640, 668, { fontSize: 16 });
-  say("W A S D choose    T back    F or Esc close" + (counts[0] >= 6 || counts[1] >= 6 ? "    F on a tier VI power takes it" : ""), 640, 708, { fontSize: 14, fill: "#8a8272" });
+  say("W A S D choose    T back    F or Esc close" + (counts[1] >= 1 ? "    F on a choice takes it" : ""), 640, 708, { fontSize: 14, fill: "#8a8272" });
   root.addChild(box);
   if (m.box) m.box.visible = false;
   m.tree = { box: box, ring: ring, name: name, text: text, counts: counts, cursor: { col: 0, row: 0, pick: 0 } };
@@ -64,9 +82,10 @@ const openTree = function () {
 const drawTree = function () {
   const v = st.menu && st.menu.tree;
   if (!v) return;
-  const c = v.cursor, k = LOOKS[c.col], info = treeInfo(TREE, c, v.counts, [progress.mercyCapstone, progress.capstone]), g = v.ring;
+  const c = v.cursor, k = LOOKS[c.col], info = treeInfo(TREE, c, v.counts, [progress.mercyCapstone, progress.capstone], progress.treePicks), g = v.ring;
   g.clear(); g.lineStyle(2, 0xffffff, 0.95);
   if (c.row === 5) { const x = k.cx + CHOICE_DX[c.pick]; g.drawPolygon([x, CHOICE_Y - 29, x + 29, CHOICE_Y, x, CHOICE_Y + 29, x - 29, CHOICE_Y]); }
+  else if (TREE[c.col].nodes[c.row].options) g.drawCircle(k.cx + OPTION_DX[c.pick || 0], TREE_Y[c.row], 33);
   else g.drawCircle(k.cx, TREE_Y[c.row], 42);
   v.name.text = info.name; v.text.text = info.text;
   if (v.name.style) v.name.style.fill = c.row < v.counts[c.col] && c.row < 5 ? k.litCss : "#b3a995";
