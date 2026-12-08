@@ -5098,4 +5098,53 @@ module.exports = [
     if (!/st\.progress = Object\.assign\(\{\}, p \|\| \{\}/.test(hub)) bad.push("the hub should load the progress with Object.assign({}, p || {}, ...), keeping the keys it does not know");
     return bad;
   }],
+["Last breath (brand tier V, 2026-12-08): from 5 slain, once a fight, the trigger leaves the player a shadow held at 1 HP; 3 hits of his own blade (or a deathblow) bring the soul back at LastBreathHeal of max HP with no life lost; the time (5 s) stops while the boss cannot be hit and, run out, takes his HP to 0; the failure event adds one extra curse stack before the life loss and keeps Metal coat out; the trigger comes after Metal coat; off below 5 slain, in the tutorial and once the Shade steals the powers", () => {
+    const code = script("Combat_Shared", "Last breath (the Brand tree"), bad = [];
+    const run = (opts) => {
+      const G = vars({ BrandCount: opts.brand === undefined ? 5 : opts.brand });
+      const pv = vars({ IsDead: false, Health: 50, MaxHealth: 100, HasHitThisSwing: false, IsDeathblow: false, BossVulnerable: 1, LastBreathReady: 0, LastBreathFire: 0, LastBreathOn: 0, LastBreathHits: 3, LastBreathTime: 5, LastBreathHeal: 0.3 });
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterYInScene() { return 400; }, setColor() {} } });
+      const scene = { getName: () => opts.scene || "Samurai_Fight", getElapsedTime: FRAME, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }), __powersStolen: !!opts.stolen };
+      const fn = new Function("runtimeScene", code);
+      fn(scene);
+      const frames = n => { for (let i = 0; i < n; i++) fn(scene); };
+      const fire = () => { pv.get("Health").setNumber(1); pv.get("LastBreathFire").setNumber(1); fn(scene); };
+      const hit = () => { pv.get("HasHitThisSwing").setBoolean(true); fn(scene); pv.get("HasHitThisSwing").setBoolean(false); fn(scene); };
+      return { pv, fn, frames, fire, hit, n: k => pv.get(k).getAsNumber() };
+    };
+    let r = run({});
+    if (r.n("LastBreathReady") !== 1) bad.push("ready at 5 slain");
+    r.fire();
+    if (r.n("LastBreathOn") !== 1 || r.n("LastBreathReady") !== 0) bad.push("the trigger should start the shadow and spend the use");
+    r.pv.get("Health").setNumber(20); r.frames(1);
+    if (r.n("Health") !== 1) bad.push("the shadow is held at 1 HP, got " + r.n("Health"));
+    r.hit(); r.hit();
+    if (r.n("LastBreathOn") !== 1) bad.push("2 hits are not enough");
+    r.hit();
+    if (r.n("LastBreathOn") !== 0 || r.n("Health") !== 30) bad.push("3 hits bring the soul back at 30% of max HP, on " + r.n("LastBreathOn") + ", health " + r.n("Health"));
+    r.frames(10);
+    if (r.n("LastBreathReady") !== 0) bad.push("once a fight");
+    r = run({}); r.fire();
+    r.pv.get("IsDeathblow").setBoolean(true); r.frames(1);
+    if (r.n("LastBreathOn") !== 0) bad.push("a deathblow brings the soul back");
+    r = run({}); r.fire();
+    r.pv.get("BossVulnerable").setNumber(0); r.frames(600);
+    if (r.n("Health") !== 1 || r.n("LastBreathOn") !== 1) bad.push("the time stops while the boss cannot be hit");
+    r.pv.get("BossVulnerable").setNumber(1); r.frames(280);
+    if (r.n("Health") !== 1) bad.push("4.7 s in, the soul is still out");
+    r.frames(30);
+    if (r.n("Health") !== 0) bad.push("out of time, his HP should go to 0 (the failure and life loss events do the rest), got " + r.n("Health"));
+    for (const [why, opts] of [["below 5 slain", { brand: 4 }], ["in the tutorial", { scene: "Tutorial_Level" }], ["once the Shade steals the powers", { stolen: true }]]) {
+      if (run(opts).n("LastBreathReady") !== 0) bad.push("no Last breath " + why);
+    }
+    const cs = load().sheets.find(x => x.name === "Combat_Shared").events, at = p => cs.findIndex(e => String(e.comment || "").startsWith(p));
+    const fail = at("Last breath, the soul fails"), tear = at("Last breath, the soul tears out"), coat = at("Metal coat: the Bladekeeper"), grab = at("Metal coat, in a grab"), life = at("Player loses a life");
+    if (!(fail >= 0 && fail < coat)) bad.push("the failure event should come before Metal coat");
+    if (!(tear > coat && tear > grab && tear < life)) bad.push("the trigger should come after Metal coat and before Player loses a life");
+    const fa = JSON.stringify(cs[fail + 1].actions);
+    if (!fa.includes('"CurseStacks","+","1"') || !fa.includes('"MetalCoatReady","=","0"')) bad.push("the failure should add one curse stack and keep Metal coat out");
+    const ta = JSON.stringify(cs[tear + 1].actions);
+    if (!ta.includes('"Health","=","1"') || !ta.includes('"RespawnIframe","True"') || !ta.includes('"LastBreathFire","=","1"')) bad.push("the trigger should leave him at 1 HP with the respawn invulnerability and fire the script");
+    return bad;
+  }],
 ];

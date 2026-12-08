@@ -42827,6 +42827,42 @@
           "persistentUuid": "6ea99f31-4300-4d11-bfad-90eec839569e",
           "type": "number",
           "value": 0
+        },
+        {
+          "name": "LastBreathReady",
+          "persistentUuid": "cf4b32bf-cfb3-4cab-b0dd-62d7a34943bb",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "LastBreathFire",
+          "persistentUuid": "443caeae-c2ad-4423-9b9d-a8096cd6e8ab",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "LastBreathOn",
+          "persistentUuid": "b169e492-d4b2-46af-8640-dee3d80a1146",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "LastBreathHits",
+          "persistentUuid": "609cd117-d994-41ae-a835-d468d94f03d1",
+          "type": "number",
+          "value": 3
+        },
+        {
+          "name": "LastBreathTime",
+          "persistentUuid": "05621782-f393-406d-9953-c183d5092f7d",
+          "type": "number",
+          "value": 5
+        },
+        {
+          "name": "LastBreathHeal",
+          "persistentUuid": "bf647ed0-0904-46f4-8340-b4b012830340",
+          "type": "number",
+          "value": 0.3
         }
       ],
       "effects": [],
