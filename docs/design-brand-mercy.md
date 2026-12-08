@@ -201,14 +201,14 @@ Design rules: change a verb, not a number (no stat boosts); each has a real cost
 
 **The loadout.** The player carries 3 ACTIVE powers, the mercy gifts and the shadow powers sharing the same slots, so the kill or spare choice shows up as a build choice. Once the third power is in, a new brand only adds variety and still costs max HP, which makes mixed runs the sensible outcome (the soft cap on killing).
 - **Switching happens in the hub**, not mid-fight: a new interactable (an altar or similar) or the glossary. The power key activates the equipped power: R (decided 2026-11-24), NOT Q, which stays the lunge (a basic skill, separate from the loadout). A tap of E could cycle the equipped power in a fight; open, and only if playtests want it (E is the mercy hold, so it must be a tap).
-- **Passives do not take slots.** They are always on once unlocked. The kill passives unlock by brand count, so they cannot become strong too fast: Shadow echo at 1 brand, Riposte at 2, Projectile return at 4, Roll deflect at 5 (the order may change for balancing). A spared boss can give a passive too: the Bladekeeper's Metal coat. The mercy count also unlocks the Composure passives (below), the mirror of the brand ladder, so a run that spares everyone is not left without passives.
+- **Passives do not take slots.** They are always on once unlocked. The kill passives unlock by brand count, so they cannot become strong too fast: Shadow echo or Riposte at 1 brand (a choice), Roll deflect at 2, Projectile return at 4, Last breath at 5 (reworked 2026-12-08; the order may change for balancing). A spared boss can give a passive too: the Bladekeeper's Metal coat. The mercy count also unlocks the Composure passives (below), the mirror of the brand ladder, so a run that spares everyone is not left without passives.
 - **The dodge slot.** Separate from the 3 active slots: the player picks ONE dodge, the roll (default, the fallback), the Flash step or the Wraith dash. A dash replaces the roll on the same key, with no power key. It is picked in the hub with the rest of the loadout. See the dodge rows in the power table.
 - A spared boss's gift is a tool in the pool, equal to a shadow power; the Cat's +1 life is permanent and outside the loadout.
 
 | Power | Type | What it does | Cost / notes |
 | --- | --- | --- | --- |
-| **Shadow echo** | passive | Your attacks echo about 1 s later. (Its deflect part was dropped: the knockback was more annoying than useful.) | The Samurai_Echo tech exists; it needs its own look (a faint blue outline) so it does not read as his. Brand 1 |
-| **Riposte** | passive | A perfect deflect fires an auto-counter (HP damage only, no posture) | Brand 2. Needs the perfect-deflect trigger |
+| **Shadow echo** | passive | Your attacks echo about 1 s later. (Its deflect part was dropped: the knockback was more annoying than useful.) | The Samurai_Echo tech exists; it needs its own look (a faint blue outline) so it does not read as his. Brand 1, a choice against Riposte |
+| **Riposte** | passive | A perfect deflect fires an auto-counter (HP damage only, no posture) | Brand 1, a choice against Shadow echo (was brand 2). Needs the perfect-deflect trigger |
 | **Projectile return** | passive | A deflected projectile flies back at the boss for HP damage, never posture | Brand 4. Returnable: the Bladekeeper's ranged attack, the Ranger's arrows, the Gunslinger's bullets. Not returnable: area attacks (arrow rain, grenades, `Directional = 0`) and beams (the laser). The Samurai's tornado is open (iconic, but a moving hazard) |
 | **Cinder blade** | active | The blade is lit for a few seconds: hits burn | Costs on use. Must look different from the Fire Knight's mercy flame |
 | **Requiem** | active | The big one-time slash with a camera zoom; it can take HP to 0 and end a phase | Close to the boss and at or below about 30% HP (not limited to the last life). On the last life HP 0 still puts the boss in the deathblow kneel, so the deathblow and the mercy choice still happen. Built as once per fight; once per playthrough is a one-flag change (better story beat, but it can be wasted). Comes from brand alone, not from a boss: unlocked at 3 bosses killed, so it still has fights left to be used in |
@@ -218,7 +218,9 @@ Design rules: change a verb, not a number (no stat boosts); each has a real cost
 | **Blood pact** | active | Spend current HP to refill stamina at once | The Gunslinger's kill power (a devil's bargain). Stamina is a real bottleneck in fast trading, so start with the plain refill. If it proves too weak, the next version pays sacrificed HP to reset the cooldown of one of the other two equipped powers (left open on purpose). The HP is sacrificed HP (see above), with a threshold below which it cannot be used |
 | **Wraith dash** | dodge | Replaces the roll. Dash through enemies and attacks, with the best i-frames of the three, and attacking is allowed out of it. No charges: every dash costs sacrificed HP | The Samurai's kill power ONLY: sparing him gives the Flash step instead, never the Wraith dash. Costs sacrificed HP (see above) |
 | **Flash step** | dodge | Replaces the roll. A faster, longer dash that passes through enemies and attacks, with i-frames. Runs on dash charges (2 to 3, recharging) instead of stamina, so it can be spammed | The Samurai's mercy gift (the player has only a roll today). Crossing to the other side of a boss is the player's choice (dash toward him and through), not automatic, so it does not fight the facing rule for deflects. The earlier "only during an attack's active frames" rule is dropped |
-| **Roll deflect** (rename to Dodge deflect) | passive | Deflect the roll-only attacks (the Cat's dash and eruption, the Samurai's grab) with a tight window | Brand 5. Works with any dodge. The Cat's older "curse unlocks verbs" idea |
+| **Roll deflect** (rename to Dodge deflect) | passive | Deflect the roll-only attacks (the Cat's dash and eruption, the Samurai's grab) with a tight window | Brand 2 (was 5, moved for Last breath on 2026-12-08). Works with any dodge. The Cat's older "curse unlocks verbs" idea |
+| **Last breath** | passive | When a hit would cost the player a life, his soul tears out of his body instead: the body drops, and for about 5 s he fights on as a translucent shadow that dies to one hit. Enough damage in that time (a share of the boss's life HP, to tune), or a deathblow, and the soul rushes back: no life lost, no curse stack | Brand 5 (decided 2026-12-08). If the soul fails, the life is lost AND one extra curse stack is taken. The Brand mirror of Metal coat (the mercy rescue): the kill path gets a gamble, not a gift. Not designed in detail yet: how often (once per fight?), what the shadow can use, and the floor (a soul that would breach it on failure) |
+| **Hunger** | passive | Every hit the player lands without being hit gathers a soul (up to 6, shown as six small flames). The more souls held, the cheaper his dodges; at 6 his swings cannot be interrupted. A hit scatters them all and bites for extra HP | A boss's kill power (decided 2026-12-08); which boss is open (a future one: the Necromancer already has his). The closest idea to Berserk, so the difference (no activation, no stance, momentum) must stay clear |
 | **Metal coat** | passive (a mercy gift) | When a hit would take the player's HP to 0, a metal coating forms (like the Bladekeeper's own guard): the player is healed 50% and the boss is knocked back and has to stop attacking | The Bladekeeper's mercy gift. Because the hit no longer costs a life, no curse stack is taken. Limit: twice per playthrough (decided; the game must stay challenging). The knockback stays: it is only a small break from the boss's attacks and breaks his attack pattern (the deflect knockback was dropped because it was a routine effect; this one is a rare rescue) |
 
 Dropped: Thorn trail (replaced by the poison), Dead eye (slows the game), Pounce, Cursed sight (the eye glints and attack tells already do this job), and the old "tools cost a curse stack".
@@ -262,18 +264,23 @@ The two ladders become two talent trees, in the style of a World of Warcraft tal
 
 | Tier | Brand tree (kills) | Mercy tree (spares, above the HP band) |
 | --- | --- | --- |
-| 1 | Shadow echo (passive) | Poise (passive) |
-| 2 | Riposte (passive) | Respite (passive) |
+| 1 | CHOICE: Shadow echo, or Riposte | Poise (passive) |
+| 2 | Roll deflect (passive) | Respite (passive) |
 | 3 | Requiem (active, takes a slot) | Steady hand (passive) |
 | 4 | Projectile return (passive) | Light step (passive) |
-| 5 | Roll deflect (passive) | Grace (passive) |
+| 5 | Last breath (passive) | Grace (passive) |
 | 6 | CHOICE: Reap, or Soul Rush | CHOICE: Kindred, or Halo |
 
-Only tier 6 is a choice node for now; more choice nodes below it need two powers per node, so they come later if wanted. The boss-bound powers (Wraith dash, Poison stab, Decoy, Cinder blade, Blood pact, Berserk, and the mercy gifts) are NOT in the trees: they come from the boss, as in the tables above.
+Reworked 2026-12-08 (not built: the tree screen still shows the old Brand tree): Brand tier 1 is a choice node too, Shadow echo (the attacks echo) or Riposte (a perfect deflect sends the shadow to counter); Roll deflect moves to tier 2 and Last breath takes tier 5. The Mercy tree is unchanged, with only tier 6 a choice. More choice nodes need two powers per node. The boss-bound powers (Wraith dash, Poison stab, Decoy, Cinder blade, Blood pact, Berserk, and the mercy gifts) are NOT in the trees: they come from the boss, as in the tables above.
 
 **Reap (Brand 6).** An upgraded Requiem: spend a life to take a boss life outright, an instant deathblow with no posture break. It costs a curse stack and does not clear one (a deathblow clears one stack, so Reap must not count as one), and it gives no refill heal. The game refuses it when the extra stack would breach the HP floor, so it is never a suicide button. It cannot be used in an intermission or an invulnerable phase. On a last life it still sends the boss into the deathblow kneel, so the mercy choice is not skipped.
 
-**Soul Rush (Brand 6, the title move).** After each deathblow, a short rush with free dodges and a chain of hits. It is close to Berserk, so it stays an option only if a clear difference is found; it may be cut.
+**Soul Rush (Brand 6, the title move; reworked 2026-12-08, "rush through").** The Brand twin of Kindred: Kindred rewards timed deflects, Soul Rush rewards timed dodges, so the merciful player deflects and the killer dodges.
+- A **perfect dodge** is any dodge (the roll, the Flash step or the Wraith dash) that passes through an attack while its hitbox is live. It rips a **soul shard** out of the boss. Perfect-dodge detection does not exist yet: it is the first thing to build.
+- **A perfect Wraith dash costs no HP.** The Wraith dash normally costs sacrificed HP per dash; a perfect one is free. The roll and the Flash step get only the shard (no stamina or charge back).
+- **Three shards** make the player's next swing a **rush strike**: a dash through the boss with a big HP hit (no posture).
+- **The cost:** no deflecting while he holds shards. Holding shards commits him to dodging.
+- It works in every fight, including the Shade's (which steals the brand powers on his last life: whether Soul Rush is stolen and turned on the player is open).
 
 **The Shade (a forced fight at brand 6).** When the player reaches 6 brands the Shade comes for them: they return to the hub after the 6th kill, the tree's capstone node lights up, they pick Reap or Soul Rush, and then the fight is forced. So the capstone has a fight to be used in. It appears on the bad path; whether it appears earlier on a bad path with fewer brands (for example 2/3 or more kills) is open. The cheap and readable design is a boss with its own stable moveset that BORROWS the player's equipped powers as telegraphed attacks, not an AI that plays like a human: Cinder blade becomes a fire-sword phase, Flash step becomes crossing attacks (the Samurai's mirror and crossing tech exists), Poison stab locks the player's posture recovery, Decoy becomes afterimages that swing. It needs a new fight design.
 
@@ -293,7 +300,7 @@ Only tier 6 is a choice node for now; more choice nodes below it need two powers
 ## Open
 
 - The Composure HP band (above 80 to 85% to start), and the size of Light step's two effects (the charge recharge rate and the roll's stamina discount).
-- Brand-count unlocks so far: Shadow echo 1, Riposte 2, Requiem 3, Projectile return 4, Roll deflect 5 (the order may change for balancing). Brand 6 and Mercy 6 are the tier-6 choice nodes of the talent trees.
+- Brand-count unlocks so far: Shadow echo or Riposte 1 (a choice), Roll deflect 2, Requiem 3, Projectile return 4, Last breath 5 (the order may change for balancing). Brand 6 and Mercy 6 are the tier-6 choice nodes of the talent trees.
 - The dash numbers: how many charges and how fast they recharge for the Flash step, the Wraith dash's HP cost per dash (all by playtest). Decided: a dash replaces the roll on the same key, the roll stays as the fallback, and the dodge has its own slot.
 - Blood pact: plain stamina refill first, the cooldown-reset version if it is too weak.
 - **The power key.** Decided 2026-11-24: Q stays the lunge, a basic player skill outside the loadout (the hub lectern says "Q to lunge"; it costs 50 stamina). Powers use R (decided 2026-11-24; E is the mercy hold).
@@ -305,7 +312,8 @@ Only tier 6 is a choice node for now; more choice nodes below it need two powers
 - The Cat: petting counts as neither a brand nor a mercy, so a player who pets the Cat tops out at 5 mercies and misses Mercy 6. Intended as a dilemma (the Cat's ability against the capstone), or should the pet count as a mercy for the tree?
 - Getting a hidden skill (Zoomies; Petal step and Petal counter) shows a **HIDDEN SKILL OBTAINED** card with its name in the hub, once, after the gate's cutscene (2026-11-29).
 - Zoomies, the Cat's pet ending power (decided 2026-11-28, built): the cat appears behind the player, bows, and dashes across the arena the way he faces, hitting a boss it passes through. An active (a loadout slot). It adds posture (never a break), by the user's call. Placeholders for playtest: 1.5 times attack damage, 20% of the posture bar, 20 s cooldown. A hit also starts **bleeding**: 1 HP a second for 6 s (mostly flavour; placeholders), never taking the last point, with a few drips on the boss and a dark blood drop right of its HP bar. Phase changes, kneels, lost lives and deathblows cut it at once. A hit also gives a short **stun** (a flinch, which cuts off what the boss was doing, as a timed Pistol parry does).
-- Soul Rush: keep as a Brand 6 option or cut.
+- Soul Rush (rush through, 2026-12-08): the perfect-dodge window, the rush strike's damage and reach, and how many shards it takes (3 to start).
+- Last breath and Hunger: designed in outline only (see the power table); Hunger's boss is open.
 - The Shade's fight design (see the trees section) and where the tree's art and interactable go.
 
 ## Build plan
