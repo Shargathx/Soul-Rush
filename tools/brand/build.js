@@ -37,8 +37,11 @@ L.writeJson("Soul Rush.json", project);
 
 const cs = L.readJson("externalEvents/combat_shared.json");
 const isComment = L.isComment;
-L.removeBlocks(cs.events, ["Brand passives:", "Shadow echo", "Boss position:", "Boss info for", "Requiem", "Poison stab", "Metal coat", "Projectile return", "Riposte:"]);
-const comp = L.commentIndex(cs.events, "Composure:", "run tools/composure/build.js first");
+const BRAND_BLOCKS = ["Brand passives:", "Shadow echo", "Boss position:", "Boss info for", "Requiem", "Poison stab", "Metal coat", "Projectile return", "Riposte:"];
+// A rebuild puts the brand events and the Metal coat events back where they were (lib.js, holdPlace), so a rerun moves nothing.
+const MAIN_SPOT = L.holdPlace(cs.events, "Brand passives:"), COAT_SPOT = L.holdPlace(cs.events, "Metal coat");
+L.removeBlocks(cs.events, BRAND_BLOCKS);
+const comp = L.placeOf(cs.events, MAIN_SPOT, () => L.commentIndex(cs.events, "Composure:", "run tools/composure/build.js first") + 2) - 2;
 const flag = (name, v) => L.cond("NumberObjectVariable", ["Player", name, "=", String(v)]);
 const vulnerable = () => L.cond("BooleanObjectVariable", ["Enemy", "Invulnerable", "False", ""]);
 const hitEffects = srcX => require("./hitfx.js").hitEffects(cs, srcX);
@@ -96,7 +99,7 @@ cs.events.splice(comp + 2, 0,
   if (!gate.inlineCode.some(l => l.includes("|x|c|g|y|u)$/"))) throw new Error("the debug gate was not updated");
 }
 // Metal coat goes in front of "Player loses a life:" (so the life is never lost).
-const lifeAt = L.commentIndex(cs.events, "Player loses a life:", "the Player loses a life event was not found");
+const lifeAt = L.placeOf(cs.events, COAT_SPOT, () => L.commentIndex(cs.events, "Player loses a life:", "the Player loses a life event was not found"));
 const heal = () => [
   L.act("SetNumberObjectVariable", ["Player", "Health", "=", `${P}(MaxHealth) * ${P}(MetalCoatHeal)`]),
   L.act("SetNumberObjectVariable", ["Player", "PendingRally", "=", "0"]), L.act("SetNumberObjectVariable", ["Player", "MaxRally", "=", "0"]), L.act("SetNumberObjectVariable", ["Player", "Posture", "=", "0"]),

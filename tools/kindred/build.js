@@ -76,8 +76,7 @@ const code = fs.readFileSync(path.join(__dirname, "kindred.js"), "utf8").replace
 const cs = L.readJson("externalEvents/combat_shared.json");
 const flag = (name, v) => L.cond("NumberObjectVariable", ["Player", name, "=", String(v)]);
 const open = () => [L.cond("BooleanObjectVariable", ["Enemy", "Invulnerable", "False", ""]), L.cond("BooleanObjectVariable", ["Enemy", "IsPostureBroken", "False", ""])];
-L.removeBlocks(cs.events, "Kindred");
-L.insertAfter(cs.events, "Composure:", [
+L.replaceBlocks(cs.events, "Kindred", "Composure:", [
   L.comment("Kindred (the Mercy tree's tier VI): with 6 spared and Kindred taken at the altar, perfect deflects fill a gauge (KindredNeed); once it is full the next perfect deflect sends a gold spirit of a spared boss (a shuffled bag) to strike the boss. Up to KindredMaxUses a fight. The script (tools/kindred/kindred.js) keeps the gauge and the spirit; the events below find the boss and do the strike. Not in the tutorial or the hub."),
   L.jsEvent(code),
   L.comment("Kindred: the full gauge asks for a spirit (KindredFire 1). If the boss can be struck (not invulnerable, not posture-broken), tell the script where it is and let the spirit come (KindredFire 2)."),

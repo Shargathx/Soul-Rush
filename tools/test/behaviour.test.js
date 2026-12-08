@@ -4617,6 +4617,15 @@ module.exports = [
     if (threw !== "run x first") bad.push("insertAfter should throw the given message when the anchor is missing");
     return bad;
   }],
+  ["Build helpers (tools/bosses/lib.js): replaceBlocks puts rebuilt events back where the old ones were, and after the anchor's block when there were none", () => {
+    const bad = [], L = require("../bosses/lib.js"), ev = n => ({ type: "BuiltinCommonInstructions::Standard", n });
+    const list = [L.comment("Anchor: a"), ev(1), L.comment("Other"), ev(2), L.comment("Mine: old"), ev(3), L.comment("Last"), ev(4)];
+    L.replaceBlocks(list, "Mine:", "Anchor:", [L.comment("Mine: new"), ev(5)]);
+    if (list.map(e => e.n || e.comment).join("|") !== "Anchor: a|1|Other|2|Mine: new|5|Last|4") bad.push("the new block should take the old one's place");
+    L.replaceBlocks(list, "Fresh:", "Anchor:", [L.comment("Fresh: x"), ev(6)]);
+    if (list[2].comment !== "Fresh: x" || list[3].n !== 6 || list.some(e => e.heldPlace)) bad.push("a first build should go after the anchor's block and leave no marker");
+    return bad;
+  }],
   ["Poison stab wears off: if the enemy was not hit while it lasted (its posture never rose), its posture recovers at once, with no new delay; a hit during it (or after it) brings the usual delay back; the free recovery never adds to the usual one", () => {
     const bad = [], { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), text = e => JSON.stringify(e);
     const at = f => cs.events.findIndex(e => e.type === "BuiltinCommonInstructions::Standard" && f(text(e.conditions || []), text(e.actions || [])));

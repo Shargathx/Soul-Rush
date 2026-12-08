@@ -22,8 +22,7 @@ L.writeJson("Soul Rush.json", project);
 const cs = L.readJson("externalEvents/combat_shared.json");
 const flag = (name, v) => L.cond("NumberObjectVariable", ["Player", name, "=", String(v)]);
 const bool = (obj, name, v) => L.cond("BooleanObjectVariable", [obj, name, v ? "True" : "False", ""]);
-L.removeBlocks(cs.events, "Soul Rush");
-L.insertAfter(cs.events, "Composure:", [
+L.replaceBlocks(cs.events, "Soul Rush", "Composure:", [
   L.comment("Soul Rush (the Brand tree's tier VI): with 6 slain and Soul Rush taken at the altar, a dodge timed like a perfect deflect, the attack meeting him within the first moment of it (a perfect dodge), rips a soul shard out of the boss, and a perfect Wraith dash costs no HP. While he holds a shard he cannot deflect. With SoulShardsNeed shards his next swing is a rush strike through the boss. The script (tools/soulrush/soulrush.js) keeps the shards and moves him; the events below see the touch and do the strike. Not in the tutorial or the hub."),
   L.jsEvent(fs.readFileSync(path.join(__dirname, "soulrush.js"), "utf8")),
   L.comment("Soul Rush, the perfect dodge: an enemy attack that has not hit yet touches the player while a dodge's i-frames are on, within the perfect deflect's window of the dodge's start (RollTimer up to DeflectWindow times PerfectFractionNow, the same timing as a perfect deflect), not in a deathblow or dead. The script counts it once per dodge."),

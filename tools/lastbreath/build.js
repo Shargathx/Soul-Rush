@@ -18,8 +18,7 @@ L.writeJson("Soul Rush.json", project);
 const cs = L.readJson("externalEvents/combat_shared.json");
 const num = (name, op, v) => L.cond("NumberObjectVariable", ["Player", name, op, String(v)]);
 const set = (name, v) => L.act("SetNumberObjectVariable", ["Player", name, "=", String(v)]);
-L.removeBlocks(cs.events, "Last breath");
-L.insertAfter(cs.events, "Composure:", [
+L.replaceBlocks(cs.events, "Last breath", "Composure:", [
   L.comment("Last breath (the Brand tree's tier V, from 5 slain): once a fight, a hit that would cost a life tears the player's soul out instead. As a shadow held at 1 HP he has LastBreathTime seconds (stopped while the boss cannot be hit) to land LastBreathHits hits of his own blade, or a deathblow; then the soul returns, with no life or curse stack lost. If the time runs out or he is hit, he loses the life and one extra curse stack. The script (tools/lastbreath/lastbreath.js) keeps the shadow; the events below, by Metal coat and Player loses a life, start and end it. Not in the tutorial or the hub."),
   L.jsEvent(fs.readFileSync(path.join(__dirname, "lastbreath.js"), "utf8"))
 ], "run tools/composure/build.js first");

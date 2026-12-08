@@ -27,9 +27,34 @@ function keepIds(before, data) {
     for (const k of Object.keys(n)) reuse(n[k]); } };
   collect(before); reuse(data);
 }
+// GDevelop saves events without their empty defaults ("inverted": false, "events": []) and the generators write them, so a rebuild
+// after a save in GDevelop would change every event it touches. keepEvents puts back the file's own copy of each event that means
+// the same (same content once those defaults and key order are ignored), so a rerun with nothing new leaves the file as it was.
+const looseSignature = node => JSON.stringify(node, (k, v) => {
+  if (k === "inverted" && v === false) return undefined;
+  if (k === "events" && Array.isArray(v) && !v.length) return undefined;
+  if (v && typeof v === "object" && !Array.isArray(v)) { const o = {}; for (const kk of Object.keys(v).sort()) o[kk] = v[kk]; return o; }
+  return v;
+});
+const isEvent = n => n && typeof n === "object" && !Array.isArray(n) && typeof n.type === "string" && n.type.includes("::");
+function keepEvents(before, data) {
+  const pool = new Map();
+  const collect = n => { if (Array.isArray(n)) n.forEach(collect); else if (n && typeof n === "object") {
+    if (isEvent(n)) { const s = looseSignature(n); if (!pool.has(s)) pool.set(s, []); pool.get(s).push(n); }
+    for (const k of Object.keys(n)) collect(n[k]); } };
+  // The same event can be in the file twice in different shapes (a copy a generator wrote, the original GDevelop saved): an exact copy wins.
+  const swap = n => { if (!isEvent(n)) return null; const list = pool.get(looseSignature(n)); if (!list) return null;
+    const text = JSON.stringify(n); return list.find(o => JSON.stringify(o) === text) || list[0]; };
+  // A node swapped for the file's copy is kept whole: nothing inside it is looked at again.
+  const walk = n => { if (Array.isArray(n)) { for (let i = 0; i < n.length; i++) { const o = swap(n[i]); if (o) n[i] = o; else walk(n[i]); } }
+    else if (n && typeof n === "object") for (const k of Object.keys(n)) { const o = swap(n[k]); if (o) n[k] = o; else walk(n[k]); } };
+  collect(before); const top = swap(data); if (top) return top; walk(data); return data;
+}
 const writeJson = (rel, data) => {
   const file = path.join(ROOT, rel);
-  try { keepIds(JSON.parse(fs.readFileSync(file, "utf8")), data); } catch (e) { /* a new file: nothing to keep */ }
+  let before = null;
+  try { before = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { /* a new file: nothing to keep */ }
+  if (before) { keepIds(before, data); data = keepEvents(before, data); }
   // Windows sometimes holds a file for a moment (a virus scan, a file watcher): try again for about a second before giving up.
   const text = JSON.stringify(data, null, 2) + "\n";
   for (let tries = 0; ; tries++) {
@@ -56,6 +81,26 @@ function commentIndex(list, start, missing) {
   return i;
 }
 // Put `events` right after the block (a comment and one event) opened by the comment `anchor`. Returns the anchor's index.
+// A rebuild should put its events back where they were (other tools may have put theirs next to them since), so a rerun moves nothing.
+// holdPlace puts a marker in front of the first block that opens with one of `starts`; placeOf takes it out again and says where it was,
+// or, when there was no such block, where fallback() says.
+function holdPlace(list, starts) {
+  const marker = { heldPlace: true }, i = list.findIndex(e => [].concat(starts).some(s => isComment(e, s)));
+  if (i >= 0) list.splice(i, 0, marker);
+  return marker;
+}
+function placeOf(list, marker, fallback) {
+  const i = list.indexOf(marker);
+  if (i < 0) return fallback();
+  list.splice(i, 1);
+  return i;
+}
+// Takes out the blocks that open with one of `starts` and puts `events` where they were: after the block opened by `anchor` the first time.
+function replaceBlocks(list, starts, anchor, events, missing) {
+  const marker = holdPlace(list, starts);
+  removeBlocks(list, starts);
+  list.splice(placeOf(list, marker, () => commentIndex(list, anchor, missing) + 2), 0, ...events);
+}
 function insertAfter(list, anchor, events, missing) {
   const at = commentIndex(list, anchor, missing);
   list.splice(at + 2, 0, ...events);
@@ -120,4 +165,4 @@ function addToFolder(tree, folderName, objectNames) {
   for (const n of objectNames) if (!f.children.some(c => c.objectName === n)) f.children.push({ objectName: n });
 }
 
-module.exports = { ROOT, uuid, keepIds, isComment, removeBlocks, commentIndex, insertAfter, comment, jsEvent, link, cond, act, standard, readJson, writeJson, variables, animation, spriteObject, instance, pngSize, registerImages, registerSplit, registerListed, addToFolder };
+module.exports = { ROOT, uuid, keepIds, keepEvents, isComment, removeBlocks, commentIndex, insertAfter, holdPlace, placeOf, replaceBlocks, comment, jsEvent, link, cond, act, standard, readJson, writeJson, variables, animation, spriteObject, instance, pngSize, registerImages, registerSplit, registerListed, addToFolder };
