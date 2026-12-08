@@ -15,7 +15,7 @@ function hubRig(opt) {
   const saved = global.PIXI; global.PIXI = Object.assign({}, saved, { Graphics: Node, Container: Node, Text: function (t) { this.text = t; this.x = 0; this.y = 0; this.alpha = 1; this.anchor = { set() {} }; this.destroy = () => { this.destroyed = true; }; texts.push(this); } });
   const altar = o("Hub_Altar", { Action: "loadout" }), player = o("Player"), prompt = o("Hub_Prompt"), dialog = o("Hub_Dialog");
   altar.x = 500; altar.w = 52; player.x = 500; prompt.hidden = true;
-  const g = mk({ PowersOwned: "", MercyCount: 0, BrandCount: opt.brands }), progress = Object.assign({ awakened: {}, beaten: {}, loadout: { slots: ["", "", ""], dodge: "roll" } }, opt.progress || {});
+  const g = mk({ PowersOwned: "", MercyCount: opt.mercy || 0, BrandCount: opt.brands }), progress = Object.assign({ awakened: {}, beaten: {}, loadout: { slots: ["", "", ""], dodge: "roll" } }, opt.progress || {});
   const store = {}; global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
   const replaced = []; let pressed = new Set();
   const scene = { __hubGates: { progress }, getName: () => "HUB_Area", getObjects: n => ({ Player: [player], Hub_Altar: [altar], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
@@ -187,6 +187,30 @@ module.exports = [
     try { H.frame(); for (let i = 0; i < 60 * 10 && !H.replaced.length; i++) { H.frame(); for (const t of H.texts) if (!seen.includes(t.text)) seen.push(t.text); } } finally { H.restore(); }
     if (H.replaced.join() !== "HUB_Shade") bad.push("a hub load after taking the power should call the Shade again");
     if (seen.join("|") !== "Finally... I can manifest.") bad.push("the repeat should show only the last line, got " + seen.join("|"));
+    return bad;
+  }],
+  ["Shade, the call from the Mercy tree (the user, 2026-12-08): at 6 spared, taking Halo calls the Shade the same way as the Brand tree's tier VI; below 6 nothing is taken; once it is beaten it does not come; a hub load with Halo taken calls it again", () => {
+    const bad = [];
+    const take = opt => {
+      const H = hubRig(opt);
+      try {
+        H.frame(); H.frame(); H.frame("f"); H.frame("t");                 // the altar, then the trees (the Mercy tree is first)
+        H.frame("w"); H.frame("d");                                        // the tier VI row, then Halo (Kindred is not built)
+        H.frame("f");
+        for (let i = 0; i < 60 * 14 && !H.replaced.length; i++) H.frame("Space");
+        return H;
+      } finally { H.restore(); }
+    };
+    let H = take({ brands: 0, mercy: 6 });
+    if (H.progress.mercyCapstone !== "halo") bad.push("F on Halo should take it, got " + H.progress.mercyCapstone);
+    if (H.replaced.join() !== "HUB_Shade") bad.push("taking Halo should load HUB_Shade, loaded " + H.replaced.join());
+    H = take({ brands: 0, mercy: 5 });
+    if (H.progress.mercyCapstone || H.replaced.length) bad.push("at 5 spared Halo must not be takeable");
+    H = take({ brands: 0, mercy: 6, progress: { shadeDefeated: true } });
+    if (H.progress.mercyCapstone !== "halo" || H.replaced.length) bad.push("once the Shade is beaten, taking Halo must not call it");
+    H = hubRig({ brands: 0, mercy: 6, progress: { mercyCapstone: "halo", shadeSeen: true } });
+    try { H.frame(); for (let i = 0; i < 60 * 10 && !H.replaced.length; i++) H.frame(); } finally { H.restore(); }
+    if (H.replaced.join() !== "HUB_Shade") bad.push("a hub load with Halo taken (Shade not beaten) should call it again");
     return bad;
   }],
   ["Shade, the ending: when it falls it speaks, takes the player, the card says YOU WON. and a beat later it reads YOU WON (YOU WON? masked) and a beat later the ? fades in slowly (a second YOU WON? masked to the ?), and F saves it as beaten and goes back to the hub (no automatic fade)", () => {

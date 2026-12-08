@@ -2420,6 +2420,36 @@ module.exports = [
     return bad;
   }],
 
+  ["Composure buff (the user, 2026-12-08): in a fight scene the Composure script makes Composure_Icon on the UI layer when composure comes on, shows it after the curse flames (and after Desperation when that shows), the Halo look with Halo taken, hides it when composure goes; not made at all while composure is off; the object and its two images exist", () => {
+    const code = script("Combat_Shared", "Composure (docs"), bad = [];
+    const G = vars({ MercyCount: 1, MercyCapstone: "" }), pv = vars({ Health: 100, MaxHealth: 100, ComposureBand: 0.8, HaloBand: 0.5, StaminaRegenRate: 20, PoiseBonus: 0.5, PerfectFraction: 0.33, SteadyHandBonus: 0.12,
+      PerfectCount: 0, Stamina: 50, MaxStamina: 100, RespiteStamina: 15, IsDead: false });
+    const player = obj("Player", { extra: { getVariables: () => pv } });
+    const curse = obj("Curse_Icon", { extra: { x: 268, y: 57, w: 31 } }), desp = obj("Desperation_Icon"); desp.hidden = true;
+    const objs = { Player: [player], Curse_Icon: [curse], Desperation_Icon: [desp] }; let made = 0;
+    const scene = { __fightUI: true, hasLayer: n => n === "UI", getName: () => "Samurai_Fight", getElapsedTime: FRAME, getObjects: n => objs[n] || [], getGame: () => ({ getVariables: () => G }),
+      createObject: n => { made++; const o = obj(n); o.getAnimationName = function () { return this.anim; }; objs[n] = [o]; return o; } };
+    const fn = new Function("runtimeScene", code), icon = () => objs.Composure_Icon && objs.Composure_Icon[0];
+    pv.get("Health").setNumber(50); fn(scene);
+    if (made) bad.push("no icon should be made while composure is off");
+    pv.get("Health").setNumber(100); for (let i = 0; i < 30; i++) fn(scene);
+    if (!icon() || icon().hidden) { bad.push("the icon should show while composure is on"); return bad; }
+    if (icon().getLayer() !== "UI") bad.push("the icon should be on the UI layer, is on " + icon().getLayer());
+    if (Math.abs(icon().x - (268 + 31 + 5)) > 1 || Math.abs(icon().y - 57) > 1) bad.push("the icon should sit just after the curse flames, at " + icon().x + "," + icon().y);
+    desp.hidden = false; for (let i = 0; i < 30; i++) fn(scene);
+    if (Math.abs(icon().x - (268 + 31 + 5 + 58)) > 1) bad.push("with Desperation showing the icon should move past it, at " + icon().x);
+    if (icon().anim !== "") bad.push("without Halo the plain lotus should show, got " + icon().anim);
+    G.get("MercyCount").setNumber(6); G.get("MercyCapstone").setString("halo"); fn(scene);
+    if (icon().anim !== "Halo") bad.push("with Halo the Halo look should show, got " + icon().anim);
+    pv.get("Health").setNumber(40); fn(scene);
+    if (!icon().hidden) bad.push("the icon should hide when composure goes");
+    if (made !== 1) bad.push("the icon should be made once, made " + made);
+    const { project } = load(), o = project.objects.find(x => x.name === "Composure_Icon");
+    if (!o || o.animations.map(a => a.name).join() !== ",Halo") bad.push("the global object Composure_Icon with animations '' and Halo is missing");
+    for (const f of ["assets/Bars/composure_icon.png", "assets/Bars/composure_halo_icon.png"]) if (!project.resources.resources.some(r => r.file === f) || !exists(f)) bad.push(f + " is not a project image");
+    return bad;
+  }],
+
   ["Riposte (phase 5, brand 2): a NEW perfect deflect sends the player's shadow (2 or more brands, never in the tutorial or when dead): it appears on a random side of the boss (never through a wall; no shadow when walls are on both sides), its cut sets RiposteStrike once, it fades and is deleted; the events find the boss, take health (never posture) off a vulnerable enemy and clear the flags", () => {
     const code = script("Combat_Shared", "The Brand tree"), bad = [];
     const setup = (brand, extra, sceneName) => {

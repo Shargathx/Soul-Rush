@@ -39040,6 +39040,22 @@
         "preloadAsSound": true,
         "preloadInCache": false,
         "userAdded": false
+      },
+      {
+        "file": "assets/Bars/composure_icon.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Bars/composure_icon.png\",\"extension\":\".png\"}",
+        "name": "assets/Bars/composure_icon.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Bars/composure_halo_icon.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Bars/composure_halo_icon.png\",\"extension\":\".png\"}",
+        "name": "assets/Bars/composure_halo_icon.png",
+        "smoothed": false,
+        "userAdded": false
       }
     ]
   },
@@ -54355,6 +54371,79 @@
           ]
         }
       ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Composure_Icon",
+      "persistentUuid": "f3f0412a-628b-4079-8dba-769d18ac6bb6",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Bars/composure_icon.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Halo",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Bars/composure_halo_icon.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "objectsFolderStructure": {
@@ -54426,6 +54515,9 @@
               },
               {
                 "objectName": "Desperation_Count"
+              },
+              {
+                "objectName": "Composure_Icon"
               }
             ]
           }

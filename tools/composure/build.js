@@ -15,6 +15,13 @@ const COMMENT = "Composure: while the player is above ComposureBand of max HP (a
 const project = L.readJson("Soul Rush.json");
 const player = project.objects.find(o => o.name === "Player");
 for (const v of L.variables({ ComposureBand: 0.8, ComposureOn: 0, PoiseBonus: 0.5, SteadyHandBonus: 0.12, RespiteStamina: 15, StaminaRegenNow: 20, PerfectFractionNow: 0.33, GraceBonus: 0.3, PostureTakenNow: 1, HaloBand: 0.5 })) if (!player.variables.some(x => x.name === v.name)) player.variables.push(v);
+// The buff icon (tools/fx/ui_icons.js draws it): a global sprite the Composure script shows on the fight HUD while composure is on;
+// its Halo animation is the same lotus under a gold ring. Listed beside Desperation_Icon in the editor.
+const ICONS = ["assets/Bars/composure_icon.png", "assets/Bars/composure_halo_icon.png"];
+L.registerImages(project, ICONS);
+if (!project.objects.some(o => o.name === "Composure_Icon"))
+  project.objects.push(L.spriteObject("Composure_Icon", {}, [L.animation("", [{ image: ICONS[0], origin: [0, 0] }], 0.08), L.animation("Halo", [{ image: ICONS[1], origin: [0, 0] }], 0.08)]));
+(function list(node) { for (const c of node.children || []) { if (c.objectName === "Desperation_Icon" && !node.children.some(x => x.objectName === "Composure_Icon")) { node.children.push({ objectName: "Composure_Icon" }); return true; } if (list(c)) return true; } return false; })(project.objectsFolderStructure);
 L.writeJson("Soul Rush.json", project);
 
 // 2. The stamina regen event reads StaminaRegenNow.
