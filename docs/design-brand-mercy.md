@@ -163,7 +163,7 @@ The terms of this design, so the words stay fixed. Existing game terms are marke
 | **Talent tree** | The Brand tree (shadowy art) and the Mercy tree (warm art): tiers 1 to 6, filled by the counts. Tiers 1 to 5 are fixed nodes, tier 6 is a choice node. |
 | **Capstone** | The tier-6 choice: Reap or Soul Rush (Brand), Kindred or Halo (Mercy). |
 | **Shade** | The forced fight at brand 6: a boss that borrows the player's equipped powers as telegraphed attacks. |
-| **Kindred** | The Mercy 6 capstone: a spirit of a spared boss strikes, charged by perfect deflects. Needs the end boss to be useful. |
+| **Kindred** | The Mercy 6 capstone: a spirit of a spared boss strikes, charged by perfect deflects (4 fill it, the next one fires it). |
 
 ## The HP budget (everything scales with N, the boss count)
 
@@ -284,14 +284,15 @@ Reworked 2026-12-08 (not built: the tree screen still shows the old Brand tree):
 
 **The Shade (a forced fight at brand 6).** When the player reaches 6 brands the Shade comes for them: they return to the hub after the 6th kill, the tree's capstone node lights up, they pick Reap or Soul Rush, and then the fight is forced. So the capstone has a fight to be used in. It appears on the bad path; whether it appears earlier on a bad path with fewer brands (for example 2/3 or more kills) is open. The cheap and readable design is a boss with its own stable moveset that BORROWS the player's equipped powers as telegraphed attacks, not an AI that plays like a human: Cinder blade becomes a fire-sword phase, Flash step becomes crossing attacks (the Samurai's mirror and crossing tech exists), Poison stab locks the player's posture recovery, Decoy becomes afterimages that swing. It needs a new fight design.
 
-**Kindred (Mercy 6).** A spirit of a spared boss strikes the boss.
-- Which spirit: varied, from a shuffled bag of the spared bosses (each appears once before any repeats), not purely random.
-- A gauge fills with perfect deflects (about 5 per use); it can be used up to 3 times in a fight (for now), and the gauge resets per fight.
-- Guaranteed landing: every assist locks onto the boss and cannot miss. All six are offensive blows (the Bladekeeper's guard-bash, the Cat's pounce), with no posture damage.
-- Damage is a ratio so it scales with every boss: about 5% of the boss's current life HP per use, about 15% of a life per fight at most.
-- The boss is held for about a second during an assist, except in an intermission, and it cannot be used in a last-life kneel.
-- Samurai: a flurry of petal cuts (the thousand cuts). Ranger: an arrow rain from above. Gunslinger: three quick shots. Bladekeeper: a guard-bash. Cat: a pounce.
-- Kindred needs fights to be useful, so it waits for the end boss the user plans to add (see Open). Until then Halo is the capstone that always works.
+**Kindred (Mercy 6).** A spirit of a spared boss strikes the boss. Revised 2026-12-08 (the user agreed): passive, no key and no slot, like Halo.
+- Which spirit: from a shuffled bag of the spared bosses (each appears once before any repeats), not purely random.
+- The gauge: 4 perfect deflects fill it. Once it is full, the NEXT perfect deflect fires it: the spirit counters the attack just deflected (the light twin of Riposte). Up to 3 uses a fight; the gauge and the uses reset per fight.
+- Guaranteed landing: the spirit appears beside the boss and its blow cannot miss. No posture damage.
+- Damage is a ratio so it scales with every boss: 8% of the boss's max HP for the life (was 5%: too weak next to Halo, which is always on). It never takes the last point of a life, so a spirit never takes a life and never skips the kill or spare choice.
+- The hold: the boss flinches (JustStaggered: it stops what it is doing), which gives the player a free punish. That is the real value.
+- Not while the boss is invulnerable (an intermission, a protected sequence, the Shade away in a summon) or posture-broken (the kneel); a deflect then still counts, and the spirit waits for the next one.
+- The spirits (each boss's own sheet, recoloured to a warm gold-white): Samurai, a cut. Ranger, a bow shot. Fire Knight, his flame blast. Gunslinger, a shotgun blast. Bladekeeper, a sword bash. Cat, a pounce. Necromancer, a cast (bone hands rising from the ground are a later look).
+- Its fights: taking Kindred (or Halo) calls the Shade, which is easier on the merciful path on purpose, and after the Shade the planned end boss of the good path (in planning).
 
 **Halo (Mercy 6).** The Composure HP band drops to about 50%, so all five Composure passives work most of the time. Simple and always useful.
 
