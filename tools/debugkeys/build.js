@@ -175,14 +175,14 @@ const SHARED = "Debug keys (shared):";
 for (let i = ce.length - 2; i >= 0; i--) if (isComment(ce[i]) && String(ce[i].comment).startsWith(SHARED)) ce.splice(i, 2);
 const PAGES = `// Debug keys: the page of the numpad's move keys. Numpad Enter switches between page 1 and page 2 in the fights whose boss has two pages (the Samurai and
 // the Leaf Ranger), and a line at the top says which one is on. The boss sheets read Player.DebugPage. With DEBUG_KEYS off the key reads as never
-// pressed and the line is not shown.
+// pressed and the line is not shown; with DEBUG_TEXT off (gdjs.__soulRushDebugTextOff) the line is not shown either.
 const TWO_PAGES = ["Samurai_Fight", "Leaf_Ranger_Fight"];
 const players = runtimeScene.getObjects("Player");
 if (players.length && TWO_PAGES.includes(runtimeScene.getName())) {
   const pv = players[0].getVariables(), input = gdjs.evtTools.input;
   const st = runtimeScene.__debugPage || (runtimeScene.__debugPage = { text: null, shown: "" });
   if (input.wasKeyJustPressed(runtimeScene, "NumpadReturn")) pv.get("DebugPage").setNumber(pv.get("DebugPage").getAsNumber() === 1 ? 2 : 1);
-  const text = gdjs.__soulRushDebugGate ? "" : "Debug moves: page " + pv.get("DebugPage").getAsNumber() + " of 2";
+  const text = gdjs.__soulRushDebugGate || gdjs.__soulRushDebugTextOff ? "" : "Debug moves: page " + pv.get("DebugPage").getAsNumber() + " of 2";
   if (typeof PIXI !== "undefined" && PIXI.Text) {
     if (!st.text) {
       try {
