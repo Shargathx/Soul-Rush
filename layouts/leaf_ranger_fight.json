@@ -873,10 +873,22 @@
           "value": 700
         },
         {
+          "name": "RollAwayChance",
+          "persistentUuid": "6a6fc6ec-8959-4def-8d22-72cd911f7e92",
+          "type": "number",
+          "value": 60
+        },
+        {
+          "name": "RollAwayDist",
+          "persistentUuid": "34013e93-6c2e-4302-9959-386a77d33055",
+          "type": "number",
+          "value": 260
+        },
+        {
           "name": "DodgeEvery",
           "persistentUuid": "9f1d9a2f-80a5-4539-bd63-20233951e02c",
           "type": "number",
-          "value": 3
+          "value": 2
         },
         {
           "name": "DodgeCount",
@@ -888,7 +900,7 @@
           "name": "DodgeCooldown",
           "persistentUuid": "0cc75ed9-8eae-4bb9-981c-c61e3290819b",
           "type": "number",
-          "value": 2
+          "value": 1.5
         },
         {
           "name": "ShotSpeed",
@@ -1299,10 +1311,10 @@
           "value": 1
         },
         {
-          "name": "TrapGap",
-          "persistentUuid": "dba0e154-d38f-48a3-88ec-01e7200e71b7",
+          "name": "TrapSide",
+          "persistentUuid": "8ccababd-1b14-4669-8b0a-490eec7f52a5",
           "type": "number",
-          "value": 120
+          "value": 90
         },
         {
           "name": "TrapsLeft",
@@ -1560,7 +1572,19 @@
           "name": "PerchFallTime",
           "persistentUuid": "1911a1bb-65d2-4db8-bc23-862c95651ca8",
           "type": "number",
-          "value": 0.45
+          "value": 1.2
+        },
+        {
+          "name": "PerchHitHold",
+          "persistentUuid": "1012b40a-267d-4111-a5df-bcda8fa53959",
+          "type": "number",
+          "value": 0.35
+        },
+        {
+          "name": "PerchPop",
+          "persistentUuid": "8bff757b-9e63-44c5-a198-505833b2feef",
+          "type": "number",
+          "value": 40
         },
         {
           "name": "PerchStunTime",

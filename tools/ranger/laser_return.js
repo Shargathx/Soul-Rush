@@ -53,6 +53,7 @@ if (q) {
       q.x = tx; q.y = ty; q.tx = tx; q.ty = ty; q.landed = q.age;
       set("Posture", num("Posture") + num("PerchPostureDamage")); ranger.resetTimer("PostureRegenTimer");
       set("Step", 0); set("StateT", 0);
+      rv.get("WillDodgeHit").setBoolean(false);                                    // a dodge armed before he went down would roll him out of the kneel: no hit, no blood
       if (q.perch) {                                                               // off the branch: the perch's fall (its events take it from here)
         rv.get("Invulnerable").setBoolean(false);
         set("FromX", ranger.getX()); set("ToX", ranger.getX() + Math.sign(640 - ranger.getX()) * 120);

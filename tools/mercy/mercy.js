@@ -298,25 +298,32 @@ if (!gdjs.__soulRushMercy) {
       const can = Math.round(num(bv, "Lives")) <= 1 && !(bv.has("NoMercy") && num(bv, "NoMercy") === 1) && flag(bv, "IsPostureBroken") && num(bv, "BarMode") === 0 && !flag(pv, "IsDeathblow") && !flag(pv, "ControlsLocked")
         && !flag(pv, "IsDead") && !flag(pv, "IsPostureBroken") && dist <= num(pv, "DeathblowRange") && (!S.ok || S.ok(bv));
       // The choice is open: the kneel lasts WINDOW seconds (the stun, or the Samurai's death kneel) before the usual death scene.
-      if (can && !st.windowed) { st.windowed = true; st.orig = {}; for (const n of ["StunDuration", "DeathKneelHold"]) if (bv.has(n)) { st.orig[n] = num(bv, n); if (num(bv, n) < WINDOW) bv.get(n).setNumber(WINDOW); } }
+      if (can && !st.windowed) { st.windowed = true; st.stun = bv.has("StunDuration") ? num(bv, "StunDuration") : undefined; st.orig = {}; for (const n of ["StunDuration", "DeathKneelHold"]) if (bv.has(n)) { st.orig[n] = num(bv, n); if (num(bv, n) < WINDOW) bv.get(n).setNumber(WINDOW); } }
       // The player chose the deathblow instead: the death kneel gets back its own length. (Left at WINDOW, the Samurai waited about 7 s after the cut before his seppuku.)
       if (st.windowed && st.orig && flag(pv, "IsDeathblow")) { if (st.orig.DeathKneelHold !== undefined) bv.get("DeathKneelHold").setNumber(st.orig.DeathKneelHold); st.orig = null; }
+      // The stun ended with neither (he got up): the stun gets back its own length, and the next break opens its own window. (Left at WINDOW, every
+      // later break of the Leaf Ranger's last life lasted 7 s: the user, 2026-12-08.)
+      if (st.windowed && !flag(bv, "IsPostureBroken") && !flag(pv, "IsDeathblow")) { if (st.stun !== undefined) bv.get("StunDuration").setNumber(st.stun); st.windowed = false; st.orig = null; }
       const held = !!input && input.isKeyPressed(scene, KEY);
       st.hold = can && held ? st.hold + dt : Math.max(0, st.hold - dt * 2);
-      // The prompt: a boxed E with a ring that fills while it is held, beside the deathblow orb.
+      // The prompt: a round E with a ring that fills while it is held, just above the deathblow orb and the same size (the user, 2026-12-08; it was beside it).
       const r = root(scene);
       if (can && r && !st.ring) {
         const box = new PIXI.Container(), g = new PIXI.Graphics(), t = new PIXI.Text("E", { fontFamily: "Georgia, serif", fontSize: 22, fill: 0xffffff });
-        if (t.anchor) t.anchor.set(0.5); box.addChild(g); box.addChild(t); box.zIndex = 1000001; r.addChild(box); st.ring = { box, g };
+        if (t.anchor) t.anchor.set(0.5); box.addChild(g); box.addChild(t); box.zIndex = 1000001; r.addChild(box); st.ring = { box, g, t };
         st.ring.destroy = () => { if (box.destroy) box.destroy(); };
       }
       if (st.ring) {
         st.ring.box.visible = can;
         if (can) {
-          const g = st.ring.g, p = Math.min(1, st.hold / HOLD);
-          st.ring.box.x = boss.getCenterXInScene() + 62; st.ring.box.y = boss.getCenterYInScene() - boss.getHeight() / 2 - 44 + Math.sin(performance.now() / 260) * 3;
-          g.clear(); g.beginFill(0x000000, 0.65); g.drawCircle(0, 0, 21); g.endFill(); g.lineStyle(3, 0xffffff, 0.22); g.drawCircle(0, 0, 21);
-          if (p > 0) { g.lineStyle(3, 0xd9c27a, 1); g.arc(0, 0, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); }
+          const g = st.ring.g, p = Math.min(1, st.hold / HOLD), orb = one(scene, "Deathblow_Prompt");
+          // Centred on the orb (Combat_Shared places it over his head), GAP px above it; without a shown orb, where the orb would be.
+          const shown = orb && !(orb.isHidden && orb.isHidden()), size = shown ? orb.getWidth() : 38, rad = size / 2 - 1, GAP = 8;
+          st.ring.box.x = shown ? orb.getX() + size / 2 : boss.getCenterXInScene();
+          st.ring.box.y = (shown ? orb.getY() : boss.getCenterYInScene() - boss.getHeight() / 2 - 44) - GAP - size / 2;
+          const t = st.ring.t; if (t && t.style) t.style.fontSize = Math.round(size * 0.55);
+          g.clear(); g.beginFill(0x000000, 0.65); g.drawCircle(0, 0, rad); g.endFill(); g.lineStyle(2, 0xffffff, 0.22); g.drawCircle(0, 0, rad);
+          if (p > 0) { g.lineStyle(2, 0xd9c27a, 1); g.arc(0, 0, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); }
         }
       }
       // Debug key M (switched off with the other debug keys by DEBUG_KEYS in Combat_Shared): spare the boss right now, from any state: the

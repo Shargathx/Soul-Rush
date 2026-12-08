@@ -69,7 +69,8 @@ function catAI(k) {
     k.sfx("assets/Sfx/stab_flesh_01.wav", 70);
     for (const side of [-1, 1]) {                              // blood both ways
       const b = k.scene.createObject("BloodSprite"); if (!b) continue;
-      if (b.setLayer) b.setLayer("Background"); b.setPosition(k.realX() + side * 10, P.getY() + 60 * (P.getScaleY ? P.getScaleY() : 1));
+      if (b.setLayer) b.setLayer("Background"); { const bg = k.scene.getLayer("Background"); if (bg && bg.getDefaultZOrder) b.setZOrder(bg.getDefaultZOrder()); }   // as the Create action does: z 0 is behind the backdrops
+      b.setPosition(k.realX() + side * 10, P.getY() + 60 * (P.getScaleY ? P.getScaleY() : 1));
       if (b.setAnimationIndex) b.setAnimationIndex(Math.floor(k.rand(0, 9))); if (b.setScale) b.setScale(k.rand(1.2, 1.5)); if (b.flipX) b.flipX(side > 0);
     }
   }
@@ -213,6 +214,7 @@ function catAI(k) {
     if (blood) {
       const left = k.facing > 0;                             // the cat faces right, so it is on the left of him: the blood flies right, unflipped
       if (blood.setLayer) blood.setLayer("Background");
+      { const bg = k.scene.getLayer("Background"); if (bg && bg.getDefaultZOrder) blood.setZOrder(bg.getDefaultZOrder()); }   // as the Create action does: z 0 is behind the backdrops
       blood.setPosition(spot[0] + (left ? -10 : 10), spot[1]);
       if (blood.setAnimationIndex) blood.setAnimationIndex(Math.floor(k.rand(0, 9)));
       if (blood.setScale) blood.setScale(k.rand(1, 1.4));

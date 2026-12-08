@@ -5,20 +5,21 @@
 //          ground, and a copy on each branch (which the player can tell are false: she is never up there).
 // While it runs her state is "Illusion", which none of her events act in, and she cannot be hurt. A CYCLE: everyone appears in new places, a moment to
 // look, they draw together, and shoot. Only HER arrow is real (the sheet's own Ranger_Arrow: it can be deflected); the copies' arrows turn into leaves
-// on the way. Then they all vanish and change places. THE CLUE: only she casts a shadow.
+// on the way, or the moment they touch the player. Then they all vanish and change places. THE TELLS: only she casts a shadow, and only her bow
+// glints as she draws (the user, 2026-12-08). They all shoot her regular shot (Ranger_2_atk, the arrow leaves on frame 8 as in her Shot state).
 // The sword is the guess. A COPY hit bursts into leaves and costs the player IllusionWrongDamage HP (that copy is back after the next change). HER: the
-// illusion breaks, she takes IllusionPosture posture and kneels for IllusionOpen s, where each hit adds IllusionHitPosture. Never any HP damage to her,
+// illusion breaks, she takes IllusionPosture posture and kneels for IllusionOpen s like any stun, where each hit bleeds (BloodSprite, as in Combat_Shared) and adds IllusionHitPosture. Never any HP damage to her,
 // and never a posture break (no deathblow out of an intermission).
 const rangers = runtimeScene.getObjects("Leaf_Ranger"), players = runtimeScene.getObjects("Player");
 if (!rangers.length || !players.length) return;
 const ranger = rangers[0], player = players[0], rv = ranger.getVariables(), pv = player.getVariables();
 const num = n => rv.get(n).getAsNumber(), set = (n, x) => rv.get(n).setNumber(x), state = () => rv.get("AIState").getAsString();
 const dt = Math.min(0.05, runtimeScene.getElapsedTime() / 1000);
-const st = runtimeScene.__illusion || (runtimeScene.__illusion = { done: {}, run: null, leaves: [], texts: [], gfx: null, shade: null });
+const st = runtimeScene.__illusion || (runtimeScene.__illusion = { done: {}, run: null, leaves: [], texts: [], gfx: null, shade: null, glint: null });
 
 // Places by the object's X (the perch's own numbers for the branches). Y is GroundCY on the floor; a sprite's feet are FEET px under its Y.
 const GROUND = { 1: [230, 640, 1050], 2: [180, 480, 790, 1090] };
-const SWAP = 0.45, LOOK = 1.0, DRAW = 0.9, AFTER = 1.2, FEET = 124, RELEASE = 7, FRAMES = 10, ARROW_GAP = 64, ARROW_DROP = 60, KNEEL_IN = 0.35;
+const SWAP = 0.45, LOOK = 1.0, DRAW = 0.9, AFTER = 1.2, FEET = 124, RELEASE = 8, FRAMES = 15, GLINT = 0.35, ARROW_GAP = 64, ARROW_DROP = 60;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const sfx = (file, volume, pitch) => { try { runtimeScene.getGame().getSoundManager().playSound(file, false, volume, pitch || 1); } catch (e) { /* no sound */ } };
 const bow = kind => { if (runtimeScene.__lrSfx && runtimeScene.__lrSfx.play) runtimeScene.__lrSfx.play(kind, 1, 0); };
@@ -46,8 +47,8 @@ const cleanup = function () {
   const run = st.run; if (!run) return;
   dropArrows(run); dropCopies(run, false);
   ranger.hide(false); ranger.activateBehavior("PlatformerObject", true);
-  if (st.shade && st.shade.destroy) st.shade.destroy();
-  st.shade = null; st.run = null;
+  for (const g of [st.shade, st.glint]) if (g && g.destroy) g.destroy();
+  st.shade = null; st.glint = null; st.run = null;
 };
 
 const begin = function (round) {
@@ -110,6 +111,19 @@ const shoot = function () {
   bow("bow");
 };
 
+// Blood on a hit to her, as Combat_Shared makes it for any hit (its "Blood" events: one of the nine BloodSprite splashes at her BloodPoint, 1 to 1.4
+// in size, thrown away from the player; Combat_Shared removes it when it ends). Its own hit event skips her here: she is invulnerable while this runs.
+const blood = function () {
+  try {
+    const o = runtimeScene.createObject("BloodSprite"); if (!o) return;
+    const left = player.getCenterXInScene() < ranger.getCenterXInScene(), s = 1 + Math.random() * 0.4;
+    if (o.setLayer) o.setLayer("Background");
+    const bg = runtimeScene.getLayer("Background"); if (bg.getDefaultZOrder) o.setZOrder(bg.getDefaultZOrder());   // as the Create action does: z 0 put it behind the whole forest
+    o.setX(ranger.getPointX("BloodPoint") + (left ? -10 : 10)); o.setY(ranger.getPointY("BloodPoint"));
+    if (o.setAnimation) o.setAnimation(Math.floor(Math.random() * 9));
+    o.setScale(s); if (o.flipX) o.flipX(!left);
+  } catch (e) { /* no blood object */ }
+};
 // The player's swing against a body: her mask or a copy's.
 const struck = function () {
   if (!pv.get("IsAttacking").getAsBoolean() || pv.get("HasHitThisSwing").getAsBoolean()) return null;
@@ -141,9 +155,9 @@ const wrong = function (a) {
 };
 const found = function () {
   const run = st.run;
-  hitFeel(); dropArrows(run); dropCopies(run, true);
+  hitFeel(); blood(); dropArrows(run); dropCopies(run, true);
   addPosture(num("IllusionPosture"));
-  pose(ranger, "Ranger_take_hit", 0);
+  ranger.setAnimationName("Ranger_kneel"); ranger.setAnimationFrame(0); if (ranger.playAnimation) ranger.playAnimation();   // down in the kneel, like any stun
   say("Found!", ranger.getCenterXInScene(), ranger.getY() - 20, 0xb9ee8a);
   run.stage = "open"; run.t = 0;
 };
@@ -176,10 +190,8 @@ if (st.run) {
   rv.get("Invulnerable").setBoolean(true);
   ranger.resetTimer("PostureRegenTimer");                          // Her posture holds still while it lasts.
   if (run.stage === "open") {
-    if (struck()) { hitFeel(); addPosture(num("IllusionHitPosture")); pose(ranger, "Ranger_take_hit", 0); run.flinch = KNEEL_IN; }
-    run.flinch = Math.max(0, (run.flinch || 0) - dt);
-    if (run.t >= KNEEL_IN && !run.flinch) pose(ranger, "Ranger_kneel", Math.min(7, Math.floor((run.t - KNEEL_IN) / 0.07)));
-    else if (run.t < KNEEL_IN) pose(ranger, "Ranger_take_hit", Math.min(5, Math.floor(run.t / KNEEL_IN * 6)));
+    // Kneeling like any stun: each hit bleeds and adds posture; the kneel plays on, with no flinch.
+    if (struck()) { hitFeel(); blood(); addPosture(num("IllusionHitPosture")); }
     if (run.t >= num("IllusionOpen")) finish();
   } else if (run.stage === "swap") {
     if (run.t >= SWAP) { place(); faceAll(); run.stage = "look"; run.t = 0; }
@@ -190,10 +202,10 @@ if (st.run) {
       if (run.t >= LOOK) { run.stage = "draw"; run.t = 0; bow("draw"); }
     } else if (run.stage === "draw") {
       if (run.t < DRAW * 0.6) faceAll();                           // The aim locks before the release.
-      for (const a of run.actors) if (a.shown) pose(a.o, "Ranger_1_atk", Math.min(RELEASE, Math.floor(run.t / DRAW * (RELEASE + 1))));
+      for (const a of run.actors) if (a.shown) pose(a.o, "Ranger_2_atk", Math.min(RELEASE, Math.floor(run.t / DRAW * (RELEASE + 1))));
       if (run.t >= DRAW) { shoot(); run.stage = "after"; run.t = 0; }
     } else {
-      for (const a of run.actors) if (a.shown) pose(a.o, "Ranger_1_atk", Math.min(FRAMES - 1, RELEASE + Math.floor(run.t / 0.1)));
+      for (const a of run.actors) if (a.shown) pose(a.o, "Ranger_2_atk", Math.min(FRAMES - 1, RELEASE + Math.floor(run.t / 0.07)));
     }
     const hit = struck();
     if (hit) { if (hit.real) found(); else wrong(hit); }
@@ -201,11 +213,13 @@ if (st.run) {
   }
 }
 
-// The copies' arrows fly on and break into leaves.
+// The copies' arrows fly on and break into leaves: after their distance, or as they reach the player (they never hurt).
+const pb = box(player);
 if (st.run) for (let i = st.run.arrows.length - 1; i >= 0; i--) {
   const a = st.run.arrows[i], mx = a.vx * dt, my = a.vy * dt;
   a.x += mx; a.y += my; a.left -= Math.hypot(mx, my); a.o.setX(a.x); a.o.setY(a.y);
-  if (a.left <= 0) { puff(a.x, a.y + 40); a.o.deleteFromScene(runtimeScene); st.run.arrows.splice(i, 1); }
+  const q = box(a.o), touch = !!pb && !!q && q.l < pb.r && q.r > pb.l && q.t < pb.b && q.b > pb.t;
+  if (a.left <= 0 || touch) { puff(a.x, a.y + 40); a.o.deleteFromScene(runtimeScene); st.run.arrows.splice(i, 1); }
 }
 // THE CLUE: her shadow, and only hers.
 if (st.run && typeof PIXI !== "undefined" && PIXI.Graphics) {
@@ -216,6 +230,21 @@ if (st.run && typeof PIXI !== "undefined" && PIXI.Graphics) {
       const x = ranger.getCenterXInScene(), y = ranger.getY() + FEET;
       st.shade.zIndex = (ranger.getZOrder ? ranger.getZOrder() : 0) - 0.5;
       for (const [w, h, alpha] of [[46, 9, 0.28], [32, 6, 0.34]]) { st.shade.beginFill(0x000000, alpha); st.shade.drawPolygon(Array.from({ length: 20 }, (v, k) => [x + Math.cos(k / 20 * 6.2832) * w, y + Math.sin(k / 20 * 6.2832) * h]).flat()); st.shade.endFill(); }
+    }
+  }
+}
+// THE TELL: her bow glints as she draws (from GLINT s before the draw to the release), at the spot her arrow leaves from (the sheet's
+// CenterX + Facing * 64, Y + 60). The copies' bows never do.
+if (st.run && typeof PIXI !== "undefined" && PIXI.Graphics) {
+  if (!st.glint) { try { st.glint = new PIXI.Graphics(); st.glint.zIndex = 1000003; layerRoot().addChild(st.glint); } catch (e) { st.glint = null; } }
+  if (st.glint && st.glint.clear) {
+    st.glint.clear();
+    const run = st.run;
+    if (!ranger.isHidden() && (run.stage === "draw" || (run.stage === "look" && run.t >= LOOK - GLINT))) {
+      const k = run.stage === "draw" ? run.t / DRAW : 0, pulse = 0.75 + 0.25 * Math.sin(run.t * 22);   // it grows to the release
+      const x = ranger.getCenterXInScene() + num("Facing") * 64, y = ranger.getY() + 60, r = (12 + 20 * k) * pulse, w = r * 0.22;
+      st.glint.beginFill(0xd8ffa0, 0.35 * pulse); st.glint.drawCircle(x, y, r * 0.6); st.glint.endFill();
+      st.glint.beginFill(0xffffff, 0.95); st.glint.drawPolygon([x, y - r, x + w, y - w, x + r, y, x + w, y + w, x, y + r, x - w, y + w, x - r, y, x - w, y - w]); st.glint.endFill();
     }
   }
 }
