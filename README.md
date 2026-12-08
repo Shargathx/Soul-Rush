@@ -106,8 +106,7 @@ The packed build needs a web server (itch.io, or a local one); opening its `inde
 
 **Releasing in one go:** after exporting from GDevelop, `node tools/web/release.js` checks the export, packs it and shows what it would
 push; `node tools/web/release.js --push` pushes it with [butler](https://itchio.itch.io/butler) to `shargathx/soul-rush:html5` (run
-`butler login` once first). It stops if the export is older than the project (a forgotten re-export) or still has `DEBUG_KEYS` on. In Claude
-Code, `/push-butler` does the same once `tools/web/push-butler.SKILL.md` is copied to `.claude/skills/push-butler/SKILL.md`.
+`butler login` once first). It stops if the export is older than the project (a forgotten re-export) or still has `DEBUG_KEYS` on.
 
 ## Credits and licences
 

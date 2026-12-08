@@ -134,7 +134,7 @@ module.exports = [
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
     return bad;
   }],
-  ["web release (tools/web/release.js, /push-butler): stops on a missing export, one older than the project (a forgotten re-export) and one with DEBUG_KEYS on; pushes only with --push", () => {
+  ["web release (tools/web/release.js): stops on a missing export, one older than the project (a forgotten re-export) and one with DEBUG_KEYS on; pushes only with --push", () => {
     const bad = [];
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "srrel-"));
     try {
