@@ -35758,16 +35758,6 @@
         "userAdded": false
       },
       {
-        "file": "assets/Music/cathedral_of_ashes.ogg",
-        "kind": "audio",
-        "metadata": "",
-        "name": "assets/Music/cathedral_of_ashes.ogg",
-        "preloadAsMusic": false,
-        "preloadAsSound": true,
-        "preloadInCache": false,
-        "userAdded": false
-      },
-      {
         "file": "assets/Sfx/fire_knight/fire_windup.wav",
         "kind": "audio",
         "metadata": "",
@@ -35814,6 +35804,3240 @@
         "name": "assets/Sfx/fire_knight/rekindle.wav",
         "preloadAsMusic": false,
         "preloadAsSound": false,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Idle_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Idle_1",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Idle_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Idle_2",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Idle_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Idle_3",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Idle_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Idle_4",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Idle_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Idle_5",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Idle_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Idle_6",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Idle_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Idle_7",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Idle_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Idle_8",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Float_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Float_1",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Float_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Float_2",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Float_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Float_3",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Float_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Float_4",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Float_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Float_5",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Float_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Float_6",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Float_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Float_7",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Float_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Float_8",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_1",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_2",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_3",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_4",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_5",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_6",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_7",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_8",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_9",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_10",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_11",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_12.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_12",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Cast_13.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Cast_13",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_1",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_2",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_3",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_4",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_5",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_6",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_7",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_8",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_9",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_10",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_11",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_12.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_12",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Barrage_13.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Barrage_13",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_1",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_2",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_3",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_4",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_5",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_6",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_7",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_8",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_9",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_10",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_11",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_12.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_12",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_13.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_13",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_14.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_14",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_15.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_15",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_16.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_16",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Summon_17.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Summon_17",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Hurt_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Hurt_1",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Hurt_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Hurt_2",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Hurt_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Hurt_3",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Hurt_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Hurt_4",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Hurt_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Hurt_5",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Death_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Death_1",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Death_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Death_2",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Death_3.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Death_3",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Death_4.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Death_4",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Death_5.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Death_5",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Death_6.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Death_6",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Death_7.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Death_7",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Death_8.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Death_8",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Death_9.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Death_9",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Bolt_1.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Bolt_1",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/Necro_Bolt_2.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "Necro_Bolt_2",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/hitbox/Necro_Hitbox.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/hitbox/Necro_Hitbox.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/hitbox/Necro_Hitbox.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/nova/Necro_Nova_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/nova/Necro_Nova_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/nova/Necro_Nova_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/nova/Necro_Nova_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/nova/Necro_Nova_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/nova/Necro_Nova_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/nova/Necro_Nova_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_7.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_7.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_7.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_8.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_8.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/pillar/Necro_Pillar_8.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/sigil/Necro_Sigil_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/skull/Necro_Skull_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/skull/Necro_Skull_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/skull/Necro_Skull_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/skull/Necro_Skull_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/skull/Necro_Skull_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/skull/Necro_Skull_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/spark/Necro_Spark_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/spark/Necro_Spark_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/spark/Necro_Spark_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/spark/Necro_Spark_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/spark/Necro_Spark_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/spark/Necro_Spark_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/spark/Necro_Spark_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/spark/Necro_Spark_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/spark/Necro_Spark_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/fx/spark/Necro_Spark_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/fx/spark/Necro_Spark_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/fx/spark/Necro_Spark_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_blink.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_blink.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_bolt.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_bolt.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_call.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_call.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_charge.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_charge.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_erupt.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_erupt.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_impact.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_impact.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_nova.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_nova.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_roar.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_roar.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_shriek.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_shriek.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/backgrounds/hub/relic_staff.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/relic_staff.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_altar.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_altar.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/inactive_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/inactive_00.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_00.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_01.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_02.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_03.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_04.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_05.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_06.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_06.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_07.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_07.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_08.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_08.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_09.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_09.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_10.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_10.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_11.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_11.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/completed_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/completed_00.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_ground.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/arena/grave_ground.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_far.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/arena/grave_far.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/moon_glow.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/arena/moon_glow.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/inactive_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/inactive_01.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/inactive_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/inactive_02.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/inactive_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/inactive_03.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/inactive_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/inactive_04.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/inactive_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/inactive_05.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/inactive_06.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/inactive_06.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/inactive_07.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/inactive_07.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/completed_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/completed_01.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/completed_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/completed_02.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/completed_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/completed_03.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/completed_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/completed_04.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/completed_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/completed_05.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/completed_06.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/completed_06.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/completed_07.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/completed_07.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_06.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_06.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_07.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_07.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_p2_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_p2_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_p2_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_p2_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_p2_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_p2_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_p2_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_p2_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_p2_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_p2_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_p2_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_p2_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_p2_06.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_p2_06.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_p2_07.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_p2_07.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_p2_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_p2_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_p2_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_p2_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_p2_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_p2_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_p2_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_p2_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_p2_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_p2_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_p2_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_p2_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/windup_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/windup_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/windup_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/windup_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/windup_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/windup_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/windup_p2_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/windup_p2_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/windup_p2_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/windup_p2_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/windup_p2_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/windup_p2_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/swing_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/swing_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/swing_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/swing_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/swing_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/swing_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/swing_p2_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/swing_p2_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/swing_p2_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/swing_p2_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/swing_p2_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/swing_p2_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/stagger_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/stagger_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/stagger_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/stagger_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/stagger_p2_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/stagger_p2_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/stagger_p2_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/stagger_p2_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_06.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_06.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_07.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_07.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_p2_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_p2_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_p2_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_p2_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_p2_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_p2_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_p2_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_p2_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_p2_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_p2_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_p2_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_p2_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_p2_06.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_p2_06.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_p2_07.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_p2_07.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_skel_rise.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_skel_rise.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": false,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_skel_swing.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_skel_swing.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": false,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Sfx/necro/necro_skel_break.wav",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Sfx/necro/necro_skel_break.wav",
+        "preloadAsMusic": false,
+        "preloadAsSound": false,
+        "preloadInCache": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_ally_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_ally_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_ally_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_ally_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_ally_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_ally_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_ally_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_ally_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_ally_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_ally_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_ally_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_ally_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_ally_06.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_ally_06.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/rise_ally_07.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/rise_ally_07.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_ally_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_ally_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_ally_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_ally_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_ally_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_ally_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_ally_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_ally_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_ally_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_ally_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/walk_ally_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/walk_ally_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/windup_ally_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/windup_ally_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/windup_ally_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/windup_ally_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/windup_ally_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/windup_ally_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/swing_ally_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/swing_ally_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/swing_ally_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/swing_ally_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/swing_ally_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/swing_ally_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_ally_00.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_ally_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_ally_01.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_ally_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_ally_02.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_ally_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_ally_03.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_ally_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_ally_04.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_ally_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_ally_05.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_ally_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_ally_06.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_ally_06.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/skeleton/crumble_ally_07.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/Enemies/Necromancer/skeleton/crumble_ally_07.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_12.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_12.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_13.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_13.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_14.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_14.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_15.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_15.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_16.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_16.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_17.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_17.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_18.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_18.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_19.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_19.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_20.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_20.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_21.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_21.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_22.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_22.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/backgrounds/hub/necro_gate/active_23.png",
+        "kind": "image",
+        "metadata": "",
+        "name": "assets/backgrounds/hub/necro_gate/active_23.png",
+        "smoothed": false,
+        "userAdded": true
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/sky.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/sky.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/sky.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/clouds.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/clouds.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/clouds.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/far.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/far.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/far.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/mid.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/mid.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/mid.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/flame_0.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/flame_0.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/flame_0.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/flame_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/flame_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/flame_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/flame_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/flame_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/flame_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/flame_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/flame_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/flame_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/flame_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/flame_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/flame_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/flame_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/flame_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/flame_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/ground.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/ground.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/ground.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/ground_glow.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/ground_glow.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/ground_glow.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_glow_0.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/grave_glow_0.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/grave_glow_0.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_glow_1.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/grave_glow_1.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/grave_glow_1.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_glow_2.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/grave_glow_2.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/grave_glow_2.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_glow_3.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/grave_glow_3.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/grave_glow_3.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_glow_4.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/grave_glow_4.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/grave_glow_4.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_glow_5.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/grave_glow_5.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/grave_glow_5.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_glow_6.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/grave_glow_6.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/grave_glow_6.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_glow_7.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/grave_glow_7.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/grave_glow_7.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/grave_open.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/grave_open.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/grave_open.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/dais.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/dais.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/dais.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/dais_glow.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/dais_glow.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/dais_glow.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/moon_halo.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/moon_halo.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/moon_halo.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/moon.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/moon.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/moon.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_00.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_00.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_01.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_01.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_02.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_02.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_03.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_03.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_04.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_04.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_05.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_05.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_06.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_06.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_06.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_07.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_07.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_07.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_08.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_08.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_08.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_09.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_09.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_09.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_11.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_11.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_11.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_12.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_12.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_12.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_13.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_13.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_13.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_14.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_14.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_14.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_left_15.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_left_15.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_left_15.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_00.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_00.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_01.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_01.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_02.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_02.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_03.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_03.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_04.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_04.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_05.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_05.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_06.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_06.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_06.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_07.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_07.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_07.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_08.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_08.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_08.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_09.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_09.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_09.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_11.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_11.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_11.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_12.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_12.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_12.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_13.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_13.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_13.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_14.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_14.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_14.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/appear_right_15.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/appear_right_15.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/appear_right_15.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_00.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_00.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_01.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_01.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_02.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_02.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_03.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_03.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_04.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_04.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_05.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_05.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_06.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_06.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_06.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_07.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_07.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_07.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_08.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_08.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_08.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_09.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_09.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_09.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_11.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_11.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_11.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_12.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_12.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_12.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_13.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_13.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_13.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_14.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_14.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_14.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_15.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_15.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_15.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_16.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_16.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_16.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_17.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_17.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_17.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_18.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_18.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_18.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_19.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_19.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_19.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_20.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_20.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_20.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_21.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_21.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_21.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_22.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_22.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_22.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_23.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_23.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_23.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_24.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_24.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_24.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_25.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_25.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_25.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_26.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_26.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_26.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_27.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_27.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_27.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_28.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_28.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_28.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_29.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_29.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_29.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_30.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_30.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_30.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_31.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_31.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_31.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_32.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_32.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_32.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_33.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_33.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_33.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_34.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_34.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_34.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_35.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_35.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_35.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_36.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_36.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_36.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_37.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_37.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_37.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_38.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_38.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_38.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_39.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_39.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_39.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_40.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_40.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_40.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_41.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_41.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_41.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_42.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_42.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_42.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_43.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_43.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_43.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_44.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_44.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_44.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_45.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_45.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_45.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_46.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_46.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_46.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_left_47.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_left_47.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_left_47.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_00.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_00.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_00.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_01.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_01.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_01.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_02.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_02.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_02.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_03.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_03.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_03.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_04.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_04.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_04.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_05.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_05.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_05.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_06.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_06.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_06.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_07.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_07.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_07.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_08.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_08.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_08.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_09.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_09.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_09.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_10.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_10.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_10.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_11.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_11.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_11.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_12.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_12.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_12.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_13.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_13.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_13.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_14.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_14.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_14.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_15.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_15.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_15.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_16.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_16.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_16.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_17.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_17.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_17.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_18.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_18.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_18.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_19.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_19.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_19.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_20.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_20.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_20.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_21.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_21.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_21.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_22.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_22.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_22.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_23.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_23.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_23.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_24.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_24.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_24.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_25.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_25.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_25.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_26.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_26.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_26.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_27.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_27.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_27.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_28.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_28.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_28.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_29.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_29.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_29.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_30.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_30.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_30.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_31.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_31.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_31.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_32.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_32.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_32.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_33.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_33.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_33.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_34.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_34.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_34.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_35.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_35.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_35.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_36.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_36.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_36.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_37.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_37.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_37.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_38.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_38.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_38.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_39.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_39.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_39.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_40.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_40.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_40.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_41.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_41.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_41.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_42.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_42.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_42.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_43.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_43.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_43.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_44.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_44.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_44.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_45.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_45.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_45.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_46.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_46.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_46.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Enemies/Necromancer/arena/crow/idle_right_47.png",
+        "kind": "image",
+        "metadata": "{\"localFilePath\":\"assets/Enemies/Necromancer/arena/crow/idle_right_47.png\",\"extension\":\".png\"}",
+        "name": "assets/Enemies/Necromancer/arena/crow/idle_right_47.png",
+        "smoothed": false,
+        "userAdded": false
+      },
+      {
+        "file": "assets/Music/cathedral_of_ashes.ogg",
+        "kind": "audio",
+        "metadata": "",
+        "name": "assets/Music/cathedral_of_ashes.ogg",
+        "preloadAsMusic": false,
+        "preloadAsSound": true,
         "preloadInCache": false,
         "userAdded": false
       }
@@ -38729,6 +41953,42 @@
           "persistentUuid": "7444de62-bd88-4700-b59d-824ae20842e2",
           "type": "boolean",
           "value": false
+        },
+        {
+          "name": "RaiseFire",
+          "persistentUuid": "560d9543-bdbf-49a1-86f5-eec78803c1e1",
+          "type": "number",
+          "value": 0
+        },
+        {
+          "name": "RaiseCost",
+          "persistentUuid": "355ae1c3-88c7-45ec-8ea2-3cc817599ce9",
+          "type": "number",
+          "value": 0.1
+        },
+        {
+          "name": "RaiseFloor",
+          "persistentUuid": "1c329669-9921-47d0-bb4e-74746be70c45",
+          "type": "number",
+          "value": 0.2
+        },
+        {
+          "name": "RaiseTime",
+          "persistentUuid": "e2daf6bc-0e43-4da1-9c3b-206a10a36713",
+          "type": "number",
+          "value": 8
+        },
+        {
+          "name": "RaiseDamageMult",
+          "persistentUuid": "e05c41dc-58ac-4a56-a63e-f1fe476e265f",
+          "type": "number",
+          "value": 0.5
+        },
+        {
+          "name": "WardTime",
+          "persistentUuid": "e2f704f7-b3b8-4350-bf0d-069bc20eaa9e",
+          "type": "number",
+          "value": 8
         }
       ],
       "effects": [],
@@ -50535,6 +53795,560 @@
           ]
         }
       ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Player_Skeleton",
+      "persistentUuid": "f9102901-73fe-40e8-a131-098fecc35186",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Rise",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/rise_ally_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/rise_ally_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/rise_ally_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/rise_ally_03.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/rise_ally_04.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/rise_ally_05.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/rise_ally_06.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/rise_ally_07.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Walk",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": true,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.11,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/walk_ally_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/walk_ally_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/walk_ally_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/walk_ally_03.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/walk_ally_04.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/walk_ally_05.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Windup",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.12,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/windup_ally_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/windup_ally_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/windup_ally_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Swing",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.07,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/swing_ally_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/swing_ally_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/swing_ally_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Crumble",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 0.08,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/crumble_ally_00.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/crumble_ally_01.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/crumble_ally_02.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/crumble_ally_03.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/crumble_ally_04.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/crumble_ally_05.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/crumble_ally_06.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                },
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Enemies/Necromancer/skeleton/crumble_ally_07.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 22,
+                    "y": 42
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "objectsFolderStructure": {
@@ -50643,6 +54457,20 @@
       },
       {
         "objectName": "Player_Decoy"
+      },
+      {
+        "folderName": "Player",
+        "children": [
+          {
+            "objectName": "Player"
+          },
+          {
+            "objectName": "Player_Hitbox"
+          },
+          {
+            "objectName": "Player_Skeleton"
+          }
+        ]
       }
     ]
   },
@@ -50761,6 +54589,10 @@
     {
       "__REFERENCE_TO_SPLIT_OBJECT": true,
       "referenceTo": "/layouts/hub_shade"
+    },
+    {
+      "__REFERENCE_TO_SPLIT_OBJECT": true,
+      "referenceTo": "/layouts/boss_necromancer"
     }
   ],
   "layoutsFolderStructure": {
@@ -50848,6 +54680,10 @@
     {
       "__REFERENCE_TO_SPLIT_OBJECT": true,
       "referenceTo": "/externalEvents/shade_boss"
+    },
+    {
+      "__REFERENCE_TO_SPLIT_OBJECT": true,
+      "referenceTo": "/externalEvents/necromancer_boss"
     }
   ],
   "externalEventsFolderStructure": {

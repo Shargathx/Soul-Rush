@@ -113,7 +113,7 @@ Code, `/push-butler` does the same once `tools/web/push-butler.SKILL.md` is copi
 
 - **Hub music:** made by the developer in Suno. A previous track, *Cathedral of Shadows* by mumusi_c21 (CC BY 4.0), is
   no longer used or in the repository (credit it if it comes back).
-- **Cat fight music:** *Faded Keys* (Broken Piano, Horror Music, Royalty Free) by Vivek Abhishek: the track's own note asks for a credit, a link to the channel or the video it came from (`assets/Music/READ.txt`).
+- **Cat and Necromancer fight music:** *Faded Keys* (Broken Piano, Horror Music, Royalty Free) by Vivek Abhishek: the track's own note asks for a credit, a link to the channel or the video it came from (`assets/Music/READ.txt`).
 - **Fire Knight fight music:** *Battle Theme A* by cynicmusic.com / pixelsphere.org, from OpenGameArt, CC0 (the author asks for the credit "cynicmusic.com pixelsphere.org").
 - **Fire Knight fire sounds** (`assets/Sfx/fire_knight`): synthesized by `tools/fire_knight/sounds.js`, so no licence applies.
 - **Arrow sounds:** from Pixabay under the Pixabay Content License (`assets/Sfx/arrows/source/LICENSE.txt`).
