@@ -24,11 +24,12 @@ const flag = (name, v) => L.cond("NumberObjectVariable", ["Player", name, "=", S
 const bool = (obj, name, v) => L.cond("BooleanObjectVariable", [obj, name, v ? "True" : "False", ""]);
 L.removeBlocks(cs.events, "Soul Rush");
 L.insertAfter(cs.events, "Composure:", [
-  L.comment("Soul Rush (the Brand tree's tier VI): with 6 slain and Soul Rush taken at the altar, a dodge whose i-frames carry the player through a live attack (a perfect dodge) rips a soul shard out of the boss, and a perfect Wraith dash costs no HP. While he holds a shard he cannot deflect. With SoulShardsNeed shards his next swing is a rush strike through the boss. The script (tools/soulrush/soulrush.js) keeps the shards and moves him; the events below see the touch and do the strike. Not in the tutorial or the hub."),
+  L.comment("Soul Rush (the Brand tree's tier VI): with 6 slain and Soul Rush taken at the altar, a dodge timed like a perfect deflect, the attack meeting him within the first moment of it (a perfect dodge), rips a soul shard out of the boss, and a perfect Wraith dash costs no HP. While he holds a shard he cannot deflect. With SoulShardsNeed shards his next swing is a rush strike through the boss. The script (tools/soulrush/soulrush.js) keeps the shards and moves him; the events below see the touch and do the strike. Not in the tutorial or the hub."),
   L.jsEvent(fs.readFileSync(path.join(__dirname, "soulrush.js"), "utf8")),
-  L.comment("Soul Rush, the perfect dodge: an enemy attack that has not hit yet touches the player while a dodge's i-frames are on (not in a deathblow or dead). The script counts it once per dodge."),
+  L.comment("Soul Rush, the perfect dodge: an enemy attack that has not hit yet touches the player while a dodge's i-frames are on, within the perfect deflect's window of the dodge's start (RollTimer up to DeflectWindow times PerfectFractionNow, the same timing as a perfect deflect), not in a deathblow or dead. The script counts it once per dodge."),
   L.standard([L.cond("CollisionNP", ["EnemyHitbox", "Player", "", "", ""]), bool("Player", "Iframe", true), bool("Player", "RespawnIframe", false), bool("EnemyHitbox", "HasHit", false),
-    bool("Player", "IsDeathblow", false), bool("Player", "IsDead", false)], [L.act("SetNumberObjectVariable", ["Player", "SoulDodgeTouch", "=", "1"])], []),
+    bool("Player", "IsDeathblow", false), bool("Player", "IsDead", false),
+    L.cond("CompareObjectTimer", ["Player", "\"RollTimer\"", "<=", `${P}(DeflectWindow) * ${P}(PerfectFractionNow)`])], [L.act("SetNumberObjectVariable", ["Player", "SoulDodgeTouch", "=", "1"])], []),
   L.comment("Soul Rush, the rush strike lands: SoulRushMult times AttackDamage of health, never posture, and not while the enemy is invulnerable. A hit's hit-stop and shake, and the player's hit sound and blood from where he started."),
   L.standard([flag("RushStrike", 1), bool("Enemy", "Invulnerable", false)], [
     L.act("SetNumberObjectVariable", ["Enemy", "Health", "-", `${P}(AttackDamage) * ${P}(SoulRushMult)`]),

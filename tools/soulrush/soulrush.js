@@ -1,8 +1,9 @@
 // Soul Rush (the Brand tree's tier VI, docs/design-brand-mercy.md, "rush through"): the Brand twin of Kindred. Kindred rewards timed deflects; Soul
 // Rush rewards timed dodges. Runs every frame in Combat_Shared, after the Composure script. It is on when the hub says 6 are slain and Soul Rush was
 // taken at the altar (the globals BrandCount and BrandCapstone), not in the tutorial or the hub, and not once the Shade has stolen the brand powers.
-//   1. A PERFECT DODGE is a dodge (the roll, the Flash step or the Wraith dash) whose i-frames carry the player through a live enemy attack: the event
-//      after this script sets Player.SoulDodgeTouch when an EnemyHitbox that has not hit yet touches him while Iframe is on (not in a deathblow or dead).
+//   1. A PERFECT DODGE is timed like a perfect deflect: a dodge (the roll, the Flash step or the Wraith dash) started just as the attack arrives. The event
+//      after this script sets Player.SoulDodgeTouch when an EnemyHitbox that has not hit yet touches him while Iframe is on, no later than the perfect
+//      deflect's window (DeflectWindow times PerfectFractionNow) after the dodge began (RollTimer), not in a deathblow or dead.
 //      Each dodge counts once: it rips one soul shard out of the boss (up to SoulShardsNeed), with a chime and a violet flash on the player.
 //   2. A perfect WRAITH DASH costs no HP: the dash's WraithCost (paid as sacrificed HP when it started, tools/powers/dodge.js) is given back.
 //   3. While he holds a shard he cannot deflect (the deflect event in Player_Movement asks for SoulShards = 0): holding shards commits him to dodging.

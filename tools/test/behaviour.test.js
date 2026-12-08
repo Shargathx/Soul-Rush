@@ -5036,7 +5036,7 @@ module.exports = [
     if (k < 0 || !T.treeCanTake(T.TREE, { col: 0, row: 5, pick: k }, [6, 0])) bad.push("F should take Kindred at 6 spared");
     return bad;
   }],
-["Soul Rush (brand tier VI, 2026-12-08): with 6 slain and Soul Rush taken, a dodge whose i-frames meet a live attack (the touch) gives one shard per dodge, up to 3; a perfect Wraith dash gives its HP back; with 3 shards the next swing near the boss crosses him and asks for the rush strike, spending them; out of range it is a plain swing; off with Reap, below 6 slain, in the tutorial and once the Shade steals the powers; the deflect waits for 0 shards; the events and the hub's BrandCapstone exist", () => {
+["Soul Rush (brand tier VI, 2026-12-08): with 6 slain and Soul Rush taken, a dodge timed like a perfect deflect (the touch: a live attack within the perfect window of the dodge's start) gives one shard per dodge, up to 3; a perfect Wraith dash gives its HP back; with 3 shards the next swing near the boss crosses him and asks for the rush strike, spending them; out of range it is a plain swing; off with Reap, below 6 slain, in the tutorial and once the Shade steals the powers; the deflect waits for 0 shards; the events and the hub's BrandCapstone exist", () => {
     const code = script("Combat_Shared", "Soul Rush (the Brand tree"), bad = [];
     const run = (opts) => {
       const G = vars({ BrandCount: opts.brand === undefined ? 6 : opts.brand, BrandCapstone: opts.cap === undefined ? "soul_rush" : opts.cap });
@@ -5084,6 +5084,7 @@ module.exports = [
     let touch = null, strike = null;
     walk(cs.events, e => { const A = JSON.stringify(e.actions || []), C = JSON.stringify(e.conditions || []); if (A.includes('"SoulDodgeTouch","=","1"')) touch = C; if (C.includes("RushStrike") && A.includes("SoulRushMult")) strike = A; });
     if (!touch || !touch.includes("EnemyHitbox") || !touch.includes('"Iframe","True"') || !touch.includes('"HasHit","False"')) bad.push("the touch event should be a live EnemyHitbox on the player while Iframe is on");
+    if (!touch || !touch.includes('RollTimer') || !touch.includes('"<=","Player.Variable(DeflectWindow) * Player.Variable(PerfectFractionNow)"')) bad.push("the perfect dodge should be timed like the perfect deflect: RollTimer within DeflectWindow times PerfectFractionNow");
     if (!strike || strike.includes("Posture")) bad.push("the rush strike should take health only");
     let deflect = null; for (let i = 0; i < pm.events.length - 1; i++) if (String(pm.events[i].comment || "").startsWith("Deflect: raise the sword")) deflect = pm.events[i + 1];
     if (!deflect || !JSON.stringify(deflect.conditions).includes('"SoulShards","=","0"')) bad.push("the deflect should wait for 0 shards");
