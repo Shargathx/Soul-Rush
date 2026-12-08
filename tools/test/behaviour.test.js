@@ -1892,7 +1892,7 @@ module.exports = [
     walk(cs.events, e => { if (JSON.stringify(e.actions || []).includes("\"BloodSprite\"") && JSON.stringify(e.actions).includes("\"Create\"") && JSON.stringify(e.conditions).includes("Player.CenterX()") && !JSON.stringify(e.conditions).includes("SrcX")) made.push(e); });   // The player's own (the shadow's copies, in tools/brand, use RiposteSrcX and EchoX).
     if (made.length !== 2) return bad.concat("expected two events that make blood (hit from the left, hit from the right), found " + made.length);
     const roll = []; walk(cs.events, e => { for (const a of e.actions || []) if (a.parameters[1] === "BloodRoll" && a.parameters[2] === "=") roll.push(a.parameters[3]); });
-    if (roll.length !== 6 || roll.some(r => r !== "RandomInRange(0, " + (n - 1) + ")")) bad.push("the roll (the player's, and the copies for Riposte, the echo, Projectile return, Requiem and Poison stab) must be RandomInRange(0, " + (n - 1) + ") for the " + n + " animations, got " + JSON.stringify(roll));
+    if (roll.length !== 8 || roll.some(r => r !== "RandomInRange(0, " + (n - 1) + ")")) bad.push("the roll (the player's, and the copies for Riposte, the echo, Projectile return, Requiem, Poison stab, Kindred and Soul Rush) must be RandomInRange(0, " + (n - 1) + ") for the " + n + " animations, got " + JSON.stringify(roll));
     for (const [e, flip, side] of [[made[0], "no", "-"], [made[1], "yes", "+"]]) {
       const acts = JSON.stringify(e.actions);
       if (!acts.includes("\"SetIndex\"".slice(1, -1)) || !acts.includes("Player.Variable(BloodRoll)")) bad.push("a blood event doesn't play the rolled animation");
@@ -2078,7 +2078,7 @@ module.exports = [
       for (const a of e.actions || []) if (a.type.value === "SetNumberObjectVariable" && a.parameters[1] === "DeflectWindowNow") win = a.parameters[3];
       if (J(e.actions).includes("DespUsed") && J(e.conditions).includes("DespForced")) forced = e;
       if (J(e.conditions).includes('\\"l\\"') && J(e.actions).includes("DespForced")) toggle = e;
-      if (J(e.actions).includes("BloodSprite") && J(e.actions).includes("FlipX") && !J(e.conditions).includes("RiposteSrcX") && !J(e.conditions).includes("EchoX") && !J(e.conditions).includes("ReturnSrcX") && !J(e.conditions).includes("RequiemSrcX") && !J(e.conditions).includes("StabSrcX")) for (const c of e.conditions) if (c.type.value === "BuiltinCommonInstructions::CompareNumbers") blood++;
+      if (J(e.actions).includes("BloodSprite") && J(e.actions).includes("FlipX") && !J(e.conditions).includes("RiposteSrcX") && !J(e.conditions).includes("EchoX") && !J(e.conditions).includes("ReturnSrcX") && !J(e.conditions).includes("RequiemSrcX") && !J(e.conditions).includes("StabSrcX") && !J(e.conditions).includes("KindredSrcX") && !J(e.conditions).includes("RushSrcX")) for (const c of e.conditions) if (c.type.value === "BuiltinCommonInstructions::CompareNumbers") blood++;
     });
     if (!win || !/DespForced/.test(win) || !/DesperationMax/.test(win)) bad.push("the window must count the stacks as the maximum when DespForced is on: " + win);
     // The window with the real expression: forced and not forced.
@@ -2138,7 +2138,7 @@ module.exports = [
     // Powers (phase 4): what the player owns comes from the saved progress and the counts, and the loadout only ever holds built, owned powers.
     const has = (r, id) => r.owned.indexOf(id) >= 0;
     let r = run({ Samurai_Fight: true });
-    if (!has(r, "wraith_dash") || has(r, "flash_step") || !has(r, "shadow_echo") || has(r, "riposte")) bad.push("a killed Samurai (1 brand) should give the Wraith dash and Shadow echo only: " + r.owned);
+    if (!has(r, "wraith_dash") || has(r, "flash_step") || !has(r, "shadow_echo") || !has(r, "riposte") || has(r, "roll_deflect")) bad.push("a killed Samurai (1 brand) should give the Wraith dash and tier I's Shadow echo and Riposte (the tree picks one) only: " + r.owned);
     r = run({ Samurai_Fight: true, Samurai_Fight_Spared: true });
     if (!has(r, "flash_step") || has(r, "wraith_dash") || !has(r, "poise") || has(r, "shadow_echo")) bad.push("a spared Samurai (1 mercy) should give the Flash step and Poise only: " + r.owned);
     r = run({ Samurai_Fight: true, Samurai_Fight_Spared: true, Leaf_Ranger_Fight: true, Gunslinger: true, Gunslinger_Spared: true, Samurai_Petal: true });
@@ -2481,10 +2481,10 @@ module.exports = [
     return bad;
   }],
 
-  ["Riposte (phase 5, brand 2): a NEW perfect deflect sends the player's shadow (2 or more brands, never in the tutorial or when dead): it appears on a random side of the boss (never through a wall; no shadow when walls are on both sides), its cut sets RiposteStrike once, it fades and is deleted; the events find the boss, take health (never posture) off a vulnerable enemy and clear the flags", () => {
+  ["Riposte (phase 5, brand tier I since 2026-12-08, a choice against Shadow echo): a NEW perfect deflect sends the player's shadow (1 or more brands with Riposte taken, never in the tutorial or when dead): it appears on a random side of the boss (never through a wall; no shadow when walls are on both sides), its cut sets RiposteStrike once, it fades and is deleted; the events find the boss, take health (never posture) off a vulnerable enemy and clear the flags", () => {
     const code = script("Combat_Shared", "The Brand tree"), bad = [];
     const setup = (brand, extra, sceneName) => {
-      const G = vars({ BrandCount: brand }), pv = vars(Object.assign({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, RiposteX: 0, RiposteSrcX: 0, IsDead: false }, extra || {}));
+      const G = vars({ BrandCount: brand, BrandTier1: (extra && extra.tier) || "riposte" }), pv = vars(Object.assign({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, RiposteX: 0, RiposteSrcX: 0, IsDead: false }, extra || {}));
       pv.get("IsDead").setBoolean(!!(extra && extra.IsDead));
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, getCenterYInScene: () => 500, getHitBoxes: () => [{ vertices: [[280, 460], [320, 460], [320, 540], [280, 540]] }] } });
       const walls = (extra && extra.walls || []).map(w => ({ getHitBoxes: () => [{ vertices: [[w[0], w[1]], [w[2], w[1]], [w[2], w[3]], [w[0], w[3]]] }] }));
@@ -2497,7 +2497,9 @@ module.exports = [
     };
     const perfect = s => { s.run(); s.pv.get("PerfectMeleeCount").setNumber(s.n("PerfectMeleeCount") + 1); s.run(); };
     let s = setup(2); perfect(s); if (s.n("RiposteFire") !== 1) bad.push("2 brands: a perfect deflect should ask for the shadow");
-    s = setup(1); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("1 brand must not fire Riposte");
+    s = setup(1); perfect(s); if (s.n("RiposteFire") !== 1) bad.push("1 brand with Riposte taken should fire it");
+    s = setup(0); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("0 brands must not fire Riposte");
+    s = setup(3, { tier: "shadow_echo" }); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("with Shadow echo taken at tier I, no Riposte");
     s = setup(2, null, "Tutorial_Level"); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("no Riposte in the tutorial");
     s = setup(2, { IsDead: true }); perfect(s); if (s.n("RiposteFire") !== 0) bad.push("no Riposte when dead");
     s = setup(2); s.run(); if (s.n("RiposteFire") !== 0 || s.made.length) bad.push("no deflect, no Riposte");
@@ -2552,10 +2554,10 @@ module.exports = [
     return bad;
   }],
 
-  ["Shadow echo (phase 5, brand 1): a swing that hits is replayed one second later by a fainter shadow on the spot where the player stood (his facing and attack kept); its slash sets EchoStrike once; not with 0 brands, in the tutorial or when dead; the event takes health only, from an enemy within reach of the spot", () => {
+  ["Shadow echo (phase 5, brand tier I, unless Riposte was taken there): a swing that hits is replayed one second later by a fainter shadow on the spot where the player stood (his facing and attack kept); its slash sets EchoStrike once; not with 0 brands, in the tutorial or when dead; the event takes health only, from an enemy within reach of the spot", () => {
     const code = script("Combat_Shared", "The Brand tree"), bad = [];
-    const setup = (brand, sceneName) => {
-      const G = vars({ BrandCount: brand }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, RiposteX: 0, EchoStrike: 0, EchoX: 0, IsDead: false, HasHitThisSwing: false });
+    const setup = (brand, sceneName, tier) => {
+      const G = vars(Object.assign({ BrandCount: brand }, tier ? { BrandTier1: tier } : {})), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, RiposteX: 0, EchoStrike: 0, EchoX: 0, IsDead: false, HasHitThisSwing: false });
       const me = { anim: "Player_Attack_Two", flip: false };
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => me.cx || 300, getScaleX: () => 2.2, getX: () => me.px || 240, getY: () => 500, getZOrder: () => 10, getCenterYInScene: () => 500, getAnimationName: () => me.anim, isFlippedX: () => me.flip, getHitBoxes: () => [] } });
       const made = [];
@@ -2581,6 +2583,8 @@ module.exports = [
     if (!s.made[0] || s.made[0].anim !== "Strike1" || s.made[0].flip !== true) bad.push("a light attack facing left should echo as Strike1, flipped");
     s = setup(0); s.run(); s.hit(); frames(s, 100); if (s.made.length) bad.push("no echo without a brand");
     s = setup(1, "Tutorial_Level"); s.run(); s.hit(); frames(s, 100); if (s.made.length) bad.push("no echo in the tutorial");
+    s = setup(3, null, "riposte"); s.run(); s.hit(); frames(s, 100); if (s.made.length) bad.push("no echo with Riposte taken at tier I");
+    s = setup(1, null, "shadow_echo"); s.run(); s.hit(); frames(s, 100); if (s.made.length !== 1) bad.push("Shadow echo taken at tier I echoes");
     s = setup(1); s.run(); s.hit(); s.pv.get("IsDead").setBoolean(true); frames(s, 100); if (s.made.length) bad.push("a dead player's pending echo must vanish");
     s = setup(1); s.run(); for (let i = 0; i < 8; i++) s.hit(); frames(s, 75); if (s.made.length !== 4) bad.push("at most 4 echoes wait at once, found " + s.made.length);
     s = setup(1); s.run(); s.pv.get("HasHitThisSwing").setBoolean(true); for (let i = 0; i < 5; i++) s.run(); frames(s, 75); if (s.made.length !== 1) bad.push("one swing is one echo however long the flag stays on, found " + s.made.length);
@@ -2650,13 +2654,13 @@ module.exports = [
     return bad;
   }],
 
-  ["Roll deflect (phase 5, brand 5): RollDeflectOn from 5 brands (not in the tutorial); the sword can block the Samurai's grab only in the perfect window (it whiffs and costs the boss posture); a dodge gets no bonus (no posture, no perfect count, nothing in the boss kit)", () => {
+  ["Roll deflect (phase 5, brand tier II since 2026-12-08, was 5): RollDeflectOn from 2 brands (not in the tutorial); the sword can block the Samurai's grab only in the perfect window (it whiffs and costs the boss posture); a dodge gets no bonus (no posture, no perfect count, nothing in the boss kit)", () => {
     const bad = [], code = script("Combat_Shared", "The Brand tree");
     const flag = (brand, sceneName) => { const G = vars({ BrandCount: brand }), pv = vars({ PerfectMeleeCount: 0, RiposteFire: 0, RiposteStrike: 0, EchoStrike: 0, ReturnStrike: 0, RollDeflectOn: 0, Health: 100, IsDead: false, HasHitThisSwing: false, DeflectBlocked: false, BossX: 0, BossY: 0 });
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 300, getCenterYInScene: () => 500, getScaleX: () => 2.2, getX: () => 240, getY: () => 500, getZOrder: () => 10, getHitBoxes: () => [] } });
       new Function("runtimeScene", code)({ getName: () => sceneName || "Samurai_Fight", getElapsedTime: FRAME, getGame: () => ({ getVariables: () => G }), getObjects: n => n === "Player" ? [player] : [], createObject: () => null });
       return pv.get("RollDeflectOn").getAsNumber(); };
-    if (flag(5) !== 1 || flag(4) !== 0 || flag(5, "Tutorial_Level") !== 0) bad.push("RollDeflectOn should be 1 from 5 brands, and 0 below that and in the tutorial");
+    if (flag(2) !== 1 || flag(1) !== 0 || flag(2, "Tutorial_Level") !== 0) bad.push("RollDeflectOn should be 1 from 2 brands, and 0 below that and in the tutorial");
     const { sheets } = load(), sb = sheets.find(x => /samurai_boss/i.test(x.name) && !/tutorial/i.test(x.name));
     if (!sb) return bad.concat("Samurai_Boss sheet not found");
     let list = null;
@@ -3672,8 +3676,9 @@ module.exports = [
       if ((s.brand || s.mercy) && !(Number.isInteger(s.brand || s.mercy) && (s.brand || s.mercy) >= 1 && (s.brand || s.mercy) <= 6)) bad.push(p.id + " has a bad count " + JSON.stringify(s));
     }
     // The Brand and Mercy trees of the design: one power per count from 1 to 5.
-    for (const [key, names] of [["brand", ["shadow_echo", "riposte", "requiem", "projectile_return", "roll_deflect"]], ["mercy", ["poise", "respite", "steady_hand", "light_step", "grace"]]])
-      names.forEach((id, i) => { const p = PW.POWERS.find(x => x.id === id); if (!p || p.source[key] !== i + 1) bad.push(id + " should be " + key + " " + (i + 1)); });
+    // (Brand tier I is a choice of two, both at 1: the tree's brand_tier1 node says which is on.)
+    for (const [key, names] of [["brand", [["shadow_echo", "riposte"], "roll_deflect", "requiem", "projectile_return", "last_breath"]], ["mercy", ["poise", "respite", "steady_hand", "light_step", "grace"]]])
+      names.forEach((ids, i) => [].concat(ids).forEach(id => { const p = PW.POWERS.find(x => x.id === id); if (!p || p.source[key] !== i + 1) bad.push(id + " should be " + key + " " + (i + 1)); }));
     // equip(): with a test list where two actives and a dodge are built.
     const list = [{ id: "a", kind: "active", built: true, source: {} }, { id: "b", kind: "active", built: true, source: {} }, { id: "c", kind: "active", built: true, source: {} },
       { id: "u", kind: "active", built: false, source: {} }, { id: "p", kind: "passive", built: true, source: {} }, { id: "d1", kind: "dodge", built: true, source: {} }];
@@ -3697,9 +3702,15 @@ module.exports = [
     const bad = [], PW = require("../powers/powers.js"), T = require("../loadout/tree.js");
     // The trees show exactly the count powers of the registry, tier by tier.
     for (const [col, key] of [[0, "mercy"], [1, "brand"]]) for (let i = 0; i < 5; i++) {
-      const p = PW.POWERS.find(x => x.source[key] === i + 1), n = T.TREE[col].nodes[i];
-      if (!p || p.id !== n.id || p.name !== n.name) bad.push(key + " tier " + (i + 1) + ": the tree shows " + n.name + ", the registry has " + (p && p.name));
+      const ps = PW.POWERS.filter(x => x.source[key] === i + 1), n = T.TREE[col].nodes[i], shown = n.options || [n];   // a choice node (Brand's tier I) shows two
+      if (ps.length !== shown.length || shown.some(o => !ps.some(p => p.id === o.id && p.name === o.name))) bad.push(key + " tier " + (i + 1) + ": the tree shows " + shown.map(o => o.name).join(" or ") + ", the registry has " + ps.map(p => p.name).join(", "));
     }
+    // Brand's tier I is a choice: A/D walk Mercy's node and Brand's two; F takes one once it is unlocked; Shadow echo until one is taken.
+    let c1 = { col: 0, row: 0, pick: 0 }; const walk1 = []; for (let i = 0; i < 3; i++) { c1 = T.treeMove(c1, 1, 0); walk1.push(c1.col + "/" + c1.pick); }
+    if (walk1.join() !== "1/0,1/1,0/0") bad.push("A/D on tier I should walk Mercy's node and Brand's two options, got " + walk1);
+    if (!T.treeCanTake(T.TREE, { col: 1, row: 0, pick: 1 }, [0, 1]) || T.treeCanTake(T.TREE, { col: 1, row: 0, pick: 1 }, [0, 0])) bad.push("F takes a tier I option from 1 slain, not before");
+    if (T.treePicked(T.TREE[1].nodes[0], {}) !== "shadow_echo" || T.treePicked(T.TREE[1].nodes[0], { brand_tier1: "riposte" }) !== "riposte") bad.push("tier I is Shadow echo until Riposte is taken");
+    if (!script("HUB_Area", "Hub gates").includes("BrandTier1\").setString(brand >= 1")) bad.push("the hub gates script should write BrandTier1");
     if (T.treeState(0, 0) !== "next" || T.treeState(2, 3) !== "unlocked" || T.treeState(4, 3) !== "locked") bad.push("node states are wrong");
     let c = { col: 0, row: 5, pick: 0 }; const walk = []; for (let i = 0; i < 4; i++) { c = T.treeMove(c, 1, 0); walk.push(c.col * 2 + c.pick); }
     if (walk.join() !== "1,2,3,0") bad.push("A/D on tier VI should walk the four diamonds, got " + walk);
@@ -3726,6 +3737,10 @@ module.exports = [
       if (root.children.length !== 2) { bad.push("T should add the tree screen, got " + root.children.length + " things"); return bad; }
       for (const s of ["MERCY", "BRAND", "3 spared", "2 slain", "Poise", "Grace", "Shadow echo", "Roll deflect", "Kindred", "Soul Rush", "Passive. Stamina comes back faster."]) if (!shows(s)) bad.push("the tree screen should show " + s);
       frame("d"); if (!shows("Passive. A shadow repeats each swing")) bad.push("D should move to the Brand tree");
+      if (!shows("Shadow echo   (taken)")) bad.push("tier I should be Shadow echo until Riposte is taken");
+      frame("d"); frame("f");
+      if ((progress.treePicks || {}).brand_tier1 !== "riposte") bad.push("F on Riposte at tier I should take it (progress.treePicks.brand_tier1), got " + JSON.stringify(progress.treePicks));
+      if (root.children.length !== 2 || !shows("Riposte   (taken)")) bad.push("taking a tier I option keeps the trees open and shows it taken");
       frame("s"); frame("s"); if (!shows("Requiem   (needs 3 slain)")) bad.push("a locked talent should say what it needs");
       if (progress.loadout.slots.join("") !== "" || progress.loadout.dodge !== "roll") bad.push("moving in the trees must not change the loadout");
       frame("t"); if (root.children.length !== 1 || !locked()) bad.push("T should go back to the loadout screen");
@@ -4602,6 +4617,15 @@ module.exports = [
     if (threw !== "run x first") bad.push("insertAfter should throw the given message when the anchor is missing");
     return bad;
   }],
+  ["Build helpers (tools/bosses/lib.js): replaceBlocks puts rebuilt events back where the old ones were, and after the anchor's block when there were none", () => {
+    const bad = [], L = require("../bosses/lib.js"), ev = n => ({ type: "BuiltinCommonInstructions::Standard", n });
+    const list = [L.comment("Anchor: a"), ev(1), L.comment("Other"), ev(2), L.comment("Mine: old"), ev(3), L.comment("Last"), ev(4)];
+    L.replaceBlocks(list, "Mine:", "Anchor:", [L.comment("Mine: new"), ev(5)]);
+    if (list.map(e => e.n || e.comment).join("|") !== "Anchor: a|1|Other|2|Mine: new|5|Last|4") bad.push("the new block should take the old one's place");
+    L.replaceBlocks(list, "Fresh:", "Anchor:", [L.comment("Fresh: x"), ev(6)]);
+    if (list[2].comment !== "Fresh: x" || list[3].n !== 6 || list.some(e => e.heldPlace)) bad.push("a first build should go after the anchor's block and leave no marker");
+    return bad;
+  }],
   ["Poison stab wears off: if the enemy was not hit while it lasted (its posture never rose), its posture recovers at once, with no new delay; a hit during it (or after it) brings the usual delay back; the free recovery never adds to the usual one", () => {
     const bad = [], { sheets } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), text = e => JSON.stringify(e);
     const at = f => cs.events.findIndex(e => e.type === "BuiltinCommonInstructions::Standard" && f(text(e.conditions || []), text(e.actions || [])));
@@ -4974,6 +4998,177 @@ module.exports = [
       const x0 = 400 + (left ? W - r : l) * S, x1 = 400 + (left ? W - l : r) * S, y0 = 300 + (t + 8) * S, y1 = 300 + (t + 22) * S;
       if (!(x >= x0 && x <= x1 && y >= y0 && y <= y1)) bad.push((left ? "facing left" : "facing right") + ", scale " + S + ": the glow is at " + x.toFixed(1) + ", " + y.toFixed(1) + ", outside his chest (" + x0 + " to " + x1 + ", " + y0 + " to " + y1 + ")");
     }
+    return bad;
+  }],
+["Kindred (mercy tier VI, 2026-12-08): with 6 spared and Kindred taken, 4 perfect deflects fill the gauge and the next one asks for a spirit; the events' answer sends a spared boss's gold spirit (a shuffled bag: no repeat before each has come) that strikes on its frame; a lapsed request keeps the gauge full; 3 uses a fight; off with Halo, below 6 spared and in the tutorial; the events take a share of max HP but never the last point and make the boss flinch; the spirits and the tree's choice exist", () => {
+    const code = script("Combat_Shared", "Kindred (the Mercy tree"), bad = [];
+    const run = (opts) => {
+      const G = vars({ MercyCount: opts.mercy === undefined ? 6 : opts.mercy, MercyCapstone: opts.cap === undefined ? "kindred" : opts.cap });
+      const flags = { Samurai_Fight_Spared: true, Cat_Fight_Spared: true };
+      const beaten = { hasChild: k => k in flags, getChild: k => ({ getAsBoolean: () => !!flags[k] }) };
+      const G2 = { has: k => k === "BossesBeaten" || G.has(k), get: k => k === "BossesBeaten" ? beaten : G.get(k) };
+      const pv = vars({ PerfectCount: 0, IsDead: false, KindredNeed: 4, KindredMaxUses: 3, KindredFire: 0, KindredX: 0, KindredY: 0, KindredStrike: 0, KindredSrcX: 0 });
+      const player = obj("Player", { extra: { getVariables: () => pv, x: 300, getCenterYInScene() { return 400; } } });
+      const made = [];
+      const scene = { getName: () => opts.scene || "Samurai_Fight", getElapsedTime: FRAME, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G2 }),
+        createObject: n => { const o = obj(n, { extra: { flipX() {}, pauseAnimation() {}, getCenterYInScene() { return this.y; }, deleteFromScene() { this.gone = true; } } }); made.push(o); return o; } };
+      const fn = new Function("runtimeScene", code);
+      let fires = 0, strikes = 0;
+      const frame = () => {
+        fn(scene);
+        if (pv.get("KindredFire").getAsNumber() === 1) { fires++; if (opts.lapse && fires === 1) pv.get("KindredFire").setNumber(0); else { pv.get("KindredX").setNumber(500); pv.get("KindredY").setNumber(380); pv.get("KindredFire").setNumber(2); } }
+        if (pv.get("KindredStrike").getAsNumber() === 1) { strikes++; pv.get("KindredStrike").setNumber(0); }
+      };
+      const deflect = () => { pv.get("PerfectCount").setNumber(pv.get("PerfectCount").getAsNumber() + 1); frame(); for (let i = 0; i < 150; i++) frame(); };
+      frame();                                                  // the scene starts
+      return { deflect, made, stat: () => ({ fires, strikes }) };
+    };
+    let r = run({});
+    for (let i = 0; i < 4; i++) r.deflect();
+    if (r.made.length) bad.push("4 perfect deflects only fill the gauge: no spirit yet, got " + r.made.length);
+    r.deflect();
+    if (r.made.length !== 1) bad.push("the 5th perfect deflect should send one spirit, got " + r.made.length);
+    else {
+      if (!/^Kindred_(Samurai|Cat)$/.test(r.made[0].name)) bad.push("the spirit should be a spared boss (Samurai or Cat), got " + r.made[0].name);
+      if (r.made[0].x <= 500 - 400 || !r.made[0].gone) bad.push("the spirit should stand by the boss and be gone after its blow");
+    }
+    if (r.stat().strikes !== 1) bad.push("the spirit should strike once, struck " + r.stat().strikes);
+    for (let i = 0; i < 5; i++) r.deflect();
+    if (r.made.length !== 2 || r.made[0].name === r.made[1].name) bad.push("the second spirit should be the other spared boss (the bag), got " + r.made.map(o => o.name).join());
+    for (let i = 0; i < 15; i++) r.deflect();
+    if (r.made.length !== 3) bad.push("3 uses a fight, got " + r.made.length);
+    r = run({ lapse: true });
+    for (let i = 0; i < 5; i++) r.deflect();
+    if (r.made.length) bad.push("a request the events let lapse sends no spirit");
+    r.deflect();
+    if (r.made.length !== 1) bad.push("after a lapse the gauge stays full: the next perfect deflect should send the spirit, got " + r.made.length);
+    for (const [why, opts] of [["with Halo", { cap: "halo" }], ["below 6 spared", { mercy: 5 }], ["in the tutorial", { scene: "Tutorial_Level" }], ["in the hub", { scene: "HUB_Area" }]]) {
+      const q = run(opts); for (let i = 0; i < 8; i++) q.deflect();
+      if (q.stat().fires || q.made.length) bad.push("no Kindred " + why);
+    }
+    const { sheets, project } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), acts = [];
+    walk(cs.events, e => { if (JSON.stringify(e.conditions || []).includes("KindredStrike")) for (const a of e.actions || []) acts.push(a); });
+    const hp = acts.find(a => a.parameters[0] === "Enemy" && a.parameters[1] === "Health");
+    if (!hp || !hp.parameters[3].includes("max(min(Enemy.Variable(Health), 1)") || !hp.parameters[3].includes("KindredFrac")) bad.push("the strike should take KindredFrac of max HP and never the last point");
+    if (!acts.some(a => a.type.value === "SetBooleanObjectVariable" && a.parameters[1] === "JustStaggered")) bad.push("the strike should make the boss flinch (JustStaggered)");
+    for (const n of ["Samurai", "Ranger", "FireKnight", "Gunslinger", "Bladekeeper", "Cat", "Necromancer"]) {
+      const o = project.objects.find(x => x.name === "Kindred_" + n);
+      if (!o || !o.animations.length || o.animations[0].name !== "strike") { bad.push("the global object Kindred_" + n + " with a strike animation is missing"); continue; }
+      for (const sp of o.animations[0].directions[0].sprites) if (!exists(sp.image) || !project.resources.resources.some(r => r.file === sp.image)) { bad.push(sp.image + " is not a project image"); break; }
+    }
+    const T = require("../loadout/tree.js"), k = T.TREE[0].choiceId.indexOf("kindred");
+    if (k < 0 || !T.treeCanTake(T.TREE, { col: 0, row: 5, pick: k }, [6, 0])) bad.push("F should take Kindred at 6 spared");
+    return bad;
+  }],
+["Soul Rush (brand tier VI, 2026-12-08): with 6 slain and Soul Rush taken, a dodge timed like a perfect deflect (the touch: a live attack within the perfect window of the dodge's start) gives one shard per dodge, up to 3; a perfect Wraith dash gives its HP back; with 3 shards the next swing near the boss crosses him and asks for the rush strike, spending them; out of range it is a plain swing; off with Reap, below 6 slain, in the tutorial and once the Shade steals the powers; the deflect waits for 0 shards; the events and the hub's BrandCapstone exist", () => {
+    const code = script("Combat_Shared", "Soul Rush (the Brand tree"), bad = [];
+    const run = (opts) => {
+      const G = vars({ BrandCount: opts.brand === undefined ? 6 : opts.brand, BrandCapstone: opts.cap === undefined ? "soul_rush" : opts.cap });
+      const pv = vars({ IsDead: false, IsRolling: false, IsAttacking: false, SoulShards: 0, SoulShardsNeed: 3, SoulDodgeTouch: 0, SoulRushRange: 450, SoulRushGap: 90, SoulRushMult: 4, RushStrike: 0, RushSrcX: 0,
+        BossX: opts.bossX === undefined ? 600 : opts.bossX, BossVulnerable: 1, MaxHealth: 100, Health: 80, WraithCost: 0.05, SacrificedOwed: 5 });
+      let flip = false;
+      const player = obj("Player", { extra: { getVariables: () => pv, x: 300, getCenterYInScene() { return 400; }, flipX(v) { flip = v; }, setColor() {} } });
+      const scene = { getName: () => opts.scene || "Samurai_Fight", getElapsedTime: FRAME, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }),
+        createObject: n => obj(n, { extra: { flipX() {}, setWidth() {}, setHeight() {}, deleteFromScene() {} } }), __powersStolen: !!opts.stolen, __dodge: { active: "" } };
+      const fn = new Function("runtimeScene", code);
+      fn(scene);
+      const dodge = (kind, touches) => {
+        pv.get("IsRolling").setBoolean(true); scene.__dodge.active = kind; fn(scene);
+        for (let i = 0; i < touches; i++) { pv.get("SoulDodgeTouch").setNumber(1); fn(scene); }
+        pv.get("IsRolling").setBoolean(false); scene.__dodge.active = ""; fn(scene);
+      };
+      const swing = () => { pv.get("IsAttacking").setBoolean(true); fn(scene); const s = pv.get("RushStrike").getAsNumber(); pv.get("RushStrike").setNumber(0); pv.get("IsAttacking").setBoolean(false); fn(scene); return s; };
+      return { pv, player, dodge, swing, flip: () => flip };
+    };
+    let r = run({});
+    r.dodge("roll", 0);
+    if (r.pv.get("SoulShards").getAsNumber() !== 0) bad.push("a dodge through nothing gives no shard");
+    r.dodge("roll", 3);
+    if (r.pv.get("SoulShards").getAsNumber() !== 1) bad.push("one dodge gives one shard however long it touches, got " + r.pv.get("SoulShards").getAsNumber());
+    r.dodge("wraith_dash", 1);
+    if (r.pv.get("Health").getAsNumber() !== 85 || r.pv.get("SacrificedOwed").getAsNumber() !== 0) bad.push("a perfect Wraith dash should give its 5 HP back and owe nothing, health " + r.pv.get("Health").getAsNumber() + ", owed " + r.pv.get("SacrificedOwed").getAsNumber());
+    r.dodge("flash_step", 1);
+    if (r.pv.get("Health").getAsNumber() !== 85) bad.push("only the Wraith dash gets HP back");
+    r.dodge("roll", 1);
+    if (r.pv.get("SoulShards").getAsNumber() !== 3) bad.push("shards stop at 3, got " + r.pv.get("SoulShards").getAsNumber());
+    const x0 = r.player.x;
+    if (r.swing() !== 1) bad.push("with 3 shards a swing near the boss should be a rush strike");
+    if (r.pv.get("SoulShards").getAsNumber() !== 0) bad.push("the rush spends the shards");
+    if (Math.abs(r.player.x - (x0 + (600 + 90 - x0))) > 1) bad.push("the rush should put him 90 px past the boss, at " + r.player.x);
+    if (!r.flip()) bad.push("past the boss on his right, the player should face left (flipped) toward him");
+    if (r.swing() !== 0) bad.push("without shards a swing is a swing");
+    r = run({ bossX: 2000 });
+    for (let i = 0; i < 3; i++) r.dodge("roll", 1);
+    if (r.swing() !== 0 || r.pv.get("SoulShards").getAsNumber() !== 3) bad.push("out of range the swing is plain and the shards are kept");
+    for (const [why, opts] of [["with Reap", { cap: "reap" }], ["below 6 slain", { brand: 5 }], ["in the tutorial", { scene: "Tutorial_Level" }], ["once the Shade steals the powers", { stolen: true }]]) {
+      const q = run(opts); for (let i = 0; i < 3; i++) q.dodge("roll", 1);
+      if (q.pv.get("SoulShards").getAsNumber() !== 0 || q.swing() !== 0) bad.push("no Soul Rush " + why);
+    }
+    const { sheets, project } = load(), cs = sheets.find(x => x.name === "Combat_Shared"), pm = sheets.find(x => x.name === "Player_Movement");
+    let touch = null, strike = null;
+    walk(cs.events, e => { const A = JSON.stringify(e.actions || []), C = JSON.stringify(e.conditions || []); if (A.includes('"SoulDodgeTouch","=","1"')) touch = C; if (C.includes("RushStrike") && A.includes("SoulRushMult")) strike = A; });
+    if (!touch || !touch.includes("EnemyHitbox") || !touch.includes('"Iframe","True"') || !touch.includes('"HasHit","False"')) bad.push("the touch event should be a live EnemyHitbox on the player while Iframe is on");
+    if (!touch || !touch.includes('RollTimer') || !touch.includes('"<=","Player.Variable(DeflectWindow) * Player.Variable(PerfectFractionNow)"')) bad.push("the perfect dodge should be timed like the perfect deflect: RollTimer within DeflectWindow times PerfectFractionNow");
+    if (!strike || strike.includes("Posture")) bad.push("the rush strike should take health only");
+    let deflect = null; for (let i = 0; i < pm.events.length - 1; i++) if (String(pm.events[i].comment || "").startsWith("Deflect: raise the sword")) deflect = pm.events[i + 1];
+    if (!deflect || !JSON.stringify(deflect.conditions).includes('"SoulShards","=","0"')) bad.push("the deflect should wait for 0 shards");
+    if (!(project.variables || []).some(v => v.name === "BrandCapstone" && v.type === "string")) bad.push("the global string BrandCapstone is not declared");
+    if (!/BrandCapstone"\)\.setString\(brand >= 6/.test(script("HUB_Area", "Hub gates"))) bad.push("the hub gates script should write BrandCapstone (only at 6 slain)");
+    return bad;
+  }],
+
+  ["The hub keeps the whole save (2026-12-08): loading the progress keeps every saved key (the capstones, shadeDefeated, metalCoatUsed), not only the gates and the loadout, since the hub saves that object back whole", () => {
+    const hub = script("HUB_Area", "Hub gates"), bad = [];
+    if (!/st\.progress = Object\.assign\(\{\}, p \|\| \{\}/.test(hub)) bad.push("the hub should load the progress with Object.assign({}, p || {}, ...), keeping the keys it does not know");
+    return bad;
+  }],
+["Last breath (brand tier V, 2026-12-08): from 5 slain, once a fight, the trigger leaves the player a shadow held at 1 HP; 3 hits of his own blade (or a deathblow) bring the soul back at LastBreathHeal of max HP with no life lost; the time (5 s) stops while the boss cannot be hit and, run out, takes his HP to 0; the failure event adds one extra curse stack before the life loss and keeps Metal coat out; the trigger comes after Metal coat; off below 5 slain, in the tutorial and once the Shade steals the powers", () => {
+    const code = script("Combat_Shared", "Last breath (the Brand tree"), bad = [];
+    const run = (opts) => {
+      const G = vars({ BrandCount: opts.brand === undefined ? 5 : opts.brand });
+      const pv = vars({ IsDead: false, Health: 50, MaxHealth: 100, HasHitThisSwing: false, IsDeathblow: false, BossVulnerable: 1, LastBreathReady: 0, LastBreathFire: 0, LastBreathOn: 0, LastBreathHits: 3, LastBreathTime: 5, LastBreathHeal: 0.3 });
+      const player = obj("Player", { extra: { getVariables: () => pv, getCenterYInScene() { return 400; }, setColor() {} } });
+      const scene = { getName: () => opts.scene || "Samurai_Fight", getElapsedTime: FRAME, getObjects: n => n === "Player" ? [player] : [], getGame: () => ({ getVariables: () => G }), __powersStolen: !!opts.stolen };
+      const fn = new Function("runtimeScene", code);
+      fn(scene);
+      const frames = n => { for (let i = 0; i < n; i++) fn(scene); };
+      const fire = () => { pv.get("Health").setNumber(1); pv.get("LastBreathFire").setNumber(1); fn(scene); };
+      const hit = () => { pv.get("HasHitThisSwing").setBoolean(true); fn(scene); pv.get("HasHitThisSwing").setBoolean(false); fn(scene); };
+      return { pv, fn, frames, fire, hit, n: k => pv.get(k).getAsNumber() };
+    };
+    let r = run({});
+    if (r.n("LastBreathReady") !== 1) bad.push("ready at 5 slain");
+    r.fire();
+    if (r.n("LastBreathOn") !== 1 || r.n("LastBreathReady") !== 0) bad.push("the trigger should start the shadow and spend the use");
+    r.pv.get("Health").setNumber(20); r.frames(1);
+    if (r.n("Health") !== 1) bad.push("the shadow is held at 1 HP, got " + r.n("Health"));
+    r.hit(); r.hit();
+    if (r.n("LastBreathOn") !== 1) bad.push("2 hits are not enough");
+    r.hit();
+    if (r.n("LastBreathOn") !== 0 || r.n("Health") !== 30) bad.push("3 hits bring the soul back at 30% of max HP, on " + r.n("LastBreathOn") + ", health " + r.n("Health"));
+    r.frames(10);
+    if (r.n("LastBreathReady") !== 0) bad.push("once a fight");
+    r = run({}); r.fire();
+    r.pv.get("IsDeathblow").setBoolean(true); r.frames(1);
+    if (r.n("LastBreathOn") !== 0) bad.push("a deathblow brings the soul back");
+    r = run({}); r.fire();
+    r.pv.get("BossVulnerable").setNumber(0); r.frames(600);
+    if (r.n("Health") !== 1 || r.n("LastBreathOn") !== 1) bad.push("the time stops while the boss cannot be hit");
+    r.pv.get("BossVulnerable").setNumber(1); r.frames(280);
+    if (r.n("Health") !== 1) bad.push("4.7 s in, the soul is still out");
+    r.frames(30);
+    if (r.n("Health") !== 0) bad.push("out of time, his HP should go to 0 (the failure and life loss events do the rest), got " + r.n("Health"));
+    for (const [why, opts] of [["below 5 slain", { brand: 4 }], ["in the tutorial", { scene: "Tutorial_Level" }], ["once the Shade steals the powers", { stolen: true }]]) {
+      if (run(opts).n("LastBreathReady") !== 0) bad.push("no Last breath " + why);
+    }
+    const cs = load().sheets.find(x => x.name === "Combat_Shared").events, at = p => cs.findIndex(e => String(e.comment || "").startsWith(p));
+    const fail = at("Last breath, the soul fails"), tear = at("Last breath, the soul tears out"), coat = at("Metal coat: the Bladekeeper"), grab = at("Metal coat, in a grab"), life = at("Player loses a life");
+    if (!(fail >= 0 && fail < coat)) bad.push("the failure event should come before Metal coat");
+    if (!(tear > coat && tear > grab && tear < life)) bad.push("the trigger should come after Metal coat and before Player loses a life");
+    const fa = JSON.stringify(cs[fail + 1].actions);
+    if (!fa.includes('"CurseStacks","+","1"') || !fa.includes('"MetalCoatReady","=","0"')) bad.push("the failure should add one curse stack and keep Metal coat out");
+    const ta = JSON.stringify(cs[tear + 1].actions);
+    if (!ta.includes('"Health","=","1"') || !ta.includes('"RespawnIframe","True"') || !ta.includes('"LastBreathFire","=","1"')) bad.push("the trigger should leave him at 1 HP with the respawn invulnerability and fire the script");
     return bad;
   }],
 ];

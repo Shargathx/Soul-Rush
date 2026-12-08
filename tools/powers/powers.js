@@ -12,11 +12,13 @@
 // built:  false until the power works in the game; the hub only lets the player equip built actives and dodges.
 const POWERS = [
   // The Brand tree (kills): the passives and Requiem come from the brand count alone.
+  // Tier I is a choice of two (the tree's brand_tier1 node; the global BrandTier1 says which is on): both come at 1.
   { id: "shadow_echo", name: "Shadow echo", kind: "passive", source: { brand: 1 }, built: true },
-  { id: "riposte", name: "Riposte", kind: "passive", source: { brand: 2 }, built: true },
+  { id: "riposte", name: "Riposte", kind: "passive", source: { brand: 1 }, built: true },
+  { id: "roll_deflect", name: "Roll deflect", kind: "passive", source: { brand: 2 }, built: true },
   { id: "requiem", name: "Requiem", kind: "active", source: { brand: 3 }, built: true },
   { id: "projectile_return", name: "Projectile return", kind: "passive", source: { brand: 4 }, built: true },
-  { id: "roll_deflect", name: "Roll deflect", kind: "passive", source: { brand: 5 }, built: true },
+  { id: "last_breath", name: "Last breath", kind: "passive", source: { brand: 5 }, built: true },
   // The Mercy tree (spares): Composure.
   { id: "poise", name: "Poise", kind: "passive", source: { mercy: 1 }, built: true },
   { id: "respite", name: "Respite", kind: "passive", source: { mercy: 2 }, built: true },

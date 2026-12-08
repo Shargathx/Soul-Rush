@@ -148,7 +148,7 @@ if (st.menu) {
   // The talent trees: T opens them and T goes back; F or Esc close the whole screen from either.
   if (m.tree) {
     const dx = (keyDown(["d", "Right"]) ? 1 : 0) - (keyDown(["a", "Left"]) ? 1 : 0), dy = (keyDown(["s", "Down"]) ? 1 : 0) - (keyDown(["w", "Up"]) ? 1 : 0);
-    if (dx || dy) { m.tree.cursor = treeMove(m.tree.cursor, dx, dy); drawTree(); }
+    if (dx || dy) { m.tree.cursor = treeMove(m.tree.cursor, dx, dy, TREE); drawTree(); }
     if (keyDown([KEY, "Return", "Escape"])) {
       const c = m.tree.cursor;
       if (!keyDown(["Escape"]) && c.col === 1 && c.row === 5 && shadeReady()) {       // a tier VI power of the Brand tree is taken: the Shade comes (unless it is beaten)
@@ -157,6 +157,9 @@ if (st.menu) {
       } else if (!keyDown(["Escape"]) && c.col === 0 && treeCanTake(TREE, c, m.tree.counts)) {   // the Mercy tree's tier VI (Halo) is taken: the Shade comes too (unless it is beaten)
         progress.mercyCapstone = TREE[0].choiceId[c.pick]; saveProgress(); closeMenu();
         if (!progress.shadeDefeated) startShade();
+      } else if (!keyDown(["Escape"]) && c.row < 5 && TREE[c.col].nodes[c.row].options) {   // a choice node below tier VI (Brand's tier I): F takes the option, free to swap; the tree is drawn again
+        if (treeCanTake(TREE, c, m.tree.counts)) { progress.treePicks = progress.treePicks || {}; progress.treePicks[TREE[c.col].nodes[c.row].id] = TREE[c.col].nodes[c.row].options[c.pick].id; saveProgress(); closeTree(); openTree(); m.tree.cursor = c; }
+        drawTree();
       } else if (!keyDown(["Escape"]) && c.row === 5) drawTree();                    // a tier VI power not open yet: F does nothing
       else closeMenu();
     } else if (keyDown(["t"])) closeTree();

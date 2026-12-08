@@ -1076,6 +1076,22 @@ tests.push(["Generators keep the IDs of unchanged nodes (tools/bosses/lib.js kee
   return bad;
 }]);
 
+// ---- Generators keep GDevelop's own shape of an event: a rebuild after a save in GDevelop must not add its empty defaults back ----
+tests.push(["Generators keep the file's copy of an unchanged event (tools/bosses/lib.js keepEvents): empty defaults and key order are ignored, a real change is kept, an exact copy wins", () => {
+  const { keepEvents, standard, cond, act } = require("../bosses/lib.js"), bad = [];
+  const saved = (n, sub) => Object.assign({ type: "BuiltinCommonInstructions::Standard", conditions: [{ type: { value: "NumberObjectVariable" }, parameters: ["Player", "A", "=", String(n)] }], actions: [] }, sub ? { events: sub } : {});
+  const blood = saved(9), written = JSON.parse(JSON.stringify(blood)); written.conditions[0].type.inverted = false; written.events = [];
+  const before = { events: [saved(1), saved(2, [written]), blood] };
+  const built = { events: [standard([cond("NumberObjectVariable", ["Player", "A", "=", "1"])], []), standard([cond("NumberObjectVariable", ["Player", "A", "=", "3"])], []),
+    saved(2, [JSON.parse(JSON.stringify(blood))]), JSON.parse(JSON.stringify(blood))] };
+  const out = keepEvents(before, built), json = e => JSON.stringify(e);
+  if (out.events[0] !== before.events[0]) bad.push("an event that only gained inverted:false and events:[] should be the file's copy");
+  if (json(out.events[1]).includes('"=","3"') === false || !("events" in out.events[1])) bad.push("a changed event should stay as built");
+  if (out.events[2] !== before.events[1] || out.events[2].events[0] !== written) bad.push("a kept event should be kept whole, its sub-events as the file has them");
+  if (out.events[3] !== blood) bad.push("when the file has the event in two shapes, the exact copy should win");
+  return bad;
+}]);
+
 // ---- Mercy (tools/mercy/mercy.js, the "Mercy:" script in Combat_Shared): hold E at a kneeling boss's last stun ----
 function mercyRun(sceneName, bossName, kitSheet, setup) {
   const { Scene, bossScript } = require("./sim"), data = load(), sc0 = data.scenes.find(s => s.name === sceneName);

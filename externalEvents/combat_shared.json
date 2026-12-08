@@ -603,6 +603,1645 @@
         "textG": 0,
         "textR": 0
       },
+      "comment": "Last breath (the Brand tree's tier V, from 5 slain): once a fight, a hit that would cost a life tears the player's soul out instead. As a shadow held at 1 HP he has LastBreathTime seconds (stopped while the boss cannot be hit) to land LastBreathHits hits of his own blade, or a deathblow; then the soul returns, with no life or curse stack lost. If the time runs out or he is hit, he loses the life and one extra curse stack. The script (tools/lastbreath/lastbreath.js) keeps the shadow; the events below, by Metal coat and Player loses a life, start and end it. Not in the tutorial or the hub."
+    },
+    {
+      "type": "BuiltinCommonInstructions::JsCode",
+      "inlineCode": [
+        "// Last breath (the Brand tree's tier V, docs/design-brand-mercy.md): when a hit would cost the player a life, his soul tears out instead. Runs every",
+        "// frame in Combat_Shared, after the Composure script. On from 5 slain (the global BrandCount), not in the tutorial or the hub, and not once the Shade",
+        "// has stolen the brand powers. Once per fight.",
+        "//   1. Player.LastBreathReady (1 or 0) tells the trigger event whether it may fire. That event (after Metal coat, which has the first claim on a lethal",
+        "//      hit, and before Player loses a life) leaves him at 1 HP with the respawn invulnerability and sets LastBreathFire.",
+        "//   2. The soul is out (Player.LastBreathOn 1): he is a dark, translucent shadow held at 1 HP, so any hit is the end. He has LastBreathTime seconds to land",
+        "//      LastBreathHits hits of his OWN blade (a swing or the lunge: Player.HasHitThisSwing turning true; echoes, Riposte and returned bolts do not count);",
+        "//      a deathblow counts as all of them. The time stops while the boss cannot be hit (Player.BossVulnerable 0: an intermission, a summon, a perch).",
+        "//   3. Success: the soul rushes back. No life is lost and no curse stack is taken; he comes back at LastBreathHeal of his max HP.",
+        "//   4. Failure, the time runs out: his HP goes to 0. Failure, he is hit: the same. Either way the failure event adds one EXTRA curse stack before",
+        "//      Player loses a life takes the life and its own stack (so a breach of the HP floor is judged with both), and keeps Metal coat out of it.",
+        "//   5. Pips above him, one lit per hit landed, under a ring that empties with the time.",
+        "const EXEMPT = [\"Tutorial_Level\", \"HUB_Area\"];",
+        "const LOOK = \"120;95;170\", ALPHA = 150, MARK = 1.4;                       // The shadow's tint and opacity; seconds a word stays above him.",
+        "const players = runtimeScene.getObjects(\"Player\");",
+        "if (players.length) {",
+        "  const player = players[0], pv = player.getVariables(), g = runtimeScene.getGame().getVariables();",
+        "  const pn = k => pv.get(k).getAsNumber();",
+        "  const dt = Math.min(0.05, runtimeScene.getElapsedTime() / 1000);",
+        "  const dead = pv.get(\"IsDead\").getAsBoolean();",
+        "  const on = !EXEMPT.includes(runtimeScene.getName()) && !runtimeScene.__powersStolen && g.get(\"BrandCount\").getAsNumber() >= 5;",
+        "  const st = runtimeScene.__lastBreath || (runtimeScene.__lastBreath = { used: false, active: false, t: 0, hits: 0, hadHit: false, hadBlow: false, gr: undefined, word: null });",
+        "  let root = null;",
+        "  try { root = typeof PIXI !== \"undefined\" ? runtimeScene.getLayer(\"\").getRenderer().getRendererObject() : null; } catch (e) { root = null; }",
+        "  const say = function (text, color) {                                    // A word rising over him.",
+        "    if (!root) return;",
+        "    if (st.word && st.word.text.destroy) st.word.text.destroy();",
+        "    const t = new PIXI.Text(text, { fontFamily: \"Georgia, serif\", fontSize: 22, fontWeight: \"bold\", fill: color, stroke: 0x000000, strokeThickness: 4 });",
+        "    if (t.anchor) t.anchor.set(0.5);",
+        "    t.zIndex = 1000002; root.addChild(t); st.word = { text: t, age: 0 };",
+        "  };",
+        "  const end = function () {                                               // The shadow look goes.",
+        "    st.active = false; pv.get(\"LastBreathOn\").setNumber(0);",
+        "    if (player.setColor) player.setColor(\"255;255;255\");",
+        "    if (!(runtimeScene.__dodge && runtimeScene.__dodge.hidden)) player.setOpacity(255);",
+        "  };",
+        "",
+        "  // 1. The soul tears out.",
+        "  if (pn(\"LastBreathFire\") === 1) {",
+        "    pv.get(\"LastBreathFire\").setNumber(0);",
+        "    st.used = true; st.active = true; st.t = 0; st.hits = 0;",
+        "    st.hadHit = pv.get(\"HasHitThisSwing\").getAsBoolean(); st.hadBlow = pv.get(\"IsDeathblow\").getAsBoolean();",
+        "    pv.get(\"LastBreathOn\").setNumber(1);",
+        "    say(\"LAST BREATH\", 0xc9a8ff);",
+        "    try { runtimeScene.getGame().getSoundManager().playSound(\"assets/Sfx/deflect_clash_lower_echo.wav\", false, 70, 0.6); } catch (e) { /* no sound */ }",
+        "  }",
+        "  pv.get(\"LastBreathReady\").setNumber(on && !st.used && !st.active && !dead ? 1 : 0);",
+        "",
+        "  // 2 to 4. While the soul is out.",
+        "  if (st.active) {",
+        "    if (dead || pn(\"LastBreathOn\") !== 1) end();                          // The failure event has already taken it (a hit), or he died.",
+        "    else {",
+        "      const hit = pv.get(\"HasHitThisSwing\").getAsBoolean(), blow = pv.get(\"IsDeathblow\").getAsBoolean();",
+        "      if (hit && !st.hadHit) st.hits += 1;",
+        "      if (blow && !st.hadBlow) st.hits = pn(\"LastBreathHits\");",
+        "      st.hadHit = hit; st.hadBlow = blow;",
+        "      if (pn(\"BossVulnerable\") === 1) st.t += dt;",
+        "      if (st.hits >= pn(\"LastBreathHits\")) {                              // 3. The soul rushes back.",
+        "        end();",
+        "        pv.get(\"Health\").setNumber(Math.max(pn(\"Health\"), Math.round(pn(\"MaxHealth\") * pn(\"LastBreathHeal\"))));",
+        "        say(\"THE SOUL RETURNS\", 0xf2d27a);",
+        "        try { runtimeScene.getGame().getSoundManager().playSound(\"assets/Sfx/deflect_clash_higher_echo.wav\", false, 70, 1); } catch (e) { /* no sound */ }",
+        "      } else if (st.t >= pn(\"LastBreathTime\")) {                          // 4. Out of time: the failure event and the life loss do the rest.",
+        "        pv.get(\"Health\").setNumber(0);",
+        "      } else {",
+        "        if (pn(\"Health\") > 1) pv.get(\"Health\").setNumber(1);              // Held at 1 HP: rally or Bloom cannot make the shadow sturdier.",
+        "        if (player.setColor) player.setColor(LOOK);",
+        "        if (!(runtimeScene.__dodge && runtimeScene.__dodge.hidden)) player.setOpacity(Math.round(ALPHA * (0.85 + 0.15 * Math.sin(st.t * 12))));",
+        "      }",
+        "    }",
+        "  }",
+        "",
+        "  // 5. The pips and the time ring, above him.",
+        "  if (root && PIXI.Graphics) {",
+        "    if (st.gr === undefined) { try { st.gr = new PIXI.Graphics(); st.gr.zIndex = 1000001; root.addChild(st.gr); } catch (e) { st.gr = null; } }",
+        "    if (st.gr) {",
+        "      const gr = st.gr; gr.clear(); gr.visible = st.active;",
+        "      if (st.active) {",
+        "        const need = Math.max(1, pn(\"LastBreathHits\")), left = Math.max(0, 1 - st.t / Math.max(0.1, pn(\"LastBreathTime\")));",
+        "        gr.x = player.getCenterXInScene(); gr.y = player.getCenterYInScene() - player.getHeight() / 2 - 18;",
+        "        gr.lineStyle(3, 0x2a1640, 0.9); gr.drawCircle(0, 0, 11);",
+        "        if (left > 0) { gr.lineStyle(3, 0xc9a8ff, 1); gr.arc(0, 0, 11, -Math.PI / 2, -Math.PI / 2 + left * 2 * Math.PI); }",
+        "        gr.lineStyle(0);",
+        "        for (let i = 0; i < need; i++) { gr.beginFill(i < st.hits ? 0xf2d27a : 0x3a2c50, 1); gr.drawCircle(-(need - 1) * 8 + i * 16, -22, 4.5); gr.endFill(); }",
+        "      }",
+        "    }",
+        "  }",
+        "  if (st.word) {",
+        "    st.word.age += dt;",
+        "    const k = Math.min(1, st.word.age / MARK);",
+        "    st.word.text.x = player.getCenterXInScene(); st.word.text.y = player.getCenterYInScene() - player.getHeight() / 2 - 50 - 26 * k; st.word.text.alpha = 1 - k * k;",
+        "    if (st.word.age >= MARK) { if (st.word.text.destroy) st.word.text.destroy(); st.word = null; }",
+        "  }",
+        "}",
+        ""
+      ],
+      "parameterObjects": "",
+      "useStrict": true,
+      "eventsSheetExpanded": false
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Soul Rush (the Brand tree's tier VI): with 6 slain and Soul Rush taken at the altar, a dodge timed like a perfect deflect, the attack meeting him within the first moment of it (a perfect dodge), rips a soul shard out of the boss, and a perfect Wraith dash costs no HP. While he holds a shard he cannot deflect. With SoulShardsNeed shards his next swing is a rush strike through the boss. The script (tools/soulrush/soulrush.js) keeps the shards and moves him; the events below see the touch and do the strike. Not in the tutorial or the hub."
+    },
+    {
+      "type": "BuiltinCommonInstructions::JsCode",
+      "inlineCode": [
+        "// Soul Rush (the Brand tree's tier VI, docs/design-brand-mercy.md, \"rush through\"): the Brand twin of Kindred. Kindred rewards timed deflects; Soul",
+        "// Rush rewards timed dodges. Runs every frame in Combat_Shared, after the Composure script. It is on when the hub says 6 are slain and Soul Rush was",
+        "// taken at the altar (the globals BrandCount and BrandCapstone), not in the tutorial or the hub, and not once the Shade has stolen the brand powers.",
+        "//   1. A PERFECT DODGE is timed like a perfect deflect: a dodge (the roll, the Flash step or the Wraith dash) started just as the attack arrives. The event",
+        "//      after this script sets Player.SoulDodgeTouch when an EnemyHitbox that has not hit yet touches him while Iframe is on, no later than the perfect",
+        "//      deflect's window (DeflectWindow times PerfectFractionNow) after the dodge began (RollTimer), not in a deathblow or dead.",
+        "//      Each dodge counts once: it rips one soul shard out of the boss (up to SoulShardsNeed), with a chime and a violet flash on the player.",
+        "//   2. A perfect WRAITH DASH costs no HP: the dash's WraithCost (paid as sacrificed HP when it started, tools/powers/dodge.js) is given back.",
+        "//   3. While he holds a shard he cannot deflect (the deflect event in Player_Movement asks for SoulShards = 0): holding shards commits him to dodging.",
+        "//   4. With SoulShardsNeed shards, his next swing (any attack start, the lunge too) is a RUSH STRIKE when the boss is within SoulRushRange and can be",
+        "//      hit: he crosses through the boss to stand SoulRushGap px past its far side, facing it, with a violet trail; the event takes SoulRushMult times",
+        "//      AttackDamage of health (never posture) with a hit's effects from where he started. The shards are spent. Out of range, the swing is a swing.",
+        "//   5. Three violet diamonds on the HUD, right of the HP bar, one lit per shard; they pulse when the rush is ready.",
+        "const EXEMPT = [\"Tutorial_Level\", \"HUB_Area\"];",
+        "const TRAIL_H = 50, TRAIL_FADE = 0.35, FLASH = 0.25;",
+        "const players = runtimeScene.getObjects(\"Player\");",
+        "if (players.length) {",
+        "  const player = players[0], pv = player.getVariables(), g = runtimeScene.getGame().getVariables();",
+        "  const pn = k => pv.get(k).getAsNumber();",
+        "  const dt = Math.min(0.05, runtimeScene.getElapsedTime() / 1000);",
+        "  const dead = pv.get(\"IsDead\").getAsBoolean();",
+        "  const on = !EXEMPT.includes(runtimeScene.getName()) && !runtimeScene.__powersStolen && g.get(\"BrandCount\").getAsNumber() >= 6",
+        "    && g.has(\"BrandCapstone\") && g.get(\"BrandCapstone\").getAsString() === \"soul_rush\";",
+        "  const st = runtimeScene.__soulRush || (runtimeScene.__soulRush = { rolling: false, counted: false, kind: \"\", attacking: false, trails: [], flash: 0, icon: undefined });",
+        "  const need = Math.max(1, pn(\"SoulShardsNeed\"));",
+        "  if (!on) pv.get(\"SoulShards\").setNumber(0);                             // (also when the Shade steals the powers: the deflect comes back)",
+        "  const bodyBox = function (o) {      // The box of an object's collision mask (its hit boxes), in the scene.",
+        "    let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;",
+        "    for (const h of (o.getHitBoxes ? o.getHitBoxes() : [])) for (const v of h.vertices) { l = Math.min(l, v[0]); r = Math.max(r, v[0]); t = Math.min(t, v[1]); b = Math.max(b, v[1]); }",
+        "    if (l === Infinity && o.getAABBLeft) { l = o.getAABBLeft(); r = o.getAABBRight(); t = o.getAABBTop(); b = o.getAABBBottom(); }",
+        "    if (l === Infinity) { l = r = o.getCenterXInScene(); t = b = o.getCenterYInScene(); }",
+        "    return { l: l, r: r, t: t, b: b };",
+        "  };",
+        "",
+        "  // 1 and 2. A dodge starts: a new one to count. The touch the event saw last frame.",
+        "  const rolling = pv.get(\"IsRolling\").getAsBoolean();",
+        "  if (rolling && !st.rolling) { st.counted = false; st.kind = \"\"; }",
+        "  const dd = runtimeScene.__dodge;",
+        "  if (rolling && dd && dd.active) st.kind = dd.active;                    // Which dodge this is (the dash ends before its i-frames do).",
+        "  st.rolling = rolling;",
+        "  if (pn(\"SoulDodgeTouch\") === 1) {",
+        "    pv.get(\"SoulDodgeTouch\").setNumber(0);",
+        "    if (on && !dead && !st.counted) {",
+        "      st.counted = true;",
+        "      pv.get(\"SoulShards\").setNumber(Math.min(need, pn(\"SoulShards\") + 1));",
+        "      st.flash = FLASH;",
+        "      if (st.kind === \"wraith_dash\") {                                    // The perfect Wraith dash is free: its HP comes back, and is no longer owed.",
+        "        const cost = Math.round(pn(\"MaxHealth\") * pn(\"WraithCost\"));",
+        "        pv.get(\"Health\").setNumber(Math.min(pn(\"MaxHealth\"), pn(\"Health\") + cost));",
+        "        pv.get(\"SacrificedOwed\").setNumber(Math.max(0, pn(\"SacrificedOwed\") - cost));",
+        "      }",
+        "      try { runtimeScene.getGame().getSoundManager().playSound(\"assets/Sfx/deflect_clash_higher_echo.wav\", false, 55, 1.4); } catch (e) { /* no sound */ }",
+        "    }",
+        "  }",
+        "  if (st.flash > 0) {                                                     // A violet flash on the player.",
+        "    st.flash = Math.max(0, st.flash - dt);",
+        "    if (player.setColor) { const k = st.flash / FLASH, m = (a, c) => Math.round(a + (c - a) * k); player.setColor(m(255, 190) + \";\" + m(255, 120) + \";\" + m(255, 255)); }",
+        "  }",
+        "",
+        "  // 4. The rush strike: on the start of a swing, with every shard.",
+        "  const attacking = pv.get(\"IsAttacking\").getAsBoolean();",
+        "  if (attacking && !st.attacking && on && !dead && pn(\"SoulShards\") >= need && pn(\"BossVulnerable\") === 1) {",
+        "    const me = bodyBox(player), cx = (me.l + me.r) / 2, bx = pn(\"BossX\");",
+        "    if (Math.abs(bx - cx) <= pn(\"SoulRushRange\")) {",
+        "      const dir = bx >= cx ? 1 : -1, tx = bx + dir * pn(\"SoulRushGap\");",
+        "      player.setX(player.getX() + (tx - cx));                             // Through him (the dodge script's wall clamp keeps him in the arena).",
+        "      if (player.flipX) player.flipX(dir > 0);                            // Facing back at him: the art faces right, flipped faces left.",
+        "      pv.get(\"SoulShards\").setNumber(0);",
+        "      pv.get(\"RushSrcX\").setNumber(cx); pv.get(\"RushStrike\").setNumber(1);",
+        "      const obj = runtimeScene.createObject(\"Player_Dash_Trail\");",
+        "      if (obj) {",
+        "        obj.setAnimationName(\"Shade\"); obj.setZOrder(player.getZOrder() - 1);",
+        "        if (obj.flipX) obj.flipX(dir > 0);                                // The bright end leads.",
+        "        obj.setX(Math.min(cx, tx)); obj.setY((me.t + me.b) / 2 - TRAIL_H / 2); obj.setWidth(Math.max(4, Math.abs(tx - cx))); obj.setHeight(TRAIL_H);",
+        "        st.trails.push({ obj: obj, age: 0 });",
+        "      }",
+        "      try { runtimeScene.getGame().getSoundManager().playSound(\"assets/Sfx/dashswoosh.mp3\", false, 80, 0.85); } catch (e) { /* no sound */ }",
+        "    }",
+        "  }",
+        "  st.attacking = attacking;",
+        "  for (let i = st.trails.length - 1; i >= 0; i--) {",
+        "    const t = st.trails[i]; t.age += dt;",
+        "    if (t.age >= TRAIL_FADE) { t.obj.deleteFromScene(runtimeScene); st.trails.splice(i, 1); }",
+        "    else t.obj.setOpacity(Math.round(255 * Math.pow(1 - t.age / TRAIL_FADE, 1.6)));",
+        "  }",
+        "",
+        "  // 5. The shards on the HUD: violet diamonds, lit per shard, pulsing when the rush is ready. Drawn again only when they change.",
+        "  if (typeof PIXI !== \"undefined\" && PIXI.Graphics && runtimeScene.hasLayer && runtimeScene.hasLayer(\"UI\")) {",
+        "    if (st.icon === undefined) {",
+        "      try { const root = runtimeScene.getLayer(\"UI\").getRenderer().getRendererObject(), gr = new PIXI.Graphics(); gr.x = 410; gr.y = 32; gr.zIndex = 800000; root.addChild(gr); st.icon = { gr: gr, shown: \"\" }; }",
+        "      catch (e) { st.icon = null; }",
+        "    }",
+        "    if (st.icon) {",
+        "      const have = pn(\"SoulShards\"), key = on ? String(have) : \"off\", gr = st.icon.gr;",
+        "      if (st.icon.shown !== key) {",
+        "        st.icon.shown = key; gr.clear();",
+        "        if (on) for (let i = 0; i < need; i++) {",
+        "          const x = i * 20;",
+        "          gr.lineStyle(2, 0x2a1640, 1); gr.beginFill(i < have ? 0xb98cff : 0x1a1024, i < have ? 1 : 0.85);",
+        "          gr.drawPolygon([x, -10, x + 7, 0, x, 10, x - 7, 0]); gr.endFill();",
+        "        }",
+        "      }",
+        "      gr.visible = on;",
+        "      gr.alpha = on && have >= need ? 0.7 + 0.3 * Math.sin(Date.now() / 110) : 1;",
+        "    }",
+        "  }",
+        "}",
+        ""
+      ],
+      "parameterObjects": "",
+      "useStrict": true,
+      "eventsSheetExpanded": false
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Soul Rush, the perfect dodge: an enemy attack that has not hit yet touches the player while a dodge's i-frames are on, within the perfect deflect's window of the dodge's start (RollTimer up to DeflectWindow times PerfectFractionNow, the same timing as a perfect deflect), not in a deathblow or dead. The script counts it once per dodge."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "CollisionNP"
+          },
+          "parameters": [
+            "EnemyHitbox",
+            "Player",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "Iframe",
+            "True",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "RespawnIframe",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "EnemyHitbox",
+            "HasHit",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "IsDeathblow",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "IsDead",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "CompareObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"RollTimer\"",
+            "<=",
+            "Player.Variable(DeflectWindow) * Player.Variable(PerfectFractionNow)"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "SoulDodgeTouch",
+            "=",
+            "1"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Soul Rush, the rush strike lands: SoulRushMult times AttackDamage of health, never posture, and not while the enemy is invulnerable. A hit's hit-stop and shake, and the player's hit sound and blood from where he started."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "RushStrike",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Invulnerable",
+            "False",
+            ""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Health",
+            "-",
+            "Player.Variable(AttackDamage) * Player.Variable(SoulRushMult)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "HitStopLeft",
+            "=",
+            "max(Player.Variable(HitStopLeft), Player.Variable(HitStopHit))"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ShakeLeft",
+            "=",
+            "Player.Variable(ShakeTime)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ShakeStrength",
+            "=",
+            "max(Player.Variable(ShakeStrength), Player.Variable(ShakeHit))"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "type": "BuiltinCommonInstructions::Comment",
+          "color": {
+            "b": 109,
+            "g": 230,
+            "r": 255,
+            "textB": 0,
+            "textG": 0,
+            "textR": 0
+          },
+          "comment": "Hit effects: the player's own hit sound and blood, from the shadow's side (the blood flies away from it)."
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [],
+          "actions": [
+            {
+              "type": {
+                "value": "SetNumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "RandomInRange(1, 5)"
+              ]
+            }
+          ],
+          "events": []
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [],
+          "actions": [
+            {
+              "type": {
+                "value": "SetNumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "BloodRoll",
+                "=",
+                "RandomInRange(0, 8)"
+              ]
+            },
+            {
+              "type": {
+                "value": "SetNumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "BloodSize",
+                "=",
+                "RandomInRange(100, 140) / 100"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "value": "BuiltinCommonInstructions::CompareNumbers"
+              },
+              "parameters": [
+                "Player.Variable(RushSrcX)",
+                "<",
+                "Enemy.CenterX()"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "Create"
+              },
+              "parameters": [
+                "",
+                "BloodSprite",
+                "Enemy.PointX(\"BloodPoint\") - 10",
+                "Enemy.PointY(\"BloodPoint\")",
+                "\"Background\""
+              ]
+            },
+            {
+              "type": {
+                "value": "AnimatableCapability::AnimatableBehavior::SetIndex"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Animation",
+                "=",
+                "Player.Variable(BloodRoll)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetY"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "FlippableCapability::FlippableBehavior::FlipX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Flippable",
+                "no"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "value": "BuiltinCommonInstructions::CompareNumbers"
+              },
+              "parameters": [
+                "Player.Variable(RushSrcX)",
+                ">=",
+                "Enemy.CenterX()"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "Create"
+              },
+              "parameters": [
+                "",
+                "BloodSprite",
+                "Enemy.PointX(\"BloodPoint\") + 10",
+                "Enemy.PointY(\"BloodPoint\")",
+                "\"Background\""
+              ]
+            },
+            {
+              "type": {
+                "value": "AnimatableCapability::AnimatableBehavior::SetIndex"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Animation",
+                "=",
+                "Player.Variable(BloodRoll)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetY"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "FlippableCapability::FlippableBehavior::FlipX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Flippable",
+                "yes"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "1"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "PlaySound"
+              },
+              "parameters": [
+                "",
+                "assets/Sfx/hits/hit_1.mp3",
+                "",
+                "85",
+                ""
+              ]
+            }
+          ],
+          "events": []
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "2"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "PlaySound"
+              },
+              "parameters": [
+                "",
+                "assets/Sfx/hits/hit_2.mp3",
+                "",
+                "85",
+                ""
+              ]
+            }
+          ],
+          "events": []
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "3"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "PlaySound"
+              },
+              "parameters": [
+                "",
+                "assets/Sfx/hits/hit_3.mp3",
+                "",
+                "85",
+                ""
+              ]
+            }
+          ],
+          "events": []
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "4"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "PlaySound"
+              },
+              "parameters": [
+                "",
+                "assets/Sfx/hits/hit_4.mp3",
+                "",
+                "85",
+                ""
+              ]
+            }
+          ],
+          "events": []
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "5"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "PlaySound"
+              },
+              "parameters": [
+                "",
+                "assets/Sfx/hits/hit_5.mp3",
+                "",
+                "85",
+                ""
+              ]
+            }
+          ],
+          "events": []
+        }
+      ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Soul Rush: clear the strike flag (also when the enemy could not be hit)."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "RushStrike",
+            "=",
+            "1"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "RushStrike",
+            "=",
+            "0"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Kindred (the Mercy tree's tier VI): with 6 spared and Kindred taken at the altar, perfect deflects fill a gauge (KindredNeed); once it is full the next perfect deflect sends a gold spirit of a spared boss (a shuffled bag) to strike the boss. Up to KindredMaxUses a fight. The script (tools/kindred/kindred.js) keeps the gauge and the spirit; the events below find the boss and do the strike. Not in the tutorial or the hub."
+    },
+    {
+      "type": "BuiltinCommonInstructions::JsCode",
+      "inlineCode": [
+        "// Kindred (the Mercy tree's tier VI, docs/design-brand-mercy.md): a spirit of a spared boss strikes the boss. Passive: no key and no slot.",
+        "// Runs every frame in Combat_Shared, after the Composure script. It is on when the hub says 6 are spared and Kindred was taken at the altar",
+        "// (the globals MercyCount and MercyCapstone), and not in the tutorial or the hub.",
+        "//   1. The gauge: each NEW perfect deflect (Player.PerfectCount, read with this script's own seen number, the way every power reads it) adds a charge.",
+        "//      With KindredNeed charges the gauge is full, and the NEXT perfect deflect fires it (KindredFire 1). Up to KindredMaxUses uses a fight.",
+        "//   2. The events after this script (they can see the Enemy group) answer: the boss can be struck (not invulnerable, not posture-broken) -> they write",
+        "//      its centre into KindredX and KindredY and set KindredFire 2; otherwise they set it back to 0 and the gauge stays full for the next deflect.",
+        "//   3. KindredFire 2: a use is spent, and a spirit comes from a shuffled bag of the spared bosses (each once before any repeats). It is the boss's own",
+        "//      sheet recoloured gold (tools/kindred/build.js), standing on the far side of the boss from the player (where no wall is in the way), facing him.",
+        "//   4. On the spirit's strike frame this sets KindredStrike (and KindredSrcX, where it stands); the events take KindredFrac of the boss's max HP for the",
+        "//      life (never the last point, so a spirit never takes a life) and make it flinch (JustStaggered), which is the free punish.",
+        "//   5. A gold ring on the HUD, right of the HP bar, fills a quarter per charge and shows a pip per use left.",
+        "const EXEMPT = [\"Tutorial_Level\", \"HUB_Area\"];",
+        "// The spirits, made by tools/kindred/build.js: flag = the spared flag in BossesBeaten, obj = the global object, frames and dt = its strike animation (played from frame first),",
+        "// strike = the frame its blow lands on, native = which way the sheet faces (1 right), scale, W x H = the frame, cc = the body's centre column,",
+        "// feet = the row of its feet (both in frame pixels).",
+        "const SPIRITS = [{\"flag\":\"Samurai_Fight_Spared\",\"obj\":\"Kindred_Samurai\",\"frames\":7,\"first\":0,\"dt\":0.08,\"strike\":3,\"native\":1,\"scale\":2.6666666666666665,\"W\":96,\"H\":96,\"cc\":52,\"feet\":81},{\"flag\":\"Leaf_Ranger_Fight_Spared\",\"obj\":\"Kindred_Ranger\",\"frames\":15,\"first\":0,\"dt\":0.07,\"strike\":8,\"native\":1,\"scale\":2,\"W\":288,\"H\":128,\"cc\":142.5,\"feet\":126},{\"flag\":\"Fire_Knight_Fight_Spared\",\"obj\":\"Kindred_FireKnight\",\"frames\":18,\"first\":0,\"dt\":0.07,\"strike\":11,\"native\":1,\"scale\":2,\"W\":288,\"H\":128,\"cc\":130.5,\"feet\":127},{\"flag\":\"Gunslinger_Spared\",\"obj\":\"Kindred_Gunslinger\",\"frames\":23,\"first\":8,\"dt\":0.08,\"strike\":14,\"native\":-1,\"scale\":0.543,\"W\":256,\"H\":256,\"cc\":146,\"feet\":255},{\"flag\":\"Bladekeeper_Fight_Spared\",\"obj\":\"Kindred_Bladekeeper\",\"frames\":6,\"first\":0,\"dt\":0.06,\"strike\":3,\"native\":1,\"scale\":2,\"W\":288,\"H\":128,\"cc\":145,\"feet\":126},{\"flag\":\"Cat_Fight_Spared\",\"obj\":\"Kindred_Cat\",\"frames\":8,\"first\":0,\"dt\":0.085,\"strike\":5,\"native\":1,\"scale\":7,\"W\":32,\"H\":32,\"cc\":15,\"feet\":31},{\"flag\":\"Boss_Necromancer_Spared\",\"obj\":\"Kindred_Necromancer\",\"frames\":13,\"first\":0,\"dt\":0.08,\"strike\":8,\"native\":1,\"scale\":3,\"W\":160,\"H\":128,\"cc\":82,\"feet\":114}];",
+        "const GAP = 95, FADE_IN = 0.1, FADE_OUT = 0.25, ALPHA = 225, HIGH = 250;    // px from the boss's centre; seconds; opacity; a boss this far above the floor gets a floating spirit",
+        "const players = runtimeScene.getObjects(\"Player\");",
+        "if (players.length) {",
+        "  const player = players[0], pv = player.getVariables(), g = runtimeScene.getGame().getVariables();",
+        "  const pn = k => pv.get(k).getAsNumber();",
+        "  const dt = Math.min(0.05, runtimeScene.getElapsedTime() / 1000);",
+        "  const dead = pv.get(\"IsDead\").getAsBoolean();",
+        "  const on = !EXEMPT.includes(runtimeScene.getName()) && g.get(\"MercyCount\").getAsNumber() >= 6 && g.has(\"MercyCapstone\") && g.get(\"MercyCapstone\").getAsString() === \"kindred\";",
+        "  const count = pn(\"PerfectCount\");",
+        "  const st = runtimeScene.__kindred || (runtimeScene.__kindred = { seen: count, charge: 0, uses: 0, asked: false, bag: [], spirit: null, floor: -Infinity, icon: undefined });",
+        "  const bodyBox = function (o) {      // The box of an object's collision mask (its hit boxes), in the scene.",
+        "    let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;",
+        "    for (const h of (o.getHitBoxes ? o.getHitBoxes() : [])) for (const v of h.vertices) { l = Math.min(l, v[0]); r = Math.max(r, v[0]); t = Math.min(t, v[1]); b = Math.max(b, v[1]); }",
+        "    if (l === Infinity && o.getAABBLeft) { l = o.getAABBLeft(); r = o.getAABBRight(); t = o.getAABBTop(); b = o.getAABBBottom(); }",
+        "    if (l === Infinity) { l = r = o.getCenterXInScene(); t = b = o.getCenterYInScene(); }",
+        "    return { l: l, r: r, t: t, b: b };",
+        "  };",
+        "  const me = bodyBox(player);",
+        "  st.floor = Math.max(st.floor, me.b);                                    // The lowest the player has stood is the floor.",
+        "",
+        "  // 2 and 3. The events have answered last frame's request.",
+        "  if (st.asked) {",
+        "    const fire = pn(\"KindredFire\");",
+        "    st.asked = false;",
+        "    pv.get(\"KindredFire\").setNumber(0);",
+        "    if (fire === 2 && on && !dead) {",
+        "      st.charge = 0; st.uses += 1;",
+        "      if (!st.bag.length) {",
+        "        const beaten = g.has(\"BossesBeaten\") ? g.get(\"BossesBeaten\") : null;",
+        "        const spared = SPIRITS.filter(s => beaten && beaten.hasChild(s.flag) && beaten.getChild(s.flag).getAsBoolean());",
+        "        st.bag = (spared.length ? spared : SPIRITS).slice();",
+        "        for (let i = st.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = st.bag[i]; st.bag[i] = st.bag[j]; st.bag[j] = t; }",
+        "      }",
+        "      const S = st.bag.pop(), bx = pn(\"KindredX\"), by = pn(\"KindredY\");",
+        "      const half = Math.max(8, (me.r - me.l) / 2), walls = (runtimeScene.getObjects(\"Invisible_Wall\") || []).map(bodyBox);",
+        "      const clear = side => { const lo = Math.min(bx, bx + side * GAP) - half, hi = Math.max(bx, bx + side * GAP) + half; return !walls.some(w => w.b > me.t && w.t < me.b && w.r > lo && w.l < hi); };",
+        "      const away = player.getCenterXInScene() < bx ? 1 : -1, side = clear(away) ? away : clear(-away) ? -away : 0;",
+        "      // Its feet on the floor, or, by a boss high above it (the Ranger on his perch), its middle level with the boss.",
+        "      const x = bx + side * GAP, floorY = !S ? 0 : isFinite(st.floor) && by > st.floor - HIGH ? st.floor : by + (S.feet - S.H / 2) * S.scale;",
+        "      const o = S && runtimeScene.createObject(S.obj);",
+        "      if (o) {",
+        "        const face = side ? -side : (player.getCenterXInScene() < bx ? -1 : 1);   // Toward the boss (or, on top of him, the way he would be struck from).",
+        "        o.setAnimationName(\"strike\"); if (o.pauseAnimation) o.pauseAnimation(); o.setAnimationFrame(S.first);",
+        "        o.setScale(S.scale); if (o.flipX) o.flipX(face !== S.native); o.setOpacity(0);",
+        "        o.setZOrder(player.getZOrder() + 1);",
+        "        const sgn = face === S.native ? 1 : -1;",
+        "        o.setX(o.getX() + (x - sgn * (S.cc - S.W / 2) * S.scale) - o.getCenterXInScene());   // The body's centre on x, whichever way it is flipped.",
+        "        o.setY(o.getY() + (floorY - (S.feet - S.H / 2) * S.scale) - o.getCenterYInScene());  // The feet row on floorY.",
+        "        st.spirit = { o: o, S: S, age: 0, struck: false, x: x };",
+        "        try { runtimeScene.getGame().getSoundManager().playSound(\"assets/Sfx/deflect_clash_lower_echo.wav\", false, 45, 1.6); } catch (e) { /* no sound */ }",
+        "      }",
+        "    }",
+        "  }",
+        "",
+        "  // 1. The gauge.",
+        "  if (count < st.seen) st.seen = count;                                   // The count was reset (a new fight).",
+        "  if (count > st.seen) {",
+        "    st.seen = count;",
+        "    if (on && !dead && st.uses < pn(\"KindredMaxUses\") && !st.spirit) {",
+        "      if (st.charge >= pn(\"KindredNeed\")) { pv.get(\"KindredFire\").setNumber(1); st.asked = true; }",
+        "      else st.charge += 1;",
+        "    }",
+        "  }",
+        "",
+        "  // 4. The spirit strikes and fades.",
+        "  const s = st.spirit;",
+        "  if (s) {",
+        "    s.age += dt;",
+        "    const S = s.S, f = Math.min(S.frames - 1, S.first + Math.floor(s.age / S.dt)), end = (S.frames - S.first) * S.dt;",
+        "    s.o.setAnimationFrame(f);",
+        "    if (!s.struck && f >= S.strike) { s.struck = true; if (!dead) { pv.get(\"KindredSrcX\").setNumber(s.x); pv.get(\"KindredStrike\").setNumber(1); } }",
+        "    const a = s.age < FADE_IN ? s.age / FADE_IN : s.age > end ? Math.max(0, 1 - (s.age - end) / FADE_OUT) : 1;",
+        "    s.o.setOpacity(Math.round(ALPHA * a * (0.9 + 0.1 * Math.sin(s.age * 40))));",
+        "    if (s.age >= end + FADE_OUT || dead) { s.o.deleteFromScene(runtimeScene); st.spirit = null; }",
+        "  }",
+        "",
+        "  // 5. The gauge on the HUD: a gold ring that fills a quarter per charge (it glows when full), a pip per use left. Drawn again only when it changes.",
+        "  if (typeof PIXI !== \"undefined\" && PIXI.Graphics && runtimeScene.hasLayer && runtimeScene.hasLayer(\"UI\")) {",
+        "    if (st.icon === undefined) {",
+        "      try { const root = runtimeScene.getLayer(\"UI\").getRenderer().getRendererObject(), gr = new PIXI.Graphics(); gr.x = 418; gr.y = 32; gr.zIndex = 800000; root.addChild(gr); st.icon = { gr: gr, shown: \"\" }; }",
+        "      catch (e) { st.icon = null; }",
+        "    }",
+        "    if (st.icon) {",
+        "      const need = Math.max(1, pn(\"KindredNeed\")), max = pn(\"KindredMaxUses\"), left = Math.max(0, max - st.uses), full = st.charge >= need;",
+        "      const key = on ? st.charge + \"/\" + left : \"off\", gr = st.icon.gr;",
+        "      if (st.icon.shown !== key) {",
+        "        st.icon.shown = key; gr.clear();",
+        "        if (on) {",
+        "          gr.lineStyle(3, 0x4a3a1a, 0.9); gr.drawCircle(0, 0, 13);",
+        "          for (let i = 0; i < Math.min(st.charge, need); i++) { gr.lineStyle(3, 0xffd77a, 1); gr.arc(0, 0, 13, -Math.PI / 2 + i * 2 * Math.PI / need + 0.08, -Math.PI / 2 + (i + 1) * 2 * Math.PI / need - 0.08); }",
+        "          gr.lineStyle(0); gr.beginFill(full ? 0xfff1c4 : 0x8a6a2a, full ? 1 : 0.8); gr.drawCircle(0, 0, 5); gr.endFill();",
+        "          for (let i = 0; i < max; i++) { gr.beginFill(i < left ? 0xffd77a : 0x2a2210, 1); gr.drawCircle(22, -9 + i * 9, 3); gr.endFill(); }",
+        "        }",
+        "      }",
+        "      gr.visible = on && (left > 0 || !!st.spirit);",
+        "      gr.alpha = on && full ? 0.75 + 0.25 * Math.sin(Date.now() / 120) : 1;",
+        "    }",
+        "  }",
+        "}",
+        ""
+      ],
+      "parameterObjects": "",
+      "useStrict": true,
+      "eventsSheetExpanded": false
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Kindred: the full gauge asks for a spirit (KindredFire 1). If the boss can be struck (not invulnerable, not posture-broken), tell the script where it is and let the spirit come (KindredFire 2)."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "KindredFire",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Invulnerable",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "IsPostureBroken",
+            "False",
+            ""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "KindredX",
+            "=",
+            "Enemy.CenterX()"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "KindredY",
+            "=",
+            "Enemy.CenterY()"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "KindredFire",
+            "=",
+            "2"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Kindred: no boss could be struck: the request lapses and the gauge stays full for the next perfect deflect."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "KindredFire",
+            "=",
+            "1"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "KindredFire",
+            "=",
+            "0"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Kindred: the spirit's blow lands. KindredFrac of the boss's max HP for the life, never the last point (a spirit never takes a life), no posture; the boss flinches (JustStaggered), the free punish. A hit's hit-stop and shake, and the player's hit sound and blood from the spirit's side."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "KindredStrike",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Invulnerable",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "IsPostureBroken",
+            "False",
+            ""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "Health",
+            "=",
+            "max(min(Enemy.Variable(Health), 1), Enemy.Variable(Health) - Enemy.Variable(MaxHealth) * Player.Variable(KindredFrac))"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Enemy",
+            "JustStaggered",
+            "True",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "HitStopLeft",
+            "=",
+            "max(Player.Variable(HitStopLeft), Player.Variable(HitStopHit))"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ShakeLeft",
+            "=",
+            "Player.Variable(ShakeTime)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ShakeStrength",
+            "=",
+            "max(Player.Variable(ShakeStrength), Player.Variable(ShakeHit))"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "type": "BuiltinCommonInstructions::Comment",
+          "color": {
+            "b": 109,
+            "g": 230,
+            "r": 255,
+            "textB": 0,
+            "textG": 0,
+            "textR": 0
+          },
+          "comment": "Hit effects: the player's own hit sound and blood, from the shadow's side (the blood flies away from it)."
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [],
+          "actions": [
+            {
+              "type": {
+                "value": "SetNumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "RandomInRange(1, 5)"
+              ]
+            }
+          ],
+          "events": []
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [],
+          "actions": [
+            {
+              "type": {
+                "value": "SetNumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "BloodRoll",
+                "=",
+                "RandomInRange(0, 8)"
+              ]
+            },
+            {
+              "type": {
+                "value": "SetNumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "BloodSize",
+                "=",
+                "RandomInRange(100, 140) / 100"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "value": "BuiltinCommonInstructions::CompareNumbers"
+              },
+              "parameters": [
+                "Player.Variable(KindredSrcX)",
+                "<",
+                "Enemy.CenterX()"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "Create"
+              },
+              "parameters": [
+                "",
+                "BloodSprite",
+                "Enemy.PointX(\"BloodPoint\") - 10",
+                "Enemy.PointY(\"BloodPoint\")",
+                "\"Background\""
+              ]
+            },
+            {
+              "type": {
+                "value": "AnimatableCapability::AnimatableBehavior::SetIndex"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Animation",
+                "=",
+                "Player.Variable(BloodRoll)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetY"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "FlippableCapability::FlippableBehavior::FlipX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Flippable",
+                "no"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "value": "BuiltinCommonInstructions::CompareNumbers"
+              },
+              "parameters": [
+                "Player.Variable(KindredSrcX)",
+                ">=",
+                "Enemy.CenterX()"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "Create"
+              },
+              "parameters": [
+                "",
+                "BloodSprite",
+                "Enemy.PointX(\"BloodPoint\") + 10",
+                "Enemy.PointY(\"BloodPoint\")",
+                "\"Background\""
+              ]
+            },
+            {
+              "type": {
+                "value": "AnimatableCapability::AnimatableBehavior::SetIndex"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Animation",
+                "=",
+                "Player.Variable(BloodRoll)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "ScalableCapability::ScalableBehavior::SetY"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Scale",
+                "=",
+                "Player.Variable(BloodSize)"
+              ]
+            },
+            {
+              "type": {
+                "value": "FlippableCapability::FlippableBehavior::FlipX"
+              },
+              "parameters": [
+                "BloodSprite",
+                "Flippable",
+                "yes"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "1"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "PlaySound"
+              },
+              "parameters": [
+                "",
+                "assets/Sfx/hits/hit_1.mp3",
+                "",
+                "85",
+                ""
+              ]
+            }
+          ],
+          "events": []
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "2"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "PlaySound"
+              },
+              "parameters": [
+                "",
+                "assets/Sfx/hits/hit_2.mp3",
+                "",
+                "85",
+                ""
+              ]
+            }
+          ],
+          "events": []
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "3"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "PlaySound"
+              },
+              "parameters": [
+                "",
+                "assets/Sfx/hits/hit_3.mp3",
+                "",
+                "85",
+                ""
+              ]
+            }
+          ],
+          "events": []
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "4"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "PlaySound"
+              },
+              "parameters": [
+                "",
+                "assets/Sfx/hits/hit_4.mp3",
+                "",
+                "85",
+                ""
+              ]
+            }
+          ],
+          "events": []
+        },
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [
+            {
+              "type": {
+                "inverted": false,
+                "value": "NumberObjectVariable"
+              },
+              "parameters": [
+                "Player",
+                "HitSoundRoll",
+                "=",
+                "5"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "type": {
+                "value": "PlaySound"
+              },
+              "parameters": [
+                "",
+                "assets/Sfx/hits/hit_5.mp3",
+                "",
+                "85",
+                ""
+              ]
+            }
+          ],
+          "events": []
+        }
+      ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Kindred: clear the strike flag (also when the boss could not be struck any more)."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "KindredStrike",
+            "=",
+            "1"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "KindredStrike",
+            "=",
+            "0"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
       "comment": "Necromancer powers: Raise dead and Spirit ward, added to the powers script's table through its hook. Source: tools/necro_powers/powers.js (tools/necro_powers/build.js)."
     },
     {
@@ -2183,16 +3822,18 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Brand passives: Riposte (brand 2): a new perfect deflect sends the player's SHADOW (Player_Shadow: a dark double, tools/fx/player_shadow.js) to the boss, so the player himself stays free to punish. The script spawns it and, when its slash lands, sets Player.RiposteStrike; the events below find the boss for it and do the damage: RiposteMult times AttackDamage off the enemy's health (never its posture). Not in the tutorial."
+      "comment": "Brand passives: Riposte (brand tier I, a choice against Shadow echo): a new perfect deflect sends the player's SHADOW (Player_Shadow: a dark double, tools/fx/player_shadow.js) to the boss, so the player himself stays free to punish. The script spawns it and, when its slash lands, sets Player.RiposteStrike; the events below find the boss for it and do the damage: RiposteMult times AttackDamage off the enemy's health (never its posture). Not in the tutorial."
     },
     {
       "type": "BuiltinCommonInstructions::JsCode",
       "inlineCode": [
-        "// The Brand tree's passives (docs/design-brand-mercy.md, phase 5), the first one: Riposte (brand 2). Runs every frame, after the Composure script in",
+        "// The Brand tree's passives (docs/design-brand-mercy.md, phase 5). Tier I is a choice (the user, 2026-12-08): Riposte or Shadow echo, from 1 brand, as the",
+        "// global BrandTier1 says (the hub writes it from the tree; Shadow echo until Riposte is taken). Roll deflect is tier II (2 brands), Projectile return tier IV.",
+        "// First, Riposte. Runs every frame, after the Composure script in",
         "// Combat_Shared. SHADOW ECHO (brand 1) comes after the Riposte part below. The player's SHADOW counters for him, so he is free to punish with his own attack. The steps:",
         "//   1. A NEW perfect MELEE deflect (Player.PerfectMeleeCount, which tools/perfect counts for melee attacks only: the Samurai's tornado, Judgement Cut and",
         "//      Thousand Cuts, arrows, petals and grenades never call the shadow), above this script's own seen number, the way every power reads it) sets Player.RiposteFire to 1 when",
-        "//      the hub says the player has 2 or more brands (BrandCount, a global).",
+        "//      the hub says the player has 1 or more brands (BrandCount, a global) and took Riposte at tier I (BrandTier1).",
         "//   2. The first event below (it can see the Enemy group) writes the boss's x into Player.RiposteX and sets RiposteFire to 2.",
         "//   3. Here, RiposteFire 2 spawns Player_Shadow (tools/fx/player_shadow.js) on a RANDOM side of the boss (a side with a wall in the way is not picked; with walls on both sides, no shadow comes), facing him, and starts its clock.",
         "//   4. At STRIKE seconds (the slash arc of its frame 3) this sets Player.RiposteStrike to 1; the next event takes RiposteMult times AttackDamage of",
@@ -2212,7 +3853,8 @@
         "  if (count > st.seen) {",
         "    st.seen = count;",
         "    const brand = EXEMPT.includes(runtimeScene.getName()) || runtimeScene.__powersStolen ? 0 : g.get(\"BrandCount\").getAsNumber();",
-        "    if (brand >= 2 && !pv.get(\"IsDead\").getAsBoolean()) pv.get(\"RiposteFire\").setNumber(1);",
+        "    const tier1 = g.has(\"BrandTier1\") ? g.get(\"BrandTier1\").getAsString() : \"\";",
+        "    if (brand >= 1 && tier1 === \"riposte\" && !pv.get(\"IsDead\").getAsBoolean()) pv.get(\"RiposteFire\").setNumber(1);",
         "  }",
         "  if (pn(\"RiposteFire\") === 2) {                                          // The event has found the boss: the shadow arrives.",
         "    pv.get(\"RiposteFire\").setNumber(0);",
@@ -2255,7 +3897,7 @@
         "  }",
         "}",
         "",
-        "// ---- Shadow echo (brand 1) ---------------------------------------------------------------------------------------------------------------------",
+        "// ---- Shadow echo (brand 1, unless Riposte was taken at tier I) ---------------------------------------------------------------------------------------------------------------------",
         "// Every swing of the player that HITS (Player.HasHitThisSwing turns true) is remembered: where he stood, which way he faced, which attack it was.",
         "// ECHO_DELAY seconds later a fainter shadow appears on that spot and swings the same attack. At its slash frame it sets Player.EchoStrike (with the",
         "// spot in Player.EchoX); the event below takes EchoMult times AttackDamage off an enemy within EchoReach px of that spot, health only, never posture.",
@@ -2269,7 +3911,8 @@
         "  const brand = EXEMPT.includes(runtimeScene.getName()) || runtimeScene.__powersStolen ? 0 : g.get(\"BrandCount\").getAsNumber();",
         "  const hit = pv.get(\"HasHitThisSwing\").getAsBoolean();",
         "  if (!st.echoes) { st.echoes = []; st.hadHit = hit; }",
-        "  if (hit && !st.hadHit && brand >= 1 && !dead && st.echoes.length < MAX_PENDING) {",
+        "  const echo = !(g.has(\"BrandTier1\") && g.get(\"BrandTier1\").getAsString() === \"riposte\");",
+        "  if (hit && !st.hadHit && brand >= 1 && echo && !dead && st.echoes.length < MAX_PENDING) {",
         "    const light = String(player.getAnimationName ? player.getAnimationName() : \"\").indexOf(\"Attack_One\") >= 0;",
         "    st.echoes.push({ wait: ECHO_DELAY, light: light, x: player.getX(), y: player.getY(), cx: player.getCenterXInScene(), flip: !!(player.isFlippedX && player.isFlippedX()), scale: player.getScaleX(), obj: null, age: 0, struck: false });",
         "  }",
@@ -2351,13 +3994,13 @@
         "  }",
         "}",
         "",
-        "// ---- Roll deflect (brand 5) --------------------------------------------------------------------------------------------------------------------",
-        "// Switches it on for the events, which cannot read the global brand count: Player.RollDeflectOn is 1 from 5 brands (not in the tutorial). With it the",
+        "// ---- Roll deflect (brand 2: tier II since 2026-12-08, was 5) --------------------------------------------------------------------------------------------------------------------",
+        "// Switches it on for the events, which cannot read the global brand count: Player.RollDeflectOn is 1 from 2 brands (not in the tutorial). With it the",
         "// sword can block the Samurai's grab, but only in the perfect window of a deflect (PerfectFractionNow): the grab whiffs and he is open. (Dodging is its",
         "// own reward: a roll, the Flash step or the Wraith dash still just avoids a grab, the Cat's dash, landing and eruption, with no bonus on top.)",
         "if (players.length) {",
         "  const pv = players[0].getVariables(), g = runtimeScene.getGame().getVariables();",
-        "  const on = !EXEMPT.includes(runtimeScene.getName()) && !runtimeScene.__powersStolen && g.get(\"BrandCount\").getAsNumber() >= 5;",
+        "  const on = !EXEMPT.includes(runtimeScene.getName()) && !runtimeScene.__powersStolen && g.get(\"BrandCount\").getAsNumber() >= 2;",
         "  pv.get(\"RollDeflectOn\").setNumber(on ? 1 : 0);",
         "}",
         "",
@@ -13437,6 +15080,83 @@
         "textG": 0,
         "textR": 0
       },
+      "comment": "Last breath, the soul fails: the shadow's HP reached 0 (it was hit, or the script ran its time out). One EXTRA curse stack, before Player loses a life takes the life and its own stack, so a breach of the HP floor is judged with both. Metal coat does not answer it (MetalCoatReady 0): the gamble was taken."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "Health",
+            "<=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "LastBreathOn",
+            "=",
+            "1"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "CurseStacks",
+            "+",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "LastBreathOn",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "MetalCoatReady",
+            "=",
+            "0"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
       "comment": "Metal coat: the Bladekeeper's mercy gift. A hit that took the player's HP to 0 (and the script says he has the power and a use left: Player.MetalCoatReady) forms a metal coating instead of costing a life: he is healed MetalCoatHeal of his max HP, rally and posture are cleared, no life or curse stack is taken, the respawn invulnerability covers him, the enemy flinches (JustStaggered: it stops what it is doing) and slides MetalCoatKnock px away from him over KnockTime seconds (in a grab the coat breaks the grab: the player is released, and the grabbing boss's own sheet staggers it). A harder hit-stop and shake mark it. MetalCoatFire tells the script to spend the use (saved in the progress) and show the effect. This is in front of Player loses a life."
     },
     {
@@ -13989,6 +15709,192 @@
           ]
         }
       ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Last breath, the soul tears out: a hit took the player's HP to 0, and the script says Last breath is ready (LastBreathReady: 5 slain, not used this fight). After Metal coat, which has the first claim. He is left at 1 HP with rally and posture cleared and the respawn invulnerability (so the same blow cannot finish him), a heavy hit-stop and shake mark it, and LastBreathFire tells the script to start the shadow. Not in a grab."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "Health",
+            "<=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "LastBreathReady",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "BooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "IsGrabbed",
+            "False",
+            ""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "Health",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "PendingRally",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "MaxRally",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "Posture",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "IsPostureBroken",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "RespawnIframe",
+            "True",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"RespawnTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "HitStopLeft",
+            "=",
+            "max(Player.Variable(HitStopLeft), Player.Variable(HitStopBreak))"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ShakeLeft",
+            "=",
+            "Player.Variable(ShakeTime)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ShakeStrength",
+            "=",
+            "max(Player.Variable(ShakeStrength), Player.Variable(ShakeBreak))"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "LastBreathFire",
+            "=",
+            "1"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "LastBreathReady",
+            "=",
+            "0"
+          ]
+        }
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",

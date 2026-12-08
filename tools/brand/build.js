@@ -7,7 +7,7 @@ const path = require("path");
 const L = require("../bosses/lib.js");
 
 const P = "Player.Variable";
-const COMMENT = "Brand passives: Riposte (brand 2): a new perfect deflect sends the player's SHADOW (Player_Shadow: a dark double, tools/fx/player_shadow.js) to the boss, so the player himself stays free to punish. The script spawns it and, when its slash lands, sets Player.RiposteStrike; the events below find the boss for it and do the damage: RiposteMult times AttackDamage off the enemy's health (never its posture). Not in the tutorial.";
+const COMMENT = "Brand passives: Riposte (brand tier I, a choice against Shadow echo): a new perfect deflect sends the player's SHADOW (Player_Shadow: a dark double, tools/fx/player_shadow.js) to the boss, so the player himself stays free to punish. The script spawns it and, when its slash lands, sets Player.RiposteStrike; the events below find the boss for it and do the damage: RiposteMult times AttackDamage off the enemy's health (never its posture). Not in the tutorial.";
 const FIND_COMMENT = "Riposte: a perfect deflect asks for the shadow (RiposteFire 1): tell it where the boss stands (RiposteX) and let it come (RiposteFire 2). Skipped while the enemy is invulnerable.";
 const DAMAGE_COMMENT = "Riposte: the shadow's slash lands. Health only, no posture, and not while the enemy is invulnerable. Adds a little hit-stop and shake like a hit.";
 const ECHO_COMMENT = "Shadow echo (brand 1): an echo of a hit swing (a fainter shadow, one second later, on the spot where the player stood) swings: the script sets EchoStrike and EchoX at its slash frame. It takes EchoMult times AttackDamage of health (never posture) off an enemy within EchoReach px of that spot, so it lands only if the boss is still there.";
@@ -37,24 +37,14 @@ L.writeJson("Soul Rush.json", project);
 
 const cs = L.readJson("externalEvents/combat_shared.json");
 const isComment = L.isComment;
-L.removeBlocks(cs.events, ["Brand passives:", "Shadow echo", "Boss position:", "Boss info for", "Requiem", "Poison stab", "Metal coat", "Projectile return", "Riposte:"]);
-const comp = L.commentIndex(cs.events, "Composure:", "run tools/composure/build.js first");
+const BRAND_BLOCKS = ["Brand passives:", "Shadow echo", "Boss position:", "Boss info for", "Requiem", "Poison stab", "Metal coat", "Projectile return", "Riposte:"];
+// A rebuild puts the brand events and the Metal coat events back where they were (lib.js, holdPlace), so a rerun moves nothing.
+const MAIN_SPOT = L.holdPlace(cs.events, "Brand passives:"), COAT_SPOT = L.holdPlace(cs.events, "Metal coat");
+L.removeBlocks(cs.events, BRAND_BLOCKS);
+const comp = L.placeOf(cs.events, MAIN_SPOT, () => L.commentIndex(cs.events, "Composure:", "run tools/composure/build.js first") + 2) - 2;
 const flag = (name, v) => L.cond("NumberObjectVariable", ["Player", name, "=", String(v)]);
 const vulnerable = () => L.cond("BooleanObjectVariable", ["Enemy", "Invulnerable", "False", ""]);
-// The hit effects of a shadow's cut: the player's own hit sound (one of hit_1 to hit_5 at volume 85) and blood (one of the 9 splashes, flying away from the
-// shadow), copied from the events of the player's hit in this sheet so they stay the same as his. srcX is where the shadow stood.
-function hitEffects(srcX) {
-  const hit = (function find(list) { for (const e of list) { if (e.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(e.conditions).includes("Player_Hitbox") && JSON.stringify(e.conditions).includes("HasHitThisSwing") && JSON.stringify(e.actions).includes("JustHitByPlayer")) return e; if (e.events) { const r = find(e.events); if (r) return r; } } return null; })(cs.events);
-  if (!hit) throw new Error("the player's hit event is not in Combat_Shared");
-  const mine = list => list.filter(e => e.type === "BuiltinCommonInstructions::Standard");
-  const roll = mine(hit.events).find(e => JSON.stringify(e.actions).includes("RandomInRange(0, 8)"));
-  const bloods = mine(hit.events).filter(e => JSON.stringify(e.actions).includes('"BloodSprite"') && JSON.stringify(e.conditions).includes("Player.CenterX()"));
-  if (!roll || bloods.length !== 2) throw new Error("the player's blood events were not found (roll " + !!roll + ", splashes " + bloods.length + ")");
-  const copy = e => JSON.parse(JSON.stringify(e).split("Player.CenterX()").join(srcX));
-  const sounds = [1, 2, 3, 4, 5].map(n => L.standard([L.cond("NumberObjectVariable", ["Player", "HitSoundRoll", "=", String(n)])], [L.act("PlaySound", ["", "assets/Sfx/hits/hit_" + n + ".mp3", "", "85", ""])], []));
-  return [L.comment("Hit effects: the player's own hit sound and blood, from the shadow's side (the blood flies away from it)."),
-    L.standard([], [L.act("SetNumberObjectVariable", ["Player", "HitSoundRoll", "=", "RandomInRange(1, 5)"])], []), copy(roll), ...bloods.map(copy), ...sounds];
-}
+const hitEffects = srcX => require("./hitfx.js").hitEffects(cs, srcX);
 cs.events.splice(comp + 2, 0,
   L.comment(COMMENT), L.jsEvent(fs.readFileSync(path.join(__dirname, "brand.js"), "utf8")),
   L.comment(FIND_COMMENT), L.standard([flag("RiposteFire", 1), vulnerable()], [
@@ -109,7 +99,7 @@ cs.events.splice(comp + 2, 0,
   if (!gate.inlineCode.some(l => l.includes("|x|c|g|y|u)$/"))) throw new Error("the debug gate was not updated");
 }
 // Metal coat goes in front of "Player loses a life:" (so the life is never lost).
-const lifeAt = L.commentIndex(cs.events, "Player loses a life:", "the Player loses a life event was not found");
+const lifeAt = L.placeOf(cs.events, COAT_SPOT, () => L.commentIndex(cs.events, "Player loses a life:", "the Player loses a life event was not found"));
 const heal = () => [
   L.act("SetNumberObjectVariable", ["Player", "Health", "=", `${P}(MaxHealth) * ${P}(MetalCoatHeal)`]),
   L.act("SetNumberObjectVariable", ["Player", "PendingRally", "=", "0"]), L.act("SetNumberObjectVariable", ["Player", "MaxRally", "=", "0"]), L.act("SetNumberObjectVariable", ["Player", "Posture", "=", "0"]),

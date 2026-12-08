@@ -1,8 +1,10 @@
-// The Brand tree's passives (docs/design-brand-mercy.md, phase 5), the first one: Riposte (brand 2). Runs every frame, after the Composure script in
+// The Brand tree's passives (docs/design-brand-mercy.md, phase 5). Tier I is a choice (the user, 2026-12-08): Riposte or Shadow echo, from 1 brand, as the
+// global BrandTier1 says (the hub writes it from the tree; Shadow echo until Riposte is taken). Roll deflect is tier II (2 brands), Projectile return tier IV.
+// First, Riposte. Runs every frame, after the Composure script in
 // Combat_Shared. SHADOW ECHO (brand 1) comes after the Riposte part below. The player's SHADOW counters for him, so he is free to punish with his own attack. The steps:
 //   1. A NEW perfect MELEE deflect (Player.PerfectMeleeCount, which tools/perfect counts for melee attacks only: the Samurai's tornado, Judgement Cut and
 //      Thousand Cuts, arrows, petals and grenades never call the shadow), above this script's own seen number, the way every power reads it) sets Player.RiposteFire to 1 when
-//      the hub says the player has 2 or more brands (BrandCount, a global).
+//      the hub says the player has 1 or more brands (BrandCount, a global) and took Riposte at tier I (BrandTier1).
 //   2. The first event below (it can see the Enemy group) writes the boss's x into Player.RiposteX and sets RiposteFire to 2.
 //   3. Here, RiposteFire 2 spawns Player_Shadow (tools/fx/player_shadow.js) on a RANDOM side of the boss (a side with a wall in the way is not picked; with walls on both sides, no shadow comes), facing him, and starts its clock.
 //   4. At STRIKE seconds (the slash arc of its frame 3) this sets Player.RiposteStrike to 1; the next event takes RiposteMult times AttackDamage of
@@ -22,7 +24,8 @@ if (players.length) {
   if (count > st.seen) {
     st.seen = count;
     const brand = EXEMPT.includes(runtimeScene.getName()) || runtimeScene.__powersStolen ? 0 : g.get("BrandCount").getAsNumber();
-    if (brand >= 2 && !pv.get("IsDead").getAsBoolean()) pv.get("RiposteFire").setNumber(1);
+    const tier1 = g.has("BrandTier1") ? g.get("BrandTier1").getAsString() : "";
+    if (brand >= 1 && tier1 === "riposte" && !pv.get("IsDead").getAsBoolean()) pv.get("RiposteFire").setNumber(1);
   }
   if (pn("RiposteFire") === 2) {                                          // The event has found the boss: the shadow arrives.
     pv.get("RiposteFire").setNumber(0);
@@ -65,7 +68,7 @@ if (players.length) {
   }
 }
 
-// ---- Shadow echo (brand 1) ---------------------------------------------------------------------------------------------------------------------
+// ---- Shadow echo (brand 1, unless Riposte was taken at tier I) ---------------------------------------------------------------------------------------------------------------------
 // Every swing of the player that HITS (Player.HasHitThisSwing turns true) is remembered: where he stood, which way he faced, which attack it was.
 // ECHO_DELAY seconds later a fainter shadow appears on that spot and swings the same attack. At its slash frame it sets Player.EchoStrike (with the
 // spot in Player.EchoX); the event below takes EchoMult times AttackDamage off an enemy within EchoReach px of that spot, health only, never posture.
@@ -79,7 +82,8 @@ if (players.length) {
   const brand = EXEMPT.includes(runtimeScene.getName()) || runtimeScene.__powersStolen ? 0 : g.get("BrandCount").getAsNumber();
   const hit = pv.get("HasHitThisSwing").getAsBoolean();
   if (!st.echoes) { st.echoes = []; st.hadHit = hit; }
-  if (hit && !st.hadHit && brand >= 1 && !dead && st.echoes.length < MAX_PENDING) {
+  const echo = !(g.has("BrandTier1") && g.get("BrandTier1").getAsString() === "riposte");
+  if (hit && !st.hadHit && brand >= 1 && echo && !dead && st.echoes.length < MAX_PENDING) {
     const light = String(player.getAnimationName ? player.getAnimationName() : "").indexOf("Attack_One") >= 0;
     st.echoes.push({ wait: ECHO_DELAY, light: light, x: player.getX(), y: player.getY(), cx: player.getCenterXInScene(), flip: !!(player.isFlippedX && player.isFlippedX()), scale: player.getScaleX(), obj: null, age: 0, struck: false });
   }
@@ -161,13 +165,13 @@ if (players.length) {
   }
 }
 
-// ---- Roll deflect (brand 5) --------------------------------------------------------------------------------------------------------------------
-// Switches it on for the events, which cannot read the global brand count: Player.RollDeflectOn is 1 from 5 brands (not in the tutorial). With it the
+// ---- Roll deflect (brand 2: tier II since 2026-12-08, was 5) --------------------------------------------------------------------------------------------------------------------
+// Switches it on for the events, which cannot read the global brand count: Player.RollDeflectOn is 1 from 2 brands (not in the tutorial). With it the
 // sword can block the Samurai's grab, but only in the perfect window of a deflect (PerfectFractionNow): the grab whiffs and he is open. (Dodging is its
 // own reward: a roll, the Flash step or the Wraith dash still just avoids a grab, the Cat's dash, landing and eruption, with no bonus on top.)
 if (players.length) {
   const pv = players[0].getVariables(), g = runtimeScene.getGame().getVariables();
-  const on = !EXEMPT.includes(runtimeScene.getName()) && !runtimeScene.__powersStolen && g.get("BrandCount").getAsNumber() >= 5;
+  const on = !EXEMPT.includes(runtimeScene.getName()) && !runtimeScene.__powersStolen && g.get("BrandCount").getAsNumber() >= 2;
   pv.get("RollDeflectOn").setNumber(on ? 1 : 0);
 }
 
