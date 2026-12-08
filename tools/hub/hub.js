@@ -32,7 +32,7 @@
     { label: "The Leaf Ranger", scene: "Leaf_Ranger_Fight", art: "eclipse", ground: 119, order: 2, cx: 2950 },
     { label: "The Fire Knight", scene: "Fire_Knight_Fight", art: "infernal", ground: 123, order: 3, cx: 3475 },
     { label: "The Gunslinger", scene: "Gunslinger", art: "desert", order: 4, cx: 3987.5, size: [223, 181] },
-    // The Necromancer's crypt door (tools/hub/necro_gate.js draws its art, in assets/backgrounds/hub/necro_gate), between the lectern and the Samurai's torii.
+    // The Necromancer's bone gate (tools/hub/necro_gate.js draws its art, in assets/backgrounds/hub/necro_gate), between the lectern and the Samurai's torii.
     { label: "The Necromancer", scene: "Boss_Necromancer", art: "crypt", ground: 123, order: 7, cx: 1552 },
     // The two newest gates stand in the left wing, past the training dummy (tools/hub/gates_new.js draws their art, in assets/backgrounds/hub/blade_gate and cat_gate).
     { label: "The Bladekeeper", scene: "Bladekeeper_Fight", art: "blades", ground: 123, order: 5, cx: 960 },
@@ -68,8 +68,8 @@
     { name: "active", frames: Array.from({ length: 12 }, (_, k) => H + dir + "/active_" + String(k).padStart(2, "0") + ".png"), time: 0.1, loop: true },
     { name: "completed", frames: [H + dir + "/completed_00.png"] }
   ];
-  // The Necromancer's crypt door loops in every state (tools/hub/necro_gate.js): candles, mist, ivy and its raven while inert,
-  // the portal while awake, smoke from the snuffed candles once he is beaten.
+  // The Necromancer's bone gate loops in every state (tools/hub/necro_gate.js): a great skull whose mouth is the door. Closed, its fangs
+  // interlock and its eyes smoulder; open, the fangs draw back on a soul vortex and the eyes blaze; beaten, femurs bar the mouth.
   const cryptSeq = (st, n) => Array.from({ length: n }, (_, k) => H + "necro_gate/" + st + "_" + String(k).padStart(2, "0") + ".png");
   const cryptAnims = [
     { name: "inactive", frames: cryptSeq("inactive", 8), time: 0.15, loop: true },

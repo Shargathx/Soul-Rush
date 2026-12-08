@@ -3501,6 +3501,27 @@ module.exports = [
     return bad;
   }],
 
+  ["Necromancer's bone gate (tools/hub/necro_gate.js, the user 2026-12-08): white bone round a great skull; closed, fangs fill the mouth and the eyes smoulder; open, the mouth shows the soul vortex and the eyes blaze; beaten, femurs and rope bar it and the eyes are dark; the frame counts match the hub's crypt animations; the crow's perch skull is still at (95, 35)", () => {
+    const bad = [], png = require("../bosses/png.js"), D = path.join(__dirname, "..", "..", "assets", "backgrounds", "hub", "necro_gate");
+    const hub = load().scenes.find(s => s.name === "HUB_Area"), gate = hub && hub.objects.find(o => o.name === "Hub_Gate_Crypt");
+    if (!gate) return ["no Hub_Gate_Crypt in the hub"];
+    for (const [state, n] of [["inactive", 8], ["active", 24], ["completed", 8]]) {
+      const a = gate.animations.find(x => x.name === state), got = a ? a.directions[0].sprites.length : 0;
+      if (got !== n) bad.push(state + ": the hub has " + got + " frames, the generator draws " + n);
+      for (let k = 0; k < n; k++) if (!fs.existsSync(path.join(D, state + "_" + String(k).padStart(2, "0") + ".png"))) { bad.push("missing " + state + "_" + k); break; }
+    }
+    const px = (state, x, y) => { const im = png.decode(path.join(D, state + "_00.png")), p = (y * im.w + x) * 4; return [im.data[p], im.data[p + 1], im.data[p + 2], im.data[p + 3]]; };
+    const boneLike = c => c[3] > 0 && c[0] > 140 && Math.abs(c[0] - c[2]) < 50, green = c => c[1] > c[0] + 40 && c[1] > c[2], dark = c => c[0] + c[1] + c[2] < 90;
+    if (!boneLike(px("inactive", 64, 100))) bad.push("closed: a fang should fill the middle of the mouth");
+    if (!boneLike(px("active", 63, 14))) bad.push("the great skull's crown should be white bone");
+    if (boneLike(px("active", 64, 100)) || boneLike(px("active", 64, 92))) bad.push("open: the middle of the mouth should be clear (the vortex), not teeth");
+    if (!green(px("active", 56, 30))) bad.push("open: the great skull's eyes should blaze green");
+    if (!green(px("inactive", 56, 30)) || green(px("completed", 56, 30)) || !dark(px("completed", 56, 30))) bad.push("the eyes smoulder closed and are dark once beaten");
+    const bar = px("completed", 64, 92); if (dark(bar)) bad.push("beaten: the femurs and their lashing should bar the middle of the mouth");
+    if (!boneLike(px("inactive", 95, 35))) bad.push("the crow's perch (95, 35) should be on a skull");
+    return bad;
+  }],
+
   ["Hub debug key G (behind the DEBUG_KEYS gate): every gate with a scene is awake, the saved progress untouched, a second press undoes it; the gate stays out of Fire Knight-style locked gates", () => {
     const bad = [], { scenes } = load(), hub = scenes.find(x => x.name === "HUB_Area");
     if (!hub) return ["HUB_Area not found"];
