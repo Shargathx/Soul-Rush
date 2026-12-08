@@ -1,7 +1,7 @@
 {
   "firstLayout": "Main_Menu",
   "gdVersion": {
-    "build": 287,
+    "build": 288,
     "major": 5,
     "minor": 6,
     "revision": 0
@@ -54745,6 +54745,9 @@
             "itemName": "Template_Graveyard"
           }
         ]
+      },
+      {
+        "itemName": "Boss_Necromancer"
       }
     ]
   },
@@ -54819,6 +54822,9 @@
       },
       {
         "itemName": "Shade_Boss"
+      },
+      {
+        "itemName": "Necromancer_Boss"
       }
     ]
   },

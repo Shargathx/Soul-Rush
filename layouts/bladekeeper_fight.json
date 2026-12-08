@@ -24,7 +24,8 @@
     "zoomFactor": 0.737081631799415,
     "windowMask": false,
     "selectedLayer": "",
-    "gameEditorMode": "instances-editor"
+    "gameEditorMode": "instances-editor",
+    "editorMode": "2d-editor"
   },
   "objectsGroups": [
     {
@@ -9984,7 +9985,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "SceneJustBegins"
           },
           "parameters": [
@@ -10005,8 +10005,7 @@
             ""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",

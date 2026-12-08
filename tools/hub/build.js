@@ -127,9 +127,9 @@ for (const it of HUB.items) {
   });
   subfolder.children.push({ objectName: it.name });
   z++;
-  it.at.forEach(([x, y], k) => d.instances.push({
-    angle: 0, customSize: true, depth: 1, height: Math.round(h * sy), layer: it.layer || "Background", name: it.name,
-    persistentUuid: uuid(), width: Math.round(w * sx), x, y, zOrder: it.z || z, numberProperties: [], stringProperties: [],
+  it.at.forEach(([x, y, aw, ah], k) => d.instances.push({   // an entry may carry its own size: [x, y, width, height] (a piece resized in the editor)
+    angle: 0, customSize: true, depth: 1, height: ah || Math.round(h * sy), layer: it.layer || "Background", name: it.name,
+    persistentUuid: uuid(), width: aw || Math.round(w * sx), x, y, zOrder: it.z || z, numberProperties: [], stringProperties: [],
     initialVariables: varNames.map(n => ({ name: n, persistentUuid: uuid(), type: "string", value: it.vars[k][n] }))
   }));
 }

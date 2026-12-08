@@ -2470,7 +2470,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -2482,7 +2481,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -2516,8 +2514,7 @@
             "2"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -2536,7 +2533,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -2548,7 +2544,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -2633,8 +2628,7 @@
                 "RandomInRange(1, 5)"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
@@ -2813,7 +2807,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -2837,15 +2830,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -2869,15 +2860,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -2901,15 +2890,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -2933,15 +2920,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -2965,8 +2950,7 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -2987,7 +2971,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -2999,7 +2982,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -3011,7 +2993,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BuiltinCommonInstructions::CompareNumbers"
           },
           "parameters": [
@@ -3062,8 +3043,7 @@
                 "RandomInRange(1, 5)"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
@@ -3242,7 +3222,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -3266,15 +3245,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -3298,15 +3275,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -3330,15 +3305,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -3362,15 +3335,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -3394,8 +3365,7 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -3426,8 +3396,7 @@
             "Enemy.Variable(Health) / max(1, Enemy.Variable(MaxHealth))"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -3446,7 +3415,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -3469,8 +3437,7 @@
             "1"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -3489,7 +3456,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -3512,8 +3478,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -3532,7 +3497,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -3544,7 +3508,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -3682,8 +3645,7 @@
                 "RandomInRange(1, 5)"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
@@ -3862,7 +3824,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -3886,15 +3847,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -3918,15 +3877,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -3950,15 +3907,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -3982,15 +3937,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -4014,8 +3967,7 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -4036,7 +3988,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4059,8 +4010,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -4079,7 +4029,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4091,7 +4040,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4114,8 +4062,7 @@
             "1"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -4134,7 +4081,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4177,8 +4123,7 @@
             "TimeDelta()"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -4197,7 +4142,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4209,7 +4153,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4243,8 +4186,7 @@
             "1 - Player.Variable(StabHit)"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -4263,7 +4205,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4275,7 +4216,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4298,8 +4238,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -4318,7 +4257,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4330,7 +4268,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4342,7 +4279,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -4354,7 +4290,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -4384,7 +4319,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -4407,8 +4341,7 @@
                 "0"
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -4429,7 +4362,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4452,8 +4384,7 @@
             "Enemy.Variable(Posture)"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -4472,7 +4403,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4484,7 +4414,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BuiltinCommonInstructions::CompareNumbers"
           },
           "parameters": [
@@ -4557,8 +4486,7 @@
                 "RandomInRange(1, 5)"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
@@ -4737,7 +4665,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -4761,15 +4688,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -4793,15 +4718,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -4825,15 +4748,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -4857,15 +4778,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -4889,8 +4808,7 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -4911,7 +4829,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4923,7 +4840,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4977,8 +4893,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -4997,7 +4912,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -5020,8 +4934,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -5061,8 +4974,7 @@
             "Enemy.PointY(\"BloodPoint\")"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -5081,7 +4993,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -5093,7 +5004,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -5156,8 +5066,7 @@
                 "RandomInRange(1, 5)"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
@@ -5336,7 +5245,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -5360,15 +5268,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -5392,15 +5298,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -5424,15 +5328,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -5456,15 +5358,13 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -5488,8 +5388,7 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -5510,7 +5409,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -5533,8 +5431,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -5553,7 +5450,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -5576,8 +5472,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -5596,7 +5491,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -5619,8 +5513,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -5639,7 +5532,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -5662,8 +5554,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -7860,7 +7751,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -7883,8 +7773,7 @@
                 "Player.Variable(AttackDamage) * (Player.Variable(BerserkDamageMult) - 1)"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Comment",
@@ -7903,7 +7792,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -7915,7 +7803,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "BooleanObjectVariable"
               },
               "parameters": [
@@ -7938,8 +7825,7 @@
                 "Player.Variable(LungeBonusDamage) * (Player.Variable(BerserkDamageMult) - 1)"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Comment",
@@ -7958,7 +7844,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -7970,7 +7855,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -8011,7 +7895,6 @@
               "conditions": [
                 {
                   "type": {
-                    "inverted": false,
                     "value": "NumberObjectVariable"
                   },
                   "parameters": [
@@ -8034,8 +7917,7 @@
                     "Player.Variable(MaxHealth)"
                   ]
                 }
-              ],
-              "events": []
+              ]
             }
           ]
         },
@@ -8206,7 +8088,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -8229,8 +8110,7 @@
                 "Player.Variable(BurnTime)"
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -8251,7 +8131,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -8263,7 +8142,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8385,7 +8263,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -8397,7 +8274,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8409,7 +8285,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8452,8 +8327,7 @@
             ""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -8472,7 +8346,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -8495,8 +8368,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -8515,7 +8387,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -8527,7 +8398,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8539,7 +8409,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8562,8 +8431,7 @@
             "max(Enemy.Variable(Health) - Player.Variable(BurnDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -8582,7 +8450,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -8605,8 +8472,7 @@
             "TimeDelta()"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -8625,7 +8491,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -8637,7 +8502,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8705,8 +8569,7 @@
             "max(Player.Variable(ShakeStrength), Player.Variable(ShakeHit))"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -8725,7 +8588,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -8737,7 +8599,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8749,7 +8610,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8781,8 +8641,7 @@
             "\"PostureRegenTimer\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -8801,7 +8660,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -8813,7 +8671,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8825,7 +8682,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8848,8 +8704,7 @@
             ""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -8868,7 +8723,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -8891,8 +8745,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -8911,7 +8764,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -8923,7 +8775,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8935,7 +8786,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -8958,8 +8808,7 @@
             "max(Enemy.Variable(Health) - Player.Variable(BleedDPS) * TimeDelta(), min(Enemy.Variable(Health), 1))"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -8978,7 +8827,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -9001,8 +8849,7 @@
             "TimeDelta()"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -9021,7 +8868,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -9056,8 +8902,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -9076,7 +8921,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -9088,7 +8932,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -9100,7 +8943,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -9199,7 +9041,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -9211,7 +9052,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -9223,7 +9063,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -9289,8 +9128,7 @@
             "max(Player.Variable(ShakeStrength), Player.Variable(ShakeDeflect))"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -9309,7 +9147,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -9343,8 +9180,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -9363,7 +9199,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -9375,7 +9210,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -9387,7 +9221,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -9410,8 +9243,7 @@
             ""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -9430,7 +9262,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -9453,8 +9284,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -10540,7 +10370,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -10563,8 +10392,7 @@
                 "Player.Variable(BrandStep)"
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -11903,7 +11731,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -11924,8 +11751,7 @@
             "1 - Player.Variable(PerfectForced)"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -12966,15 +12792,13 @@
                 "1"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -13008,8 +12832,7 @@
                 "1"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Comment",
@@ -13028,7 +12851,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "BooleanObjectVariable"
               },
               "parameters": [
@@ -13062,15 +12884,13 @@
                 "1"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Standard",
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "BooleanObjectVariable"
               },
               "parameters": [
@@ -13082,7 +12902,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -13116,8 +12935,7 @@
                 "1"
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -13194,7 +13012,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -13272,8 +13089,7 @@
             ""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -13624,7 +13440,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -13636,7 +13451,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -13648,7 +13462,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -13790,8 +13603,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -13810,7 +13622,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -13822,7 +13633,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -13834,7 +13644,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -13879,8 +13688,7 @@
             "Player.Variable(KnockTime)"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -13899,7 +13707,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -13911,7 +13718,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -14127,8 +13933,7 @@
             "Player.Variable(KnockTime)"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -14147,7 +13952,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -14180,8 +13984,7 @@
             "TimeDelta()"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -14344,7 +14147,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
@@ -14377,8 +14179,7 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Comment",
@@ -15066,7 +14867,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -15111,8 +14911,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -15444,7 +15243,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -15484,7 +15282,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -15508,8 +15305,7 @@
                 "no"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Comment",
@@ -15528,7 +15324,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -15552,8 +15347,7 @@
                 "no"
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -15580,7 +15374,6 @@
           "subInstructions": [
             {
               "type": {
-                "inverted": false,
                 "value": "KeyFromTextJustPressed"
               },
               "parameters": [
@@ -15590,7 +15383,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "KeyFromTextJustPressed"
               },
               "parameters": [
@@ -15602,7 +15394,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -15625,8 +15416,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -16271,7 +16061,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -16283,7 +16072,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -16295,7 +16083,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -16330,8 +16117,7 @@
             ""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -16350,7 +16136,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -16373,8 +16158,7 @@
             "0"
           ]
         }
-      ],
-      "events": []
+      ]
     }
   ]
 }

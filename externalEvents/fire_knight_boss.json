@@ -331,8 +331,8 @@
         },
         {
           "type": {
-            "value": "StringObjectVariable",
-            "inverted": true
+            "inverted": true,
+            "value": "StringObjectVariable"
           },
           "parameters": [
             "Fire_Knight",
@@ -343,8 +343,8 @@
         },
         {
           "type": {
-            "value": "StringObjectVariable",
-            "inverted": true
+            "inverted": true,
+            "value": "StringObjectVariable"
           },
           "parameters": [
             "Fire_Knight",
@@ -628,8 +628,8 @@
         },
         {
           "type": {
-            "value": "StringObjectVariable",
-            "inverted": true
+            "inverted": true,
+            "value": "StringObjectVariable"
           },
           "parameters": [
             "Fire_Knight",
@@ -1886,8 +1886,8 @@
         },
         {
           "type": {
-            "value": "StringObjectVariable",
-            "inverted": true
+            "inverted": true,
+            "value": "StringObjectVariable"
           },
           "parameters": [
             "Fire_Knight",
@@ -1898,8 +1898,8 @@
         },
         {
           "type": {
-            "value": "StringObjectVariable",
-            "inverted": true
+            "inverted": true,
+            "value": "StringObjectVariable"
           },
           "parameters": [
             "Fire_Knight",
@@ -1910,8 +1910,8 @@
         },
         {
           "type": {
-            "value": "StringObjectVariable",
-            "inverted": true
+            "inverted": true,
+            "value": "StringObjectVariable"
           },
           "parameters": [
             "Fire_Knight",
@@ -1922,8 +1922,8 @@
         },
         {
           "type": {
-            "value": "StringObjectVariable",
-            "inverted": true
+            "inverted": true,
+            "value": "StringObjectVariable"
           },
           "parameters": [
             "Fire_Knight",
@@ -1934,8 +1934,8 @@
         },
         {
           "type": {
-            "value": "StringObjectVariable",
-            "inverted": true
+            "inverted": true,
+            "value": "StringObjectVariable"
           },
           "parameters": [
             "Fire_Knight",
@@ -1946,8 +1946,8 @@
         },
         {
           "type": {
-            "value": "StringObjectVariable",
-            "inverted": true
+            "inverted": true,
+            "value": "StringObjectVariable"
           },
           "parameters": [
             "Fire_Knight",
@@ -2244,7 +2244,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BuiltinCommonInstructions::CompareNumbers"
           },
           "parameters": [
@@ -3464,8 +3463,8 @@
       "conditions": [
         {
           "type": {
-            "value": "StringObjectVariable",
-            "inverted": true
+            "inverted": true,
+            "value": "StringObjectVariable"
           },
           "parameters": [
             "Fire_Knight",

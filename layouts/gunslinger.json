@@ -15682,7 +15682,6 @@
               "conditions": [
                 {
                   "type": {
-                    "inverted": false,
                     "value": "BuiltinCommonInstructions::CompareNumbers"
                   },
                   "parameters": [
@@ -15797,7 +15796,6 @@
               "conditions": [
                 {
                   "type": {
-                    "inverted": false,
                     "value": "BuiltinCommonInstructions::CompareNumbers"
                   },
                   "parameters": [
@@ -16338,7 +16336,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
@@ -16349,7 +16346,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
@@ -16743,7 +16739,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
@@ -16754,7 +16749,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
@@ -19888,15 +19882,13 @@
                             "1"
                           ]
                         }
-                      ],
-                      "events": []
+                      ]
                     },
                     {
                       "type": "BuiltinCommonInstructions::Standard",
                       "conditions": [
                         {
                           "type": {
-                            "inverted": false,
                             "value": "NumberObjectVariable"
                           },
                           "parameters": [
@@ -19930,8 +19922,7 @@
                             "1"
                           ]
                         }
-                      ],
-                      "events": []
+                      ]
                     }
                   ]
                 },
@@ -19985,7 +19976,6 @@
                     },
                     {
                       "type": {
-                        "inverted": false,
                         "value": "NumberObjectVariable"
                       },
                       "parameters": [
@@ -19997,7 +19987,6 @@
                     },
                     {
                       "type": {
-                        "inverted": false,
                         "value": "NumberObjectVariable"
                       },
                       "parameters": [
@@ -20064,8 +20053,7 @@
                         ""
                       ]
                     }
-                  ],
-                  "events": []
+                  ]
                 },
                 {
                   "type": "BuiltinCommonInstructions::Standard",
@@ -20105,7 +20093,6 @@
                     },
                     {
                       "type": {
-                        "inverted": false,
                         "value": "NumberObjectVariable"
                       },
                       "parameters": [

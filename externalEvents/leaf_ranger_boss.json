@@ -110,7 +110,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -122,7 +121,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "StringObjectVariable"
           },
           "parameters": [
@@ -145,8 +143,7 @@
             "\"Inactive\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -4357,7 +4354,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -4367,7 +4363,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -4385,7 +4380,6 @@
           "subInstructions": [
             {
               "type": {
-                "inverted": false,
                 "value": "StringObjectVariable"
               },
               "parameters": [
@@ -4397,7 +4391,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "StringObjectVariable"
               },
               "parameters": [
@@ -6032,7 +6025,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -6044,7 +6036,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "NumberObjectVariable"
               },
               "parameters": [
@@ -6097,8 +6088,7 @@
                 "Animation"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Comment",
@@ -6696,7 +6686,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "StringObjectVariable"
               },
               "parameters": [
@@ -6708,7 +6697,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
@@ -6719,7 +6707,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
@@ -6730,7 +6717,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
@@ -6843,8 +6829,7 @@
                 "Animation"
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Comment",
@@ -13773,7 +13758,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -13785,7 +13769,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -13863,8 +13846,7 @@
             ""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -13961,7 +13943,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -15604,7 +15585,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "StringObjectVariable"
           },
           "parameters": [
@@ -15616,7 +15596,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -15628,7 +15607,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -15736,7 +15714,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
@@ -15779,8 +15756,7 @@
                 "\"ArmedR\""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Comment",
@@ -15799,7 +15775,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "BuiltinCommonInstructions::CompareNumbers"
               },
               "parameters": [
@@ -15842,8 +15817,7 @@
                 "\"ArmedL\""
               ]
             }
-          ],
-          "events": []
+          ]
         }
       ]
     },
@@ -20742,7 +20716,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -20754,7 +20727,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -20832,8 +20804,7 @@
             ""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -20908,7 +20879,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -21749,7 +21719,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -21759,7 +21728,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -22261,7 +22229,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -22271,7 +22238,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -22773,7 +22739,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -22783,7 +22748,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -23285,7 +23249,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -23295,7 +23258,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -23797,7 +23759,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -23807,7 +23768,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -24309,7 +24269,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -24319,7 +24278,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -24779,7 +24737,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -24789,7 +24746,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -25249,7 +25205,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -25259,7 +25214,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -25751,7 +25705,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -25761,7 +25714,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -26227,7 +26179,6 @@
           "subInstructions": [
             {
               "type": {
-                "inverted": false,
                 "value": "KeyFromTextJustPressed"
               },
               "parameters": [
@@ -26237,7 +26188,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "KeyFromTextJustPressed"
               },
               "parameters": [
@@ -26721,7 +26671,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -26731,7 +26680,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -27223,7 +27171,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -27233,7 +27180,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -27725,7 +27671,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -27735,7 +27680,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -28172,7 +28116,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -28182,7 +28125,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -28784,7 +28726,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -28794,7 +28735,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -29278,7 +29218,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -29288,7 +29227,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -29711,7 +29649,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -29721,7 +29658,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -30307,7 +30243,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -30317,7 +30252,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -30615,7 +30549,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "BooleanObjectVariable"
               },
               "parameters": [
@@ -30770,7 +30703,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "BooleanObjectVariable"
               },
               "parameters": [
@@ -30782,7 +30714,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "StringObjectVariable"
               },
               "parameters": [
@@ -30825,8 +30756,7 @@
                 "\"ActionTimer\""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Comment",
@@ -30845,7 +30775,6 @@
           "conditions": [
             {
               "type": {
-                "inverted": false,
                 "value": "BooleanObjectVariable"
               },
               "parameters": [
@@ -30880,8 +30809,7 @@
                 ""
               ]
             }
-          ],
-          "events": []
+          ]
         },
         {
           "type": "BuiltinCommonInstructions::Comment",
@@ -31044,7 +30972,6 @@
           "subInstructions": [
             {
               "type": {
-                "inverted": false,
                 "value": "KeyFromTextJustPressed"
               },
               "parameters": [
@@ -31054,7 +30981,6 @@
             },
             {
               "type": {
-                "inverted": false,
                 "value": "KeyFromTextJustPressed"
               },
               "parameters": [
@@ -31077,8 +31003,7 @@
             "1"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",

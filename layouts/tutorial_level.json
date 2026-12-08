@@ -24,7 +24,8 @@
     "zoomFactor": 0.737081631799415,
     "windowMask": false,
     "selectedLayer": "",
-    "gameEditorMode": "instances-editor"
+    "gameEditorMode": "instances-editor",
+    "editorMode": "2d-editor"
   },
   "objectsGroups": [
     {
@@ -29760,7 +29761,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -29771,7 +29771,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29783,7 +29782,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -29795,7 +29793,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29807,7 +29804,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29819,7 +29815,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29831,7 +29826,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29843,7 +29837,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29855,7 +29848,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29938,8 +29930,7 @@
             "\"THE CHOICE\" + NewLine() + \"[F] Kill him: a BRAND. His power, less max HP.\" + NewLine() + \"Hold [E] Spare him: MERCY. A gift, no HP lost.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -29958,7 +29949,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -29969,7 +29959,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -29980,7 +29969,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30010,8 +29998,7 @@
             "\"KneelTimer\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30030,7 +30017,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30041,7 +30027,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -30053,7 +30038,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -30104,8 +30088,7 @@
             "\"[F] Kill\" + NewLine() + \"Hold [E] Spare\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30124,7 +30107,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30135,7 +30117,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30177,8 +30158,7 @@
             "\"\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30197,7 +30177,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30208,7 +30187,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "StringObjectVariable"
           },
           "parameters": [
@@ -30250,8 +30228,7 @@
             "\"\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30270,7 +30247,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30281,7 +30257,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "StringObjectVariable"
           },
           "parameters": [
@@ -30333,8 +30308,7 @@
             "\"\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30353,7 +30327,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30364,7 +30337,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -30376,7 +30348,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30449,8 +30420,7 @@
             "\"THE BRAND\" + NewLine() + \"The kill cost you max HP, for good.\" + NewLine() + \"In a real fight it also gives you his power.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30469,7 +30439,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30480,7 +30449,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "SceneInstancesCount"
           },
           "parameters": [
@@ -30522,8 +30490,7 @@
             "\"MERCY\" + NewLine() + \"You spared him and kept all your HP.\" + NewLine() + \"In a real fight he leaves you a gift.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30542,7 +30509,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30553,7 +30519,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30564,7 +30529,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -30576,7 +30540,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -30637,8 +30600,7 @@
             "\"Tutorial complete.\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",

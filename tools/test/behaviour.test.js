@@ -2450,6 +2450,19 @@ module.exports = [
     return bad;
   }],
 
+  ["Hub gates stand in the room: every gate's art is inside the hub's side walls and no two gates overlap (the Necromancer's moved right of the Gunslinger's, into the room added 2026-12-08)", () => {
+    const bad = [], { scenes } = load(), hub = scenes.find(x => x.name === "HUB_Area");
+    const walls = hub.instances.filter(i => i.name === "Invisible_Wall" && i.height > i.width).map(i => i.x).sort((a, b) => a - b);
+    const left = walls[0] + 64, right = walls[walls.length - 1];
+    const gates = hub.instances.filter(i => /^Hub_Gate_/.test(i.name)).map(i => ({ n: i.name, x0: i.x, x1: i.x + i.width })).sort((a, b) => a.x0 - b.x0);
+    if (gates.length < 7) bad.push("expected 7 gates, found " + gates.length);
+    for (const g of gates) if (g.x0 < left || g.x1 > right) bad.push(g.n + " (" + g.x0 + "-" + g.x1 + ") is outside the walls (" + left + "-" + right + ")");
+    for (let k = 1; k < gates.length; k++) if (gates[k].x0 < gates[k - 1].x1) bad.push(gates[k - 1].n + " and " + gates[k].n + " overlap");
+    const crypt = gates.find(g => g.n === "Hub_Gate_Crypt"), desert = gates.find(g => g.n === "Hub_Gate_Desert");
+    if (!crypt || !desert || crypt.x0 < desert.x1) bad.push("the Necromancer's gate should stand right of the Gunslinger's");
+    return bad;
+  }],
+
   ["Riposte (phase 5, brand 2): a NEW perfect deflect sends the player's shadow (2 or more brands, never in the tutorial or when dead): it appears on a random side of the boss (never through a wall; no shadow when walls are on both sides), its cut sets RiposteStrike once, it fades and is deleted; the events find the boss, take health (never posture) off a vulnerable enemy and clear the flags", () => {
     const code = script("Combat_Shared", "The Brand tree"), bad = [];
     const setup = (brand, extra, sceneName) => {

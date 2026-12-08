@@ -1,7 +1,7 @@
 // HUB_Area layout: a ruined cathedral nave, seen past mossy cavern rock. Built from the Dungeon Ruins tileset (tile
 // floor, ceiling, steps, recoloured props), the SHADOW Series rocks (hanging ceiling rocks, floating ledges, gates)
 // and the generated cathedral backdrop (cathedral.js). Used by build.js. Other images come from crops.ps1.
-// World: walls at x 0 and 4512, floor top at y 657, screen 1280x720.
+// World: walls at x 0 and 5096 (widened 2026-12-08), floor top at y 657, screen 1280x720.
 // Layers: "Far" (the nave wall and its windows) and "Mid" (the arcade) scroll at their PARALLAX share of the camera;
 // "Background" moves 1:1 (everything else).
 // tiled: a Tiled Sprite that repeats its image sideways. Stretch it in the editor as far as you like; in the game the
@@ -32,8 +32,8 @@
     { label: "The Leaf Ranger", scene: "Leaf_Ranger_Fight", art: "eclipse", ground: 119, order: 2, cx: 2950 },
     { label: "The Fire Knight", scene: "Fire_Knight_Fight", art: "infernal", ground: 123, order: 3, cx: 3475 },
     { label: "The Gunslinger", scene: "Gunslinger", art: "desert", order: 4, cx: 3987.5, size: [223, 181] },
-    // The Necromancer's bone gate (tools/hub/necro_gate.js draws its art, in assets/backgrounds/hub/necro_gate), between the lectern and the Samurai's torii.
-    { label: "The Necromancer", scene: "Boss_Necromancer", art: "crypt", ground: 123, order: 7, cx: 1552 },
+    // The Necromancer's bone gate (tools/hub/necro_gate.js draws its art, in assets/backgrounds/hub/necro_gate), right of the Gunslinger's, in the room the user added there (2026-12-08).
+    { label: "The Necromancer", scene: "Boss_Necromancer", art: "crypt", ground: 123, order: 7, cx: 4500 },
     // The two newest gates stand in the left wing, past the training dummy (tools/hub/gates_new.js draws their art, in assets/backgrounds/hub/blade_gate and cat_gate).
     { label: "The Bladekeeper", scene: "Bladekeeper_Fight", art: "blades", ground: 123, order: 5, cx: 960 },
     // neutral: a progress flag that makes the win count as neither a brand nor a mercy (the pet ending: docs/design-brand-mercy.md).
@@ -203,7 +203,7 @@
     { name: "Hub_Fog_Back", img: H + "fog.png", layer: "Far", sx: 6, sy: 2, alpha: 0.08, at: xs(560, [0, 800, 1600]), anim: { type: "drift", speed: 8, wrap: 2700 } },
     // Moonlight falling through the windows, softly breathing (the lights event pulses them).
     { name: "Hub_God_Ray", img: H + "god_ray.png", layer: "Far", scale: 1, at: RAY_WINDOWS.map(x => [x - 40, 150]) },
-    { name: "Hub_Cathedral_Mid", img: H + "cathedral_mid.png", layer: "Mid", tiled: true, at: [[-512, 0]], width: 4096 },
+    { name: "Hub_Cathedral_Mid", img: H + "cathedral_mid.png", layer: "Mid", tiled: true, at: [[-512, 0]], width: 5965 },   // to the right wall: widened in the editor 2026-12-08
     // A banner hangs at the crown of every arch (tools/hub/cathedral.js, BANNER): the arch crowns are at x = 256 + 512 k on the Mid layer, the banner is 68 px wide and hangs from y = 68.
     // One look per decay level, swapped by the lights script (DECAY.show): whole, ragged (2 brands), worn (4), ripped (6).
     { name: "Hub_Banner", img: H + "banner.png", layer: "Mid", scale: 1, at: TORCH_COLUMNS.map(x => [x + 256 - 34, 68]) },
@@ -306,7 +306,7 @@
       light: [{ x: 26, y: 4, r: 110, color: [255, 120, 50], strength: 0.35 }] },
     // The rug lies on the floor, so it is drawn over the floor tiles' top edge.
     { name: "Hub_Rug", img: H + "rug.png", scale: 1, z: 1050, at: [[HEARTH - 140, FLOOR - 5]] },
-    { name: "Hub_Fog_Front", img: H + "fog.png", sx: 5, sy: 1.5, alpha: 0.12, at: xs(604, [0, 1000, 2000, 3000, 4000]), anim: { type: "drift", speed: -14, wrap: 5200 } }
+    { name: "Hub_Fog_Front", img: H + "fog.png", sx: 5, sy: 1.5, alpha: 0.12, at: [[0, 604], [1000, 604], [2000, 604], [3000, 578, 2216, 125], [4000, 604]], anim: { type: "drift", speed: -14, wrap: 5200 } }
   ];
 
   // Ruins_Tiles pieces for a fresh scene only: once HUB_Area has Ruins_Tiles instances, build.js leaves them alone
@@ -380,13 +380,13 @@
     // handmade: animations made in the editor (Piskel and the like) that a rebuild must keep: { objectName: [animation names] }. build.js copies them from the existing
     // scene before it regenerates the hub objects and puts them back, with the object's id. The desert door's completed loop (20 frames) is one.
     handmade: { Hub_Gate_Desert: ["completed"] },
-    // Player instance position: the middle of the hub (walls at 0 and 4512), feet on the floor (657 - the sprite's
+    // Player instance position: the middle of the hub (walls at 0 and 5096), feet on the floor (657 - the sprite's
     // 176 px height), so the player doesn't drop onto the floor in the first frames.
     spawn: [2256 - 132, 657 - 176],
     // The user's own Suno track, cathedral_full (3 min 50 s, .ogg), looped as one file. Earlier versions: an intro + loop cut by
     // tools/hub/music_suno.js from cathedral_music_background.mp3, and Cathedral of Shadows by mumusi_c21 (CC BY 4.0, tools/hub/music.js).
     music: { title: "Cathedral background", credit: "made in Suno", file: "assets/Music/cathedral_full.ogg", volume: 13.5, channel: 1 },
-    ambient: { fireflies: { count: 34, color: 0xffd8a0, area: [20, 200, 4490, 640] } }, // Drifting dust motes in the candlelight.
+    ambient: { fireflies: { count: 34, color: 0xffd8a0, area: [20, 200, 5070, 640] } }, // Drifting dust motes in the candlelight (to the right wall, widened 2026-12-08).
     // Sounds (sounds.js synthesizes them). Volumes are 0-100. The hearth gets louder as the player nears it.
     sounds: {
       gong: { file: "assets/Sfx/hub/gate_gong.wav", volume: 85 },
