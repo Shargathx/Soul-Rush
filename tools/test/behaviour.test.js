@@ -2352,6 +2352,24 @@ module.exports = [
     return bad;
   }],
 
+  ["Debug text switch: DEBUG_TEXT false (the repository) hides the fight readout, the hub counter and the Debug moves line while the debug keys still work; true shows them", () => {
+    const bad = [], code = script("Combat_Shared", "const DEBUG_KEYS");
+    if (!/const DEBUG_TEXT = false;/.test(code)) bad.push("DEBUG_TEXT should be false (the debug text hidden)");
+    const run = (src) => { const g = { evtTools: { input: { isKeyPressed: () => true, wasKeyJustPressed: () => true, wasKeyReleased: () => true } } }; new Function("runtimeScene", "gdjs", src)({}, g); return g; };
+    const off = run(code);
+    if (off.__soulRushDebugTextOff !== true) bad.push("DEBUG_TEXT false should set gdjs.__soulRushDebugTextOff");
+    if (!off.evtTools.input.wasKeyJustPressed(null, "p")) bad.push("DEBUG_TEXT false must not turn the debug keys off");
+    if (run(code.replace("const DEBUG_TEXT = false;", "const DEBUG_TEXT = true;")).__soulRushDebugTextOff !== false) bad.push("DEBUG_TEXT true should show the debug text");
+    if (run(code.replace("const DEBUG_TEXT = false;", "const DEBUG_TEXT = true;").replace("const DEBUG_KEYS = true;", "const DEBUG_KEYS = false;")).__soulRushDebugTextOff !== true) bad.push("DEBUG_KEYS false should hide the debug text too");
+    // The readouts read the flag: the counts script hides Debug_UI and the hub counter, and the Debug moves line is empty.
+    const counts = script("Combat_Shared", "// Debug counts (docs");
+    if (!/if \(gdjs\.__soulRushDebugGate \|\| gdjs\.__soulRushDebugTextOff\) \{ box\.hide\(true\)/.test(counts)) bad.push("the fight readout (Debug_UI) should hide with the flag");
+    if (!/c\.visible = !\(gdjs\.__soulRushDebugGate \|\| gdjs\.__soulRushDebugTextOff\)/.test(counts)) bad.push("the hub counter should hide with the flag");
+    const pages = script("Combat_Shared", "const TWO_PAGES");
+    if (!/gdjs\.__soulRushDebugGate \|\| gdjs\.__soulRushDebugTextOff \? "" : "Debug moves: page "/.test(pages)) bad.push("the Debug moves line should be empty with the flag");
+    return bad;
+  }],
+
   // ---- Phase 5 of docs/design-brand-mercy.md: the first Composure passives (the mercy tree) -----------------------------------
   ["Composure (phase 5): Poise (mercy 1) raises stamina regen, Respite (2) refunds stamina on a perfect deflect, Steady hand (3) widens the perfect window, each only above the HP band and never in the tutorial", () => {
     const code = script("Combat_Shared", "Composure (docs"), bad = [];

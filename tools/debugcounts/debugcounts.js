@@ -10,7 +10,7 @@
 //        Perfect: n (forced) | Composure: on
 //        Petal trial: no hit | cuts 0/3 | earned if you win      (the Samurai fight only)
 //    The lines are cut off and put back each frame, so they never pile up. With DEBUG_KEYS off (the gate sets gdjs.__soulRushDebugGate) the
-//    Debug_UI text is hidden instead. The readout is registered once for the whole game.
+//    Debug_UI text is hidden instead, and so is it with DEBUG_TEXT off (gdjs.__soulRushDebugTextOff). The readout is registered once for the whole game.
 const gv = runtimeScene.getGame().getVariables();
 const bump = function (key, name, which) {
   if (!gdjs.evtTools.input.wasKeyJustPressed(runtimeScene, key)) return;
@@ -32,7 +32,7 @@ if (!gdjs.__soulRushDebugCounts) {
       let c = scene.__countReadout;
       if (!c) { c = scene.__countReadout = new PIXI.Text("", { fontFamily: "Georgia, serif", fontSize: 17, fill: "#d8cdb0", stroke: "#000000", strokeThickness: 3, letterSpacing: 2 }); c.zIndex = 800000; scene.getLayer("UI").getRenderer().getRendererObject().addChild(c); }
       c.text = "BRAND " + g.get("BrandCount").getAsNumber() + " / " + n + "    MERCY " + g.get("MercyCount").getAsNumber() + " / " + n;
-      c.visible = !gdjs.__soulRushDebugGate; c.x = scene.getGame().getGameResolutionWidth() - c.width - 18; c.y = 14;
+      c.visible = !(gdjs.__soulRushDebugGate || gdjs.__soulRushDebugTextOff); c.x = scene.getGame().getGameResolutionWidth() - c.width - 18; c.y = 14;
     }
     const boxes = scene.getObjects("Debug_UI");
     if (!boxes || !boxes.length) return;
@@ -45,7 +45,7 @@ if (!gdjs.__soulRushDebugCounts) {
       if (t) text += "\nPetal trial: " + (t.unhit ? "no hit" : "hit") + " | cuts " + t.cuts + "/3" + (t.dirty ? " (one landed)" : "") + (t.earned ? " | earned if you win" : "");
     }
     for (const box of boxes) {
-      if (gdjs.__soulRushDebugGate) { box.hide(true); continue; }
+      if (gdjs.__soulRushDebugGate || gdjs.__soulRushDebugTextOff) { box.hide(true); continue; }
       const base = String(box.getText()).split("\nBrand: ")[0].split("Brand: ")[0];   // The scene's own text, without our lines.
       box.setText((base === "TEXT" || base === "" ? "" : base + "\n") + text);
     }
