@@ -794,7 +794,9 @@ module.exports = [
     const code = script("Combat_Shared", "gdjs.__soulRushPadPrompts"), bad = [];
     const savedPIXI = global.PIXI, posts = [];
     // Just enough PIXI: texts measured at 10 px a character, 20 px a line.
-    class Sprite { constructor(tex) { this.texture = tex; this.children = []; this.anchor = { x: 0, y: 0, set(v) { this.x = v; this.y = v; } }; this.parent = null; } addChild(c) { c.parent = this; this.children.push(c); } removeChild(c) { this.children = this.children.filter(x => x !== c); c.parent = null; } destroy() { this.destroyed = true; } }
+    class Sprite { constructor(tex) { this.texture = tex; this.children = []; this.anchor = { x: 0, y: 0, set(v) { this.x = v; this.y = v; } }; this.parent = null; } addChild(c) { c.parent = this; this.children.push(c); } removeChild(c) { this.children = this.children.filter(x => x !== c); c.parent = null; }
+      // As PIXI does: destroy(true) (GDevelop's text objects do that) reaches the children and destroys their textures too.
+      destroy(o) { const deep = o === true || !!(o && o.texture); for (const c of this.children.slice()) c.destroy(o); if (deep && this.texture) this.texture.destroyed = true; this.destroyed = true; } }
     class Text extends Sprite { constructor(t, style) { super(null); this.text = t; this.style = Object.assign({ fontSize: 20 }, style); this.texture = { orig: { width: 300, height: 40 } }; } }
     const measureText = (s) => { const lines = String(s).split("\n"), w = lines.map(l => l.length * 10); return { lines, lineWidths: w, maxLineWidth: Math.max(...w), lineHeight: 20, width: Math.max(...w) }; };
     global.PIXI = { Sprite, Text, TextMetrics: { measureText } };
@@ -853,6 +855,22 @@ module.exports = [
       if (slow.children.length) bad.push("an icon whose image has not loaded yet was drawn");
       loading.baseTexture.valid = true; posts[0](scene);
       if (slow.children.length !== 1) bad.push("the icon did not appear once its image loaded");
+      // Leaving a scene: GDevelop destroys a text with destroy(true). The button's image is shared (the image manager keeps one per
+      // file), so the icon must go without destroying it: once destroyed, that button never showed again in any later scene.
+      const shared = { baseTexture: { valid: true } }, leaving = new Text("[F] Rest"); layer.addChild(leaving);
+      scene.getGame = () => ({ getImageManager: () => ({ getOrLoadPIXITexture: () => shared }) });
+      posts[0](scene);
+      if (leaving.children.length !== 1) bad.push("the prompt about to be destroyed did not get its icon");
+      leaving.destroy(true);
+      if (shared.destroyed) bad.push("destroying a prompt (destroy(true), as GDevelop does when a scene ends) destroyed the shared button image: that button is gone for the rest of the game");
+      // A button image that is not valid: GDevelop hands out its one shared placeholder texture instead, which every new sprite
+      // object starts with. An icon must never be drawn with it: destroyed along with a prompt, the next scene crashed on load (black screen).
+      const invalid = { valid: false, baseTexture: { valid: true } }, later = new Text("[F] Read"); layer.addChild(later);
+      scene.getGame = () => ({ getImageManager: () => ({ getOrLoadPIXITexture: () => invalid, getInvalidPIXITexture: () => invalid }) });
+      posts[0](scene);
+      if (later.children.length) bad.push("an icon was drawn with an invalid texture (GDevelop's shared placeholder)");
+      later.destroy(true);
+      if (invalid.destroyed) bad.push("destroying a prompt destroyed GDevelop's shared placeholder texture: the next scene crashes on load");
     } finally { global.PIXI = savedPIXI; }
     return bad;
   }],
