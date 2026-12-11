@@ -74,6 +74,79 @@ module.exports = [
     return [...new Set(bad)];
   }],
 
+  // New Game+ (tools/ngplus): after the Shade, the ending, the keeper and the bench all offer a new run that keeps the active powers and the mode.
+  ["New Game+: the helper starts a new run on the same save (no gates, no bosses, the Shade call and brands gone; the mode and the loadout kept; the actives and dodges owned are carried over, passives are not, and later runs add to them); the hub reads the carried powers as owned", () => {
+    const bad = [], code = script("Combat_Shared", "__soulRushNewGamePlus"), saved = global.localStorage;
+    const store = { "SoulRush.progress": JSON.stringify({ awakened: { Samurai_Fight: true }, beaten: { Samurai_Fight: true, Cat_Fight: true }, mode: "tailored", shadeDefeated: true, ending: "shade", capstone: "reap", loadout: { slots: ["requiem", "", ""], dodge: "wraith_dash" }, metalCoatUsed: 2 }) };
+    global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
+    try {
+      const gv = vars(); gv.get("BossesBeaten").kids.Samurai_Fight = { v: true }; gv.get("PowersOwned").setString("shadow_echo,wraith_dash,requiem,poison_stab,poise,flash_step"); gv.get("JustBeaten").setString("Samurai_Fight");
+      const g = { evtTools: {} }; scriptFn(code)({}, g);
+      if (typeof g.__soulRushNewGamePlus !== "function") return ["the helper is not installed"];
+      const game = { getVariables: () => gv };
+      g.__soulRushNewGamePlus(game);
+      let p = JSON.parse(store["SoulRush.progress"]);
+      if (Object.keys(p.awakened).length || Object.keys(p.beaten).length) bad.push("gates and bosses should start over: " + JSON.stringify(p));
+      if (p.shadeDefeated || p.ending || p.capstone || p.metalCoatUsed) bad.push("the Shade call, the capstone and the coat uses should start over: " + JSON.stringify(p));
+      if (p.mode !== "tailored" || p.ngPlus !== 1) bad.push("the mode stays and the run count goes to 1: " + JSON.stringify(p));
+      if ([].concat(p.kept).sort().join() !== "flash_step,poison_stab,requiem,wraith_dash") bad.push("the actives and dodges owned are kept, the passives are not: " + p.kept);
+      if (!p.loadout || p.loadout.dodge !== "wraith_dash") bad.push("the loadout stays");
+      if (Object.keys(gv.get("BossesBeaten").kids).length || gv.get("JustBeaten").getAsString() !== "") bad.push("the beaten globals should be cleared");
+      gv.get("PowersOwned").setString("decoy,poison_stab"); g.__soulRushNewGamePlus(game); p = JSON.parse(store["SoulRush.progress"]);
+      if (p.ngPlus !== 2 || [].concat(p.kept).sort().join() !== "decoy,flash_step,poison_stab,requiem,wraith_dash") bad.push("a second New Game+ adds to what was kept: " + JSON.stringify(p));
+      const hub = script("HUB_Area", "Hub gates.");
+      if (!/for \(const id of st\.progress\.kept \|\| \[\]\) if \(ownedIds\.indexOf\(id\) < 0\) ownedIds\.push\(id\)/.test(hub)) bad.push("the hub must count the carried powers as owned");
+    } finally { global.localStorage = saved; }
+    return bad;
+  }],
+
+  ["New Game+ in the hub: with the Shade beaten, F at the keeper asks (New Game+ / Not now) instead of talking, the bench offers a third choice, and both ask again (No picked) before the screen goes black and the save restarts; before the Shade, neither offers it", () => {
+    const code = script("HUB_Area", "Hub interactions"), ng = script("Combat_Shared", "__soulRushNewGamePlus"), bad = [], saved = global.localStorage;
+    const make = defeated => {
+      const bench = obj("Hub_Bench", { vars: { Action: "rest" } }), keeper = obj("Hub_Keeper", { vars: { Action: "speak" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
+      bench.x = 500; bench.w = 80; keeper.x = 1500; keeper.w = 80; player.x = 500; prompt.hidden = true;
+      const gvars = vars(); gvars.get("BossesBeaten").kids.Samurai_Fight = { v: true }; gvars.get("PowersOwned").setString("poison_stab");
+      let pressed = new Set(), replaced = null; const store = { "SoulRush.progress": JSON.stringify({ awakened: { Samurai_Fight: true }, beaten: { Samurai_Fight: true }, mode: "free" }) };
+      global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
+      const scene = { __hubGates: { progress: { awakened: { Samurai_Fight: true }, beaten: { Samurai_Fight: true }, mode: "free", shadeDefeated: defeated, kept: [] } }, getName: () => "HUB_Area",
+        getObjects: n => ({ Player: [player], Hub_Bench: [bench], Hub_Keeper: [keeper], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
+        getTimeManager: TIME,
+        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild(g) { g.parent = { removeChild() {} }; } }) }) }),
+        getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars }) };
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene: (s, n) => { replaced = n; } } } };
+      scriptFn(ng)({}, gd);
+      const fn = scriptFn(code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); }, run = n => { for (let i = 0; i < n; i++) frame(); };
+      return { bench, keeper, player, dialog, store, frame, run, replaced: () => replaced, scene };
+    };
+    try {
+      let h = make(true); h.run(2); h.player.x = 1500; h.run(2); h.frame("f"); h.run(3);
+      if (!/New Game\+/.test(h.dialog.text) || !/Not now/.test(h.dialog.text) || !/> New Game\+ </.test(h.dialog.text)) bad.push("F at the keeper after the Shade should ask New Game+ / Not now, dialog: " + JSON.stringify(h.dialog.text));
+      h.frame("d"); h.frame("f"); h.run(3);
+      if (h.player.getVariables().get("ControlsLocked").getAsBoolean() || !/fire will keep/.test(h.dialog.text)) bad.push("Not now should close the question with a line: " + JSON.stringify(h.dialog.text));
+      h.run(600); h.frame("f"); h.run(2); h.frame("f"); h.run(3);
+      if (!/Begin again/.test(h.dialog.text) || !/> No </.test(h.dialog.text)) bad.push("New Game+ should ask again with No picked: " + JSON.stringify(h.dialog.text));
+      h.frame("f"); h.run(3);
+      if (JSON.parse(h.store["SoulRush.progress"]).ngPlus) bad.push("answering No still started a new run");
+      h.run(600); h.frame("f"); h.run(2); h.frame("f"); h.run(2); h.frame("d"); h.frame("f"); h.run(400);
+      const p = JSON.parse(h.store["SoulRush.progress"]);
+      if (h.replaced() !== "HUB_Area" || p.ngPlus !== 1 || Object.keys(p.beaten).length || p.mode !== "free" || p.kept.join() !== "poison_stab") bad.push("Yes should restart the save (kept poison_stab, mode free) and load the hub again, went " + h.replaced() + ", save " + JSON.stringify(p));
+      h = make(true); h.run(2); h.frame("f"); h.run(3);
+      if (!/New Game\+/.test(h.dialog.text) || !/Start over/.test(h.dialog.text) || !/Rest/.test(h.dialog.text)) bad.push("the bench after the Shade should offer Rest, Start over and New Game+: " + JSON.stringify(h.dialog.text));
+      h.frame("a"); h.run(2);
+      if (!/> New Game\+ </.test(h.dialog.text)) bad.push("A from Rest should wrap round to New Game+: " + JSON.stringify(h.dialog.text));
+      h.frame("f"); h.run(3);
+      if (!/Begin again/.test(h.dialog.text)) bad.push("New Game+ at the bench should ask to confirm: " + JSON.stringify(h.dialog.text));
+      h.frame("d"); h.frame("f"); h.run(400);
+      if (h.replaced() !== "HUB_Area" || JSON.parse(h.store["SoulRush.progress"]).ngPlus !== 1) bad.push("Yes at the bench should start the new run");
+      // Before the Shade: no offer.
+      h = make(false); h.run(2); h.player.x = 1500; h.run(2); h.frame("f"); h.run(3);
+      if (/New Game\+/.test(h.dialog.text) || h.player.getVariables().get("ControlsLocked").getAsBoolean()) bad.push("before the Shade the keeper just talks: " + JSON.stringify(h.dialog.text));
+      h.player.x = 500; h.run(400); h.frame("f"); h.run(3);
+      if (/New Game\+/.test(h.dialog.text)) bad.push("before the Shade the bench offers only Rest and Start over");
+    } finally { global.localStorage = saved; }
+    return bad;
+  }],
+
   ["hub bench: F rests; Start over asks again, wipes all progress in place without reloading; Esc closes", () => {
     const code = script("HUB_Area", "Hub interactions"), bad = [];
     const bench = obj("Hub_Bench", { vars: { Action: "rest" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
@@ -226,6 +299,53 @@ module.exports = [
       gvars.get("BossesBeaten").getChild("Bladekeeper_Fight").setBoolean(true); run(2);
       if (st().shards !== 1) bad.push("beating a boss should give a shard back, has " + st().shards);
       if (prompt.text !== "[F] Awaken - Ferocious Beast  (Gate shards: 1)") bad.push("with a shard again the prompt says " + JSON.stringify(prompt.text));
+    } finally { global.localStorage = saved; }
+    return bad;
+  }],
+
+  // Game modes (the menu's New Game screen saves progress.mode): tailored opens the gates one at a time in hub.js's order, free (and a save with no mode) is the shard rule above.
+  ["hub gates, tailored mode: only the next unbeaten gate in order can be woken, the others are sealed and say which boss comes first, beating a boss opens the next, debug key G still opens all; free mode and a save with no mode wake any gate", () => {
+    const code = script("HUB_Area", "Hub gates."), bad = [], saved = global.localStorage;
+    const gate = (name, x, v) => Object.assign(obj(name, { vars: Object.assign({ Note: "", Shown: "" }, v), extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x, y: 420, h: 236 });
+    const torii = gate("Hub_Gate_Torii", 1850, { Scene: "Samurai_Fight", Label: "The Samurai", State: "active", Order: "1" });
+    const eclipse = gate("Hub_Gate_Eclipse", 2950, { Scene: "Leaf_Ranger_Fight", Label: "The Leaf Ranger", State: "active", Order: "2" });
+    const blades = gate("Hub_Gate_Blades", 960, { Scene: "Bladekeeper_Fight", Label: "The Bladekeeper", State: "active", Order: "5" });
+    const make = progress => {
+      const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }), prompt = obj("Hub_Prompt"); player.x = 2400; player.y = 600;
+      const gvars = vars(); gvars.get("JustBeaten").setString("");
+      const store = { "SoulRush.progress": progress };
+      global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
+      let pressed = new Set();
+      const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 2400, y: 360 }, createObject: n => new Proxy(obj(n), { get: (t, k) => k in t ? t[k] : () => {} }),
+        getObjects: n => ({ Player: [player], Hub_Prompt: [prompt], Hub_Gate_Torii: [torii], Hub_Gate_Eclipse: [eclipse], Hub_Gate_Blades: [blades] })[n] || [],
+        getTimeManager: TIME,
+        getLayer: () => ({ getCameraX: () => 2400, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+        getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
+      const fn = scriptFn(code), frame = (...keys) => { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
+      return { player, prompt, gvars, store, scene, frame, run: n => { for (let i = 0; i < n; i++) frame(); }, shown: g => g.getVariables().get("Shown").getAsString() };
+    };
+    try {
+      let h = make("{\"awakened\":{},\"beaten\":{},\"mode\":\"tailored\"}"); h.run(2);
+      if (h.shown(torii) !== "ready" || h.shown(eclipse) !== "locked" || h.shown(blades) !== "locked") bad.push("tailored, fresh: the Samurai's gate should be ready and the others sealed, got " + [h.shown(torii), h.shown(eclipse), h.shown(blades)]);
+      h.player.x = 960; h.run(2);
+      if (h.prompt.text !== "The Bladekeeper - not yet: defeat The Samurai first") bad.push("tailored, at the steel gate the prompt says " + JSON.stringify(h.prompt.text));
+      h.frame("f"); h.run(400);
+      if (JSON.parse(h.store["SoulRush.progress"]).awakened.Bladekeeper_Fight || h.shown(blades) !== "locked") bad.push("tailored: F woke a gate that is not next");
+      h.player.x = 1850; h.run(2);
+      if (h.prompt.text !== "[F] Awaken - The Samurai  (Gate shards: 1)") bad.push("tailored, at the first gate the prompt says " + JSON.stringify(h.prompt.text));
+      h.frame("g"); h.run(2);
+      if (h.shown(blades) !== "active" || h.shown(eclipse) !== "active") bad.push("tailored: debug key G should still open every gate");
+      h.frame("g"); h.run(2);
+      if (h.shown(blades) !== "locked") bad.push("tailored: a second G should close them again");
+      h.gvars.get("BossesBeaten").getChild("Samurai_Fight").setBoolean(true); h.run(2);
+      if (h.shown(torii) !== "completed" || h.shown(eclipse) !== "ready" || h.shown(blades) !== "locked") bad.push("tailored, Samurai beaten: the Leaf Ranger's gate should be next (ready), the Bladekeeper's still sealed, got " + [h.shown(torii), h.shown(eclipse), h.shown(blades)]);
+      h.player.x = 960; h.run(2);
+      if (h.prompt.text !== "The Bladekeeper - not yet: defeat The Leaf Ranger first") bad.push("tailored, after the Samurai the steel gate says " + JSON.stringify(h.prompt.text));
+      for (const [label, save] of [["free", "{\"awakened\":{},\"beaten\":{},\"mode\":\"free\"}"], ["no mode (an old save)", "{\"awakened\":{},\"beaten\":{}}"]]) {
+        h = make(save); h.run(2);
+        if (h.shown(torii) !== "ready" || h.shown(eclipse) !== "ready" || h.shown(blades) !== "ready") bad.push(label + ": every gate should be ready to wake, got " + [h.shown(torii), h.shown(eclipse), h.shown(blades)]);
+      }
     } finally { global.localStorage = saved; }
     return bad;
   }],
@@ -574,6 +694,64 @@ module.exports = [
     return bad;
   }],
 
+  ["Debug toggle ~ (tools/debugkeys/toggle.js): the key switches every debug key and the debug text off and on again while playing; a held key does not repeat; the normal keys never change; a release build (DEBUG_KEYS false) ignores it and stays off", () => {
+    const bad = [], gateCode = script("Combat_Shared", "const DEBUG_KEYS"), togCode = script("Combat_Shared", "__soulRushDebugToggle");
+    const savedWindow = global.window, savedPIXI = global.PIXI;
+    const errorListeners = [];
+    const setup = (gate, label) => {
+      const listeners = [], real = () => true, input = { isKeyPressed: real, wasKeyJustPressed: real, wasKeyReleased: real };
+      global.window = { addEventListener: (type, fn) => { if (type === "keydown") listeners.push(fn); else if (type === "error") errorListeners.push(fn); } }; global.PIXI = undefined;
+      const g = { evtTools: { input } }, scene = { getElapsedTime: () => 16 }, gateFn = scriptFn(gate), togFn = scriptFn(togCode);
+      return { g, listeners, frame: () => { gateFn(scene, g); togFn(scene, g); }, key: e => listeners.forEach(f => f(e)), debugKey: () => input.wasKeyJustPressed(null, "p") && input.isKeyPressed(null, "Numpad1") && input.wasKeyReleased(null, "F3"), normalKey: () => input.wasKeyJustPressed(null, "a") && input.isKeyPressed(null, "f") && input.wasKeyJustPressed(null, "Space") };
+    };
+    try {
+      let s = setup(gateCode); s.frame();
+      if (!togCode.includes("Backquote")) bad.push("the toggle must read the ~ key (Backquote)");
+      if (s.listeners.length !== 1) bad.push("the toggle should listen for keys once, has " + s.listeners.length);
+      s.frame(); if (s.listeners.length !== 1) bad.push("the toggle must install its listener only once");
+      if (!s.debugKey()) bad.push("before ~ the debug keys should work");
+      s.key({ code: "Backquote" }); s.frame();
+      if (s.g.__soulRushDebugOff !== true) bad.push("~ should switch debug off");
+      if (s.debugKey() || s.g.evtTools.input.wasKeyJustPressed(null, "p") || s.g.evtTools.input.isKeyPressed(null, "Numpad1") || s.g.evtTools.input.wasKeyReleased(null, "F3")) bad.push("with debug off every debug key should read as never pressed");
+      if (!s.normalKey()) bad.push("with debug off the normal keys must still work");
+      if (s.g.__soulRushDebugTextOff !== true) bad.push("with debug off the debug text should be hidden");
+      s.key({ code: "Backquote", repeat: true }); s.frame();
+      if (s.g.__soulRushDebugOff !== true) bad.push("a held ~ (key repeat) must not toggle again");
+      s.key({ key: "~" }); s.frame();
+      if (s.g.__soulRushDebugOff !== false || !s.debugKey() || !s.normalKey()) bad.push("a second ~ (read by its character too) should switch debug back on");
+      s.key({ code: "KeyA", key: "a" }); s.frame();
+      if (s.g.__soulRushDebugOff !== false) bad.push("another key must not toggle");
+      s.key({ code: "Backquote" }); s.key({ code: "Backquote" }); s.frame();
+      if (s.g.__soulRushDebugOff !== true) bad.push("two ~ presses in one frame count as one");
+      // The debug text: shown again after the toggle when DEBUG_TEXT is true.
+      s = setup(gateCode.replace("const DEBUG_TEXT = false;", "const DEBUG_TEXT = true;")); s.frame();
+      if (s.g.__soulRushDebugTextOff !== false) bad.push("DEBUG_TEXT true shows the text before ~");
+      s.key({ code: "Backquote" }); s.frame();
+      if (s.g.__soulRushDebugTextOff !== true) bad.push("~ should hide the debug text");
+      s.key({ code: "Backquote" }); s.frame(); s.frame();
+      if (s.g.__soulRushDebugTextOff !== false) bad.push("~ again should show the debug text again");
+      // A script error shows on screen (red text on the UI layer) where debug keys are allowed, once, and never in a release build.
+      for (const [label, src] of [["debug", gateCode], ["release", gateCode.replace("const DEBUG_KEYS = true;", "const DEBUG_KEYS = false;")]]) {
+        errorListeners.length = 0; s = setup(src); const added = [];
+        global.PIXI = { Text: function (t) { this.text = t; this.style = {}; added.push(this); } };
+        const scene = { getElapsedTime: () => 16, getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }) };
+        scriptFn(src)(scene, s.g); scriptFn(togCode)(scene, s.g);
+        if (errorListeners.length !== 1) { bad.push(label + ": the toggle should listen for script errors once, has " + errorListeners.length); continue; }
+        errorListeners[0]({ message: "boom", error: { stack: "Error: boom\n at a\n at b\n at c" } }); errorListeners[0]({ message: "again" });
+        if (label === "debug" && (added.length !== 1 || !/JS error: boom/.test(added[0].text) || /at c/.test(added[0].text))) bad.push("a script error should show once, with the first three stack lines: " + JSON.stringify(added.map(x => x.text)));
+        if (label === "release" && added.length) bad.push("a release build must not show script errors on screen");
+        global.PIXI = undefined;
+      }
+      // A release build: the gate is off for good, and ~ changes nothing.
+      s = setup(gateCode.replace("const DEBUG_KEYS = true;", "const DEBUG_KEYS = false;")); s.frame();
+      s.key({ code: "Backquote" }); s.frame(); s.key({ code: "Backquote" }); s.frame();
+      if (s.debugKey() || s.g.evtTools.input.wasKeyJustPressed(null, "p")) bad.push("in a release build ~ must never turn the debug keys on");
+      if (!s.normalKey()) bad.push("in a release build the normal keys must work");
+      if (s.g.__soulRushDebugOff) bad.push("in a release build ~ should do nothing");
+    } finally { global.window = savedWindow; global.PIXI = savedPIXI; }
+    return bad;
+  }],
+
   ["debug restart: F5 or F4 reloads the current scene (F4 for the browser build, where F5 reloads the whole page)", () => {
     const bad = [], cs = load().sheets.find(s => s.name === "Combat_Shared");
     const i = cs.events.findIndex(e => e.type === "BuiltinCommonInstructions::Comment" && String(e.comment).startsWith("Debug: F5"));
@@ -616,7 +794,9 @@ module.exports = [
     const code = script("Combat_Shared", "gdjs.__soulRushPadPrompts"), bad = [];
     const savedPIXI = global.PIXI, posts = [];
     // Just enough PIXI: texts measured at 10 px a character, 20 px a line.
-    class Sprite { constructor(tex) { this.texture = tex; this.children = []; this.anchor = { x: 0, y: 0, set(v) { this.x = v; this.y = v; } }; this.parent = null; } addChild(c) { c.parent = this; this.children.push(c); } removeChild(c) { this.children = this.children.filter(x => x !== c); c.parent = null; } destroy() { this.destroyed = true; } }
+    class Sprite { constructor(tex) { this.texture = tex; this.children = []; this.anchor = { x: 0, y: 0, set(v) { this.x = v; this.y = v; } }; this.parent = null; } addChild(c) { c.parent = this; this.children.push(c); } removeChild(c) { this.children = this.children.filter(x => x !== c); c.parent = null; }
+      // As PIXI does: destroy(true) (GDevelop's text objects do that) reaches the children and destroys their textures too.
+      destroy(o) { const deep = o === true || !!(o && o.texture); for (const c of this.children.slice()) c.destroy(o); if (deep && this.texture) this.texture.destroyed = true; this.destroyed = true; } }
     class Text extends Sprite { constructor(t, style) { super(null); this.text = t; this.style = Object.assign({ fontSize: 20 }, style); this.texture = { orig: { width: 300, height: 40 } }; } }
     const measureText = (s) => { const lines = String(s).split("\n"), w = lines.map(l => l.length * 10); return { lines, lineWidths: w, maxLineWidth: Math.max(...w), lineHeight: 20, width: Math.max(...w) }; };
     global.PIXI = { Sprite, Text, TextMetrics: { measureText } };
@@ -675,6 +855,22 @@ module.exports = [
       if (slow.children.length) bad.push("an icon whose image has not loaded yet was drawn");
       loading.baseTexture.valid = true; posts[0](scene);
       if (slow.children.length !== 1) bad.push("the icon did not appear once its image loaded");
+      // Leaving a scene: GDevelop destroys a text with destroy(true). The button's image is shared (the image manager keeps one per
+      // file), so the icon must go without destroying it: once destroyed, that button never showed again in any later scene.
+      const shared = { baseTexture: { valid: true } }, leaving = new Text("[F] Rest"); layer.addChild(leaving);
+      scene.getGame = () => ({ getImageManager: () => ({ getOrLoadPIXITexture: () => shared }) });
+      posts[0](scene);
+      if (leaving.children.length !== 1) bad.push("the prompt about to be destroyed did not get its icon");
+      leaving.destroy(true);
+      if (shared.destroyed) bad.push("destroying a prompt (destroy(true), as GDevelop does when a scene ends) destroyed the shared button image: that button is gone for the rest of the game");
+      // A button image that is not valid: GDevelop hands out its one shared placeholder texture instead, which every new sprite
+      // object starts with. An icon must never be drawn with it: destroyed along with a prompt, the next scene crashed on load (black screen).
+      const invalid = { valid: false, baseTexture: { valid: true } }, later = new Text("[F] Read"); layer.addChild(later);
+      scene.getGame = () => ({ getImageManager: () => ({ getOrLoadPIXITexture: () => invalid, getInvalidPIXITexture: () => invalid }) });
+      posts[0](scene);
+      if (later.children.length) bad.push("an icon was drawn with an invalid texture (GDevelop's shared placeholder)");
+      later.destroy(true);
+      if (invalid.destroyed) bad.push("destroying a prompt destroyed GDevelop's shared placeholder texture: the next scene crashes on load");
     } finally { global.PIXI = savedPIXI; }
     return bad;
   }],
@@ -1951,7 +2147,7 @@ module.exports = [
     if (!J(s20.actions).includes('"ControlsLocked","True"')) bad.push("step 20 must freeze the player (ControlsLocked True)");
     if (!J(s20.actions).includes("Player_Idle")) bad.push("step 20 must put the player in the idle pose");
     // 3. The chain of pages: each waits for F and at least a second.
-    const chain = [[21, 22], [22, 23], [24, 6]];
+    const chain = [[21, 22], [22, 23], [24, 25], [25, 6]];   // (25 is the practice powers page: tools/tutorial/build.js)
     for (const [from, to] of chain) {
       const e = at(from).find(x => J(x.actions).includes('"TutStep","=","' + to + '"'));
       if (!e) { bad.push("step " + from + " must lead to step " + to); continue; }
@@ -1968,7 +2164,7 @@ module.exports = [
     const P = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")), pl = P.objects.find(o => o.name === "Player"), pv = n => (pl.variables.find(x => x.name === n) || {}).value;
     if (pv("Lives") !== 5) bad.push("the lesson's 5 lives no longer match the Player's variables");
     if (!J(s20.actions).includes('"DeflectDisabled","True"')) bad.push("step 20 must block deflecting while the player is frozen (DeflectDisabled True)");
-    { const e24 = at(24).find(x => J(x.actions).includes('"TutStep","=","6"')); if (!e24 || !J(e24.actions).includes('"DeflectDisabled","False"')) bad.push("the lesson must allow deflecting again at the end"); }
+    { const e24 = at(25).find(x => J(x.actions).includes('"TutStep","=","6"')); if (!e24 || !J(e24.actions).includes('"DeflectDisabled","False"')) bad.push("the lesson must allow deflecting again at the end"); }
     { const pm = load().sheets.find(s => s.name === "Player_Movement"); let ok = false; walk(pm.events, e => { if (J(e.actions).includes("Player_Deflect_") && J(e.actions).includes('"IsDeflecting","True"') && J(e.conditions).includes('"DeflectDisabled","False"')) ok = true; }); if (!ok) bad.push("starting a deflect must need DeflectDisabled false (Player_Movement)"); }
     { const stops = at(23).filter(e => J(e.actions).includes('"AIState","=","\\"Inactive\\""') && J(e.conditions).includes("CurseStacks") && !J(e.conditions).includes("CompareObjectTimer")), plain = stops.find(e => !J(e.conditions).includes("ComboCount"));
       if (!plain) bad.push("no stop event at step 23"); else for (const st of ["Attacking", "PetalCast", "DashTell", "PassingStrike", "GrabHold"]) if (!J(plain.conditions).includes(st)) bad.push("the plain stop must wait while he is " + st + " (stopping him mid swing cut his animation short: the after-the-first-swing event handles Attacking)");
@@ -4796,7 +4992,27 @@ module.exports = [
     const shown = e => (e.actions || []).filter(a => a.type.value.endsWith("SetValue")).map(a => a.parameters[3]).join(" ");
     for (const e of [startE, brand, mercy]) if (e && /%|\d/.test(shown(e))) bad.push("the lesson's pages show no numbers: " + shown(e));
     for (const e of [brand, mercy]) if (e && !shown(e).includes("In a real fight")) bad.push("the brand and mercy pages say a real fight is different (this is practice)");
-    const end = top.find(e => J(e.conditions).includes('"TutStep",">=","35"') && J(e.conditions).includes('"TutStep","<=","36"'));
+    // Then two pages on powers (testers never used them: nothing told them): what they are and where they are picked, then R, a tap of E and energy.
+    const toPowers = top.find(e => J(e.conditions).includes('"TutStep",">=","35"') && J(e.conditions).includes('"TutStep","<=","36"'));
+    if (!goes(toPowers, 37) || !J(toPowers.conditions).includes('\\"f\\"') || !shown(toPowers).includes("POWERS") || !shown(toPowers).includes("altar")) bad.push("F on the brand or mercy page shows the first powers page (what a power is, the altar in the hub)");
+    const page2 = from(37).find(e => goes(e, 38));
+    if (!page2 || !J(page2.conditions).includes('\\"f\\"') || !/energy/i.test(shown(page2))) bad.push("F on the first powers page shows the second: energy");
+    // Practice: after the curse lesson, a page says three random powers are theirs for the fight (R uses, a tap of E switches); the script gives three different ones from the pool at step 25 only.
+    const toTry = top.find(e => J(e.conditions).includes('"TutStep","=","24"') && J(e.actions).includes("Tutorial_Prompt"));
+    if (!goes(toTry, 25) || !J(toTry.actions).includes("POWERS TO TRY") || !J(toTry.actions).includes("Press R to use one. Tap E to switch.") || !J(toTry.actions).includes('"ControlsLocked","True"')) bad.push("the curse lesson's last page leads to step 25, the practice page (Press R to use one, Tap E to switch), the player still frozen");
+    const fight = from(25).find(e => goes(e, 6));
+    if (!fight || !J(fight.conditions).includes('\\"f\\"') || !J(fight.actions).includes('"ControlsLocked","False"') || !J(fight.actions).includes("He fights back now")) bad.push("F on the practice page gives the controls back and starts the fight (step 6, \"He fights back now\")");
+    let pick = null; walk(tl.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("__tutorialPowers")) pick = codeOf(e); });
+    if (!pick) bad.push("no script gives the practice powers");
+    else {
+      const run = step => { const gv = {}, vv = { TutStep: step }; const sc = { getVariables: () => ({ has: k => k in vv, get: k => ({ getAsNumber: () => vv[k] }) }), getGame: () => ({ getVariables: () => ({ get: k => ({ setString: s => { gv[k] = s; } }) }) }) }; scriptFn(pick)(sc, {}); return { gv, sc }; };
+      let r = run(24); if (Object.keys(r.gv).length || r.sc.__tutorialPowers) bad.push("the practice powers must wait for step 25");
+      const POW = require("../powers/powers.js"), seen = new Set();
+      for (let i = 0; i < 40; i++) { r = run(25); const ids = [1, 2, 3].map(n => r.gv["LoadoutSlot" + n]); if (new Set(ids).size !== 3 || ids.some(id => !POW.POWERS.some(p => p.id === id && p.kind === "active" && p.built))) bad.push("three different built actives expected, got " + ids); ids.forEach(id => seen.add(id)); if (r.sc.__tutorialPowers !== true) bad.push("step 25 must switch the powers on in this scene"); if (ids.includes("requiem")) bad.push("Requiem would end the fight at once"); for (const secret of ["petal_step", "petal_counter", "zoomies"]) if (ids.includes(secret)) bad.push("the secret power " + secret + " must not be handed out"); }
+      if (seen.size < 5) bad.push("the three powers should be random, only " + seen.size + " different ones in 40 tries");
+    }
+    if (!/runtimeScene\.__tutorialPowers === true/.test(codeOf(sheets.find(s => s.name === "Combat_Shared").events.find(e => e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("const EXEMPT = [\"Tutorial_Level\", \"HUB_Area\"], ENERGY_MAX")) || {}))) bad.push("the powers script must run in the tutorial once the scene sets __tutorialPowers");
+    const end = from(38).find(e => goes(e, 8));
     if (!goes(end, 8) || !J(end.actions).includes('"HoldVictory","=","0"') || !J(end.conditions).includes('\\"f\\"')) bad.push("F on the last page ends the tutorial and lets the fade go");
     // Every lesson event has its comment above it.
     tl.events.forEach((e, i) => { if (e.type === "BuiltinCommonInstructions::Standard" && J(e.conditions).match(/"TutStep","(=|>=)","3\d"/) && !(tl.events[i - 1] && tl.events[i - 1].type.endsWith("Comment"))) bad.push("a lesson event without a comment above it (event " + i + ")"); });
@@ -4870,15 +5086,22 @@ module.exports = [
         if (!exists(music.file)) bad.push("menu music missing: " + music.file);
         if (!project.resources.resources.some(x => x.name === music.file && x.kind === "audio" && x.preloadAsSound)) bad.push("menu music not registered (preloaded as a sound): " + music.file);
       }
-      let r = run(null, ["Return"]);
-      if (r.clicks !== "select") bad.push("New Game should click once (select), got: " + r.clicks);
+      let r = run(null, ["Return", "Return"]);
+      if (r.clicks !== "select,select") bad.push("New Game then Tailored should click select twice, got: " + r.clicks);
+      if (!r.seen.some(s => s === "Tailored/Free/Back")) bad.push("New Game should ask how to play (Tailored/Free/Back), rows seen: " + r.seen.slice(0, 6));
       const nm = music && r.channels[music.channel];
       if (!nm || nm.file !== music.file || !nm.loop || nm.plays !== 1) bad.push("the menu should start its track once, looping: " + JSON.stringify(nm));
       if (!nm || nm.volume > 0.001) bad.push("New Game should fade the menu music out with the screen");
       if (r.data.Tutorial_Level.sceneData.stopSoundsOnStartup !== true || r.data.HUB_Area.sceneData.stopSoundsOnStartup !== true) bad.push("New Game changed a scene's Stop sounds on startup");
       if (r.seen[0] !== "New Game/Exit") bad.push("with no save the rows should be New Game/Exit, got " + r.seen[0]);
       if (r.went !== "Tutorial_Level") bad.push("New Game with no save went to " + r.went + ", not Tutorial_Level");
-      if (!r.save || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("New Game didn't write a fresh save: " + r.save);
+      if (!r.save || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{},\"mode\":\"tailored\"}") bad.push("New Game then Tailored didn't write a fresh tailored save: " + r.save);
+      const fr = run(null, ["Return", "Down", "Return"]);
+      if (fr.went !== "Tutorial_Level" || !fr.save || JSON.parse(fr.save).mode !== "free") bad.push("New Game then Free should start the tutorial with mode free (went " + fr.went + ", save " + fr.save + ")");
+      const bk = run(null, ["Return", "Down", "Down", "Return"]);
+      if (bk.went || bk.save || bk.menu.choosing) bad.push("Back on the mode screen should return to the menu without starting (went " + bk.went + ", save " + bk.save + ")");
+      const es = run(null, ["Return", "Escape"]);
+      if (es.went || es.save || es.menu.choosing) bad.push("Esc on the mode screen should return to the menu without starting");
       if (Object.keys(r.gv.get("BossesBeaten").kids).length) bad.push("New Game left BossesBeaten set");
       r = run(SAVE, ["Return"]);
       if (r.seen[0] !== "Continue/New Game/Exit") bad.push("with a save the rows should be Continue/New Game/Exit, got " + r.seen[0]);
@@ -4895,9 +5118,9 @@ module.exports = [
       r = run(SAVE, ["Down", "Return", "Escape"]);
       if (r.menu.asking || r.went) bad.push("Esc didn't close the question");
       if (r.clicks !== "move,select,back") bad.push("Esc out of the question should click back, got: " + r.clicks);
-      r = run(SAVE, ["Down", "Return", "Down", "Return"]);
-      if (r.clicks !== "move,select,move,select") bad.push("Down, New Game, Down, Yes should swoosh and click each time, got: " + r.clicks);
-      if (r.went !== "Tutorial_Level" || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("Yes should wipe the save and go to Tutorial_Level (went " + r.went + ", save " + r.save + ")");
+      r = run(SAVE, ["Down", "Return", "Down", "Return", "Return"]);
+      if (r.clicks !== "move,select,move,select,select") bad.push("Down, New Game, Down, Yes, Tailored should swoosh and click each time, got: " + r.clicks);
+      if (r.went !== "Tutorial_Level" || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{},\"mode\":\"tailored\"}") bad.push("Yes should wipe the save and go to Tutorial_Level (went " + r.went + ", save " + r.save + ")");
       r = run(SAVE, ["Up", "Return"]);
       if (!r.stopped || r.went) bad.push("Exit didn't quit the game");
       if (r.clicks !== "move,select") bad.push("Up to Exit should swoosh, then click once, got: " + r.clicks);

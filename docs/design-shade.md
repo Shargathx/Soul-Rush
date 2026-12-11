@@ -73,7 +73,7 @@ If the player wins, the shadow congratulates them on "winning" but consumes them
 
 - **No grab, no Roll deflect (decided 2026-12-02):** the Shade has no grab (the player has none), so Roll deflect is not part of it.
 - **Music:** the hub's own theme, louder, as a placeholder.
-- **After the ending:** the game goes back to the hub with the Shade counted as beaten. Whether the game should end there is open.
+- **After the ending (2026-12-11):** the card offers New Game+ (a new run in the hub, active powers kept; `tools/ngplus/`) or the main menu. Continue from the menu goes to the hub with the Shade counted as beaten, where the keeper and the bench offer New Game+ too.
 - **Numbers:** all first guesses (`shade.def.js`); Requiem's 35, the 5 s posture lock, the pact's 14 HP.
 - **Art:** all of it is the player's own frames, recoloured. The gloom bolt's throw is his sword-arm poses with a drawn spear (`tools/fx/shade_spear.js`), and berserk, the blood pact and the drain use his raised-blade deflect frames. It has no frames of its own for a grab or a cast.
 

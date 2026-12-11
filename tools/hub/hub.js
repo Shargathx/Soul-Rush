@@ -420,6 +420,8 @@
     bench: { ask: "The bench is worn smooth by others who sat here.", rest: "Rest", reset: "Start over",
       confirm: "Forget every gate woken and every foe felled? This cannot be undone.", no: "No", yes: "Yes",
       kept: "You stay as you are.", forgotten: "The embers settle. It is as if you never came." },
+    // New Game+ (offered by the keeper and the bench once the Shade is beaten: progress.shadeDefeated; tools/ngplus).
+    ng: { label: "New Game+", notNow: "Not now", keeperAsk: "The shadow walks on, and so can you. Begin again, with the powers you have earned?", confirm: "Begin again? Every gate, boss and brand is forgotten. Your powers stay with you.", declined: "The fire will keep." },
     // The lectern's pages (cycles on each F).
     lectern: [
       "Of this hall: travellers rest by the hearth. A gate shard wakes a gate; every guardian felled leaves a new shard.",

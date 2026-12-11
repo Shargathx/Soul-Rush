@@ -10,6 +10,7 @@ const ART = "assets/Menu/main_menu.jpg";
 // The music: Cathedral of Ashes (made by the developer in Suno; the mp3 original is in assets (raw)/music). Volume 16 matches its loudness
 // to the hub's track at 13.5 (it is about 1.5 dB quieter). The clicks and the swoosh: tools/fx/menu_sounds.js.
 const CFG = { saveKey: "SoulRush.progress", newGame: "Tutorial_Level", continueScene: "HUB_Area", music: { file: "assets/Music/cathedral_of_ashes.ogg", volume: 16, channel: 1 },
+  modes: { tailored: "A set path. The gates open one at a time, in order, so you learn the game and its powers as you go.", free: "Every gate is open to you from the start. Take the bosses on in any order." },
   sounds: { select: "assets/Sfx/menu/select.wav", back: "assets/Sfx/menu/back.wav", move: "assets/Sfx/menu/move.wav", volume: 35 } };
 
 // The art is a JPEG: read its size from the SOF marker.
