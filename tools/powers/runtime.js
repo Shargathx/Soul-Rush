@@ -7,11 +7,11 @@
 // Energy: every power costs some (cost, below) out of a pool of ENERGY_MAX (20), full at the start of every fight; each deathblow the player lands gives
 // DEATHBLOW_ENERGY (10) back, never above the full pool, and nothing else refills it. A power without the energy for it does nothing ("Not enough energy").
 // The costs follow how strong and how often usable each one is; the cooldowns are short (halved when energy came in) so a power cannot be spammed.
-// The tutorial and the hub are exempt: no powers there. The selected power and a message show bottom left. Each power below says what it
+// The tutorial and the hub are exempt: no powers there (but the tutorial's practice, once its scene sets __tutorialPowers). The selected power and a message show bottom left. Each power below says what it
 // needs and does; paying in HP goes through Player.SacrificeHP (an event in this sheet takes it off, never kills, and rally cannot win it back).
 const EXEMPT = ["Tutorial_Level", "HUB_Area"], ENERGY_MAX = 20, DEATHBLOW_ENERGY = 10;
 const players = runtimeScene.getObjects("Player");
-if (players.length && !EXEMPT.includes(runtimeScene.getName())) {
+if (players.length && (!EXEMPT.includes(runtimeScene.getName()) || runtimeScene.__tutorialPowers === true)) {   // (the tutorial hands out three practice powers at its step 25: tools/tutorial/build.js)
   const player = players[0], pv = player.getVariables(), g = runtimeScene.getGame().getVariables(), input = gdjs.evtTools.input;
   const st = runtimeScene.__powers || (runtimeScene.__powers = { sel: -1, eDown: 0, cool: {}, msg: "", msgLeft: 0, hud: null, shown: "", energy: ENERGY_MAX, wasDeathblow: false, bar: null, barShown: -1 });
   const dt = Math.min(0.05, runtimeScene.getElapsedTime() / 1000);

@@ -29476,6 +29476,99 @@
           "parameters": [
             "Player",
             "ControlsLocked",
+            "True",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "=",
+            "25"
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"TutTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "TextContainerCapability::TextContainerBehavior::SetValue"
+          },
+          "parameters": [
+            "Tutorial_Prompt",
+            "Text",
+            "=",
+            "\"POWERS TO TRY\" + NewLine() + \"Three at random are yours for this fight.\" + NewLine() + \"Press R to use one. Tap E to switch.\" + NewLine() + \"[F] Continue\""
+          ]
+        }
+      ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Tutorial powers, the page read: F (after a second) gives the controls back and starts the fight, as the curse lesson's last page used to."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "=",
+            "25"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "CompareObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"TutTimer\"",
+            ">=",
+            "1.2"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "KeyFromTextJustPressed"
+          },
+          "parameters": [
+            "",
+            "\"f\""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Player",
+            "ControlsLocked",
             "False",
             ""
           ]
@@ -29521,7 +29614,37 @@
             ""
           ]
         }
-      ]
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Tutorial powers, the powers: the moment the practice page comes up, three random ones go into the loadout and the powers script runs in this scene."
+    },
+    {
+      "type": "BuiltinCommonInstructions::JsCode",
+      "inlineCode": [
+        "// Tutorial powers (tools/tutorial/build.js): when the practice page comes up (TutStep 25), three random powers go into the loadout globals and the powers script (tools/powers/runtime.js) works in this scene from then on.",
+        "const POOL = [\"decoy\",\"bloom\",\"berserk\",\"blood_pact\",\"pistol_parry\",\"cinder_blade\",\"flame_attack\",\"poison_stab\",\"petal_step\",\"petal_counter\",\"zoomies\"];",
+        "if (!runtimeScene.__tutorialPowers && runtimeScene.getVariables().has(\"TutStep\") && runtimeScene.getVariables().get(\"TutStep\").getAsNumber() === 25) {",
+        "  const pick = POOL.slice();",
+        "  for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pick[i]; pick[i] = pick[j]; pick[j] = t; }",
+        "  const g = runtimeScene.getGame().getVariables();",
+        "  for (let i = 0; i < 3; i++) g.get(\"LoadoutSlot\" + (i + 1)).setString(pick[i]);",
+        "  runtimeScene.__tutorialPowers = true;",
+        "}"
+      ],
+      "parameterObjects": "",
+      "useStrict": true,
+      "eventsSheetExpanded": false
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30697,7 +30820,7 @@
             "Tutorial_Prompt",
             "Text",
             "=",
-            "\"USING POWERS\" + NewLine() + \"Press R to use one. Tap E to switch.\" + NewLine() + \"They cost energy. A deathblow refills some.\" + NewLine() + \"[F] Continue\""
+            "\"ENERGY\" + NewLine() + \"Powers cost energy, shown bottom left.\" + NewLine() + \"A deathblow gives some back.\" + NewLine() + \"[F] Continue\""
           ]
         }
       ],

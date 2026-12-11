@@ -32,7 +32,11 @@ const PAGE_MERCY = say(["MERCY", "You spared him and kept all your HP.", "In a r
 // The powers lesson (2 pages, after the brand or mercy page): testers never used powers because nothing told them. What is on the pages: R and a tap of E are
 // tools/powers/runtime.js (the energy pool is 20, a deathblow gives 10 back), the altar picks the three slots (tools/loadout). Practice: no powers in the tutorial.
 const PAGE_POWERS_1 = say(["POWERS", "Every boss you beat leaves you a power.", "Pick up to three at the altar in the hub.", "[F] Continue"]);
-const PAGE_POWERS_2 = say(["USING POWERS", "Press R to use one. Tap E to switch.", "They cost energy. A deathblow refills some.", "[F] Continue"]);
+const PAGE_POWERS_2 = say(["ENERGY", "Powers cost energy, shown bottom left.", "A deathblow gives some back.", "[F] Continue"]);
+// The practice page, before the fight: three random powers are the player's for this fight (the script below picks them at step 25).
+const PAGE_TRY = say(["POWERS TO TRY", "Three at random are yours for this fight.", "Press R to use one. Tap E to switch.", "[F] Continue"]);
+// What the practice may hand out: the actives that work on the tutorial's lone Samurai. No Requiem (it would end the fight at once) and none of the Necromancer's.
+const TRY_POOL = ["decoy", "bloom", "berserk", "blood_pact", "pistol_parry", "cinder_blade", "flame_attack", "poison_stab", "petal_step", "petal_counter", "zoomies"];
 // The curse lesson's pages (its events are in the scene; this sets only their text), keyed by the step their event goes to.
 const CURSE_PAGES = {
   21: say(["THE CURSE", "At 0 HP you lose one of your 5 lives", "and get back up cursed, with less max HP.", "[F] Continue"]),
@@ -69,7 +73,19 @@ const lesson = [
   L.standard([step(38), ...read], [toStep(8), timer, lock("False"), hold(0), text('"Tutorial complete."')]),
 ];
 
-// 1. The bow.
+// 0. The practice powers (step 25, between the curse lesson and the fight). The curse lesson's last page (step 24) now leads here; the old event that gave the player their
+// controls back and woke the fight text moves to step 25. Rerunning finds it in its new place.
+const PRACTICE = "Tutorial powers";
+const PRACTICE_JS = `// Tutorial powers (tools/tutorial/build.js): when the practice page comes up (TutStep 25), three random powers go into the loadout globals and the powers script (tools/powers/runtime.js) works in this scene from then on.
+const POOL = ${JSON.stringify(TRY_POOL)};
+if (!runtimeScene.__tutorialPowers && runtimeScene.getVariables().has("TutStep") && runtimeScene.getVariables().get("TutStep").getAsNumber() === 25) {
+  const pick = POOL.slice();
+  for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pick[i]; pick[i] = pick[j]; pick[j] = t; }
+  const g = runtimeScene.getGame().getVariables();
+  for (let i = 0; i < 3; i++) g.get("LoadoutSlot" + (i + 1)).setString(pick[i]);
+  runtimeScene.__tutorialPowers = true;
+}`;
+
 const fight = L.readJson("layouts/samurai_fight.json"), tut = L.readJson("layouts/tutorial_level.json");
 const bow = fight.objects.find(o => o.name === "Samurai_NPC").animations.find(a => a.name === "Samurai_Bow");
 if (!bow) throw new Error("the fight's Samurai has no Samurai_Bow");
@@ -107,5 +123,19 @@ let pages = 0;
   if (e.events) walk(e.events);
 } })(ev);
 if (pages < 3) throw new Error("the curse lesson's pages were not found (" + pages + ")");
+// 4. The practice powers: step 24's page now leads to step 25 (the practice page, the player still frozen); F there gives the controls back and wakes the fight text.
+const isStep = (e, n) => e.type === "BuiltinCommonInstructions::Standard" && JSON.stringify(e.conditions).includes('"TutStep","=","' + n + '"');
+const had = ev.findIndex(e => L.isComment(e, PRACTICE + ", the page read"));
+let fightActions = null;
+if (had >= 0) { fightActions = JSON.parse(JSON.stringify(ev[had + 1].actions)); L.removeBlocks(ev, [PRACTICE]); }
+const i24 = ev.findIndex(e => isStep(e, 24) && JSON.stringify(e.actions).includes("Tutorial_Prompt"));
+if (i24 < 0) throw new Error("the curse lesson's step 24 event is not in Tutorial_Level");
+if (!fightActions) { fightActions = JSON.parse(JSON.stringify(ev[i24].actions)); if (!JSON.stringify(fightActions).includes('"TutStep","=","6"')) throw new Error("the step 24 event does not go to step 6"); }
+ev[i24].actions = [lock("True"), toStep(25), timer, text(PAGE_TRY)];
+ev.splice(i24 + 1, 0,
+  L.comment(PRACTICE + ", the page read: F (after a second) gives the controls back and starts the fight, as the curse lesson's last page used to."),
+  L.standard([step(25), ...read], fightActions),
+  L.comment(PRACTICE + ", the powers: the moment the practice page comes up, three random ones go into the loadout and the powers script runs in this scene."),
+  L.jsEvent(PRACTICE_JS));
 L.writeJson("layouts/tutorial_level.json", tut);
 console.log("Tutorial choice lesson written (" + lesson.length + " events)");
