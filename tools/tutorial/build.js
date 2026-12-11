@@ -35,8 +35,8 @@ const PAGE_POWERS_1 = say(["POWERS", "Every boss you beat leaves you a power.", 
 const PAGE_POWERS_2 = say(["ENERGY", "Powers cost energy, shown bottom left.", "A deathblow gives some back.", "[F] Continue"]);
 // The practice page, before the fight: three random powers are the player's for this fight (the script below picks them at step 25).
 const PAGE_TRY = say(["POWERS TO TRY", "Three at random are yours for this fight.", "Press R to use one. Tap E to switch.", "[F] Continue"]);
-// What the practice may hand out: the actives that work on the tutorial's lone Samurai. No Requiem (it would end the fight at once) and none of the Necromancer's.
-const TRY_POOL = ["decoy", "bloom", "berserk", "blood_pact", "pistol_parry", "cinder_blade", "flame_attack", "poison_stab", "petal_step", "petal_counter", "zoomies"];
+// What the practice may hand out: the actives that work on the tutorial's lone Samurai. No Requiem (it would end the fight at once), none of the Necromancer's and none of the secret ones (Petal step, Petal counter, Zoomies).
+const TRY_POOL = ["decoy", "bloom", "berserk", "blood_pact", "pistol_parry", "cinder_blade", "flame_attack", "poison_stab"];
 // The curse lesson's pages (its events are in the scene; this sets only their text), keyed by the step their event goes to.
 const CURSE_PAGES = {
   21: say(["THE CURSE", "At 0 HP you lose one of your 5 lives", "and get back up cursed, with less max HP.", "[F] Continue"]),

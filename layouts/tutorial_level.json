@@ -29633,7 +29633,7 @@
       "type": "BuiltinCommonInstructions::JsCode",
       "inlineCode": [
         "// Tutorial powers (tools/tutorial/build.js): when the practice page comes up (TutStep 25), three random powers go into the loadout globals and the powers script (tools/powers/runtime.js) works in this scene from then on.",
-        "const POOL = [\"decoy\",\"bloom\",\"berserk\",\"blood_pact\",\"pistol_parry\",\"cinder_blade\",\"flame_attack\",\"poison_stab\",\"petal_step\",\"petal_counter\",\"zoomies\"];",
+        "const POOL = [\"decoy\",\"bloom\",\"berserk\",\"blood_pact\",\"pistol_parry\",\"cinder_blade\",\"flame_attack\",\"poison_stab\"];",
         "if (!runtimeScene.__tutorialPowers && runtimeScene.getVariables().has(\"TutStep\") && runtimeScene.getVariables().get(\"TutStep\").getAsNumber() === 25) {",
         "  const pick = POOL.slice();",
         "  for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pick[i]; pick[i] = pick[j]; pick[j] = t; }",
