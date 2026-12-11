@@ -697,9 +697,10 @@ module.exports = [
   ["Debug toggle ~ (tools/debugkeys/toggle.js): the key switches every debug key and the debug text off and on again while playing; a held key does not repeat; the normal keys never change; a release build (DEBUG_KEYS false) ignores it and stays off", () => {
     const bad = [], gateCode = script("Combat_Shared", "const DEBUG_KEYS"), togCode = script("Combat_Shared", "__soulRushDebugToggle");
     const savedWindow = global.window, savedPIXI = global.PIXI;
+    const errorListeners = [];
     const setup = (gate, label) => {
       const listeners = [], real = () => true, input = { isKeyPressed: real, wasKeyJustPressed: real, wasKeyReleased: real };
-      global.window = { addEventListener: (type, fn) => { if (type === "keydown") listeners.push(fn); } }; global.PIXI = undefined;
+      global.window = { addEventListener: (type, fn) => { if (type === "keydown") listeners.push(fn); else if (type === "error") errorListeners.push(fn); } }; global.PIXI = undefined;
       const g = { evtTools: { input } }, scene = { getElapsedTime: () => 16 }, gateFn = scriptFn(gate), togFn = scriptFn(togCode);
       return { g, listeners, frame: () => { gateFn(scene, g); togFn(scene, g); }, key: e => listeners.forEach(f => f(e)), debugKey: () => input.wasKeyJustPressed(null, "p") && input.isKeyPressed(null, "Numpad1") && input.wasKeyReleased(null, "F3"), normalKey: () => input.wasKeyJustPressed(null, "a") && input.isKeyPressed(null, "f") && input.wasKeyJustPressed(null, "Space") };
     };
@@ -729,6 +730,18 @@ module.exports = [
       if (s.g.__soulRushDebugTextOff !== true) bad.push("~ should hide the debug text");
       s.key({ code: "Backquote" }); s.frame(); s.frame();
       if (s.g.__soulRushDebugTextOff !== false) bad.push("~ again should show the debug text again");
+      // A script error shows on screen (red text on the UI layer) where debug keys are allowed, once, and never in a release build.
+      for (const [label, src] of [["debug", gateCode], ["release", gateCode.replace("const DEBUG_KEYS = true;", "const DEBUG_KEYS = false;")]]) {
+        errorListeners.length = 0; s = setup(src); const added = [];
+        global.PIXI = { Text: function (t) { this.text = t; this.style = {}; added.push(this); } };
+        const scene = { getElapsedTime: () => 16, getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720 }), getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }) };
+        scriptFn(src)(scene, s.g); scriptFn(togCode)(scene, s.g);
+        if (errorListeners.length !== 1) { bad.push(label + ": the toggle should listen for script errors once, has " + errorListeners.length); continue; }
+        errorListeners[0]({ message: "boom", error: { stack: "Error: boom\n at a\n at b\n at c" } }); errorListeners[0]({ message: "again" });
+        if (label === "debug" && (added.length !== 1 || !/JS error: boom/.test(added[0].text) || /at c/.test(added[0].text))) bad.push("a script error should show once, with the first three stack lines: " + JSON.stringify(added.map(x => x.text)));
+        if (label === "release" && added.length) bad.push("a release build must not show script errors on screen");
+        global.PIXI = undefined;
+      }
       // A release build: the gate is off for good, and ~ changes nothing.
       s = setup(gateCode.replace("const DEBUG_KEYS = true;", "const DEBUG_KEYS = false;")); s.frame();
       s.key({ code: "Backquote" }); s.frame(); s.key({ code: "Backquote" }); s.frame();

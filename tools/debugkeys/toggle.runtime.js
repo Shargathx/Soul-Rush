@@ -11,8 +11,25 @@ if (!gdjs.__soulRushDebugToggle) {
       window.addEventListener("keydown", function (e) { if (!e.repeat && (e.code === "Backquote" || e.key === "~" || e.key === "`")) T.presses++; }, true);
     }
   } catch (e) { /* no window (a test) */ }
+  // A script error shows on screen (red, bottom left) where debug keys are allowed, so a freeze can be reported from a screenshot. The first error only.
+  try {
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("error", function (e) {
+        try {
+          const sc = T.scene;
+          if (!sc || T.errorText || gdjs.__soulRushDebugGate || typeof PIXI === "undefined" || !PIXI.Text) return;
+          const stack = e && e.error && e.error.stack ? String(e.error.stack).split("\n").slice(0, 3).join(" | ") : "";
+          const t = new PIXI.Text("JS error: " + (e && e.message ? e.message : "?") + (stack ? "  " + stack : ""), { fontFamily: "monospace", fontSize: 14, fill: 0xff6060, stroke: 0x000000, strokeThickness: 3, wordWrap: true, wordWrapWidth: sc.getGame().getGameResolutionWidth() - 32 });
+          t.x = 16; t.y = sc.getGame().getGameResolutionHeight() - 120; t.zIndex = 900000;
+          sc.getLayer("UI").getRenderer().getRendererObject().addChild(t);
+          T.errorText = t;
+        } catch (x) { /* nothing more to do */ }
+      }, true);
+    }
+  } catch (e) { /* no window (a test) */ }
 }
 const T = gdjs.__soulRushDebugToggle;
+T.scene = runtimeScene;
 const dt = Math.min(0.1, (typeof runtimeScene.getElapsedTime === "function" ? runtimeScene.getElapsedTime() : 0) / 1000);
 // The message: top right, under the "Debug moves" line, for a moment.
 const showToast = function (text) {
