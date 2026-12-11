@@ -215,7 +215,7 @@ module.exports = [
   }],
   ["Shade, the ending: when it falls it speaks, takes the player, the card says YOU WON. and a beat later it reads YOU WON (YOU WON? masked) and a beat later the ? fades in slowly (a second YOU WON? masked to the ?), and F saves it as beaten and goes back to the hub (no automatic fade)", () => {
     const replaced = []; let key = null;
-    const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === key }, runtimeScene: { replaceScene: (s, n) => replaced.push(n) } } };
+    const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === key }, runtimeScene: { replaceScene: (s, n) => replaced.push(n) } } }, ngCalls = []; gd.__soulRushNewGamePlus = game => ngCalls.push(game);
     const R = rig(null, gd); if (!R) return [];
     const bad = [], store = {}, said = [], saved = global.localStorage, savedPixi = global.PIXI;
     global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
@@ -250,9 +250,35 @@ module.exports = [
       for (const t of said) if (/thank|truly|you did it/i.test(String(t))) bad.push("the ending must not praise or thank the player: " + JSON.stringify(t));
       if (replaced.length) bad.push("it must wait for F before leaving");
       if (!R.sc.__ending) bad.push("scene.__ending should be set");
+      for (const t of ["New Game+", "> New Game+ <", "Main menu"]) if (!said.includes(t) && !texts.some(x => x.o.text === t)) bad.push("the card should offer " + JSON.stringify(t));
       key = "f"; R.frame(); key = null; R.frame();
-      if (replaced.join() !== "HUB_Area") bad.push("F should return to the hub, went to " + replaced.join());
+      if (replaced.join() !== "HUB_Area") bad.push("F on the first choice (New Game+) should load the hub, went to " + replaced.join());
+      if (ngCalls.length !== 1) bad.push("New Game+ should restart the run once, did " + ngCalls.length + " times");
       const p = JSON.parse(store["SoulRush.progress"] || "{}"); if (!p.shadeDefeated || p.ending !== "shade") bad.push("the win should be saved (shadeDefeated, ending shade): " + JSON.stringify(p));
+    } finally { global.localStorage = saved; global.PIXI = savedPixi; }
+    return bad;
+  }],
+  ["Shade, the ending's choice: A or D moves between New Game+ and Main menu; Main menu saves the win, restarts nothing and loads Main_Menu (Continue there goes to the hub)", () => {
+    const replaced = []; let key = null; const ngCalls = [];
+    const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === key }, runtimeScene: { replaceScene: (s, n) => replaced.push(n) } } }; gd.__soulRushNewGamePlus = g => ngCalls.push(g);
+    const R = rig(null, gd); if (!R) return [];
+    const bad = [], store = {}, saved = global.localStorage, savedPixi = global.PIXI, texts = [];
+    global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
+    global.PIXI = Object.assign({}, savedPixi, { Text: function (t) { this.text = t; this.width = String(t).length * 40; this.x = 0; this.y = 0; this.alpha = 1; this.anchor = { set() {} }; this.destroy = () => {}; texts.push(this); } });
+    try {
+      for (let i = 0; i < 60 * 30 && R.sc.__bossKit.state !== "Neutral"; i++) R.frame();
+      R.bv.get("DeathHold").setNumber(1); R.bv.get("Lives").setNumber(0); R.bv.get("JustDied").setBoolean(true);
+      for (let i = 0; i < 60 * 60; i++) { R.frame(); R.bv.get("JustDied").setBoolean(false); }
+      const row = label => texts.find(t => t.text.replace(/[<> ]/g, "") === label.replace(/ /g, "") || t.text.replace(/^> | <$/g, "") === label);
+      if (!row("New Game+") || !row("Main menu")) return ["the card should show New Game+ and Main menu"];
+      if (!/^> New Game\+ <$/.test(row("New Game+").text)) bad.push("New Game+ should be picked at first: " + row("New Game+").text);
+      key = "d"; R.frame(); key = null; R.frame();
+      if (!/^> Main menu <$/.test(row("Main menu").text) || /^>/.test(row("New Game+").text)) bad.push("D should pick Main menu");
+      if (replaced.length) bad.push("moving the pick must not leave");
+      key = "f"; R.frame(); key = null; R.frame();
+      if (replaced.join() !== "Main_Menu") bad.push("F on Main menu should load Main_Menu, went to " + replaced.join());
+      if (ngCalls.length) bad.push("Main menu must not restart the run");
+      const p = JSON.parse(store["SoulRush.progress"] || "{}"); if (!p.shadeDefeated) bad.push("the win should be saved before the choice");
     } finally { global.localStorage = saved; global.PIXI = savedPixi; }
     return bad;
   }],

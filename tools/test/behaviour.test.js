@@ -74,6 +74,79 @@ module.exports = [
     return [...new Set(bad)];
   }],
 
+  // New Game+ (tools/ngplus): after the Shade, the ending, the keeper and the bench all offer a new run that keeps the active powers and the mode.
+  ["New Game+: the helper starts a new run on the same save (no gates, no bosses, the Shade call and brands gone; the mode and the loadout kept; the actives and dodges owned are carried over, passives are not, and later runs add to them); the hub reads the carried powers as owned", () => {
+    const bad = [], code = script("Combat_Shared", "__soulRushNewGamePlus"), saved = global.localStorage;
+    const store = { "SoulRush.progress": JSON.stringify({ awakened: { Samurai_Fight: true }, beaten: { Samurai_Fight: true, Cat_Fight: true }, mode: "tailored", shadeDefeated: true, ending: "shade", capstone: "reap", loadout: { slots: ["requiem", "", ""], dodge: "wraith_dash" }, metalCoatUsed: 2 }) };
+    global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] || null };
+    try {
+      const gv = vars(); gv.get("BossesBeaten").kids.Samurai_Fight = { v: true }; gv.get("PowersOwned").setString("shadow_echo,wraith_dash,requiem,poison_stab,poise,flash_step"); gv.get("JustBeaten").setString("Samurai_Fight");
+      const g = { evtTools: {} }; scriptFn(code)({}, g);
+      if (typeof g.__soulRushNewGamePlus !== "function") return ["the helper is not installed"];
+      const game = { getVariables: () => gv };
+      g.__soulRushNewGamePlus(game);
+      let p = JSON.parse(store["SoulRush.progress"]);
+      if (Object.keys(p.awakened).length || Object.keys(p.beaten).length) bad.push("gates and bosses should start over: " + JSON.stringify(p));
+      if (p.shadeDefeated || p.ending || p.capstone || p.metalCoatUsed) bad.push("the Shade call, the capstone and the coat uses should start over: " + JSON.stringify(p));
+      if (p.mode !== "tailored" || p.ngPlus !== 1) bad.push("the mode stays and the run count goes to 1: " + JSON.stringify(p));
+      if ([].concat(p.kept).sort().join() !== "flash_step,poison_stab,requiem,wraith_dash") bad.push("the actives and dodges owned are kept, the passives are not: " + p.kept);
+      if (!p.loadout || p.loadout.dodge !== "wraith_dash") bad.push("the loadout stays");
+      if (Object.keys(gv.get("BossesBeaten").kids).length || gv.get("JustBeaten").getAsString() !== "") bad.push("the beaten globals should be cleared");
+      gv.get("PowersOwned").setString("decoy,poison_stab"); g.__soulRushNewGamePlus(game); p = JSON.parse(store["SoulRush.progress"]);
+      if (p.ngPlus !== 2 || [].concat(p.kept).sort().join() !== "decoy,flash_step,poison_stab,requiem,wraith_dash") bad.push("a second New Game+ adds to what was kept: " + JSON.stringify(p));
+      const hub = script("HUB_Area", "Hub gates.");
+      if (!/for \(const id of st\.progress\.kept \|\| \[\]\) if \(ownedIds\.indexOf\(id\) < 0\) ownedIds\.push\(id\)/.test(hub)) bad.push("the hub must count the carried powers as owned");
+    } finally { global.localStorage = saved; }
+    return bad;
+  }],
+
+  ["New Game+ in the hub: with the Shade beaten, F at the keeper asks (New Game+ / Not now) instead of talking, the bench offers a third choice, and both ask again (No picked) before the screen goes black and the save restarts; before the Shade, neither offers it", () => {
+    const code = script("HUB_Area", "Hub interactions"), ng = script("Combat_Shared", "__soulRushNewGamePlus"), bad = [], saved = global.localStorage;
+    const make = defeated => {
+      const bench = obj("Hub_Bench", { vars: { Action: "rest" } }), keeper = obj("Hub_Keeper", { vars: { Action: "speak" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
+      bench.x = 500; bench.w = 80; keeper.x = 1500; keeper.w = 80; player.x = 500; prompt.hidden = true;
+      const gvars = vars(); gvars.get("BossesBeaten").kids.Samurai_Fight = { v: true }; gvars.get("PowersOwned").setString("poison_stab");
+      let pressed = new Set(), replaced = null; const store = { "SoulRush.progress": JSON.stringify({ awakened: { Samurai_Fight: true }, beaten: { Samurai_Fight: true }, mode: "free" }) };
+      global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
+      const scene = { __hubGates: { progress: { awakened: { Samurai_Fight: true }, beaten: { Samurai_Fight: true }, mode: "free", shadeDefeated: defeated, kept: [] } }, getName: () => "HUB_Area",
+        getObjects: n => ({ Player: [player], Hub_Bench: [bench], Hub_Keeper: [keeper], Hub_Prompt: [prompt], Hub_Dialog: [dialog] })[n] || [],
+        getTimeManager: TIME,
+        getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => ({ addChild(g) { g.parent = { removeChild() {} }; } }) }) }),
+        getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars }) };
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene: (s, n) => { replaced = n; } } } };
+      scriptFn(ng)({}, gd);
+      const fn = scriptFn(code), frame = (...keys) => { prompt.hidden = true; pressed = new Set(keys); fn(scene, gd); pressed = new Set(); }, run = n => { for (let i = 0; i < n; i++) frame(); };
+      return { bench, keeper, player, dialog, store, frame, run, replaced: () => replaced, scene };
+    };
+    try {
+      let h = make(true); h.run(2); h.player.x = 1500; h.run(2); h.frame("f"); h.run(3);
+      if (!/New Game\+/.test(h.dialog.text) || !/Not now/.test(h.dialog.text) || !/> New Game\+ </.test(h.dialog.text)) bad.push("F at the keeper after the Shade should ask New Game+ / Not now, dialog: " + JSON.stringify(h.dialog.text));
+      h.frame("d"); h.frame("f"); h.run(3);
+      if (h.player.getVariables().get("ControlsLocked").getAsBoolean() || !/fire will keep/.test(h.dialog.text)) bad.push("Not now should close the question with a line: " + JSON.stringify(h.dialog.text));
+      h.run(600); h.frame("f"); h.run(2); h.frame("f"); h.run(3);
+      if (!/Begin again/.test(h.dialog.text) || !/> No </.test(h.dialog.text)) bad.push("New Game+ should ask again with No picked: " + JSON.stringify(h.dialog.text));
+      h.frame("f"); h.run(3);
+      if (JSON.parse(h.store["SoulRush.progress"]).ngPlus) bad.push("answering No still started a new run");
+      h.run(600); h.frame("f"); h.run(2); h.frame("f"); h.run(2); h.frame("d"); h.frame("f"); h.run(400);
+      const p = JSON.parse(h.store["SoulRush.progress"]);
+      if (h.replaced() !== "HUB_Area" || p.ngPlus !== 1 || Object.keys(p.beaten).length || p.mode !== "free" || p.kept.join() !== "poison_stab") bad.push("Yes should restart the save (kept poison_stab, mode free) and load the hub again, went " + h.replaced() + ", save " + JSON.stringify(p));
+      h = make(true); h.run(2); h.frame("f"); h.run(3);
+      if (!/New Game\+/.test(h.dialog.text) || !/Start over/.test(h.dialog.text) || !/Rest/.test(h.dialog.text)) bad.push("the bench after the Shade should offer Rest, Start over and New Game+: " + JSON.stringify(h.dialog.text));
+      h.frame("a"); h.run(2);
+      if (!/> New Game\+ </.test(h.dialog.text)) bad.push("A from Rest should wrap round to New Game+: " + JSON.stringify(h.dialog.text));
+      h.frame("f"); h.run(3);
+      if (!/Begin again/.test(h.dialog.text)) bad.push("New Game+ at the bench should ask to confirm: " + JSON.stringify(h.dialog.text));
+      h.frame("d"); h.frame("f"); h.run(400);
+      if (h.replaced() !== "HUB_Area" || JSON.parse(h.store["SoulRush.progress"]).ngPlus !== 1) bad.push("Yes at the bench should start the new run");
+      // Before the Shade: no offer.
+      h = make(false); h.run(2); h.player.x = 1500; h.run(2); h.frame("f"); h.run(3);
+      if (/New Game\+/.test(h.dialog.text) || h.player.getVariables().get("ControlsLocked").getAsBoolean()) bad.push("before the Shade the keeper just talks: " + JSON.stringify(h.dialog.text));
+      h.player.x = 500; h.run(400); h.frame("f"); h.run(3);
+      if (/New Game\+/.test(h.dialog.text)) bad.push("before the Shade the bench offers only Rest and Start over");
+    } finally { global.localStorage = saved; }
+    return bad;
+  }],
+
   ["hub bench: F rests; Start over asks again, wipes all progress in place without reloading; Esc closes", () => {
     const code = script("HUB_Area", "Hub interactions"), bad = [];
     const bench = obj("Hub_Bench", { vars: { Action: "rest" } }), player = obj("Player"), prompt = obj("Hub_Prompt"), dialog = obj("Hub_Dialog");
@@ -2043,7 +2116,7 @@ module.exports = [
     if (!J(s20.actions).includes('"ControlsLocked","True"')) bad.push("step 20 must freeze the player (ControlsLocked True)");
     if (!J(s20.actions).includes("Player_Idle")) bad.push("step 20 must put the player in the idle pose");
     // 3. The chain of pages: each waits for F and at least a second.
-    const chain = [[21, 22], [22, 23], [24, 6]];
+    const chain = [[21, 22], [22, 23], [24, 25], [25, 6]];   // (25 is the practice powers page: tools/tutorial/build.js)
     for (const [from, to] of chain) {
       const e = at(from).find(x => J(x.actions).includes('"TutStep","=","' + to + '"'));
       if (!e) { bad.push("step " + from + " must lead to step " + to); continue; }
@@ -2060,7 +2133,7 @@ module.exports = [
     const P = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")), pl = P.objects.find(o => o.name === "Player"), pv = n => (pl.variables.find(x => x.name === n) || {}).value;
     if (pv("Lives") !== 5) bad.push("the lesson's 5 lives no longer match the Player's variables");
     if (!J(s20.actions).includes('"DeflectDisabled","True"')) bad.push("step 20 must block deflecting while the player is frozen (DeflectDisabled True)");
-    { const e24 = at(24).find(x => J(x.actions).includes('"TutStep","=","6"')); if (!e24 || !J(e24.actions).includes('"DeflectDisabled","False"')) bad.push("the lesson must allow deflecting again at the end"); }
+    { const e24 = at(25).find(x => J(x.actions).includes('"TutStep","=","6"')); if (!e24 || !J(e24.actions).includes('"DeflectDisabled","False"')) bad.push("the lesson must allow deflecting again at the end"); }
     { const pm = load().sheets.find(s => s.name === "Player_Movement"); let ok = false; walk(pm.events, e => { if (J(e.actions).includes("Player_Deflect_") && J(e.actions).includes('"IsDeflecting","True"') && J(e.conditions).includes('"DeflectDisabled","False"')) ok = true; }); if (!ok) bad.push("starting a deflect must need DeflectDisabled false (Player_Movement)"); }
     { const stops = at(23).filter(e => J(e.actions).includes('"AIState","=","\\"Inactive\\""') && J(e.conditions).includes("CurseStacks") && !J(e.conditions).includes("CompareObjectTimer")), plain = stops.find(e => !J(e.conditions).includes("ComboCount"));
       if (!plain) bad.push("no stop event at step 23"); else for (const st of ["Attacking", "PetalCast", "DashTell", "PassingStrike", "GrabHold"]) if (!J(plain.conditions).includes(st)) bad.push("the plain stop must wait while he is " + st + " (stopping him mid swing cut his animation short: the after-the-first-swing event handles Attacking)");
@@ -4868,7 +4941,22 @@ module.exports = [
     const toPowers = top.find(e => J(e.conditions).includes('"TutStep",">=","35"') && J(e.conditions).includes('"TutStep","<=","36"'));
     if (!goes(toPowers, 37) || !J(toPowers.conditions).includes('\\"f\\"') || !shown(toPowers).includes("POWERS") || !shown(toPowers).includes("altar")) bad.push("F on the brand or mercy page shows the first powers page (what a power is, the altar in the hub)");
     const page2 = from(37).find(e => goes(e, 38));
-    if (!page2 || !J(page2.conditions).includes('\\"f\\"') || !/Press R/.test(shown(page2)) || !/Tap E/.test(shown(page2)) || !/energy/.test(shown(page2))) bad.push("F on the first powers page shows the second: Press R to use one, Tap E to switch, energy");
+    if (!page2 || !J(page2.conditions).includes('\\"f\\"') || !/energy/i.test(shown(page2))) bad.push("F on the first powers page shows the second: energy");
+    // Practice: after the curse lesson, a page says three random powers are theirs for the fight (R uses, a tap of E switches); the script gives three different ones from the pool at step 25 only.
+    const toTry = top.find(e => J(e.conditions).includes('"TutStep","=","24"') && J(e.actions).includes("Tutorial_Prompt"));
+    if (!goes(toTry, 25) || !J(toTry.actions).includes("POWERS TO TRY") || !J(toTry.actions).includes("Press R to use one. Tap E to switch.") || !J(toTry.actions).includes('"ControlsLocked","True"')) bad.push("the curse lesson's last page leads to step 25, the practice page (Press R to use one, Tap E to switch), the player still frozen");
+    const fight = from(25).find(e => goes(e, 6));
+    if (!fight || !J(fight.conditions).includes('\\"f\\"') || !J(fight.actions).includes('"ControlsLocked","False"') || !J(fight.actions).includes("He fights back now")) bad.push("F on the practice page gives the controls back and starts the fight (step 6, \"He fights back now\")");
+    let pick = null; walk(tl.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("__tutorialPowers")) pick = codeOf(e); });
+    if (!pick) bad.push("no script gives the practice powers");
+    else {
+      const run = step => { const gv = {}, vv = { TutStep: step }; const sc = { getVariables: () => ({ has: k => k in vv, get: k => ({ getAsNumber: () => vv[k] }) }), getGame: () => ({ getVariables: () => ({ get: k => ({ setString: s => { gv[k] = s; } }) }) }) }; scriptFn(pick)(sc, {}); return { gv, sc }; };
+      let r = run(24); if (Object.keys(r.gv).length || r.sc.__tutorialPowers) bad.push("the practice powers must wait for step 25");
+      const POW = require("../powers/powers.js"), seen = new Set();
+      for (let i = 0; i < 40; i++) { r = run(25); const ids = [1, 2, 3].map(n => r.gv["LoadoutSlot" + n]); if (new Set(ids).size !== 3 || ids.some(id => !POW.POWERS.some(p => p.id === id && p.kind === "active" && p.built))) bad.push("three different built actives expected, got " + ids); ids.forEach(id => seen.add(id)); if (r.sc.__tutorialPowers !== true) bad.push("step 25 must switch the powers on in this scene"); if (ids.includes("requiem")) bad.push("Requiem would end the fight at once"); }
+      if (seen.size < 6) bad.push("the three powers should be random, only " + seen.size + " different ones in 40 tries");
+    }
+    if (!/runtimeScene\.__tutorialPowers === true/.test(codeOf(sheets.find(s => s.name === "Combat_Shared").events.find(e => e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("const EXEMPT = [\"Tutorial_Level\", \"HUB_Area\"]")) || {}))) bad.push("the powers script must run in the tutorial once the scene sets __tutorialPowers");
     const end = from(38).find(e => goes(e, 8));
     if (!goes(end, 8) || !J(end.actions).includes('"HoldVictory","=","0"') || !J(end.conditions).includes('\\"f\\"')) bad.push("F on the last page ends the tutorial and lets the fade go");
     // Every lesson event has its comment above it.

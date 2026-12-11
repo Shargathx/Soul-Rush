@@ -493,7 +493,9 @@ function shadeAI(k) {
     k.scene.__blackedOut = true;
     const W = k.scene.getGame().getGameResolutionWidth(), H = k.scene.getGame().getGameResolutionHeight();
     const word = (txt, y, size, fill) => { if (!top) return null; const t = new PIXI.Text(txt, { fontFamily: "Georgia, serif", fontSize: size, fill, letterSpacing: 6 }); if (t.anchor) t.anchor.set(0.5); t.x = W / 2; t.y = y; t.zIndex = 2000001; t.alpha = 0; top.addChild(t); card.push(t); return t; };
-    const won = word("YOU WON?", H * 0.42, 64, 0xd9c27a), then = word("The shadow walks on.", H * 0.42 + 70, 28, 0x9a86c8), ask = word("F  to return", H * 0.9, 18, 0x6f6878);
+    const won = word("YOU WON?", H * 0.42, 64, 0xd9c27a), then = word("The shadow walks on.", H * 0.42 + 70, 28, 0x9a86c8), ask = word("A / D to choose    F to confirm", H * 0.92, 18, 0x6f6878);
+    // After the card: New Game+ (a new run in the hub, the active powers kept: gdjs.__soulRushNewGamePlus, tools/ngplus) or the main menu (Continue there goes to the hub).
+    const CHOICES = [["New Game+", "ngplus"], ["Main menu", "menu"]], rowText = CHOICES.map((c, i) => word(c[0], H * (0.70 + 0.07 * i), 30, 0xd9c27a));
     // The card reads "YOU WON", and a beat later a "?" fades in slowly at its end (2026-12-07: the Shade doubts the win). Two copies of "YOU WON?" on the same spot:
     // the first masked to "YOU WON" (shown as usual), the second masked to the "?" alone and faded in. Same Text twice, so nothing shifts; the masks meet where
     // "YOU WON" ends (a Text of it measured in the same style, then dropped). Without masks (no Graphics) the card just shows "YOU WON?".
@@ -514,17 +516,22 @@ function shadeAI(k) {
       yield;
     }
     for (let t = 0; t < 2.0; t += k.dt) { if (then) then.alpha = Math.min(1, t / 1.2); yield; }
-    for (let t = 0; t < 1.0; t += k.dt) { if (ask) ask.alpha = Math.min(1, t / 1.0) * 0.8; yield; }
+    let pick = 0;
+    const showRows = function (a) { rowText.forEach(function (r, i) { if (!r) return; r.text = i === pick ? "> " + CHOICES[i][0] + " <" : CHOICES[i][0]; r.alpha = a * (i === pick ? 1 : 0.6); }); };
+    for (let t = 0; t < 1.0; t += k.dt) { const a = Math.min(1, t / 1.0); if (ask) ask.alpha = a * 0.8; showRows(a); yield; }
     // The Shade is beaten for good: the hub will not call it again.
     try { const key = "SoulRush.progress", saved = JSON.parse(localStorage.getItem(key) || "null") || { awakened: {}, beaten: {} }; saved.shadeDefeated = true; saved.ending = "shade"; localStorage.setItem(key, JSON.stringify(saved)); } catch (e) { /* no storage (a test, a private window) */ }
     const input = gdjs && gdjs.evtTools && gdjs.evtTools.input;
+    const pressed = function (names) { return !!input && names.some(function (n) { return input.wasKeyJustPressed(k.scene, n); }); };
     while (true) {
       yield;
-      if (input && (input.wasKeyJustPressed(k.scene, "f") || input.wasKeyJustPressed(k.scene, "Return"))) break;
+      if (pressed(["a", "d", "w", "s", "Left", "Right", "Up", "Down"])) { pick = 1 - pick; showRows(1); }
+      if (pressed(["f", "Return"])) break;
     }
     for (const c of card) if (c.destroy) c.destroy();
     if (black && black.destroy) black.destroy();
-    if (gdjs && gdjs.evtTools && gdjs.evtTools.runtimeScene) gdjs.evtTools.runtimeScene.replaceScene(k.scene, "HUB_Area", false);
+    if (CHOICES[pick][1] === "ngplus" && typeof gdjs.__soulRushNewGamePlus === "function") gdjs.__soulRushNewGamePlus(k.scene.getGame());
+    if (gdjs && gdjs.evtTools && gdjs.evtTools.runtimeScene) gdjs.evtTools.runtimeScene.replaceScene(k.scene, CHOICES[pick][1] === "menu" ? "Main_Menu" : "HUB_Area", false);
     while (true) yield;
   }
   function* idle() { k.clearHits(); while (true) yield* k.play("idle"); }
