@@ -230,6 +230,53 @@ module.exports = [
     return bad;
   }],
 
+  // Game modes (the menu's New Game screen saves progress.mode): tailored opens the gates one at a time in hub.js's order, free (and a save with no mode) is the shard rule above.
+  ["hub gates, tailored mode: only the next unbeaten gate in order can be woken, the others are sealed and say which boss comes first, beating a boss opens the next, debug key G still opens all; free mode and a save with no mode wake any gate", () => {
+    const code = script("HUB_Area", "Hub gates."), bad = [], saved = global.localStorage;
+    const gate = (name, x, v) => Object.assign(obj(name, { vars: Object.assign({ Note: "", Shown: "" }, v), extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x, y: 420, h: 236 });
+    const torii = gate("Hub_Gate_Torii", 1850, { Scene: "Samurai_Fight", Label: "The Samurai", State: "active", Order: "1" });
+    const eclipse = gate("Hub_Gate_Eclipse", 2950, { Scene: "Leaf_Ranger_Fight", Label: "The Leaf Ranger", State: "active", Order: "2" });
+    const blades = gate("Hub_Gate_Blades", 960, { Scene: "Bladekeeper_Fight", Label: "The Bladekeeper", State: "active", Order: "5" });
+    const make = progress => {
+      const player = obj("Player", { extra: { getAnimationName() { return this.anim; } } }), prompt = obj("Hub_Prompt"); player.x = 2400; player.y = 600;
+      const gvars = vars(); gvars.get("JustBeaten").setString("");
+      const store = { "SoulRush.progress": progress };
+      global.localStorage = { setItem: (k, v) => { store[k] = v; }, getItem: k => store[k] };
+      let pressed = new Set();
+      const scene = { getName: () => "HUB_Area", __cameraFollow: { x: 2400, y: 360 }, createObject: n => new Proxy(obj(n), { get: (t, k) => k in t ? t[k] : () => {} }),
+        getObjects: n => ({ Player: [player], Hub_Prompt: [prompt], Hub_Gate_Torii: [torii], Hub_Gate_Eclipse: [eclipse], Hub_Gate_Blades: [blades] })[n] || [],
+        getTimeManager: TIME,
+        getLayer: () => ({ getCameraX: () => 2400, getCameraY: () => 360, getRenderer: () => ({ getRendererObject: () => ({ addChild() {} }) }) }),
+        getGame: () => ({ getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getVariables: () => gvars, getSoundManager: () => ({ playSound() {} }) }) };
+      const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => pressed.has(k) }, runtimeScene: { replaceScene() {} } } };
+      const fn = scriptFn(code), frame = (...keys) => { pressed = new Set(keys); fn(scene, gd); pressed = new Set(); };
+      return { player, prompt, gvars, store, scene, frame, run: n => { for (let i = 0; i < n; i++) frame(); }, shown: g => g.getVariables().get("Shown").getAsString() };
+    };
+    try {
+      let h = make("{\"awakened\":{},\"beaten\":{},\"mode\":\"tailored\"}"); h.run(2);
+      if (h.shown(torii) !== "ready" || h.shown(eclipse) !== "locked" || h.shown(blades) !== "locked") bad.push("tailored, fresh: the Samurai's gate should be ready and the others sealed, got " + [h.shown(torii), h.shown(eclipse), h.shown(blades)]);
+      h.player.x = 960; h.run(2);
+      if (h.prompt.text !== "The Bladekeeper - not yet: defeat The Samurai first") bad.push("tailored, at the steel gate the prompt says " + JSON.stringify(h.prompt.text));
+      h.frame("f"); h.run(400);
+      if (JSON.parse(h.store["SoulRush.progress"]).awakened.Bladekeeper_Fight || h.shown(blades) !== "locked") bad.push("tailored: F woke a gate that is not next");
+      h.player.x = 1850; h.run(2);
+      if (h.prompt.text !== "[F] Awaken - The Samurai  (Gate shards: 1)") bad.push("tailored, at the first gate the prompt says " + JSON.stringify(h.prompt.text));
+      h.frame("g"); h.run(2);
+      if (h.shown(blades) !== "active" || h.shown(eclipse) !== "active") bad.push("tailored: debug key G should still open every gate");
+      h.frame("g"); h.run(2);
+      if (h.shown(blades) !== "locked") bad.push("tailored: a second G should close them again");
+      h.gvars.get("BossesBeaten").getChild("Samurai_Fight").setBoolean(true); h.run(2);
+      if (h.shown(torii) !== "completed" || h.shown(eclipse) !== "ready" || h.shown(blades) !== "locked") bad.push("tailored, Samurai beaten: the Leaf Ranger's gate should be next (ready), the Bladekeeper's still sealed, got " + [h.shown(torii), h.shown(eclipse), h.shown(blades)]);
+      h.player.x = 960; h.run(2);
+      if (h.prompt.text !== "The Bladekeeper - not yet: defeat The Leaf Ranger first") bad.push("tailored, after the Samurai the steel gate says " + JSON.stringify(h.prompt.text));
+      for (const [label, save] of [["free", "{\"awakened\":{},\"beaten\":{},\"mode\":\"free\"}"], ["no mode (an old save)", "{\"awakened\":{},\"beaten\":{}}"]]) {
+        h = make(save); h.run(2);
+        if (h.shown(torii) !== "ready" || h.shown(eclipse) !== "ready" || h.shown(blades) !== "ready") bad.push(label + ": every gate should be ready to wake, got " + [h.shown(torii), h.shown(eclipse), h.shown(blades)]);
+      }
+    } finally { global.localStorage = saved; }
+    return bad;
+  }],
+
   ["hub gates: the Gunslinger's desert door opens after the Leaf Ranger, past the sealed Fire Knight; F wakes it, then enters", () => {
     const code = script("HUB_Area", "Hub gates."), bad = [];
     const gate = (name, x, v) => Object.assign(obj(name, { vars: Object.assign({ Note: "", Shown: "" }, v), extra: { getAnimationName() { return this.anim; }, getAnimationFrame: () => 0 } }), { x, y: 420, h: 236 });
@@ -4846,15 +4893,22 @@ module.exports = [
         if (!exists(music.file)) bad.push("menu music missing: " + music.file);
         if (!project.resources.resources.some(x => x.name === music.file && x.kind === "audio" && x.preloadAsSound)) bad.push("menu music not registered (preloaded as a sound): " + music.file);
       }
-      let r = run(null, ["Return"]);
-      if (r.clicks !== "select") bad.push("New Game should click once (select), got: " + r.clicks);
+      let r = run(null, ["Return", "Return"]);
+      if (r.clicks !== "select,select") bad.push("New Game then Tailored should click select twice, got: " + r.clicks);
+      if (!r.seen.some(s => s === "Tailored/Free/Back")) bad.push("New Game should ask how to play (Tailored/Free/Back), rows seen: " + r.seen.slice(0, 6));
       const nm = music && r.channels[music.channel];
       if (!nm || nm.file !== music.file || !nm.loop || nm.plays !== 1) bad.push("the menu should start its track once, looping: " + JSON.stringify(nm));
       if (!nm || nm.volume > 0.001) bad.push("New Game should fade the menu music out with the screen");
       if (r.data.Tutorial_Level.sceneData.stopSoundsOnStartup !== true || r.data.HUB_Area.sceneData.stopSoundsOnStartup !== true) bad.push("New Game changed a scene's Stop sounds on startup");
       if (r.seen[0] !== "New Game/Exit") bad.push("with no save the rows should be New Game/Exit, got " + r.seen[0]);
       if (r.went !== "Tutorial_Level") bad.push("New Game with no save went to " + r.went + ", not Tutorial_Level");
-      if (!r.save || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("New Game didn't write a fresh save: " + r.save);
+      if (!r.save || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{},\"mode\":\"tailored\"}") bad.push("New Game then Tailored didn't write a fresh tailored save: " + r.save);
+      const fr = run(null, ["Return", "Down", "Return"]);
+      if (fr.went !== "Tutorial_Level" || !fr.save || JSON.parse(fr.save).mode !== "free") bad.push("New Game then Free should start the tutorial with mode free (went " + fr.went + ", save " + fr.save + ")");
+      const bk = run(null, ["Return", "Down", "Down", "Return"]);
+      if (bk.went || bk.save || bk.menu.choosing) bad.push("Back on the mode screen should return to the menu without starting (went " + bk.went + ", save " + bk.save + ")");
+      const es = run(null, ["Return", "Escape"]);
+      if (es.went || es.save || es.menu.choosing) bad.push("Esc on the mode screen should return to the menu without starting");
       if (Object.keys(r.gv.get("BossesBeaten").kids).length) bad.push("New Game left BossesBeaten set");
       r = run(SAVE, ["Return"]);
       if (r.seen[0] !== "Continue/New Game/Exit") bad.push("with a save the rows should be Continue/New Game/Exit, got " + r.seen[0]);
@@ -4871,9 +4925,9 @@ module.exports = [
       r = run(SAVE, ["Down", "Return", "Escape"]);
       if (r.menu.asking || r.went) bad.push("Esc didn't close the question");
       if (r.clicks !== "move,select,back") bad.push("Esc out of the question should click back, got: " + r.clicks);
-      r = run(SAVE, ["Down", "Return", "Down", "Return"]);
-      if (r.clicks !== "move,select,move,select") bad.push("Down, New Game, Down, Yes should swoosh and click each time, got: " + r.clicks);
-      if (r.went !== "Tutorial_Level" || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{}}") bad.push("Yes should wipe the save and go to Tutorial_Level (went " + r.went + ", save " + r.save + ")");
+      r = run(SAVE, ["Down", "Return", "Down", "Return", "Return"]);
+      if (r.clicks !== "move,select,move,select,select") bad.push("Down, New Game, Down, Yes, Tailored should swoosh and click each time, got: " + r.clicks);
+      if (r.went !== "Tutorial_Level" || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{},\"mode\":\"tailored\"}") bad.push("Yes should wipe the save and go to Tutorial_Level (went " + r.went + ", save " + r.save + ")");
       r = run(SAVE, ["Up", "Return"]);
       if (!r.stopped || r.went) bad.push("Exit didn't quit the game");
       if (r.clicks !== "move,select") bad.push("Up to Exit should swoosh, then click once, got: " + r.clicks);

@@ -4,6 +4,8 @@
 //
 // Continue is shown only when there is a save (the hub writes one, and New Game writes an empty one). New Game over a save asks first,
 // with No picked. Choosing a row makes a quiet click (sounds.select), No and Esc a lower one (sounds.back), and moving to another row a soft swoosh (sounds.move).
+// New Game then asks how to play (CFG.modes): Tailored (the hub's gates open one at a time, in their order) or Free (any gate, any order). The choice is saved as
+// `mode` in the progress ("tailored" or "free"; a save without one plays as free), and the hub reads it. Back or Esc goes back to the menu.
 // The menu's own track loops here and fades out with the screen when leaving.
 // Keys: Up/Down or W/S, Enter/Space/E to choose, Esc/Backspace to go back; a mouse and a gamepad (d-pad or left stick, A, B) work too.
 const FADE_IN = 1.0, FADE_OUT = 0.6;                  // Seconds of the fade from black at the start, and to black when leaving.
@@ -17,7 +19,7 @@ const hasSave = function () { try { return localStorage.getItem(CFG.saveKey) !==
 
 let st = runtimeScene.__menu;
 if (!st) {
-  st = runtimeScene.__menu = { t: 0, row: 0, asking: false, leaving: null, pad: {}, mouse: null };
+  st = runtimeScene.__menu = { t: 0, row: 0, asking: false, choosing: false, leaving: null, pad: {}, mouse: null };
   const ui = runtimeScene.getLayer("UI").getRenderer().getRendererObject();
   st.box = new PIXI.Container(); ui.addChild(st.box);
   game.getSoundManager().playSoundOnChannel(CFG.music.file, CFG.music.channel, true, CFG.music.volume, 1);
@@ -31,6 +33,7 @@ if (!st) {
   };
   st.title = text("SOUL RUSH", 76, COLORS.title, { letterSpacing: 6, strokeThickness: 7 }); st.title.x = LEFT - 6; st.title.y = TITLE_Y;
   st.ask = text("", 22, COLORS.ask, { wordWrap: true, wordWrapWidth: 420, strokeThickness: 4 }); st.ask.x = LEFT; st.ask.y = FIRST_ROW - 70;
+  st.desc = text("", 20, COLORS.ask, { wordWrap: true, wordWrapWidth: 560, strokeThickness: 4 }); st.desc.x = LEFT; st.desc.y = FIRST_ROW + 3 * ROW + 6;
   st.rows = [0, 1, 2].map(function (i) { const t = text("", 34, COLORS.row); t.x = LEFT + 26; t.y = FIRST_ROW + i * ROW; return t; });
   st.mark = new PIXI.Graphics(); st.mark.beginFill(COLORS.mark, 1); st.mark.drawPolygon([0, -7, 7, 0, 0, 7, -7, 0]); st.mark.endFill(); st.box.addChild(st.mark);
   st.hint = text("Up / Down to choose,  Enter to select", 16, COLORS.row, { strokeThickness: 3 }); st.hint.x = LEFT; st.hint.y = H - 60; st.hint.alpha = 0.7;
@@ -40,6 +43,7 @@ st.t += dt;
 
 // The rows on show: { label, act }.
 const itemsNow = function () {
+  if (st.choosing) return [{ label: "Tailored", act: "tailored", desc: CFG.modes.tailored }, { label: "Free", act: "free", desc: CFG.modes.free }, { label: "Back", act: "back", desc: "" }];
   return st.asking
     ? [{ label: "No", act: "back" }, { label: "Yes", act: "wipe" }]
     : (hasSave() ? [{ label: "Continue", act: "continue" }] : []).concat([{ label: "New Game", act: "new" }, { label: "Exit", act: "exit" }]);
@@ -98,18 +102,20 @@ if (input.isMouseButtonReleased(runtimeScene, "Left") && hover >= 0) { st.row = 
 if (move) st.row = (st.row + move + st.items.length) % st.items.length;
 const click = function (file) { game.getSoundManager().playSound(file, false, CFG.sounds.volume, 1); };
 if (st.row !== rowBefore && !choose && !back) click(CFG.sounds.move);
-if (back && st.asking) { click(CFG.sounds.back); st.asking = false; st.row = 1; }
+if (back && st.choosing) { click(CFG.sounds.back); st.choosing = false; st.row = hasSave() ? 1 : 0; }
+else if (back && st.asking) { click(CFG.sounds.back); st.asking = false; st.row = 1; }
 else if (choose) {
   const act = st.items[st.row].act;
   click(act === "back" ? CFG.sounds.back : CFG.sounds.select);
   const leave = function (scene) { st.leaving = { t: 0, scene: scene }; };
   if (act === "continue") leave(CFG.continueScene);
   else if (act === "exit") leave(null);
-  else if (act === "back") { st.asking = false; st.row = hasSave() ? 1 : 0; }
+  else if (act === "back") { st.asking = false; st.choosing = false; st.row = hasSave() ? 1 : 0; }
   else if (act === "new" && hasSave()) { st.asking = true; st.row = 0; }
-  else if (act === "new" || act === "wipe") {
+  else if (act === "new" || act === "wipe") { st.asking = false; st.choosing = true; st.row = 0; }
+  else if (act === "tailored" || act === "free") {
     // A fresh start: an empty save (so Continue shows next time), and the globals the hub fills from the save cleared, as the hub's Start over does.
-    try { localStorage.setItem(CFG.saveKey, JSON.stringify({ awakened: {}, beaten: {} })); } catch (e) {}
+    try { localStorage.setItem(CFG.saveKey, JSON.stringify({ awakened: {}, beaten: {}, mode: act })); } catch (e) {}
     const g = game.getVariables(), bb = g.get("BossesBeaten");
     for (const scene of Object.keys(bb.getAllChildren())) bb.removeChild(scene);
     g.get("JustBeaten").setString("");
@@ -121,7 +127,8 @@ else if (choose) {
 
 // Draw: the rows, the picked one bright with the mark beside it, and the question when asking.
 st.items = itemsNow();
-st.ask.text = st.asking ? "Start a new game? Your saved progress will be lost." : "";
+st.ask.text = st.choosing ? "How do you want to play?" : st.asking ? "Start a new game? Your saved progress will be lost." : "";
+st.desc.text = st.choosing && st.items[st.row] ? st.items[st.row].desc : "";
 for (let i = 0; i < st.rows.length; i++) {
   const r = st.rows[i], item = st.items[i];
   r.text = item ? item.label : "";
