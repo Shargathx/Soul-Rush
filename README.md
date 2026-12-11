@@ -5,7 +5,7 @@ a deathblow. Between fights the player rests in a ruined cathedral hub, where ea
 
 ## Opening the project
 
-Open `Soul Rush.json` in GDevelop 5. The game starts at the main menu (`Main_Menu`): New Game goes to the tutorial with a fresh save, Continue (shown only when there is a save) to the hub (`HUB_Area`).
+Open `Soul Rush.json` in GDevelop 5. The game starts at the main menu (`Main_Menu`): New Game asks how to play, then goes to the tutorial with a fresh save, Continue (shown only when there is a save) to the hub (`HUB_Area`). **Tailored** opens the hub's gates one at a time in their `order` (`tools/hub/hub.js`), so a new player is led through the bosses and their powers; **Free** lets them wake any gate in any order. The choice is saved as `mode` in the progress (`SoulRush.progress`; a save without one plays as free) and the bench's Start over keeps it.
 
 The project is saved as separate files, so changes show up clearly in git:
 
@@ -64,7 +64,7 @@ The checks don't run GDevelop itself, so game feel and engine behaviour still ne
   `gunslinger-night-original`), so they can be rerun.
 - `tools/mercy/` is the mercy mechanic (hold E at a kneeling boss's last stun to spare it instead of the deathblow): `mercy.js` is the script, `build.js` puts it into Combat_Shared. Samurai (bow, petals), Gunslinger (a text exchange in binary) Bladekeeper (the two walk up and bump fists: a wind-up and lunge, a comic panel of the fist bump drawn by `tools/fx/fist_bump.js` over the two of them, her line above it, then the fade; `spared()` in `tools/bosses/bladekeeper.js`) and the Cat (the kneel and pet of its hidden ending, `spared()` in `tools/bosses/cat.js`). Debug key M spares the boss at once (see `DEBUG_KEYS.md`). See `docs/ideas.md`. `tools/fx/ranger_sprout.js` draws the Leaf Ranger's mercy arrow and `tools/fx/ranger_dissolve.js` his dissolve into leaves and `tools/fx/ranger_grab.js` his reach for the bow (`--install` registers them). `tools/fx/player_bow.js` makes the player's nod (`--install-nod` registers Player_Nod) and a backup full bow. `tools/fx/player_stunned.js` makes Player_Stunned (`--install`), the posture-break kneel (held still), from the Cat petting kneel in `tools/fx/player_pet.js`.
 - `tools/menu/build.js` makes the main menu scene (`Main_Menu`) over `assets/Menu/main_menu.jpg` and makes it the first scene; the menu itself is `tools/menu/menu.runtime.js`. Edit that and rerun the build.
-- `tools/tutorial/build.js` writes the tutorial's last lesson, the kill or spare choice at the Samurai's last kneel (pages, then the choice, then a page on the brand or the mercy; practice, nothing saved). Run it after `tools/budget/build.js` and `tools/mercy/build.js`.
+- `tools/tutorial/build.js` writes the tutorial's last lessons, the kill or spare choice at the Samurai's last kneel (pages, then the choice, then a page on the brand or the mercy; practice, nothing saved) and two pages on powers (what they are and the altar, then R, a tap of E and energy). Run it after `tools/budget/build.js` and `tools/mercy/build.js`.
 - `tools/controller/` is controller support: `pad.js` reads any connected gamepad every frame and presses the keys the game already uses (the button layout is at its top), `prompts.js` swaps the key hints on screen for the button icons in `assets/buttons` while the controller is in use (a new key hint needs a line in its `PHRASES`), and `build.js` puts both into Combat_Shared and registers the icons. Edit them and rerun `node tools/controller/build.js`.
 - `tools/bosses/` builds the Cat and Bladekeeper fights (scene, event sheet and objects are generated from the scripts and definitions there; see its README). `tools/fx/blood.js` cuts the nine blood splashes and wires the random pick into `Combat_Shared`; `tools/fx/cat_sounds.js` synthesizes the Cat's voice; `tools/hub/gates_new.js` draws their two hub gates.
 - `assets/new TBA/` is a drop folder for new material. It's kept empty: files are moved into place, or into
@@ -72,7 +72,7 @@ The checks don't run GDevelop itself, so game feel and engine behaviour still ne
 
 ## Debug keys
 
-These are for development. There is one switch for all of them: `DEBUG_KEYS` at the top of `Combat_Shared` (the first script event). It is `true` in development; set it to `false` for the demo or a release and every debug key (the numpad, the F keys and the letter keys in [DEBUG_KEYS.md](DEBUG_KEYS.md)) stops working, with no other edits. A test checks that the switch works and that it is `true` in the repository.
+These are for development. There is one switch for all of them: `DEBUG_KEYS` at the top of `Combat_Shared` (the first script event). It is `true` in development; set it to `false` for the demo or a release and every debug key (the numpad, the F keys and the letter keys in [DEBUG_KEYS.md](DEBUG_KEYS.md)) stops working, with no other edits. A test checks that the switch works and that it is `true` in the repository. While playing, the **~ key** (the one under Esc) switches every debug key and the debug text off and on again (`tools/debugkeys/toggle.js`); a build with `DEBUG_KEYS` false ignores it.
 
 | Where | Keys |
 | --- | --- |

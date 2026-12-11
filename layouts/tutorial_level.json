@@ -29761,6 +29761,7 @@
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -29771,6 +29772,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29782,6 +29784,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -29793,6 +29796,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29804,6 +29808,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29815,6 +29820,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29826,6 +29832,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29837,6 +29844,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29848,6 +29856,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29930,7 +29939,8 @@
             "\"THE CHOICE\" + NewLine() + \"[F] Kill him: a BRAND. His power, less max HP.\" + NewLine() + \"Hold [E] Spare him: MERCY. A gift, no HP lost.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ]
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -29949,6 +29959,7 @@
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -29959,6 +29970,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -29969,6 +29981,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -29998,7 +30011,8 @@
             "\"KneelTimer\""
           ]
         }
-      ]
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30017,6 +30031,7 @@
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30027,6 +30042,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -30038,6 +30054,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -30088,7 +30105,8 @@
             "\"[F] Kill\" + NewLine() + \"Hold [E] Spare\""
           ]
         }
-      ]
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30107,6 +30125,7 @@
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30117,6 +30136,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30158,7 +30178,8 @@
             "\"\""
           ]
         }
-      ]
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30177,6 +30198,7 @@
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30187,6 +30209,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "StringObjectVariable"
           },
           "parameters": [
@@ -30228,7 +30251,8 @@
             "\"\""
           ]
         }
-      ]
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30247,6 +30271,7 @@
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30257,6 +30282,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "StringObjectVariable"
           },
           "parameters": [
@@ -30308,7 +30334,8 @@
             "\"\""
           ]
         }
-      ]
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30327,6 +30354,7 @@
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30337,6 +30365,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -30348,6 +30377,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30420,7 +30450,8 @@
             "\"THE BRAND\" + NewLine() + \"The kill cost you max HP, for good.\" + NewLine() + \"In a real fight it also gives you his power.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ]
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30439,6 +30470,7 @@
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30449,6 +30481,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "SceneInstancesCount"
           },
           "parameters": [
@@ -30490,7 +30523,185 @@
             "\"MERCY\" + NewLine() + \"You spared him and kept all your HP.\" + NewLine() + \"In a real fight he leaves you a gift.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ]
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Tutorial choice, the brand or mercy page read: F shows the first powers page (the player stays frozen)."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            ">=",
+            "35"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "<=",
+            "36"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "CompareObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"TutTimer\"",
+            ">=",
+            "1.2"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "KeyFromTextJustPressed"
+          },
+          "parameters": [
+            "",
+            "\"f\""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "=",
+            "37"
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"TutTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "TextContainerCapability::TextContainerBehavior::SetValue"
+          },
+          "parameters": [
+            "Tutorial_Prompt",
+            "Text",
+            "=",
+            "\"POWERS\" + NewLine() + \"Every boss you beat leaves you a power.\" + NewLine() + \"Pick up to three at the altar in the hub.\" + NewLine() + \"[F] Continue\""
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Tutorial choice, powers page 1 read: F shows page 2 (R uses a power, a tap of E switches, energy)."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "=",
+            "37"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "CompareObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"TutTimer\"",
+            ">=",
+            "1.2"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "KeyFromTextJustPressed"
+          },
+          "parameters": [
+            "",
+            "\"f\""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetNumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "=",
+            "38"
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"TutTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "TextContainerCapability::TextContainerBehavior::SetValue"
+          },
+          "parameters": [
+            "Tutorial_Prompt",
+            "Text",
+            "=",
+            "\"USING POWERS\" + NewLine() + \"Press R to use one. Tap E to switch.\" + NewLine() + \"They cost energy. A deathblow refills some.\" + NewLine() + \"[F] Continue\""
+          ]
+        }
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30509,26 +30720,18 @@
       "conditions": [
         {
           "type": {
+            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
             "TutStep",
-            ">=",
-            "35"
+            "=",
+            "38"
           ]
         },
         {
           "type": {
-            "value": "NumberVariable"
-          },
-          "parameters": [
-            "TutStep",
-            "<=",
-            "36"
-          ]
-        },
-        {
-          "type": {
+            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -30540,6 +30743,7 @@
         },
         {
           "type": {
+            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -30600,7 +30804,8 @@
             "\"Tutorial complete.\""
           ]
         }
-      ]
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",

@@ -5,6 +5,12 @@ All of these are for development. One switch turns every one of them off for the
 
 Keys are named as GDevelop names them. "Numpad" means the number pad (Num Lock on). The top-row `0` is not the number pad's `0`.
 
+## The ~ toggle (every scene that links Combat_Shared)
+
+| Key | What it does |
+| --- | --- |
+| ~ (the key under Esc) | Switch every debug key below and the debug text off, and on again, while playing (a message shows top right). What is already on (F3 boxes, forced Desperation or perfect deflects, unlimited powers) stays as it is. Does nothing when `DEBUG_KEYS` is false. `tools/debugkeys/toggle.js` |
+
 ## Every fight (Combat_Shared)
 
 | Key                                           | What it does                                                                                                                                                                                                                                                             |

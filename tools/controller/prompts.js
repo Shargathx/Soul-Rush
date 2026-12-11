@@ -29,6 +29,8 @@ if (!gdjs.__soulRushPadPrompts) {
     ["Press SPACE to roll.", "Press {circle} to roll."],
     ["Q lunges", "{r2} lunges"],
     ["Press F for a deathblow.", "Press {cross} for a deathblow."],
+    ["Press R to use one.", "Press {square} to use one."],
+    ["Tap E to switch.", "Press {l2} to switch."],
     ["Press Esc again to skip the tutorial", "Press {start} again to skip the tutorial"],
     ["Esc: skip tutorial", "{start}: skip tutorial"],
     ["[F]", "{cross}"]

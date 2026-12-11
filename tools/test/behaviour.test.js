@@ -621,6 +621,51 @@ module.exports = [
     return bad;
   }],
 
+  ["Debug toggle ~ (tools/debugkeys/toggle.js): the key switches every debug key and the debug text off and on again while playing; a held key does not repeat; the normal keys never change; a release build (DEBUG_KEYS false) ignores it and stays off", () => {
+    const bad = [], gateCode = script("Combat_Shared", "const DEBUG_KEYS"), togCode = script("Combat_Shared", "__soulRushDebugToggle");
+    const savedWindow = global.window, savedPIXI = global.PIXI;
+    const setup = (gate, label) => {
+      const listeners = [], real = () => true, input = { isKeyPressed: real, wasKeyJustPressed: real, wasKeyReleased: real };
+      global.window = { addEventListener: (type, fn) => { if (type === "keydown") listeners.push(fn); } }; global.PIXI = undefined;
+      const g = { evtTools: { input } }, scene = { getElapsedTime: () => 16 }, gateFn = scriptFn(gate), togFn = scriptFn(togCode);
+      return { g, listeners, frame: () => { gateFn(scene, g); togFn(scene, g); }, key: e => listeners.forEach(f => f(e)), debugKey: () => input.wasKeyJustPressed(null, "p") && input.isKeyPressed(null, "Numpad1") && input.wasKeyReleased(null, "F3"), normalKey: () => input.wasKeyJustPressed(null, "a") && input.isKeyPressed(null, "f") && input.wasKeyJustPressed(null, "Space") };
+    };
+    try {
+      let s = setup(gateCode); s.frame();
+      if (!togCode.includes("Backquote")) bad.push("the toggle must read the ~ key (Backquote)");
+      if (s.listeners.length !== 1) bad.push("the toggle should listen for keys once, has " + s.listeners.length);
+      s.frame(); if (s.listeners.length !== 1) bad.push("the toggle must install its listener only once");
+      if (!s.debugKey()) bad.push("before ~ the debug keys should work");
+      s.key({ code: "Backquote" }); s.frame();
+      if (s.g.__soulRushDebugOff !== true) bad.push("~ should switch debug off");
+      if (s.debugKey() || s.g.evtTools.input.wasKeyJustPressed(null, "p") || s.g.evtTools.input.isKeyPressed(null, "Numpad1") || s.g.evtTools.input.wasKeyReleased(null, "F3")) bad.push("with debug off every debug key should read as never pressed");
+      if (!s.normalKey()) bad.push("with debug off the normal keys must still work");
+      if (s.g.__soulRushDebugTextOff !== true) bad.push("with debug off the debug text should be hidden");
+      s.key({ code: "Backquote", repeat: true }); s.frame();
+      if (s.g.__soulRushDebugOff !== true) bad.push("a held ~ (key repeat) must not toggle again");
+      s.key({ key: "~" }); s.frame();
+      if (s.g.__soulRushDebugOff !== false || !s.debugKey() || !s.normalKey()) bad.push("a second ~ (read by its character too) should switch debug back on");
+      s.key({ code: "KeyA", key: "a" }); s.frame();
+      if (s.g.__soulRushDebugOff !== false) bad.push("another key must not toggle");
+      s.key({ code: "Backquote" }); s.key({ code: "Backquote" }); s.frame();
+      if (s.g.__soulRushDebugOff !== true) bad.push("two ~ presses in one frame count as one");
+      // The debug text: shown again after the toggle when DEBUG_TEXT is true.
+      s = setup(gateCode.replace("const DEBUG_TEXT = false;", "const DEBUG_TEXT = true;")); s.frame();
+      if (s.g.__soulRushDebugTextOff !== false) bad.push("DEBUG_TEXT true shows the text before ~");
+      s.key({ code: "Backquote" }); s.frame();
+      if (s.g.__soulRushDebugTextOff !== true) bad.push("~ should hide the debug text");
+      s.key({ code: "Backquote" }); s.frame(); s.frame();
+      if (s.g.__soulRushDebugTextOff !== false) bad.push("~ again should show the debug text again");
+      // A release build: the gate is off for good, and ~ changes nothing.
+      s = setup(gateCode.replace("const DEBUG_KEYS = true;", "const DEBUG_KEYS = false;")); s.frame();
+      s.key({ code: "Backquote" }); s.frame(); s.key({ code: "Backquote" }); s.frame();
+      if (s.debugKey() || s.g.evtTools.input.wasKeyJustPressed(null, "p")) bad.push("in a release build ~ must never turn the debug keys on");
+      if (!s.normalKey()) bad.push("in a release build the normal keys must work");
+      if (s.g.__soulRushDebugOff) bad.push("in a release build ~ should do nothing");
+    } finally { global.window = savedWindow; global.PIXI = savedPIXI; }
+    return bad;
+  }],
+
   ["debug restart: F5 or F4 reloads the current scene (F4 for the browser build, where F5 reloads the whole page)", () => {
     const bad = [], cs = load().sheets.find(s => s.name === "Combat_Shared");
     const i = cs.events.findIndex(e => e.type === "BuiltinCommonInstructions::Comment" && String(e.comment).startsWith("Debug: F5"));
@@ -4819,7 +4864,12 @@ module.exports = [
     const shown = e => (e.actions || []).filter(a => a.type.value.endsWith("SetValue")).map(a => a.parameters[3]).join(" ");
     for (const e of [startE, brand, mercy]) if (e && /%|\d/.test(shown(e))) bad.push("the lesson's pages show no numbers: " + shown(e));
     for (const e of [brand, mercy]) if (e && !shown(e).includes("In a real fight")) bad.push("the brand and mercy pages say a real fight is different (this is practice)");
-    const end = top.find(e => J(e.conditions).includes('"TutStep",">=","35"') && J(e.conditions).includes('"TutStep","<=","36"'));
+    // Then two pages on powers (testers never used them: nothing told them): what they are and where they are picked, then R, a tap of E and energy.
+    const toPowers = top.find(e => J(e.conditions).includes('"TutStep",">=","35"') && J(e.conditions).includes('"TutStep","<=","36"'));
+    if (!goes(toPowers, 37) || !J(toPowers.conditions).includes('\\"f\\"') || !shown(toPowers).includes("POWERS") || !shown(toPowers).includes("altar")) bad.push("F on the brand or mercy page shows the first powers page (what a power is, the altar in the hub)");
+    const page2 = from(37).find(e => goes(e, 38));
+    if (!page2 || !J(page2.conditions).includes('\\"f\\"') || !/Press R/.test(shown(page2)) || !/Tap E/.test(shown(page2)) || !/energy/.test(shown(page2))) bad.push("F on the first powers page shows the second: Press R to use one, Tap E to switch, energy");
+    const end = from(38).find(e => goes(e, 8));
     if (!goes(end, 8) || !J(end.actions).includes('"HoldVictory","=","0"') || !J(end.conditions).includes('\\"f\\"')) bad.push("F on the last page ends the tutorial and lets the fade go");
     // Every lesson event has its comment above it.
     tl.events.forEach((e, i) => { if (e.type === "BuiltinCommonInstructions::Standard" && J(e.conditions).match(/"TutStep","(=|>=)","3\d"/) && !(tl.events[i - 1] && tl.events[i - 1].type.endsWith("Comment"))) bad.push("a lesson event without a comment above it (event " + i + ")"); });

@@ -1,4 +1,4 @@
-// The tutorial's last lesson: the kill or spare choice (docs/design-brand-mercy.md). Close GDevelop first.
+// The tutorial's last lessons: the kill or spare choice (docs/design-brand-mercy.md), then two pages on powers. Close GDevelop first.
 // Usage: node tools/tutorial/build.js (after tools/budget/build.js and tools/mercy/build.js). Safe to run again. It
 //   1. gives the tutorial's Samurai the fight's Samurai_Bow (the spare's farewell bows; the tutorial's copy of him had no bow);
 //   2. declares the tutorial's scene variable HoldVictory, and makes the Boss beaten script in Combat_Shared wait while a scene sets it
@@ -29,6 +29,10 @@ const PAGE_CHOICE = say(["THE CHOICE", "[F] Kill him: a BRAND. His power, less m
 const PROMPT_CHOOSE = say(["[F] Kill", "Hold [E] Spare"]);
 const PAGE_BRAND = say(["THE BRAND", "The kill cost you max HP, for good.", "In a real fight it also gives you his power.", "[F] Continue"]);
 const PAGE_MERCY = say(["MERCY", "You spared him and kept all your HP.", "In a real fight he leaves you a gift.", "[F] Continue"]);
+// The powers lesson (2 pages, after the brand or mercy page): testers never used powers because nothing told them. What is on the pages: R and a tap of E are
+// tools/powers/runtime.js (the energy pool is 20, a deathblow gives 10 back), the altar picks the three slots (tools/loadout). Practice: no powers in the tutorial.
+const PAGE_POWERS_1 = say(["POWERS", "Every boss you beat leaves you a power.", "Pick up to three at the altar in the hub.", "[F] Continue"]);
+const PAGE_POWERS_2 = say(["USING POWERS", "Press R to use one. Tap E to switch.", "They cost energy. A deathblow refills some.", "[F] Continue"]);
 // The curse lesson's pages (its events are in the scene; this sets only their text), keyed by the step their event goes to.
 const CURSE_PAGES = {
   21: say(["THE CURSE", "At 0 HP you lose one of your 5 lives", "and get back up cursed, with less max HP.", "[F] Continue"]),
@@ -57,8 +61,12 @@ const lesson = [
   L.standard([step(33), L.cond("NumberObjectVariable", ["Player", "BrandFraction", ">", "0"]), pflag("IsDeathblow", "False")], [lock("True"), ...idle, toStep(35), timer, text(PAGE_BRAND)]),
   L.comment(C + ", the mercy page: his farewell is over (he is gone)."),
   L.standard([step(34), L.cond("SceneInstancesCount", ["", "Samurai_NPC", "=", "0"])], [toStep(36), timer, text(PAGE_MERCY)]),
+  L.comment(C + ", the brand or mercy page read: F shows the first powers page (the player stays frozen)."),
+  L.standard([L.cond("NumberVariable", ["TutStep", ">=", "35"]), L.cond("NumberVariable", ["TutStep", "<=", "36"]), ...read], [toStep(37), timer, text(PAGE_POWERS_1)]),
+  L.comment(C + ", powers page 1 read: F shows page 2 (R uses a power, a tap of E switches, energy)."),
+  L.standard([step(37), ...read], [toStep(38), timer, text(PAGE_POWERS_2)]),
   L.comment(C + ", the last page read: F ends the tutorial. The fade back to the hub may start (HoldVictory 0)."),
-  L.standard([L.cond("NumberVariable", ["TutStep", ">=", "35"]), L.cond("NumberVariable", ["TutStep", "<=", "36"]), ...read], [toStep(8), timer, lock("False"), hold(0), text('"Tutorial complete."')]),
+  L.standard([step(38), ...read], [toStep(8), timer, lock("False"), hold(0), text('"Tutorial complete."')]),
 ];
 
 // 1. The bow.
