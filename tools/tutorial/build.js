@@ -8,7 +8,12 @@
 //      out while the pages are up or the choice is open. A kill shows the brand page once the brand has taken its max HP (the HP bar
 //      has already shrunk: tools/budget gives a kill its brand at once), a spare shows the mercy page once his farewell is over. F on
 //      either ends the tutorial. Both are practice: nothing is saved (tools/budget/budget.js and tools/mercy/mercy.js skip the tutorial).
-//   4. sets the curse lesson's page texts (its events are hand-made in the scene), short and without numbers.
+//   4. keeps the tutorial's Samurai at 1 HP or more outside a deathblow (Combat_Shared), so a power or a hit cannot kill him and end the lesson early (an empty HP bar breaks his posture instead);
+//      restores him when the fight starts (not 4 s later, which wiped the damage done meanwhile), wakes him early if hit, and moves on from
+//      "The Samurai." after 4 s even if his appear animation was cut off;
+//   5. sets the curse lesson's page texts (its events are hand-made in the scene), short and without numbers.
+const fs = require("fs");
+const path = require("path");
 const L = require("../bosses/lib.js");
 
 const NL = ' + NewLine() + ';
@@ -34,9 +39,26 @@ const PAGE_MERCY = say(["MERCY", "You spared him and kept all your HP.", "In a r
 const PAGE_POWERS_1 = say(["POWERS", "Every boss you beat leaves you a power.", "Pick up to three at the altar in the hub.", "[F] Continue"]);
 const PAGE_POWERS_2 = say(["ENERGY", "Powers cost energy, shown bottom left.", "A deathblow gives some back.", "[F] Continue"]);
 // The practice page, before the fight: three random powers are the player's for this fight (the script below picks them at step 25).
-const PAGE_TRY = say(["POWERS TO TRY", "Three at random are yours for this fight.", "Press R to use one. Tap E to switch.", "[F] Continue"]);
-// What the practice may hand out: the actives that work on the tutorial's lone Samurai. No Requiem (it would end the fight at once), none of the Necromancer's and none of the secret ones (Petal step, Petal counter, Zoomies).
-const TRY_POOL = ["decoy", "bloom", "berserk", "blood_pact", "pistol_parry", "cinder_blade", "flame_attack", "poison_stab"];
+const PAGE_TRY = say(["POWERS TO TRY", "Three are yours for this fight.", "Press R to use one. Tap E to switch.", "[F] Continue"]);
+// What the practice hands out, in slot order (the user's pick, 2026-12-12): a parry, a heal and a heavy hit.
+const TRY = ["pistol_parry", "bloom", "flame_attack"];
+// His death by HP (not by a deathblow) skips the lesson: he bursts into petals and, with no brand coming, the tutorial cannot finish.
+const HP_FLOOR = "Tutorial HP floor";
+const HP_FLOOR_JS = `// Tutorial HP floor (tools/tutorial/build.js): in the tutorial only a deathblow takes the Samurai's life. Anything else that empties his HP leaves him at 1
+// and fills his posture bar just past full, so Combat_Shared breaks it and the deathblow opens.
+if (runtimeScene.getName() === "Tutorial_Level") {
+  const player = runtimeScene.getObjects("Player")[0];
+  if (player && !player.getVariables().get("IsDeathblow").getAsBoolean()) {
+    for (const boss of runtimeScene.getObjects("Samurai_NPC")) {
+      const v = boss.getVariables();
+      if (v.get("Lives").getAsNumber() > 0 && v.get("Health").getAsNumber() < 1) {
+        v.get("Health").setNumber(1);
+        if (!v.get("IsPostureBroken").getAsBoolean()) v.get("Posture").setNumber(v.get("MaxPosture").getAsNumber() + 1); // (+1: the recovery event may take a hair off first)
+      }
+    }
+  }
+}`;
+
 // The curse lesson's pages (its events are in the scene; this sets only their text), keyed by the step their event goes to.
 const CURSE_PAGES = {
   21: say(["THE CURSE", "At 0 HP you lose one of your 5 lives", "and get back up cursed, with less max HP.", "[F] Continue"]),
@@ -76,13 +98,10 @@ const lesson = [
 // 0. The practice powers (step 25, between the curse lesson and the fight). The curse lesson's last page (step 24) now leads here; the old event that gave the player their
 // controls back and woke the fight text moves to step 25. Rerunning finds it in its new place.
 const PRACTICE = "Tutorial powers";
-const PRACTICE_JS = `// Tutorial powers (tools/tutorial/build.js): when the practice page comes up (TutStep 25), three random powers go into the loadout globals and the powers script (tools/powers/runtime.js) works in this scene from then on.
-const POOL = ${JSON.stringify(TRY_POOL)};
+const PRACTICE_JS = `// Tutorial powers (tools/tutorial/build.js): when the practice page comes up (TutStep 25), the three practice powers go into the loadout globals and the powers script (tools/powers/runtime.js) works in this scene from then on.
 if (!runtimeScene.__tutorialPowers && runtimeScene.getVariables().has("TutStep") && runtimeScene.getVariables().get("TutStep").getAsNumber() === 25) {
-  const pick = POOL.slice();
-  for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pick[i]; pick[i] = pick[j]; pick[j] = t; }
   const g = runtimeScene.getGame().getVariables();
-  for (let i = 0; i < 3; i++) g.get("LoadoutSlot" + (i + 1)).setString(pick[i]);
+  ${JSON.stringify(TRY)}.forEach((id, i) => g.get("LoadoutSlot" + (i + 1)).setString(id));
   runtimeScene.__tutorialPowers = true;
 }`;
 
@@ -106,6 +125,15 @@ let waits = 0;
   if (e.events) walk(e.events);
 } })(cs.events);
 if (waits !== 1) throw new Error("the Boss beaten script was not found once (" + waits + ")");
+// The HP floor goes right before the life loss, after everything that damages him.
+let floors = 0;
+(function walk(list) {
+  L.removeBlocks(list, [HP_FLOOR]);
+  const at = list.findIndex(e => L.isComment(e, "Enemy loses a life at 0 HP"));
+  if (at >= 0) { list.splice(at, 0, L.comment(HP_FLOOR + ": before the life is taken, so a sword hit or a power (Flame attack) cannot kill the tutorial's Samurai."), L.jsEvent(HP_FLOOR_JS)); floors++; }
+  for (const e of list) if (e.events) walk(e.events);
+})(cs.events);
+if (floors !== 1) throw new Error("the life loss event was not found once (" + floors + ")");
 L.writeJson("externalEvents/combat_shared.json", cs);
 
 // 3. The lesson, in place of the old deathblow hint and "he is dead" events.
@@ -137,5 +165,36 @@ ev.splice(i24 + 1, 0,
   L.standard([step(25), ...read], fightActions),
   L.comment(PRACTICE + ", the powers: the moment the practice page comes up, three random ones go into the loadout and the powers script runs in this scene."),
   L.jsEvent(PRACTICE_JS));
+// 4b. He is restored as the fight starts (step 25), so step 6 only wakes him: after 4 s, or at once if hit.
+const FIX = "Tutorial fixes";
+L.removeBlocks(ev, [FIX]);
+const restore = [["MaxPosture", "Variable(TutMaxPosture)"], ["Posture", "0"], ["Health", "Samurai_NPC.Variable(MaxHealth)"]];
+const restores = a => a.parameters[0] === "Samurai_NPC" && restore.some(r => r[0] === a.parameters[1]) && a.type.value === "SetNumberObjectVariable";
+const go = ev.find(e => isStep(e, 25));
+go.actions = go.actions.filter(a => !restores(a)).concat(restore.map(([n, v]) => L.act("SetNumberObjectVariable", ["Samurai_NPC", n, "=", v])));
+const i6 = ev.findIndex(e => isStep(e, 6));
+if (i6 < 0) throw new Error("the step 6 event is not in Tutorial_Level");
+ev[i6].actions = ev[i6].actions.filter(a => !restores(a));
+ev.splice(i6 + 1, 0,
+  L.comment(FIX + ", hit before the 4 seconds: wake him at once, keeping the damage."),
+  L.standard([step(6), L.cond("NumberObjectVariable", ["Samurai_NPC", "Health", "<", "Samurai_NPC.Variable(MaxHealth)"])], JSON.parse(JSON.stringify(ev[i6].actions))));
+// 4c. Step 4 waits for his appear animation; if something cut it off, the text would stay on "The Samurai." for good.
+const i4 = ev.findIndex(e => isStep(e, 4));
+if (i4 < 0) throw new Error("the step 4 event is not in Tutorial_Level");
+// Something else must not swap his appear animation: the finish above fires on whatever animation ends, so a short one would cut the appearance off.
+ev.splice(i4, 0,
+  L.comment(FIX + ", step 4 guard: while he appears, any other animation is put back to Samurai_Petal_Gather."),
+  L.standard([step(4), L.cond("AnimatableCapability::AnimatableBehavior::Name", ["Samurai_NPC", "Animation", "!=", '"Samurai_Petal_Gather"'])],
+    [L.act("AnimatableCapability::AnimatableBehavior::SetName", ["Samurai_NPC", "Animation", "=", '"Samurai_Petal_Gather"']), L.act("AnimatableCapability::AnimatableBehavior::PlayAnimation", ["Samurai_NPC", "Animation"])]));
+ev.splice(i4 + 3, 0,
+  L.comment(FIX + ", step 4 failsafe: 4 seconds after he began to appear, carry on even if the animation never ended."),
+  L.standard([step(4), L.cond("CompareObjectTimer", ["Player", '"TutTimer"', ">=", "4"])], JSON.parse(JSON.stringify(ev[i4 + 2].actions))));
 L.writeJson("layouts/tutorial_level.json", tut);
+// 5. The Pistol parry clock (the fight's own, tools/powers/clocks/samurai.js) in the tutorial Samurai's sheet. Without it no shot there counts as timed.
+const samSheet = L.readJson("externalEvents/tutorial_samurai_boss.json");
+L.removeBlocks(samSheet.events, ["Pistol parry clock:"]);
+const clock = fs.readFileSync(path.join(__dirname, "..", "powers", "clocks", "samurai.js"), "utf8").replace(/\r\n/g, "\n").split("\n").filter(l => !/^\/\//.test(l)).join("\n");
+samSheet.events.splice(1, 0, L.comment("Pistol parry clock: the Samurai says how long until his coming strike (boss.__strikeIn), for the powers in Combat_Shared."),
+  L.jsEvent("// Generated by tools/tutorial/build.js from tools/powers/clocks/samurai.js. Edit that and rebuild.\n" + clock));
+L.writeJson("externalEvents/tutorial_samurai_boss.json", samSheet);
 console.log("Tutorial choice lesson written (" + lesson.length + " events)");

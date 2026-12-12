@@ -412,7 +412,7 @@ if (!gdjs.__soulRushMercy) {
     if (st.phase === "idle") {
       const dist = Math.hypot(player.getCenterXInScene() - boss.getCenterXInScene(), player.getCenterYInScene() - boss.getCenterYInScene());
       const can = Math.round(num(bv, "Lives")) <= 1 && !(bv.has("NoMercy") && num(bv, "NoMercy") === 1) && flag(bv, "IsPostureBroken") && num(bv, "BarMode") === 0 && !flag(pv, "IsDeathblow") && !flag(pv, "ControlsLocked")
-        && !flag(pv, "IsDead") && !flag(pv, "IsPostureBroken") && dist <= num(pv, "DeathblowRange") && (!S.ok || S.ok(bv));
+        && !flag(pv, "IsDead") && !flag(pv, "IsPostureBroken") && !flag(pv, "IsRolling") && dist <= num(pv, "DeathblowRange") && (!S.ok || S.ok(bv));
       // The choice is open: the kneel lasts WINDOW seconds (the stun, or the Samurai's death kneel) before the usual death scene.
       if (can && !st.windowed) { st.windowed = true; st.stun = bv.has("StunDuration") ? num(bv, "StunDuration") : undefined; st.orig = {}; for (const n of ["StunDuration", "DeathKneelHold"]) if (bv.has(n)) { st.orig[n] = num(bv, n); if (num(bv, n) < WINDOW) bv.get(n).setNumber(WINDOW); } }
       // The player chose the deathblow instead: the death kneel gets back its own length. (Left at WINDOW, the Samurai waited about 7 s after the cut before his seppuku.)
@@ -436,7 +436,7 @@ if (!gdjs.__soulRushMercy) {
           // Centred on the orb (Combat_Shared places it over his head), GAP px above it; without a shown orb, where the orb would be.
           const shown = orb && !(orb.isHidden && orb.isHidden()), size = shown ? orb.getWidth() : 38, rad = size / 2 - 1, GAP = 8;
           st.ring.box.x = shown ? orb.getX() + size / 2 : boss.getCenterXInScene();
-          st.ring.box.y = (shown ? orb.getY() : boss.getCenterYInScene() - boss.getHeight() / 2 - 44) - GAP - size / 2;
+          st.ring.box.y = (shown ? orb.getY() : body(boss).top + num(bv, "DeathblowOrbDrop") - size - 6) - GAP - size / 2;
           const t = st.ring.t; if (t && t.style) t.style.fontSize = Math.round(size * 0.55);
           g.clear(); g.beginFill(0x000000, 0.65); g.drawCircle(0, 0, rad); g.endFill(); g.lineStyle(2, 0xffffff, 0.22); g.drawCircle(0, 0, rad);
           if (p > 0) { g.lineStyle(2, 0xd9c27a, 1); g.arc(0, 0, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); }
