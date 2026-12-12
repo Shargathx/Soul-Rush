@@ -2130,6 +2130,42 @@ module.exports = [
     return bad;
   }],
 
+  ["tutorial fight: only a deathblow takes the Samurai's life, starting the fight does not wipe damage, and \"The Samurai.\" cannot stick", () => {
+    const bad = [], { scenes, sheets } = load(), tl = scenes.find(s => s.name === "Tutorial_Level"), cs = sheets.find(s => s.name === "Combat_Shared");
+    // 1. The HP floor: outside a deathblow his HP stops at 1; in one it goes to 0.
+    let js = "";
+    walk(cs.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("Tutorial HP floor")) js = codeOf(e); });
+    if (!js) return ["the tutorial HP floor script is not in Combat_Shared"];
+    for (const [name, deathblow, want] of [["Tutorial_Level", false, 1], ["Tutorial_Level", true, -40], ["Samurai_Fight", false, -40]]) {
+      const player = obj("Player"), boss = obj("Samurai_NPC");
+      player.getVariables().get("IsDeathblow").setBoolean(deathblow); boss.getVariables().get("Lives").setNumber(1); boss.getVariables().get("Health").setNumber(-40);
+      boss.getVariables().get("MaxPosture").setNumber(80); boss.getVariables().get("Posture").setNumber(60);
+      scriptFn(js)({ getName: () => name, getObjects: n => n === "Player" ? [player] : n === "Samurai_NPC" ? [boss] : [] }, {});
+      const got = boss.getVariables().get("Health").getAsNumber();
+      const full = boss.getVariables().get("Posture").getAsNumber() >= 80;
+      if (full !== (want === 1)) bad.push(name + (deathblow ? " in a deathblow" : "") + ": an emptied HP bar must " + (want === 1 ? "" : "not ") + "fill his posture bar");
+      if (got !== want) bad.push(name + (deathblow ? " in a deathblow" : "") + ": HP should be " + want + ", is " + got);
+    }
+    // 1b. His strike clock hangs on him, so a timed Pistol parry shot can count.
+    { const samurai = obj("Samurai_NPC", { extra: { getAnimationFrame: () => 0 } }), v = samurai.getVariables();
+      v.get("AIState").setString("Attacking"); v.get("AttackSubState").setNumber(3); v.get("SwingPause").setNumber(0.3);
+      scriptFn(script("Tutorial_Samurai_Boss", "o.__strikeClock"))({ getObjects: n => n === "Samurai_NPC" ? [samurai] : [] }, {});
+      if (!(samurai.__strikeIn >= 0 && samurai.__strikeIn <= 0.35)) bad.push("the tutorial Samurai mid-swing must report a strike within the parry window, got " + samurai.__strikeIn); }
+    // 1c. The mercy prompt goes away with the deathblow orb during a roll.
+    { let merc = ""; walk(cs.events, e => { if (e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("__soulRushMercy = true")) merc = codeOf(e); });
+      if (!/const can = [^;]*!flag\(pv, "IsRolling"\)/.test(merc)) bad.push("the mercy prompt must hide while he rolls"); }
+    // 2. Step 6 wakes him without restoring HP or posture (step 25 does that), and a hit wakes him early.
+    const J = x => JSON.stringify(x || []), top = tl.events.filter(e => e.type === "BuiltinCommonInstructions::Standard");
+    const at = n => top.filter(e => J(e.conditions).includes('"TutStep","=","' + n + '"'));
+    for (const e of at(6)) if (/"Samurai_NPC","(Health|Posture|MaxPosture)","="/.test(J(e.actions))) bad.push("step 6 must not restore him: it wipes the damage done since the fight began");
+    if (!at(6).some(e => J(e.conditions).includes('"Health","<"'))) bad.push("a hit during step 6 must wake him");
+    if (!at(25).some(e => J(e.actions).includes('"Samurai_NPC","Health","="'))) bad.push("step 25 must restore him as the fight starts");
+    if (!at(4).some(e => J(e.conditions).includes("Samurai_Petal_Gather") && J(e.actions).includes("Samurai_Petal_Gather"))) bad.push("step 4 must put his appear animation back if something replaces it");
+    // 3. Step 4 moves on even if the appear animation was cut off.
+    if (!at(4).some(e => J(e.conditions).includes("TutTimer") && J(e.actions).includes('"TutStep","=","5"'))) bad.push("step 4 needs a time failsafe");
+    return bad;
+  }],
+
   ["tutorial curse lesson: after the 3 hits the player drops to 1 HP and is frozen, two curse pages, F wakes him to strike them down (failsafe after 15 s), he is stopped, a Desperation page, then the fight carries on", () => {
     const bad = [], { scenes } = load(), tl = scenes.find(s => s.name === "Tutorial_Level");
     const top = tl.events.filter(e => e.type === "BuiltinCommonInstructions::Standard");
@@ -4232,14 +4268,14 @@ module.exports = [
     return bad;
   }],
 
-  ["Pistol parry (the Gunslinger's mercy gift): R is refused mid-action, on a boss that cannot be hurt or out of range; otherwise a locked 0.31 s hipshot (Player_Pistol) the way he faces (a miss if the boss is behind), the shot at 0.03 s, then the controls come back; a hit before the shot spoils it; 10 s cooldown; the events flinch the boss and add part of its posture bar without ever filling it", () => {
+  ["Pistol parry (the Gunslinger's mercy gift): R is refused mid-action, on a boss that cannot be hurt or out of range; otherwise a locked 0.31 s hipshot (Player_Pistol) the way he faces (a miss if the boss is behind), the shot at 0.03 s, then the controls come back; a hit before the shot spoils it; only a shot inside the perfect deflect's window flinches the boss and adds posture, any other holds him in recovery", () => {
     const code = script("Combat_Shared", "const POWER = {"), bad = [];
     const clocks = [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"], ["Fire_Knight_Boss", "Fire_Knight"]].map(([where, boss]) => script(where, 'getObjects("' + boss + '") || [])[0];\nif (o && !o.__strikeClock)'));
     if (!require("../powers/powers.js").POWERS.find(p => p.id === "pistol_parry").built) bad.push("Pistol parry must be built in the registry");
     const make = (over, scene_, others) => {
       const G = vars({ LoadoutSlot1: "pistol_parry", LoadoutSlot2: "", LoadoutSlot3: "" });
       const names = ["ControlsLocked", "IsDead", "IsDeathblow", "IsGrabbed", "IsPostureBroken", "IsAttacking", "AllowCombo", "IsLunging", "IsRolling", "IsDeflecting", "IsHurt", "IsRooted", "RollQueued", "DeflectQueued", "DeflectDisabled", "ComboStep", "PistolFire", "PistolHit", "PistolTimed", "PistolParried", "BerserkLeft", "PetalGuardLeft", "PetalSoak"];
-      const init = { MaxHealth: 100, Health: 100, PistolRange: 840, PistolWindow: 0.35, BossX: 600, BossY: 450, BossVulnerable: 1 };
+      const init = { MaxHealth: 100, Health: 100, PistolRange: 840, DeflectWindow: 0.25, PerfectFractionNow: 0.33, BossX: 600, BossY: 450, BossVulnerable: 1 };
       for (const n of names) init[n] = 0;
       const pv = vars(Object.assign(init, over)), seen = { anim: "Player_Idle", flip: null };
       const player = obj("Player", { extra: { getVariables: () => pv, getCenterXInScene: () => 400, getScaleX: () => 2.2, getY: () => 500, getZOrder: () => 10, flipX: v => { seen.flip = v; }, isFlippedX: () => !!(over && over.FacingLeft), setAnimationName: n => { seen.anim = n; }, setAnimationFrame() {}, playAnimation() {} } });
@@ -4271,11 +4307,11 @@ module.exports = [
         if (s.n("PistolHit") === 1) { hits++; s.pv.get("PistolHit").setNumber(0); }
         if (freeAt < 0 && s.n("ControlsLocked") === 0) freeAt = f / 60;
       }
-      if (bangs !== 1 || hits !== 1) bad.push("one use is one bang and one hit, got " + bangs + " and " + hits);
+      if (bangs !== 1 || hits !== 0) bad.push("an untimed shot is one bang and no hit on him, got " + bangs + " and " + hits);
       if (shotAt > 0.04) bad.push("the shot comes about 0.03 s in (the second game frame), came at " + shotAt);
       s = make({ BossX: 1200 }); s.run(2); s.frame(["r"]); if (!s.active()) bad.push("the shot reaches 800 px: about the whole arena");
       s = make({ BossX: 200, FacingLeft: 1 }); s.run(2); s.frame(["r"]); s.run(60);
-      if (freeAt < 0.3 || freeAt > 0.45) bad.push("he is free after about 0.36 s, was at " + freeAt);
+      if (freeAt < 0.8 || freeAt > 0.95) bad.push("a mistimed shot holds him about 0.85 s, was free at " + freeAt);
       if (s.n("DeflectDisabled") !== 0 || s.seen.anim !== "Player_Idle" || s.active()) bad.push("afterwards: deflect open, idle, sequence over");
       // The cooldown: 10 s.
       s.frame(["r"]); if (s.active()) bad.push("Pistol parry has a cooldown");
@@ -4302,13 +4338,13 @@ module.exports = [
     try {
       const timed = (name, bossVars, extra) => {
         const bv = vars(bossVars), seen = {}, boss = obj(name, { extra: Object.assign({ getVariables: () => bv, setAnimationName: n => { seen.anim = n; }, setAnimationFrame: f => { seen.frame = f; } }, extra) });
-        const s = make({}, "Samurai_Fight", { [name]: [boss] }); s.run(2); s.frame(["r"]); s.run(6);
+        const s = make({ DeflectWindow: 0.35 / 0.33 }, "Samurai_Fight", { [name]: [boss] }); s.run(2); s.frame(["r"]); s.run(6);   // (a wide window: these cases test WHICH wind-ups are clocked)
         return { timed: s.n("PistolTimed") === 1, hit: s.n("PistolHit") === 1, parried: s.n("PistolParried") === 1, bv, seen };
       };
       const sam = over => Object.assign({ AIState: "Attacking", AttackSubState: 3, SkillStep: 0, SwingPause: 0.5, DashType: "" }, over);
       const swing = since => timed("Samurai_NPC", sam({}), { getAnimationFrame: () => 3, getTimerElapsedTimeInSeconds: () => since });
       let r = swing(0.3); if (!r.timed || !r.hit || !r.parried) bad.push("a shot 0.2 s before the Samurai's swing is timed");
-      r = swing(0.0); if (r.timed || !r.hit) bad.push("a shot 0.5 s before the swing is too early: it flinches, no posture");
+      r = swing(0.0); if (r.timed || r.hit) bad.push("a shot 0.5 s before the swing is too early: nothing happens to him");
       r = timed("Samurai_NPC", sam({ AIState: "AggroReady" }), { getAnimationFrame: () => 0 }); if (r.timed) bad.push("nothing winding up: not timed");
       r = timed("Samurai_NPC", sam({ AIState: "GrabReach", SkillStep: 1 }), { getAnimationFrame: () => 0 }); if (r.timed) bad.push("a grab cannot be parried");
       r = timed("Samurai_NPC", sam({ AIState: "Quickdraw", SkillStep: 1 }), { getAnimationFrame: () => 5 }); if (!r.timed) bad.push("the quickdraw is timed shortly before the cut leaves him");
@@ -4336,6 +4372,13 @@ module.exports = [
       r = timed("Cat", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Cat's own clock is read");
       r = timed("Bladekeeper", {}, { __strikeIn: -1 }); if (r.timed) bad.push("no strike coming: not timed");
       r = timed("Shade", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Shade's own clock is read");
+      // The real window is the perfect deflect's (0.25 s * 0.33, about 0.08 s), and a timed shot gives the controls back sooner than a mistimed one.
+      for (const [strike, want] of [[0.05, true], [0.2, false]]) {
+        const s = make({}, "Samurai_Fight", { Samurai_NPC: [obj("Samurai_NPC", { extra: { __strikeClock: true, __strikeIn: strike } })] }); s.run(2); s.frame(["r"]); s.run(3);
+        if ((s.n("PistolTimed") === 1) !== want) bad.push("a strike " + strike + " s off must " + (want ? "" : "not ") + "be timed");
+        s.run(24); if (!want && (s.seen.anim !== "Player_Idle" || s.n("ControlsLocked") !== 1)) bad.push("after the draw a mistimed shot stands him idle but still locked, got " + s.seen.anim);
+        if ((s.n("ControlsLocked") === 0) !== want) bad.push("0.45 s after a " + (want ? "timed shot he is free" : "mistimed shot he is still held"));
+      }
     } finally { global.PIXI = saved; }
     // The kit: a move says when it strikes, and a timed shot cuts it off even when a flinch could not.
     {
@@ -4796,7 +4839,7 @@ module.exports = [
     const bad = [], src = fs.readFileSync(path.join(__dirname, "..", "powers", "runtime.js"), "utf8");
     for (const inside of ["AttackSubState", "SwingPause", "TripleGap", "CrossSamAt", "RainDelay", "GraspDelay", "AirKind", "FanShotsLeft", "StunSniperActive", "WeaponFireTime", "FK_take_hit"])
       if (src.includes(inside)) bad.push("runtime.js reads " + inside + ": a boss's clock belongs in its own sheet (tools/powers/clocks)");
-    for (const [where, boss] of [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"], ["Fire_Knight_Boss", "Fire_Knight"]]) {
+    for (const [where, boss] of [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"], ["Fire_Knight_Boss", "Fire_Knight"], ["Tutorial_Samurai_Boss", "Samurai_NPC"]]) {
       try { const c = script(where, "tools/powers/clocks/") || ""; if (!c) bad.push(where + " has no clock"); } catch (e) { bad.push(where + ": " + e.message); }
     }
     return bad;
@@ -4854,6 +4897,7 @@ module.exports = [
     if (text(pm.events).includes("Player_Pet")) bad.push("the posture break should no longer use Player_Pet (the Cat-petting kneel)");
     const end = pm.events.find(e => text(e.conditions || []).includes("StunTimer") && text(e.actions || []).includes('"IsPostureBroken","False"'));
     if (!end || !text(end.actions).includes("Player_Idle")) bad.push("when the stun ends he stands up (Player_Idle)");
+    if (!end || !text(end.actions).includes('"IsHurt","False"')) bad.push("a hit taken while stunned must not stay on him: the recovery clears IsHurt, or he cannot move until hit again");
     return bad;
   }],
   ["Decoy and the event-sheet bosses: a boss's chase and its distance checks (when to walk in, strike, dash, cast) read where he believes the player is, not the real player: no PointX(Center) of the Player is left in the Samurai's sheet, and the Distance conditions that remain are the dodges and the grab", () => {
@@ -5007,9 +5051,9 @@ module.exports = [
     else {
       const run = step => { const gv = {}, vv = { TutStep: step }; const sc = { getVariables: () => ({ has: k => k in vv, get: k => ({ getAsNumber: () => vv[k] }) }), getGame: () => ({ getVariables: () => ({ get: k => ({ setString: s => { gv[k] = s; } }) }) }) }; scriptFn(pick)(sc, {}); return { gv, sc }; };
       let r = run(24); if (Object.keys(r.gv).length || r.sc.__tutorialPowers) bad.push("the practice powers must wait for step 25");
-      const POW = require("../powers/powers.js"), seen = new Set();
-      for (let i = 0; i < 40; i++) { r = run(25); const ids = [1, 2, 3].map(n => r.gv["LoadoutSlot" + n]); if (new Set(ids).size !== 3 || ids.some(id => !POW.POWERS.some(p => p.id === id && p.kind === "active" && p.built))) bad.push("three different built actives expected, got " + ids); ids.forEach(id => seen.add(id)); if (r.sc.__tutorialPowers !== true) bad.push("step 25 must switch the powers on in this scene"); if (ids.includes("requiem")) bad.push("Requiem would end the fight at once"); for (const secret of ["petal_step", "petal_counter", "zoomies"]) if (ids.includes(secret)) bad.push("the secret power " + secret + " must not be handed out"); }
-      if (seen.size < 5) bad.push("the three powers should be random, only " + seen.size + " different ones in 40 tries");
+      r = run(25); const ids = [1, 2, 3].map(n => r.gv["LoadoutSlot" + n]).join(",");
+      if (ids !== "pistol_parry,bloom,flame_attack") bad.push("the practice powers are Pistol parry, Bloom and Flame attack, got " + ids);
+      if (r.sc.__tutorialPowers !== true) bad.push("step 25 must switch the powers on in this scene");
     }
     if (!/runtimeScene\.__tutorialPowers === true/.test(codeOf(sheets.find(s => s.name === "Combat_Shared").events.find(e => e.type === "BuiltinCommonInstructions::JsCode" && codeOf(e).includes("const EXEMPT = [\"Tutorial_Level\", \"HUB_Area\"], ENERGY_MAX")) || {}))) bad.push("the powers script must run in the tutorial once the scene sets __tutorialPowers");
     const end = from(38).find(e => goes(e, 8));

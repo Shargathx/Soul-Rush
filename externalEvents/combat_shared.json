@@ -2659,7 +2659,7 @@
         "    // Pistol parry (the Gunslinger's mercy gift): a quick HIPSHOT, a parry from range (PistolRange 840 px: about the whole arena). It fires THE WAY HE IS FACING (no turning to the boss, the user's call): shot with his back to it, it misses and the cooldown is spent. He locks for",
         "    // the length of the shot (Player_Pistol, tools/fx/player_pistol.js, its frames stepped by hand so the arm SNAPS: the shot at 0.03 s, 0.31 s in all) and fires.",
         "    // A boss that can be hurt FLINCHES (JustStaggered, like a lunge). POSTURE only comes from a TIMED shot, the deflect's rule: the shot must land no more than",
-        "    // PistolWindow s before the boss's strike (for a shot or a cast: before it lets go; strikeIn() below knows every wind-up). A timed shot adds",
+        "    // the perfect deflect's window (DeflectWindow * PerfectFractionNow) before the boss's strike (for a shot or a cast: before it lets go; strikeIn() below knows every wind-up). A timed shot adds",
         "    // PistolPostureFrac of the posture bar (more than a deflect's 14 of 80), up to the full bar, so a timed shot that fills it BREAKS him, and cuts the attack off even where a flinch cannot",
         "    // (the Cat's and the Bladekeeper's unflinching moves, the Leaf Ranger's air arrows, every Gunslinger shot). No HP damage. It does not stop anything already",
         "    // in the air. It never cuts another action short; a hit before it fires spoils it. Cooldown 5 s, 3 energy.",
@@ -3081,7 +3081,7 @@
         "  }",
         "  // Pistol parry's sequence (see its entry above). It stands before Berserk's block, which shuts deflecting again after this one has opened it.",
         "  if (st.pistol) {",
-        "    const q = st.pistol, SHOT = 0.03, END = 0.31, TRACE = 0.16, scale = player.getScaleX();",
+        "    const q = st.pistol, SHOT = 0.03, END = 0.31, MISTIMED_END = 0.85, TRACE = 0.16, scale = player.getScaleX();",
         "    // The arm snaps: each frame's own time, stepped by hand: one game frame of the draw, then straight to the shot (the level frame, 0 s, is skipped); the kick is held.",
         "    const FRAME_TIMES = [0.03, 0, 0.07, 0.09, 0.07, 0.05];",
         "    // His controls come back, unless something else holds him now (a grab, the Thousand Cuts, death).",
@@ -3099,7 +3099,7 @@
         "      player.setAnimationName(\"Player_Pistol\"); if (player.setAnimationFrame) player.setAnimationFrame(0); if (player.pauseAnimation) player.pauseAnimation();",
         "    }",
         "    q.age += dt;",
-        "    if (!q.free && player.setAnimationFrame) { let at = 0, sum = FRAME_TIMES[0]; while (at < FRAME_TIMES.length - 1 && q.age >= sum - 0.001) sum += FRAME_TIMES[++at]; player.setAnimationFrame(at); }",
+        "    if (!q.free && !q.lowered && player.setAnimationFrame) { let at = 0, sum = FRAME_TIMES[0]; while (at < FRAME_TIMES.length - 1 && q.age >= sum - 0.001) sum += FRAME_TIMES[++at]; player.setAnimationFrame(at); }",
         "    if (!q.free && (pb(\"IsDead\") || pb(\"IsHurt\") || pb(\"IsGrabbed\") || pb(\"IsPostureBroken\") || thousandCuts())) {",
         "      free();",
         "      if (!q.shot) { q.shot = true; st.msg = \"The shot is spoiled\"; st.msgLeft = 1.2; }",
@@ -3109,11 +3109,11 @@
         "      pv.get(\"PistolFire\").setNumber(1);                                              // The bang.",
         "      const ahead = (pn(\"BossX\") - player.getCenterXInScene()) * q.dir;",
         "      q.hit = pn(\"BossVulnerable\") === 1 && ahead >= -20 && ahead <= pn(\"PistolRange\") + 80;",
-        "      if (q.hit) {",
-        "        pv.get(\"PistolHit\").setNumber(1);",
-        "        const until = strikeIn();                                      // Timed: no more than PistolWindow s before the strike (a frame of grace after: the clock counts in animation frames).",
-        "        if (until !== null && until <= pn(\"PistolWindow\") && until >= -0.03) { pv.get(\"PistolTimed\").setNumber(1); pv.get(\"PistolParried\").setNumber(1); cutOff(); st.msg = \"Pistol parry!\"; st.msgLeft = 1.4; }",
-        "      } else { st.msg = \"Pistol parry missed\"; st.msgLeft = 1.4; }",
+        "      // Timed: the perfect deflect's rule and width (a frame of grace after: the clock counts in animation frames). Only a timed shot touches him.",
+        "      const until = strikeIn();",
+        "      q.timed = q.hit && until !== null && until <= pn(\"DeflectWindow\") * pn(\"PerfectFractionNow\") && until >= -0.03;",
+        "      if (q.timed) { pv.get(\"PistolHit\").setNumber(1); pv.get(\"PistolTimed\").setNumber(1); pv.get(\"PistolParried\").setNumber(1); cutOff(); st.msg = \"Pistol parry!\"; st.msgLeft = 1.4; }",
+        "      else { st.msg = q.hit ? \"Pistol parry mistimed\" : \"Pistol parry missed\"; st.msgLeft = 1.4; }",
         "      // The muzzle is where the frames draw it: 14 px ahead of the frame's middle, 61 px down.",
         "      q.sx = player.getCenterXInScene() + q.dir * 14 * scale; q.sy = player.getY() + 61 * scale;",
         "      q.tx = q.hit ? pn(\"BossX\") : q.sx + q.dir * pn(\"PistolRange\"); q.ty = q.hit ? pn(\"BossY\") : q.sy;",
@@ -3131,8 +3131,12 @@
         "        g.lineStyle(0);",
         "      }",
         "    }",
-        "    if (q.age >= END && !q.free) { free(); player.setAnimationName(\"Player_Idle\"); if (player.playAnimation) player.playAnimation(); }",
-        "    if (pb(\"IsDead\") || (q.age >= END && (q.firedAt === undefined || q.age >= q.firedAt + TRACE))) { free(); if (q.gfx && q.gfx.destroy) q.gfx.destroy(); st.pistol = null; }",
+        "    // A mistimed or missed shot is punished: he is held in the recovery, unable to deflect or roll, so the blow lands.",
+        "    const end = q.shot && !q.timed ? MISTIMED_END : END;",
+        "    // The draw ends at its own length either way: the rest of a mistimed recovery he stands, still locked (a held last frame looked like a stutter).",
+        "    if (!q.free && !q.lowered && q.age >= END && q.age < end) { q.lowered = true; player.setAnimationName(\"Player_Idle\"); if (player.playAnimation) player.playAnimation(); }",
+        "    if (q.age >= end && !q.free) { free(); player.setAnimationName(\"Player_Idle\"); if (player.playAnimation) player.playAnimation(); }",
+        "    if (pb(\"IsDead\") || (q.age >= end && (q.firedAt === undefined || q.age >= q.firedAt + TRACE))) { free(); if (q.gfx && q.gfx.destroy) q.gfx.destroy(); st.pistol = null; }",
         "  }",
         "  // Flame attack's sequence (see its entry above). Like Pistol parry's, it stands before Berserk's block, which shuts deflecting again after this one has opened it.",
         "  if (st.flame) {",
@@ -8591,7 +8595,7 @@
         "    if (st.phase === \"idle\") {",
         "      const dist = Math.hypot(player.getCenterXInScene() - boss.getCenterXInScene(), player.getCenterYInScene() - boss.getCenterYInScene());",
         "      const can = Math.round(num(bv, \"Lives\")) <= 1 && !(bv.has(\"NoMercy\") && num(bv, \"NoMercy\") === 1) && flag(bv, \"IsPostureBroken\") && num(bv, \"BarMode\") === 0 && !flag(pv, \"IsDeathblow\") && !flag(pv, \"ControlsLocked\")",
-        "        && !flag(pv, \"IsDead\") && !flag(pv, \"IsPostureBroken\") && dist <= num(pv, \"DeathblowRange\") && (!S.ok || S.ok(bv));",
+        "        && !flag(pv, \"IsDead\") && !flag(pv, \"IsPostureBroken\") && !flag(pv, \"IsRolling\") && dist <= num(pv, \"DeathblowRange\") && (!S.ok || S.ok(bv));",
         "      // The choice is open: the kneel lasts WINDOW seconds (the stun, or the Samurai's death kneel) before the usual death scene.",
         "      if (can && !st.windowed) { st.windowed = true; st.stun = bv.has(\"StunDuration\") ? num(bv, \"StunDuration\") : undefined; st.orig = {}; for (const n of [\"StunDuration\", \"DeathKneelHold\"]) if (bv.has(n)) { st.orig[n] = num(bv, n); if (num(bv, n) < WINDOW) bv.get(n).setNumber(WINDOW); } }",
         "      // The player chose the deathblow instead: the death kneel gets back its own length. (Left at WINDOW, the Samurai waited about 7 s after the cut before his seppuku.)",
@@ -8615,7 +8619,7 @@
         "          // Centred on the orb (Combat_Shared places it over his head), GAP px above it; without a shown orb, where the orb would be.",
         "          const shown = orb && !(orb.isHidden && orb.isHidden()), size = shown ? orb.getWidth() : 38, rad = size / 2 - 1, GAP = 8;",
         "          st.ring.box.x = shown ? orb.getX() + size / 2 : boss.getCenterXInScene();",
-        "          st.ring.box.y = (shown ? orb.getY() : boss.getCenterYInScene() - boss.getHeight() / 2 - 44) - GAP - size / 2;",
+        "          st.ring.box.y = (shown ? orb.getY() : body(boss).top + num(bv, \"DeathblowOrbDrop\") - size - 6) - GAP - size / 2;",
         "          const t = st.ring.t; if (t && t.style) t.style.fontSize = Math.round(size * 0.55);",
         "          g.clear(); g.beginFill(0x000000, 0.65); g.drawCircle(0, 0, rad); g.endFill(); g.lineStyle(2, 0xffffff, 0.22); g.drawCircle(0, 0, rad);",
         "          if (p > 0) { g.lineStyle(2, 0xd9c27a, 1); g.arc(0, 0, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); }",
@@ -10699,7 +10703,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Pistol parry, the hit (Player.PistolHit): a boss that can be hurt and is not on its knees flinches (JustStaggered: what it was doing stops). No HP damage, and no posture: that takes a timed shot (the next event). A small spark."
+      "comment": "Pistol parry, the hit (Player.PistolHit, set only by a timed shot): a boss that can be hurt and is not on its knees flinches (JustStaggered: what it was doing stops). No HP damage; the posture is the next event. A small spark."
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -10819,7 +10823,7 @@
         "textG": 0,
         "textR": 0
       },
-      "comment": "Pistol parry, a TIMED hit (Player.PistolTimed: the shot landed within PistolWindow before the strike, the deflect's rule): the boss gains PistolPostureFrac of its posture bar, up to the maximum, so a timed shot that fills the bar BREAKS it (the regen timer is reset first, or the recovery event takes a hair off the full bar), with the clash, a hit-stop and a harder shake. (A Gunslinger has no flinch: the script has already spoiled his shot.)"
+      "comment": "Pistol parry, a TIMED hit (Player.PistolTimed: the shot landed within the perfect deflect's window before the strike): the boss gains PistolPostureFrac of its posture bar, up to the maximum, so a timed shot that fills the bar BREAKS it (the regen timer is reset first, or the recovery event takes a hair off the full bar), with the clash, a hit-stop and a harder shake. (A Gunslinger has no flinch: the script has already spoiled his shot.)"
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -12997,6 +13001,40 @@
           ]
         }
       ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Tutorial HP floor: before the life is taken, so a sword hit or a power (Flame attack) cannot kill the tutorial's Samurai."
+    },
+    {
+      "type": "BuiltinCommonInstructions::JsCode",
+      "inlineCode": [
+        "// Tutorial HP floor (tools/tutorial/build.js): in the tutorial only a deathblow takes the Samurai's life. Anything else that empties his HP leaves him at 1",
+        "// and fills his posture bar just past full, so Combat_Shared breaks it and the deathblow opens.",
+        "if (runtimeScene.getName() === \"Tutorial_Level\") {",
+        "  const player = runtimeScene.getObjects(\"Player\")[0];",
+        "  if (player && !player.getVariables().get(\"IsDeathblow\").getAsBoolean()) {",
+        "    for (const boss of runtimeScene.getObjects(\"Samurai_NPC\")) {",
+        "      const v = boss.getVariables();",
+        "      if (v.get(\"Lives\").getAsNumber() > 0 && v.get(\"Health\").getAsNumber() < 1) {",
+        "        v.get(\"Health\").setNumber(1);",
+        "        if (!v.get(\"IsPostureBroken\").getAsBoolean()) v.get(\"Posture\").setNumber(v.get(\"MaxPosture\").getAsNumber() + 1); // (+1: the recovery event may take a hair off first)",
+        "      }",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "parameterObjects": "",
+      "useStrict": true,
+      "eventsSheetExpanded": false
     },
     {
       "type": "BuiltinCommonInstructions::Comment",

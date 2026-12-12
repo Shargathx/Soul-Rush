@@ -22,7 +22,7 @@ const add = L.variables({
   BerserkLeft: 0, BerserkTime: 8, BerserkCost: 0.15, BerserkFloor: 0.2,                  // Berserk: seconds left (0 when off), how long, its price in max HP, and the HP it must leave.
   BerserkDamageMult: 1.4, BerserkRallyBonus: 0.25, BerserkDodgeDiscount: 0.5,             // What it gives: hit damage, extra rally per hit (of MaxRally), and the part of the roll's price it takes off.
   PistolFire: 0, PistolHit: 0, PistolTimed: 0, PistolParried: 0,                           // Pistol parry: the bang, a hit and a timed hit (requests for the events; PistolParried is for the Cat's and Bladekeeper's kit).
-  PistolRange: 840, PistolWindow: 0.35, PistolPostureFrac: 0.3,                            // Its reach, how long before a strike the shot still counts as timed, and the part of the posture bar a timed shot adds.
+  PistolRange: 840, PistolPostureFrac: 0.3,                                                // Its reach, and the part of the posture bar a timed shot adds.
   ZoomiesFire: 0, ZoomiesDamageMult: 1.5, ZoomiesPostureFrac: 0.2,
   BleedLeft: 0, BleedTime: 6, BleedDPS: 1,                                                 // Bleeding (from a Zoomies hit): seconds left, how long, and the boss HP it takes per second (minor, placeholders).
   CinderLeft: 0, CinderTime: 6, CinderCost: 0.08, CinderFloor: 0.2,                       // Cinder blade: seconds left (0 when off), how long, its price in max HP, and the HP it must leave.
@@ -41,7 +41,7 @@ const add = L.variables({
   LightStepDashBonus: 0.5, LightStepRollBonus: 0.25                                       // Light step (mercy 4).
 });
 for (const v of add) if (!player.variables.some(x => x.name === v.name)) player.variables.push(v);
-player.variables = player.variables.filter(v => v.name !== "BloomHeal");   // Bloom's first version healed a part of max HP.
+player.variables = player.variables.filter(v => v.name !== "BloomHeal" && v.name !== "PistolWindow");   // Bloom's first version healed a part of max HP.
 // The first version of the dashes was slow (640 and 520 px/s over the whole roll); a variable still at that old value is retuned, one set by hand is left alone.
 for (const [name, old, now] of [["DashSpeedFlash", 640, 3300], ["DashSpeedWraith", 520, 2900], ["BerserkDodgeDiscount", 0.9, 0.5], ["PetalGuardTime", 1, 0.5], ["PistolRange", 420, 840], ["PistolPostureFrac", 0.25, 0.3]]) { const v = player.variables.find(x => x.name === name); if (v && v.value === old) v.value = now; }
 L.writeJson("Soul Rush.json", project);
@@ -123,8 +123,8 @@ hit.events.push(L.comment(CINDER_HIT), L.standard([L.cond("NumberObjectVariable"
 // 3c2. Pistol parry: the bang, then the hit on the boss (after the player's hit, for the same reason as Petal step's flinch). A timed shot may fill the bar to the
 // maximum and break him (2026-12-05). Its recovery timer is reset, so what the shot adds stays for a moment.
 const BANG = "Pistol parry, the bang: the shot has fired (Player.PistolFire).";
-const SHOT = "Pistol parry, the hit (Player.PistolHit): a boss that can be hurt and is not on its knees flinches (JustStaggered: what it was doing stops). No HP damage, and no posture: that takes a timed shot (the next event). A small spark.";
-const TIMED = "Pistol parry, a TIMED hit (Player.PistolTimed: the shot landed within PistolWindow before the strike, the deflect's rule): the boss gains PistolPostureFrac of its posture bar, up to the maximum, so a timed shot that fills the bar BREAKS it (the regen timer is reset first, or the recovery event takes a hair off the full bar), with the clash, a hit-stop and a harder shake. (A Gunslinger has no flinch: the script has already spoiled his shot.)";
+const SHOT = "Pistol parry, the hit (Player.PistolHit, set only by a timed shot): a boss that can be hurt and is not on its knees flinches (JustStaggered: what it was doing stops). No HP damage; the posture is the next event. A small spark.";
+const TIMED = "Pistol parry, a TIMED hit (Player.PistolTimed: the shot landed within the perfect deflect's window before the strike): the boss gains PistolPostureFrac of its posture bar, up to the maximum, so a timed shot that fills the bar BREAKS it (the regen timer is reset first, or the recovery event takes a hair off the full bar), with the clash, a hit-stop and a harder shake. (A Gunslinger has no flinch: the script has already spoiled his shot.)";
 const SHOT_CLEAR = "Pistol parry: clear the requests.";
 L.removeBlocks(cs.events, "Pistol parry");
 const flagged = name => L.cond("NumberObjectVariable", ["Player", name, "=", "1"]);

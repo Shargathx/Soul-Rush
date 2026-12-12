@@ -27982,6 +27982,69 @@
       "comment": "Tutorial step 4: he has formed. Stand idle and show his bars. He can be hit now, but his posture cannot break and his HP refills, so practice hits do not count. Next, hit him."
     },
     {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Tutorial fixes, step 4 guard: while he appears, any other animation is put back to Samurai_Petal_Gather."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "=",
+            "4"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "AnimatableCapability::AnimatableBehavior::Name"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Animation",
+            "!=",
+            "\"Samurai_Petal_Gather\""
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "AnimatableCapability::AnimatableBehavior::SetName"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Animation",
+            "=",
+            "\"Samurai_Petal_Gather\""
+          ]
+        },
+        {
+          "type": {
+            "value": "AnimatableCapability::AnimatableBehavior::PlayAnimation"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Animation"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
       "type": "BuiltinCommonInstructions::Standard",
       "conditions": [
         {
@@ -28116,6 +28179,159 @@
           ]
         }
       ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Tutorial fixes, step 4 failsafe: 4 seconds after he began to appear, carry on even if the animation never ended."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "=",
+            "4"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "CompareObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"TutTimer\"",
+            ">=",
+            "4"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "AnimatableCapability::AnimatableBehavior::SetName"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Animation",
+            "=",
+            "\"Idle\""
+          ]
+        },
+        {
+          "type": {
+            "value": "AnimatableCapability::AnimatableBehavior::PlayAnimation"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Animation"
+          ]
+        },
+        {
+          "type": {
+            "value": "ActivateBehavior"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "PlatformerObject",
+            "yes"
+          ]
+        },
+        {
+          "type": {
+            "value": "Show"
+          },
+          "parameters": [
+            "Enemy_HP_Bar"
+          ]
+        },
+        {
+          "type": {
+            "value": "Show"
+          },
+          "parameters": [
+            "Enemy_Posture_Bar"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Invulnerable",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "MaxPosture",
+            "=",
+            "99999"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Posture",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberVariable"
+          },
+          "parameters": [
+            "TutHits",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "=",
+            "5"
+          ]
+        },
+        {
+          "type": {
+            "value": "TextContainerCapability::TextContainerBehavior::SetValue"
+          },
+          "parameters": [
+            "Tutorial_Prompt",
+            "Text",
+            "=",
+            "\"Attack with J or left mouse.\" + NewLine() + \"Hit him 3 times.\""
+          ]
+        }
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -29507,7 +29723,7 @@
             "Tutorial_Prompt",
             "Text",
             "=",
-            "\"POWERS TO TRY\" + NewLine() + \"Three at random are yours for this fight.\" + NewLine() + \"Press R to use one. Tap E to switch.\" + NewLine() + \"[F] Continue\""
+            "\"POWERS TO TRY\" + NewLine() + \"Three are yours for this fight.\" + NewLine() + \"Press R to use one. Tap E to switch.\" + NewLine() + \"[F] Continue\""
           ]
         }
       ]
@@ -29613,6 +29829,39 @@
             "False",
             ""
           ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "MaxPosture",
+            "=",
+            "Variable(TutMaxPosture)"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Posture",
+            "=",
+            "0"
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Health",
+            "=",
+            "Samurai_NPC.Variable(MaxHealth)"
+          ]
         }
       ],
       "events": []
@@ -29632,13 +29881,10 @@
     {
       "type": "BuiltinCommonInstructions::JsCode",
       "inlineCode": [
-        "// Tutorial powers (tools/tutorial/build.js): when the practice page comes up (TutStep 25), three random powers go into the loadout globals and the powers script (tools/powers/runtime.js) works in this scene from then on.",
-        "const POOL = [\"decoy\",\"bloom\",\"berserk\",\"blood_pact\",\"pistol_parry\",\"cinder_blade\",\"flame_attack\",\"poison_stab\"];",
+        "// Tutorial powers (tools/tutorial/build.js): when the practice page comes up (TutStep 25), the three practice powers go into the loadout globals and the powers script (tools/powers/runtime.js) works in this scene from then on.",
         "if (!runtimeScene.__tutorialPowers && runtimeScene.getVariables().has(\"TutStep\") && runtimeScene.getVariables().get(\"TutStep\").getAsNumber() === 25) {",
-        "  const pick = POOL.slice();",
-        "  for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pick[i]; pick[i] = pick[j]; pick[j] = t; }",
         "  const g = runtimeScene.getGame().getVariables();",
-        "  for (let i = 0; i < 3; i++) g.get(\"LoadoutSlot\" + (i + 1)).setString(pick[i]);",
+        "  [\"pistol_parry\",\"bloom\",\"flame_attack\"].forEach((id, i) => g.get(\"LoadoutSlot\" + (i + 1)).setString(id));",
         "  runtimeScene.__tutorialPowers = true;",
         "}"
       ],
@@ -29684,39 +29930,6 @@
         }
       ],
       "actions": [
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "MaxPosture",
-            "=",
-            "Variable(TutMaxPosture)"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Posture",
-            "=",
-            "0"
-          ]
-        },
-        {
-          "type": {
-            "value": "SetNumberObjectVariable"
-          },
-          "parameters": [
-            "Samurai_NPC",
-            "Health",
-            "=",
-            "Samurai_NPC.Variable(MaxHealth)"
-          ]
-        },
         {
           "type": {
             "value": "SetBooleanObjectVariable"
@@ -29815,6 +30028,146 @@
           ]
         }
       ]
+    },
+    {
+      "type": "BuiltinCommonInstructions::Comment",
+      "color": {
+        "b": 109,
+        "g": 230,
+        "r": 255,
+        "textB": 0,
+        "textG": 0,
+        "textR": 0
+      },
+      "comment": "Tutorial fixes, hit before the 4 seconds: wake him at once, keeping the damage."
+    },
+    {
+      "type": "BuiltinCommonInstructions::Standard",
+      "conditions": [
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "=",
+            "6"
+          ]
+        },
+        {
+          "type": {
+            "inverted": false,
+            "value": "NumberObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "Health",
+            "<",
+            "Samurai_NPC.Variable(MaxHealth)"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": {
+            "value": "SetBooleanObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "DebugInactive",
+            "False",
+            ""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetStringObjectVariable"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "AIState",
+            "=",
+            "\"AggroReady\""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"GrabCooldownTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"PetalCooldownTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"OffenseDashTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"SkillTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Samurai_NPC",
+            "\"DodgeTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "SetNumberVariable"
+          },
+          "parameters": [
+            "TutStep",
+            "=",
+            "7"
+          ]
+        },
+        {
+          "type": {
+            "value": "ResetObjectTimer"
+          },
+          "parameters": [
+            "Player",
+            "\"TutTimer\""
+          ]
+        },
+        {
+          "type": {
+            "value": "TextContainerCapability::TextContainerBehavior::SetValue"
+          },
+          "parameters": [
+            "Tutorial_Prompt",
+            "Text",
+            "=",
+            "\"Fill his posture bar with hits and deflects.\" + NewLine() + \"Roll through his petals. Deflect his swings.\""
+          ]
+        }
+      ],
+      "events": []
     },
     {
       "type": "BuiltinCommonInstructions::Comment",

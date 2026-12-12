@@ -144,7 +144,7 @@ if (players.length && (!EXEMPT.includes(runtimeScene.getName()) || runtimeScene.
     // Pistol parry (the Gunslinger's mercy gift): a quick HIPSHOT, a parry from range (PistolRange 840 px: about the whole arena). It fires THE WAY HE IS FACING (no turning to the boss, the user's call): shot with his back to it, it misses and the cooldown is spent. He locks for
     // the length of the shot (Player_Pistol, tools/fx/player_pistol.js, its frames stepped by hand so the arm SNAPS: the shot at 0.03 s, 0.31 s in all) and fires.
     // A boss that can be hurt FLINCHES (JustStaggered, like a lunge). POSTURE only comes from a TIMED shot, the deflect's rule: the shot must land no more than
-    // PistolWindow s before the boss's strike (for a shot or a cast: before it lets go; strikeIn() below knows every wind-up). A timed shot adds
+    // the perfect deflect's window (DeflectWindow * PerfectFractionNow) before the boss's strike (for a shot or a cast: before it lets go; strikeIn() below knows every wind-up). A timed shot adds
     // PistolPostureFrac of the posture bar (more than a deflect's 14 of 80), up to the full bar, so a timed shot that fills it BREAKS him, and cuts the attack off even where a flinch cannot
     // (the Cat's and the Bladekeeper's unflinching moves, the Leaf Ranger's air arrows, every Gunslinger shot). No HP damage. It does not stop anything already
     // in the air. It never cuts another action short; a hit before it fires spoils it. Cooldown 5 s, 3 energy.
@@ -566,7 +566,7 @@ if (players.length && (!EXEMPT.includes(runtimeScene.getName()) || runtimeScene.
   }
   // Pistol parry's sequence (see its entry above). It stands before Berserk's block, which shuts deflecting again after this one has opened it.
   if (st.pistol) {
-    const q = st.pistol, SHOT = 0.03, END = 0.31, TRACE = 0.16, scale = player.getScaleX();
+    const q = st.pistol, SHOT = 0.03, END = 0.31, MISTIMED_END = 0.85, TRACE = 0.16, scale = player.getScaleX();
     // The arm snaps: each frame's own time, stepped by hand: one game frame of the draw, then straight to the shot (the level frame, 0 s, is skipped); the kick is held.
     const FRAME_TIMES = [0.03, 0, 0.07, 0.09, 0.07, 0.05];
     // His controls come back, unless something else holds him now (a grab, the Thousand Cuts, death).
@@ -584,7 +584,7 @@ if (players.length && (!EXEMPT.includes(runtimeScene.getName()) || runtimeScene.
       player.setAnimationName("Player_Pistol"); if (player.setAnimationFrame) player.setAnimationFrame(0); if (player.pauseAnimation) player.pauseAnimation();
     }
     q.age += dt;
-    if (!q.free && player.setAnimationFrame) { let at = 0, sum = FRAME_TIMES[0]; while (at < FRAME_TIMES.length - 1 && q.age >= sum - 0.001) sum += FRAME_TIMES[++at]; player.setAnimationFrame(at); }
+    if (!q.free && !q.lowered && player.setAnimationFrame) { let at = 0, sum = FRAME_TIMES[0]; while (at < FRAME_TIMES.length - 1 && q.age >= sum - 0.001) sum += FRAME_TIMES[++at]; player.setAnimationFrame(at); }
     if (!q.free && (pb("IsDead") || pb("IsHurt") || pb("IsGrabbed") || pb("IsPostureBroken") || thousandCuts())) {
       free();
       if (!q.shot) { q.shot = true; st.msg = "The shot is spoiled"; st.msgLeft = 1.2; }
@@ -594,11 +594,11 @@ if (players.length && (!EXEMPT.includes(runtimeScene.getName()) || runtimeScene.
       pv.get("PistolFire").setNumber(1);                                              // The bang.
       const ahead = (pn("BossX") - player.getCenterXInScene()) * q.dir;
       q.hit = pn("BossVulnerable") === 1 && ahead >= -20 && ahead <= pn("PistolRange") + 80;
-      if (q.hit) {
-        pv.get("PistolHit").setNumber(1);
-        const until = strikeIn();                                      // Timed: no more than PistolWindow s before the strike (a frame of grace after: the clock counts in animation frames).
-        if (until !== null && until <= pn("PistolWindow") && until >= -0.03) { pv.get("PistolTimed").setNumber(1); pv.get("PistolParried").setNumber(1); cutOff(); st.msg = "Pistol parry!"; st.msgLeft = 1.4; }
-      } else { st.msg = "Pistol parry missed"; st.msgLeft = 1.4; }
+      // Timed: the perfect deflect's rule and width (a frame of grace after: the clock counts in animation frames). Only a timed shot touches him.
+      const until = strikeIn();
+      q.timed = q.hit && until !== null && until <= pn("DeflectWindow") * pn("PerfectFractionNow") && until >= -0.03;
+      if (q.timed) { pv.get("PistolHit").setNumber(1); pv.get("PistolTimed").setNumber(1); pv.get("PistolParried").setNumber(1); cutOff(); st.msg = "Pistol parry!"; st.msgLeft = 1.4; }
+      else { st.msg = q.hit ? "Pistol parry mistimed" : "Pistol parry missed"; st.msgLeft = 1.4; }
       // The muzzle is where the frames draw it: 14 px ahead of the frame's middle, 61 px down.
       q.sx = player.getCenterXInScene() + q.dir * 14 * scale; q.sy = player.getY() + 61 * scale;
       q.tx = q.hit ? pn("BossX") : q.sx + q.dir * pn("PistolRange"); q.ty = q.hit ? pn("BossY") : q.sy;
@@ -616,8 +616,12 @@ if (players.length && (!EXEMPT.includes(runtimeScene.getName()) || runtimeScene.
         g.lineStyle(0);
       }
     }
-    if (q.age >= END && !q.free) { free(); player.setAnimationName("Player_Idle"); if (player.playAnimation) player.playAnimation(); }
-    if (pb("IsDead") || (q.age >= END && (q.firedAt === undefined || q.age >= q.firedAt + TRACE))) { free(); if (q.gfx && q.gfx.destroy) q.gfx.destroy(); st.pistol = null; }
+    // A mistimed or missed shot is punished: he is held in the recovery, unable to deflect or roll, so the blow lands.
+    const end = q.shot && !q.timed ? MISTIMED_END : END;
+    // The draw ends at its own length either way: the rest of a mistimed recovery he stands, still locked (a held last frame looked like a stutter).
+    if (!q.free && !q.lowered && q.age >= END && q.age < end) { q.lowered = true; player.setAnimationName("Player_Idle"); if (player.playAnimation) player.playAnimation(); }
+    if (q.age >= end && !q.free) { free(); player.setAnimationName("Player_Idle"); if (player.playAnimation) player.playAnimation(); }
+    if (pb("IsDead") || (q.age >= end && (q.firedAt === undefined || q.age >= q.firedAt + TRACE))) { free(); if (q.gfx && q.gfx.destroy) q.gfx.destroy(); st.pistol = null; }
   }
   // Flame attack's sequence (see its entry above). Like Pistol parry's, it stands before Berserk's block, which shuts deflecting again after this one has opened it.
   if (st.flame) {
