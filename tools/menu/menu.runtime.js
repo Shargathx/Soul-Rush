@@ -6,8 +6,9 @@
 // with No picked. Choosing a row makes a quiet click (sounds.select), No and Esc a lower one (sounds.back), and moving to another row a soft swoosh (sounds.move).
 // New Game then asks how to play (CFG.modes): Tailored (the hub's gates open one at a time, in their order) or Free (any gate, any order). The choice is saved as
 // `mode` in the progress ("tailored" or "free"; a save without one plays as free), and the hub reads it. Back or Esc goes back to the menu.
-// Controls shows the controller layout (CFG.controls, drawn by tools/menu/controls_art.js) over the menu; any confirm or back key
-// or button, or a click, closes it.
+// Controls shows two pages over the menu, the controller (CFG.controls) and the keyboard and mouse (CFG.controlsKeys), both drawn by
+// tools/menu/controls_art.js. It opens on the controller when a gamepad is connected, else on the keyboard. Left / Right, A / D, the
+// d-pad or stick, or a click on the page's name at the bottom switches; any confirm or back, or another click, closes it.
 // The menu's own track loops here and fades out with the screen when leaving.
 // Keys: Up/Down or W/S, Enter/Space/E to choose, Esc/Backspace to go back; a mouse and a gamepad (d-pad or left stick, A, B) work too.
 const FADE_IN = 1.0, FADE_OUT = 0.6;                  // Seconds of the fade from black at the start, and to black when leaving.
@@ -40,9 +41,12 @@ if (!st) {
   st.mark = new PIXI.Graphics(); st.mark.beginFill(COLORS.mark, 1); st.mark.drawPolygon([0, -7, 7, 0, 0, 7, -7, 0]); st.mark.endFill(); st.box.addChild(st.mark);
   st.hint = text("Up / Down to choose,  Enter to select", 16, COLORS.row, { strokeThickness: 3 }); st.hint.x = LEFT; st.hint.y = H - 60; st.hint.alpha = 0.7;
   // The controls picture: above the rows, under the fade. It never destroys its texture, which the image manager shares.
-  st.sheet = new PIXI.Sprite(game.getImageManager().getPIXITexture(CFG.controls));
-  st.sheet.destroy = function () { PIXI.Sprite.prototype.destroy.call(this, { texture: false, baseTexture: false }); };
-  st.sheet.width = W; st.sheet.height = H; st.sheet.visible = false; st.box.addChild(st.sheet);
+  const page = function (file) {
+    const s = new PIXI.Sprite(game.getImageManager().getPIXITexture(file));
+    s.destroy = function () { PIXI.Sprite.prototype.destroy.call(this, { texture: false, baseTexture: false }); };
+    s.width = W; s.height = H; s.visible = false; st.box.addChild(s); return s;
+  };
+  st.pages = [page(CFG.controls), page(CFG.controlsKeys)]; st.page = -1;       // -1: the controls are closed.
   st.fade = new PIXI.Graphics(); st.fade.beginFill(0x000000, 1); st.fade.drawRect(0, 0, W, H); st.fade.endFill(); st.fade.alpha = 1; st.box.addChild(st.fade);
 }
 st.t += dt;
@@ -77,7 +81,8 @@ st.fade.alpha = Math.max(0, 1 - st.t / FADE_IN);
 
 // Input: keys, then a gamepad (pressed this frame = down now and not last frame), then the mouse.
 const key = function (names) { for (const k of names) if (input.wasKeyJustPressed(runtimeScene, k)) return true; return false; };
-let move = 0, choose = false, back = false;
+let move = 0, side = false, choose = false, back = false;
+if (key(["Left", "Right", "a", "d"])) side = true;
 if (key(["Up", "w"])) move = -1;
 if (key(["Down", "s"])) move = 1;
 if (key(["Return", "NumpadReturn", "Space", "e"])) choose = true;
@@ -87,7 +92,8 @@ try { pads = typeof navigator !== "undefined" && navigator.getGamepads ? Array.f
 const now = {};
 for (const p of pads) {
   if (!p || !p.buttons) continue;
-  const b = function (i) { return !!(p.buttons[i] && p.buttons[i].pressed); }, ay = (p.axes && p.axes[1]) || 0;
+  const b = function (i) { return !!(p.buttons[i] && p.buttons[i].pressed); }, ay = (p.axes && p.axes[1]) || 0, ax = (p.axes && p.axes[0]) || 0;
+  now.side = now.side || b(14) || b(15) || Math.abs(ax) > 0.5;
   now.up = now.up || b(12) || ay < -0.5; now.down = now.down || b(13) || ay > 0.5; now.a = now.a || b(0); now.b = now.b || b(1);
 }
 const fresh = function (k) { return !!now[k] && !st.pad[k]; };
@@ -95,10 +101,14 @@ if (fresh("up")) move = -1;
 if (fresh("down")) move = 1;
 if (fresh("a")) choose = true;
 if (fresh("b")) back = true;
+if (fresh("side")) side = true;
 st.pad = now;
 const click = function (file) { game.getSoundManager().playSound(file, false, CFG.sounds.volume, 1); };
-if (st.sheet.visible) {
-  if (choose || back || input.isMouseButtonReleased(runtimeScene, "Left")) { click(CFG.sounds.back); st.sheet.visible = false; }
+const showPage = function (n) { st.page = n; st.pages.forEach(function (s, i) { s.visible = i === n; }); };
+if (st.page >= 0) {
+  const clicked = input.isMouseButtonReleased(runtimeScene, "Left"), onName = clicked && my > H - 80 && mx < W / 2;
+  if (side || onName) { click(CFG.sounds.move); showPage(1 - st.page); }
+  else if (choose || back || clicked) { click(CFG.sounds.back); showPage(-1); }
   return;
 }
 const rowBefore = st.row;
@@ -120,7 +130,7 @@ else if (choose) {
   const leave = function (scene) { st.leaving = { t: 0, scene: scene }; };
   if (act === "continue") leave(CFG.continueScene);
   else if (act === "exit") leave(null);
-  else if (act === "controls") st.sheet.visible = true;
+  else if (act === "controls") showPage(pads.some(function (p) { return !!p; }) ? 0 : 1);
   else if (act === "back") { st.asking = false; st.choosing = false; st.row = hasSave() ? 1 : 0; }
   else if (act === "new" && hasSave()) { st.asking = true; st.row = 0; }
   else if (act === "new" || act === "wipe") { st.asking = false; st.choosing = true; st.row = 0; }

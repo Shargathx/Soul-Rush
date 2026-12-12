@@ -9,8 +9,9 @@ const SCENE = "Main_Menu";
 const ART = "assets/Menu/main_menu.jpg";
 // The music: Cathedral of Ashes (made by the developer in Suno; the mp3 original is in assets (raw)/music). Volume 16 matches its loudness
 // to the hub's track at 13.5 (it is about 1.5 dB quieter). The clicks and the swoosh: tools/fx/menu_sounds.js.
-const SHEET = "assets/Menu/controls.png";      // The controls screen: tools/menu/controls_art.js draws it.
-const CFG = { controls: SHEET, saveKey: "SoulRush.progress", newGame: "Tutorial_Level", continueScene: "HUB_Area", music: { file: "assets/Music/cathedral_of_ashes.ogg", volume: 16, channel: 1 },
+const SHEET = "assets/Menu/controls.png";      // The controls pages: tools/menu/controls_art.js draws them.
+const KEYS = "assets/Menu/controls_keys.png";
+const CFG = { controls: SHEET, controlsKeys: KEYS, saveKey: "SoulRush.progress", newGame: "Tutorial_Level", continueScene: "HUB_Area", music: { file: "assets/Music/cathedral_of_ashes.ogg", volume: 16, channel: 1 },
   modes: { tailored: "A set path. The gates open one at a time, in order, so you learn the game and its powers as you go.", free: "Every gate is open to you from the start. Take the bosses on in any order." },
   sounds: { select: "assets/Sfx/menu/select.wav", back: "assets/Sfx/menu/back.wav", move: "assets/Sfx/menu/move.wav", volume: 35 } };
 
@@ -33,7 +34,7 @@ const k = Math.max(W / iw, H / ih), w = Math.round(iw * k), h = Math.round(ih * 
 
 const art = L.spriteObject("Menu_Art", {}, [L.animation("Art", [{ image: ART, origin: [0, 0], mask: null }], 1, false)]);
 // Never placed: it is in the scene so the picture is loaded with it (the script draws it).
-const sheet = L.spriteObject("Controls_Art", {}, [L.animation("Art", [{ image: SHEET, origin: [0, 0], mask: null }], 1, false)]);
+const sheet = L.spriteObject("Controls_Art", {}, [L.animation("Controller", [{ image: SHEET, origin: [0, 0], mask: null }], 1, false), L.animation("Keyboard", [{ image: KEYS, origin: [0, 0], mask: null }], 1, false)]);
 const tpl = L.readJson("layouts/tutorial_level.json");
 const layer = (name, cameras) => Object.assign(JSON.parse(JSON.stringify(tpl.layers.find(l => l.name === "Background"))), { name, cameras: cameras || [], effects: [] });
 const scene = {
@@ -58,10 +59,12 @@ L.writeJson("layouts/" + SCENE.toLowerCase() + ".json", scene);
 const have = project.resources.resources.find(r => r.name === ART);
 const res = { file: ART, kind: "image", metadata: JSON.stringify({ localFilePath: ART, extension: ".jpg" }), name: ART, smoothed: true, userAdded: false };
 if (have) Object.assign(have, res); else project.resources.resources.push(res);
-// The controls screen is pixel art: not smoothed.
-const sheetRes = { file: SHEET, kind: "image", metadata: "", name: SHEET, smoothed: false, userAdded: false };
-const hadSheet = project.resources.resources.find(r => r.name === SHEET);
-if (hadSheet) Object.assign(hadSheet, sheetRes); else project.resources.resources.push(sheetRes);
+// The controls pages are pixel art: not smoothed.
+for (const f of [SHEET, KEYS]) {
+  const want = { file: f, kind: "image", metadata: "", name: f, smoothed: false, userAdded: false };
+  const had = project.resources.resources.find(r => r.name === f);
+  if (had) Object.assign(had, want); else project.resources.resources.push(want);
+}
 // The music and the clicks, preloaded as sounds so they start at once (as the hub's music is).
 for (const f of [CFG.music.file, CFG.sounds.select, CFG.sounds.back, CFG.sounds.move]) {
   const want = { file: f, kind: "audio", metadata: "", name: f, preloadAsMusic: false, preloadAsSound: true, preloadInCache: false, userAdded: false };

@@ -5121,15 +5121,21 @@ module.exports = [
       r = run(SAVE, ["Down", "Return", "Down", "Return", "Return"]);
       if (r.clicks !== "move,select,move,select,select") bad.push("Down, New Game, Down, Yes, Tailored should swoosh and click each time, got: " + r.clicks);
       if (r.went !== "Tutorial_Level" || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{},\"mode\":\"tailored\"}") bad.push("Yes should wipe the save and go to Tutorial_Level (went " + r.went + ", save " + r.save + ")");
-      // Controls: shows the layout over the menu; while it is up the keys don't move the rows, and confirm or Esc closes it.
-      const sheet = (code.match(/"controls":"([^"]+)"/) || [])[1];
-      if (!sheet || !exists(sheet) || !project.resources.resources.some(x => x.name === sheet && x.kind === "image")) bad.push("the controls picture is missing or not registered: " + sheet);
-      if (!menu.objects.some(o => o.name === "Controls_Art")) bad.push("the menu scene must hold Controls_Art, so the picture is loaded with it");
+      // Controls: two pages (controller, keyboard and mouse) over the menu; the rows hold still, left / right switches, confirm or Esc closes.
+      for (const id of ["controls", "controlsKeys"]) {
+        const f = (code.match(new RegExp('"' + id + '":"([^"]+)"')) || [])[1];
+        if (!f || !exists(f) || !project.resources.resources.some(x => x.name === f && x.kind === "image")) bad.push("the " + id + " picture is missing or not registered: " + f);
+        else if (!JSON.stringify(menu.objects.find(o => o.name === "Controls_Art") || {}).includes(f)) bad.push("Controls_Art must hold " + f + ", so it is loaded with the scene");
+      }
       let cs = run(null, ["Down", "Return", "Down"]);
-      if (!cs.menu.sheet.visible || cs.menu.row !== 1 || cs.went || cs.stopped) bad.push("Controls should show the layout and hold the menu still (visible " + cs.menu.sheet.visible + ", row " + cs.menu.row + ")");
+      if (cs.menu.page !== 1 || cs.menu.row !== 1 || cs.went || cs.stopped) bad.push("Controls with no gamepad should open the keyboard page and hold the menu still (page " + cs.menu.page + ", row " + cs.menu.row + ")");
+      for (const [keys, page] of [[["Right"], 0], [["a"], 0], [["d", "d"], 1]]) {
+        cs = run(null, ["Down", "Return"].concat(keys));
+        if (cs.menu.page !== page) bad.push(keys + " on the controls should show page " + page + ", got " + cs.menu.page);
+      }
       for (const k of ["Return", "Escape"]) {
         cs = run(null, ["Down", "Return", k]);
-        if (cs.menu.sheet.visible || cs.went || cs.stopped || cs.save) bad.push(k + " should close the controls and stay in the menu");
+        if (cs.menu.page !== -1 || cs.went || cs.stopped || cs.save) bad.push(k + " should close the controls and stay in the menu");
       }
       r = run(SAVE, ["Up", "Return"]);
       if (!r.stopped || r.went) bad.push("Exit didn't quit the game");
