@@ -91,6 +91,49 @@
           ]
         }
       ]
+    },
+    {
+      "adaptCollisionMaskAutomatically": false,
+      "assetStoreId": "",
+      "name": "Controls_Art",
+      "persistentUuid": "4ad0468a-40a5-45ac-b519-5e009625b34c",
+      "type": "Sprite",
+      "updateIfNotVisible": false,
+      "variables": [],
+      "effects": [],
+      "behaviors": [],
+      "animations": [
+        {
+          "name": "Art",
+          "useMultipleDirections": false,
+          "directions": [
+            {
+              "looping": false,
+              "metadata": "{\"pskl\":{}}",
+              "timeBetweenFrames": 1,
+              "sprites": [
+                {
+                  "hasCustomCollisionMask": false,
+                  "image": "assets/Menu/controls.png",
+                  "points": [],
+                  "originPoint": {
+                    "name": "origine",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "centerPoint": {
+                    "automatic": true,
+                    "name": "centre",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "customCollisionMask": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "objectsFolderStructure": {
@@ -98,6 +141,9 @@
     "children": [
       {
         "objectName": "Menu_Art"
+      },
+      {
+        "objectName": "Controls_Art"
       }
     ]
   },
@@ -129,8 +175,8 @@
     {
       "type": "BuiltinCommonInstructions::JsCode",
       "inlineCode": [
-        "const CFG = {\"saveKey\":\"SoulRush.progress\",\"newGame\":\"Tutorial_Level\",\"continueScene\":\"HUB_Area\",\"music\":{\"file\":\"assets/Music/cathedral_of_ashes.ogg\",\"volume\":16,\"channel\":1},\"modes\":{\"tailored\":\"A set path. The gates open one at a time, in order, so you learn the game and its powers as you go.\",\"free\":\"Every gate is open to you from the start. Take the bosses on in any order.\"},\"sounds\":{\"select\":\"assets/Sfx/menu/select.wav\",\"back\":\"assets/Sfx/menu/back.wav\",\"move\":\"assets/Sfx/menu/move.wav\",\"volume\":35}};",
-        "// Main menu: the title and New Game / Continue / Exit over the concept art (the Menu_Art object). tools/menu/build.js copies this file",
+        "const CFG = {\"controls\":\"assets/Menu/controls.png\",\"saveKey\":\"SoulRush.progress\",\"newGame\":\"Tutorial_Level\",\"continueScene\":\"HUB_Area\",\"music\":{\"file\":\"assets/Music/cathedral_of_ashes.ogg\",\"volume\":16,\"channel\":1},\"modes\":{\"tailored\":\"A set path. The gates open one at a time, in order, so you learn the game and its powers as you go.\",\"free\":\"Every gate is open to you from the start. Take the bosses on in any order.\"},\"sounds\":{\"select\":\"assets/Sfx/menu/select.wav\",\"back\":\"assets/Sfx/menu/back.wav\",\"move\":\"assets/Sfx/menu/move.wav\",\"volume\":35}};",
+        "// Main menu: the title and New Game / Continue / Controls / Exit over the concept art (the Menu_Art object). tools/menu/build.js copies this file",
         "// into the Main_Menu scene as its one script event, after a line that sets CFG ({ saveKey, newGame, continueScene, music: { file, volume, channel }, sounds: { select, back, move, volume } }). It is not run by node",
         "// as a module; tools/test/behaviour.test.js runs the copy in the scene.",
         "//",
@@ -138,6 +184,8 @@
         "// with No picked. Choosing a row makes a quiet click (sounds.select), No and Esc a lower one (sounds.back), and moving to another row a soft swoosh (sounds.move).",
         "// New Game then asks how to play (CFG.modes): Tailored (the hub's gates open one at a time, in their order) or Free (any gate, any order). The choice is saved as",
         "// `mode` in the progress (\"tailored\" or \"free\"; a save without one plays as free), and the hub reads it. Back or Esc goes back to the menu.",
+        "// Controls shows the controller layout (CFG.controls, drawn by tools/menu/controls_art.js) over the menu; any confirm or back key",
+        "// or button, or a click, closes it.",
         "// The menu's own track loops here and fades out with the screen when leaving.",
         "// Keys: Up/Down or W/S, Enter/Space/E to choose, Esc/Backspace to go back; a mouse and a gamepad (d-pad or left stick, A, B) work too.",
         "const FADE_IN = 1.0, FADE_OUT = 0.6;                  // Seconds of the fade from black at the start, and to black when leaving.",
@@ -166,9 +214,13 @@
         "  st.title = text(\"SOUL RUSH\", 76, COLORS.title, { letterSpacing: 6, strokeThickness: 7 }); st.title.x = LEFT - 6; st.title.y = TITLE_Y;",
         "  st.ask = text(\"\", 22, COLORS.ask, { wordWrap: true, wordWrapWidth: 420, strokeThickness: 4 }); st.ask.x = LEFT; st.ask.y = FIRST_ROW - 70;",
         "  st.desc = text(\"\", 20, COLORS.ask, { wordWrap: true, wordWrapWidth: 560, strokeThickness: 4 }); st.desc.x = LEFT; st.desc.y = FIRST_ROW + 3 * ROW + 6;",
-        "  st.rows = [0, 1, 2].map(function (i) { const t = text(\"\", 34, COLORS.row); t.x = LEFT + 26; t.y = FIRST_ROW + i * ROW; return t; });",
+        "  st.rows = [0, 1, 2, 3].map(function (i) { const t = text(\"\", 34, COLORS.row); t.x = LEFT + 26; t.y = FIRST_ROW + i * ROW; return t; });",
         "  st.mark = new PIXI.Graphics(); st.mark.beginFill(COLORS.mark, 1); st.mark.drawPolygon([0, -7, 7, 0, 0, 7, -7, 0]); st.mark.endFill(); st.box.addChild(st.mark);",
         "  st.hint = text(\"Up / Down to choose,  Enter to select\", 16, COLORS.row, { strokeThickness: 3 }); st.hint.x = LEFT; st.hint.y = H - 60; st.hint.alpha = 0.7;",
+        "  // The controls picture: above the rows, under the fade. It never destroys its texture, which the image manager shares.",
+        "  st.sheet = new PIXI.Sprite(game.getImageManager().getPIXITexture(CFG.controls));",
+        "  st.sheet.destroy = function () { PIXI.Sprite.prototype.destroy.call(this, { texture: false, baseTexture: false }); };",
+        "  st.sheet.width = W; st.sheet.height = H; st.sheet.visible = false; st.box.addChild(st.sheet);",
         "  st.fade = new PIXI.Graphics(); st.fade.beginFill(0x000000, 1); st.fade.drawRect(0, 0, W, H); st.fade.endFill(); st.fade.alpha = 1; st.box.addChild(st.fade);",
         "}",
         "st.t += dt;",
@@ -178,7 +230,7 @@
         "  if (st.choosing) return [{ label: \"Tailored\", act: \"tailored\", desc: CFG.modes.tailored }, { label: \"Free\", act: \"free\", desc: CFG.modes.free }, { label: \"Back\", act: \"back\", desc: \"\" }];",
         "  return st.asking",
         "    ? [{ label: \"No\", act: \"back\" }, { label: \"Yes\", act: \"wipe\" }]",
-        "    : (hasSave() ? [{ label: \"Continue\", act: \"continue\" }] : []).concat([{ label: \"New Game\", act: \"new\" }, { label: \"Exit\", act: \"exit\" }]);",
+        "    : (hasSave() ? [{ label: \"Continue\", act: \"continue\" }] : []).concat([{ label: \"New Game\", act: \"new\" }, { label: \"Controls\", act: \"controls\" }, { label: \"Exit\", act: \"exit\" }]);",
         "};",
         "st.items = itemsNow();",
         "if (st.row >= st.items.length) st.row = st.items.length - 1;",
@@ -222,6 +274,11 @@
         "if (fresh(\"a\")) choose = true;",
         "if (fresh(\"b\")) back = true;",
         "st.pad = now;",
+        "const click = function (file) { game.getSoundManager().playSound(file, false, CFG.sounds.volume, 1); };",
+        "if (st.sheet.visible) {",
+        "  if (choose || back || input.isMouseButtonReleased(runtimeScene, \"Left\")) { click(CFG.sounds.back); st.sheet.visible = false; }",
+        "  return;",
+        "}",
         "const rowBefore = st.row;",
         "const mx = input.getCursorX(runtimeScene, \"UI\", 0), my = input.getCursorY(runtimeScene, \"UI\", 0);",
         "const over = function () { for (let i = 0; i < st.items.length; i++) { const r = st.rows[i]; if (mx >= LEFT && mx <= LEFT + 300 && my >= r.y - 6 && my <= r.y + ROW - 6) return i; } return -1; };",
@@ -232,7 +289,6 @@
         "if (input.isMouseButtonReleased(runtimeScene, \"Left\") && hover >= 0) { st.row = hover; choose = true; }",
         "",
         "if (move) st.row = (st.row + move + st.items.length) % st.items.length;",
-        "const click = function (file) { game.getSoundManager().playSound(file, false, CFG.sounds.volume, 1); };",
         "if (st.row !== rowBefore && !choose && !back) click(CFG.sounds.move);",
         "if (back && st.choosing) { click(CFG.sounds.back); st.choosing = false; st.row = hasSave() ? 1 : 0; }",
         "else if (back && st.asking) { click(CFG.sounds.back); st.asking = false; st.row = 1; }",
@@ -242,6 +298,7 @@
         "  const leave = function (scene) { st.leaving = { t: 0, scene: scene }; };",
         "  if (act === \"continue\") leave(CFG.continueScene);",
         "  else if (act === \"exit\") leave(null);",
+        "  else if (act === \"controls\") st.sheet.visible = true;",
         "  else if (act === \"back\") { st.asking = false; st.choosing = false; st.row = hasSave() ? 1 : 0; }",
         "  else if (act === \"new\" && hasSave()) { st.asking = true; st.row = 0; }",
         "  else if (act === \"new\" || act === \"wipe\") { st.asking = false; st.choosing = true; st.row = 0; }",
