@@ -31,19 +31,19 @@ function draw(data, img, page) {
     if (n === "l1" || n === "r1" || n === "l2" || n === "r2") {
       const h = n[1] === "2" ? 17 : 13, w = 21, x = cx - 10, y = cy - (h >> 1);
       R(x + 2, y, w - 4, h, P.rim); R(x, y + 3, w, h - 3, P.rim); R(x + 2, y + 1, w - 4, h - 2, P.face); R(x + 1, y + 3, w - 2, h - 4, P.face);
-      text(n, cx, y + h - 10, P.ink, 1, "center"); return;
+      text(n, cx, y + ((h - 7) >> 1), P.ink, 1, "center"); return;
     }
     if (n === "dpad" || n === "left" || n === "right") {
       R(cx - 4, cy - 10, 9, 21, P.rim); R(cx - 10, cy - 4, 21, 9, P.rim); R(cx - 3, cy - 9, 7, 19, P.face); R(cx - 9, cy - 3, 19, 7, P.face);
       if (n !== "right") R(cx - 9, cy - 2, 6, 5, "#c8323c"); if (n !== "left") R(cx + 4, cy - 2, 6, 5, "#c8323c"); return;
     }
     disc(cx, cy, 9, P.rim); disc(cx, cy, 8, P.face);
-    if (n === "x") for (let i = -4; i <= 4; i++) { R(cx + i, cy + i, 2, 1, "#7fa6e0"); R(cx - i, cy + i, 2, 1, "#7fa6e0"); }
+    if (n === "x") for (let i = -4; i <= 4; i++) { R(cx + i - 1, cy + i, 3, 1, "#7fa6e0"); R(cx - i - 1, cy + i, 3, 1, "#7fa6e0"); }
     if (n === "o") { disc(cx, cy, 5, "#e0646c"); disc(cx, cy, 3, P.face); }
     if (n === "square") { R(cx - 4, cy - 4, 9, 9, "#d58ac4"); R(cx - 2, cy - 2, 5, 5, P.face); }
     if (n === "triangle") { poly([[cx, cy - 6], [cx + 7, cy + 5], [cx - 6, cy + 5]], "#6fc3a6"); poly([[cx, cy - 2], [cx + 3, cy + 3], [cx - 2, cy + 3]], P.face); }
-    if (n === "share") for (const d of [-4, 0, 4]) R(cx + d, cy - 4, 2, 9, P.ink);
-    if (n === "start") for (const d of [-4, 0, 4]) R(cx - 4, cy + d, 9, 2, P.ink);
+    if (n === "share") for (const d of [-4, 0, 4]) R(cx + d - (d < 0 ? 1 : 0), cy - 4, 2 - (d === 0 ? 1 : 0), 9, P.ink);
+    if (n === "start") for (const d of [-4, 0, 4]) R(cx - 4, cy + d - (d > 0 ? 0 : d < 0 ? 1 : 0), 9, 2 - (d === 0 ? 1 : 0), P.ink);
     if (n === "lstick") { disc(cx, cy, 5, P.ink); disc(cx, cy, 4, P.face); text("L", cx - 2, cy - 3, P.ink); }
   };
   const tile = (name, x, y, w, h) => { const i = img[name]; if (w) g.drawImage(i, x, y, w, h); else g.drawImage(i, x, y); };
@@ -62,7 +62,7 @@ function draw(data, img, page) {
     const hint = (t) => { text("A / D:", 130, 335, "#c8323c"); text(t, 172, 335, "#e9e1d3"); text("Esc /", 424, 335, "#e9e1d3"); btn("x", 472, 338); text("Close", 486, 335, "#e9e1d3"); };
     if (page === "keys") {
       const C = { move: "#7fa6e0", fight: "#c8323c", power: "#b27ad6", world: "#d8b15a" };
-      const key = (x, y, t, w = 22, c) => { R(x, y, w, 22, "#08070a"); R(x, y, w, 20, c || "#8a8494"); R(x + 2, y + 2, w - 4, 16, c ? "#1b1822" : "#35313e"); if (t) text(t, x + Math.floor(w / 2) + 1, y + 7, c ? "#fff" : "#8a8494", 1, "center"); };
+      const key = (x, y, t, w = 22, c) => { R(x, y, w, 22, "#08070a"); R(x, y, w, 20, c || "#8a8494"); R(x + 2, y + 2, w - 4, 16, c ? "#1b1822" : "#35313e"); if (t) text(t, x + Math.floor((w - width(t)) / 2), y + 6, c ? "#fff" : "#8a8494"); };
       const lit = { Q: C.fight, E: C.power, R: C.power, T: C.world, A: C.move, D: C.move, F: C.fight, J: C.fight, K: C.fight };
       R(30, 66, 470, 168, "#8a8494"); R(32, 68, 466, 164, "#1b1822");
       const row = (y, x, keys) => keys.forEach(k => { const [t, w] = Array.isArray(k) ? k : [k, 22]; key(x, y, t, w, lit[t]); x += w + 3; });
