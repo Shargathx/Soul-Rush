@@ -2064,7 +2064,7 @@ module.exports = [
     if (!script("HUB_Area", "// Relics.").includes('"Hub_Relic_Staff"')) bad.push("the relics event must show and hide Hub_Relic_Staff");
     for (const f of ["necro_altar.png", "relic_staff.png"]) if (!exists("assets/backgrounds/hub/" + f)) bad.push("missing assets/backgrounds/hub/" + f + " (node tools/hub/props.js)");
     return bad;
-  }],
+  }],
 
   ["blood: a hit rolls one of the BloodSprite's animations; fountains are centred on their origin, sprays fly away from it; a hit from the left flies right, from the right is flipped", () => {
     const bad = [], fs = require("fs"), path = require("path"), root = path.join(__dirname, "..", ".."), png = require("../bosses/png.js");
@@ -5050,7 +5050,7 @@ module.exports = [
     const code = script("Main_Menu", "New Game"), fn = scriptFn(code);
     const savedStore = global.localStorage, savedPIXI = global.PIXI, savedPads = global.navigator;
     const node = () => ({ x: 0, y: 0, alpha: 1, text: "", style: {}, addChild() {}, beginFill() {}, drawRect() {}, drawPolygon() {}, endFill() {} });
-    global.PIXI = { Container: function () { return node(); }, Graphics: function () { return node(); }, Text: function (t, style) { return Object.assign(node(), { text: t, style: Object.assign({}, style) }); } };
+    global.PIXI = { Sprite: function () { return node(); }, Container: function () { return node(); }, Graphics: function () { return node(); }, Text: function (t, style) { return Object.assign(node(), { text: t, style: Object.assign({}, style) }); } };
     // One menu run: `start` is the save (or null), `keys` one key name per frame (null = no key). Returns where it went and the save after.
     const run = (start, keys) => {
       const store = start === null ? {} : { "SoulRush.progress": start };
@@ -5061,7 +5061,7 @@ module.exports = [
       const clicks = [];
       const sm = { playSound: (file, loop, volume) => clicks.push({ file, volume }), getSoundOnChannel: c => channels[c] || null, playSoundOnChannel: (file, c, loop, volume) => { channels[c] = { file, loop, volume: volume / 100, plays: ((channels[c] || {}).plays || 0) + 1, playing: () => true, setVolume(v) { this.volume = v; } }; } };
       const scene = { getTimeManager: TIME, getLayer: () => ({ getRenderer: () => ({ getRendererObject: () => node() }), setCameraZoom() {} }),
-        getGame: () => ({ getVariables: () => gv, getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getSoundManager: () => sm, getSceneAndExtensionsData: n => data[n] }) };
+        getGame: () => ({ getVariables: () => gv, getGameResolutionWidth: () => 1280, getGameResolutionHeight: () => 720, getSoundManager: () => sm, getImageManager: () => ({ getPIXITexture: () => ({}) }), getSceneAndExtensionsData: n => data[n] }) };
       const gd = { evtTools: { input: { wasKeyJustPressed: (s, k) => k === pressed, getCursorX: () => 0, getCursorY: () => 0, isMouseButtonReleased: () => false },
         runtimeScene: { replaceScene: (s, name) => { went = name; }, stopGame: () => { stopped = true; } } } };
       const rows = () => scene.__menu.items.map(i => i.label);
@@ -5093,7 +5093,7 @@ module.exports = [
       if (!nm || nm.file !== music.file || !nm.loop || nm.plays !== 1) bad.push("the menu should start its track once, looping: " + JSON.stringify(nm));
       if (!nm || nm.volume > 0.001) bad.push("New Game should fade the menu music out with the screen");
       if (r.data.Tutorial_Level.sceneData.stopSoundsOnStartup !== true || r.data.HUB_Area.sceneData.stopSoundsOnStartup !== true) bad.push("New Game changed a scene's Stop sounds on startup");
-      if (r.seen[0] !== "New Game/Exit") bad.push("with no save the rows should be New Game/Exit, got " + r.seen[0]);
+      if (r.seen[0] !== "New Game/Controls/Exit") bad.push("with no save the rows should be New Game/Controls/Exit, got " + r.seen[0]);
       if (r.went !== "Tutorial_Level") bad.push("New Game with no save went to " + r.went + ", not Tutorial_Level");
       if (!r.save || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{},\"mode\":\"tailored\"}") bad.push("New Game then Tailored didn't write a fresh tailored save: " + r.save);
       const fr = run(null, ["Return", "Down", "Return"]);
@@ -5104,7 +5104,7 @@ module.exports = [
       if (es.went || es.save || es.menu.choosing) bad.push("Esc on the mode screen should return to the menu without starting");
       if (Object.keys(r.gv.get("BossesBeaten").kids).length) bad.push("New Game left BossesBeaten set");
       r = run(SAVE, ["Return"]);
-      if (r.seen[0] !== "Continue/New Game/Exit") bad.push("with a save the rows should be Continue/New Game/Exit, got " + r.seen[0]);
+      if (r.seen[0] !== "Continue/New Game/Controls/Exit") bad.push("with a save the rows should be Continue/New Game/Controls/Exit, got " + r.seen[0]);
       if (r.went !== "HUB_Area" || r.save !== SAVE) bad.push("Continue should go to HUB_Area and keep the save (went " + r.went + ")");
       const cm = music && r.channels[music.channel];
       if (!cm || cm.volume > 0.001) bad.push("Continue should fade the menu music out with the screen (the hub plays its own)");
@@ -5121,6 +5121,22 @@ module.exports = [
       r = run(SAVE, ["Down", "Return", "Down", "Return", "Return"]);
       if (r.clicks !== "move,select,move,select,select") bad.push("Down, New Game, Down, Yes, Tailored should swoosh and click each time, got: " + r.clicks);
       if (r.went !== "Tutorial_Level" || JSON.stringify(JSON.parse(r.save)) !== "{\"awakened\":{},\"beaten\":{},\"mode\":\"tailored\"}") bad.push("Yes should wipe the save and go to Tutorial_Level (went " + r.went + ", save " + r.save + ")");
+      // Controls: two pages (controller, keyboard and mouse) over the menu; the rows hold still, left / right switches, confirm or Esc closes.
+      for (const id of ["controls", "controlsKeys"]) {
+        const f = (code.match(new RegExp('"' + id + '":"([^"]+)"')) || [])[1];
+        if (!f || !exists(f) || !project.resources.resources.some(x => x.name === f && x.kind === "image")) bad.push("the " + id + " picture is missing or not registered: " + f);
+        else if (!JSON.stringify(menu.objects.find(o => o.name === "Controls_Art") || {}).includes(f)) bad.push("Controls_Art must hold " + f + ", so it is loaded with the scene");
+      }
+      let cs = run(null, ["Down", "Return", "Down"]);
+      if (cs.menu.page !== 1 || cs.menu.row !== 1 || cs.went || cs.stopped) bad.push("Controls with no gamepad should open the keyboard page and hold the menu still (page " + cs.menu.page + ", row " + cs.menu.row + ")");
+      for (const [keys, page] of [[["Right"], 0], [["a"], 0], [["d", "d"], 1]]) {
+        cs = run(null, ["Down", "Return"].concat(keys));
+        if (cs.menu.page !== page) bad.push(keys + " on the controls should show page " + page + ", got " + cs.menu.page);
+      }
+      for (const k of ["Return", "Escape"]) {
+        cs = run(null, ["Down", "Return", k]);
+        if (cs.menu.page !== -1 || cs.went || cs.stopped || cs.save) bad.push(k + " should close the controls and stay in the menu");
+      }
       r = run(SAVE, ["Up", "Return"]);
       if (!r.stopped || r.went) bad.push("Exit didn't quit the game");
       if (r.clicks !== "move,select") bad.push("Up to Exit should swoosh, then click once, got: " + r.clicks);
