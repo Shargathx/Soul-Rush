@@ -39,10 +39,10 @@ function catAI(k) {
   // The tell: a star glint at the cat's eye (the Eye point on its frame). Yellow starts a move, Red is for the dangerous ones.
   function glint(color) { const p = k.point("Eye"); k.fxOnce("Cat_Glint", color, p[0], p[1]); }
   // One swipe: hold the wind-up pose (the telegraph), then the strike frames with a hitbox in front.
-  function* swing(anim, windupT, low, reach, kind, tell) {
+  function* swing(anim, windupT, low, reach, kind, tell, more) {
     k.facePlayer();
     const spec = { dmg: dmg("SwipeDamage"), dx: 10, w: reach || 110, dy: low ? -62 : -118, h: low ? 62 : 112, life: 0.16 };
-    k.telegraph(windupT);
+    k.telegraph(windupT, more);
     const z = yield* windup(anim, 0, windupT, spec, undefined, tell);
     swish();
     yield* k.play(anim, { from: 1, on: { 1: () => { claws(k.hitbox(Object.assign({ zone: z }, spec)), dmg("BleedSwipe")); if (kind) clawSlash(kind); } } });
@@ -133,10 +133,12 @@ function catAI(k) {
       if (a === "atk5") { // The spin: claws out on both sides at once, so it is deflected like any other swing but cannot be dodged by stepping behind.
         k.facePlayer();
         const spec = { dmg: dmg("SwipeDamage") + 4, dx: -110, w: 220, dy: -118, h: 112, life: 0.2, directional: 0 };
-        k.telegraph(w + 0.12);
-        const z = yield* windup("atk5", 0, w + 0.12, spec); swish();
-        yield* k.play("atk5", { from: 1, on: { 1: () => { claws(k.hitbox(Object.assign({ zone: z }, spec)), dmg("BleedSpin")); clawSlash("Horizontal"); clawSlash("Horizontal", true); } } });
-      } else yield* swing(a, i ? w * 0.7 : w, a === "atk3" || a === "atk4", 118, slashes[kind][i], i === 0);
+        k.telegraph(w + 0.12, i < list.length - 1);
+        yield* k.chain((function* () {
+          const z = yield* windup("atk5", 0, w + 0.12, spec); swish();
+          yield* k.play("atk5", { from: 1, on: { 1: () => { claws(k.hitbox(Object.assign({ zone: z }, spec)), dmg("BleedSpin")); clawSlash("Horizontal"); clawSlash("Horizontal", true); } } });
+        })(), "hurt");
+      } else yield* k.chain(swing(a, i ? w * 0.7 : w, a === "atk3" || a === "atk4", 118, slashes[kind][i], i === 0, i < list.length - 1), "hurt");
     }
     yield* k.idleFor(k.rand(0.35, 0.6));
   }
@@ -160,10 +162,12 @@ function catAI(k) {
     for (let i = 0; i < 2; i++) {
       if (!behind()) break;                                  // he got round to the front: nothing to kick
       const anim = i ? "atk4" : "atk3", spec = { dmg: dmg("SwipeDamage") + 2, dx: -125, w: 100, dy: -95, h: 80, life: 0.18 };
-      k.telegraph((i ? w * 0.7 : w) + k.frameTime(anim, 1));
-      const z = yield* windup(anim, 0, i ? w * 0.7 : w, spec, undefined, i === 0 && !leapt); swish();
-      yield* k.play(anim, { from: 1, on: { 2: () => { claws(k.hitbox(Object.assign({ zone: z }, spec)), dmg("BleedSwipe")); clawSlash("Horizontal", true, 20); } } });
-      yield* k.wait(0.04);
+      k.telegraph((i ? w * 0.7 : w) + k.frameTime(anim, 1), i === 0);
+      yield* k.chain((function* () {
+        const z = yield* windup(anim, 0, i ? w * 0.7 : w, spec, undefined, i === 0 && !leapt); swish();
+        yield* k.play(anim, { from: 1, on: { 2: () => { claws(k.hitbox(Object.assign({ zone: z }, spec)), dmg("BleedSwipe")); clawSlash("Horizontal", true, 20); } } });
+        yield* k.wait(0.04);
+      })(), "hurt");
     }
     yield* k.idleFor(k.rand(0.35, 0.6));
   }

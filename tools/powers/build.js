@@ -124,7 +124,7 @@ hit.events.push(L.comment(CINDER_HIT), L.standard([L.cond("NumberObjectVariable"
 // maximum and break him (2026-12-05). Its recovery timer is reset, so what the shot adds stays for a moment.
 const BANG = "Pistol parry, the bang: the shot has fired (Player.PistolFire).";
 const SHOT = "Pistol parry, the hit (Player.PistolHit, set only by a timed shot): a boss that can be hurt and is not on its knees flinches (JustStaggered: what it was doing stops). No HP damage; the posture is the next event. A small spark.";
-const TIMED = "Pistol parry, a TIMED hit (Player.PistolTimed: the shot landed within the perfect deflect's window before the strike): the boss gains PistolPostureFrac of its posture bar, up to the maximum, so a timed shot that fills the bar BREAKS it (the regen timer is reset first, or the recovery event takes a hair off the full bar), with the clash, a hit-stop and a harder shake. (A Gunslinger has no flinch: the script has already spoiled his shot.)";
+const TIMED = "Pistol parry, a TIMED hit (Player.PistolTimed: the shot was fired within the normal deflect's window before the strike): the boss gains PistolPostureFrac of its posture bar, up to the maximum, so a timed shot that fills the bar BREAKS it (the regen timer is reset first, or the recovery event takes a hair off the full bar), with the clash, a hit-stop and a harder shake. (A Gunslinger has no flinch: the script has already spoiled his shot.)";
 const SHOT_CLEAR = "Pistol parry: clear the requests.";
 L.removeBlocks(cs.events, "Pistol parry");
 const flagged = name => L.cond("NumberObjectVariable", ["Player", name, "=", "1"]);
@@ -144,7 +144,7 @@ cs.events.splice(cs.events.indexOf(hit) + 1, 0,
     L.act("PlaySound", ["", "assets/Sfx/deflect_clash_mid_echo.wav", "", "51", ""]),
     set("Player", "HitStopLeft", "=", "max(Player.Variable(HitStopLeft), Player.Variable(HitStopDeflect))"),
     set("Player", "ShakeStrength", "=", "max(Player.Variable(ShakeStrength), Player.Variable(ShakeDeflect))")], []),
-  L.comment(SHOT_CLEAR), L.standard([flagged("PistolHit")], [set("Player", "PistolHit", "=", "0"), set("Player", "PistolTimed", "=", "0")], []));
+  L.comment(SHOT_CLEAR), L.standard([flagged("PistolTimed")], [set("Player", "PistolHit", "=", "0"), set("Player", "PistolTimed", "=", "0")], []));
 
 // 3c3. Zoomies: the cat passes through the boss (Player.ZoomiesFire). HP and posture; the posture stops 1 short of the maximum, so it never breaks him.
 const ZOOM_HIT = "Zoomies, the hit: the cat has passed through a boss that can be hurt (Player.ZoomiesFire): ZoomiesDamageMult times AttackDamage of HP, with a hit sound and a shake (no hit-stop).";

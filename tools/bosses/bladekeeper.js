@@ -25,12 +25,28 @@ function bladekeeperAI(k) {
   // A hit box in front of her blade. dy is up from her feet; the sword swings at chest height.
   const blade = (damage, w, dy, h, life, extra) => Object.assign({ dmg: damage, dx: 10, w: w || 125, dy: dy === undefined ? -118 : dy, h: h || 80, life: life || 0.15 }, extra || {});
   // One slash animation: hold the wind-up pose (the tell), then play it, a hitbox on each frame in `hits`.
-  function* slash(anim, windup, hits) {
-    const first = Math.min(...Object.keys(hits).map(Number));
-    k.telegraph(windup + (first > 1 ? k.duration(anim, 1, first - 1) : 0));
-    k.facePlayer(); yield* k.hold(anim, 0, windup); swish();
-    const on = {}; for (const f of Object.keys(hits)) on[f] = () => k.hitbox(hits[f]);
-    yield* k.play(anim, { from: 1, on });
+  function* slash(anim, windup, hits, more) {
+    const frames = Object.keys(hits).map(Number).sort((a, b) => a - b), first = frames[0];
+    let at = 0, from = 1, wound = false;                      // at: the next hit still to come
+    const coming = (i, secs) => k.telegraph(secs, more || i + 1 < frames.length);
+    const on = {};
+    frames.forEach((f, i) => { on[f] = () => { at = i + 1; k.hitbox(hits[f]); if (i + 1 < frames.length) coming(i + 1, k.duration(anim, f, frames[i + 1] - 1)); }; });
+    coming(0, windup + (first > 1 ? k.duration(anim, 1, first - 1) : 0));
+    for (;;) {
+      try {
+        if (!wound) {
+          k.facePlayer(); yield* k.hold(anim, 0, windup); swish();
+          wound = true;
+        }
+        yield* k.play(anim, { from, on }); return;
+      } catch (e) {                                           // a Pistol parry: reel, then play on past the blow that was shot
+        if (e !== k.REEL) throw e;
+        const f = frames[at]; if (f !== undefined) delete on[f];
+        yield* k.reel("hit");
+        if (++at >= frames.length) return;
+        from = f + 1; wound = true; coming(at, k.duration(anim, from, frames[at] - 1));
+      }
+    }
   }
   // The roll plays as the pack made it: its 7 frames at their own speed, over the whole slide, with nothing else shown before it
   // (a held first frame, or another animation, made the start look jerky).
@@ -44,10 +60,10 @@ function bladekeeperAI(k) {
     k.setState("Combo");
     yield* approach(135, 1.8); if (k.dist() > 320) return;
     const w = byPhase(0.42, 0.3), D = dmg("SlashDamage");
-    yield* slash("atk1", w, { 1: blade(D) });
+    yield* slash("atk1", w, { 1: blade(D) }, true);
     yield* k.wait(byPhase(0.16, 0.1));                       // hold the end of the first slash a moment: the tell that a second is coming
     yield* step(36);
-    yield* slash("atk2", w * 0.65, { 1: blade(D), 4: blade(D, 135) });
+    yield* slash("atk2", w * 0.65, { 1: blade(D), 4: blade(D, 135) }, phase() === 2);
     if (phase() === 2) { yield* step(30); yield* slash("atk3", w * 0.7, { 1: blade(D), 8: blade(D, 140, -126, 90), 12: blade(dmg("FinisherDamage"), 150, -150, 140) }); }
     yield* k.idleFor(byPhase(0.7, 0.45));
   }

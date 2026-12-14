@@ -260,7 +260,7 @@
       "stringProperties": [
         {
           "name": "tilemap",
-          "value": "{\"tileWidth\":16,\"tileHeight\":16,\"dimX\":80,\"dimY\":7,\"layers\":[{\"id\":0,\"alpha\":1,\"tiles\":[[161,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,165],[181,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,185],[181,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,185],[201,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,205],[201,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,205],[201,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,205],[201,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,205]]}]}"
+          "value": "{\"tileWidth\":16,\"tileHeight\":16,\"dimX\":80,\"dimY\":7,\"layers\":[{\"id\":0,\"alpha\":1,\"tiles\":[[161,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,162,163,164,157],[181,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,177],[181,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,177],[181,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,177],[181,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,177],[181,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,182,183,184,177],[201,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,202,203,204,197]]}]}"
         }
       ],
       "initialVariables": []
@@ -344,7 +344,7 @@
       "persistentUuid": "5772f7fd-0e0a-4af5-916e-f45f7900523c",
       "width": 1376,
       "x": -64,
-      "y": 665,
+      "y": 661,
       "zOrder": 12,
       "numberProperties": [],
       "stringProperties": [],
@@ -27998,7 +27998,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -28009,7 +28008,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "AnimatableCapability::AnimatableBehavior::Name"
           },
           "parameters": [
@@ -28041,8 +28039,7 @@
             "Animation"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Standard",
@@ -28197,7 +28194,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -28208,7 +28204,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -28330,8 +28325,7 @@
             "\"Attack with J or left mouse.\" + NewLine() + \"Hit him 3 times.\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -29745,7 +29739,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -29756,7 +29749,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -29768,7 +29760,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -29863,8 +29854,7 @@
             "Samurai_NPC.Variable(MaxHealth)"
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30046,7 +30036,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30057,7 +30046,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -30166,8 +30154,7 @@
             "\"Fill his posture bar with hits and deflects.\" + NewLine() + \"Roll through his petals. Deflect his swings.\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30237,7 +30224,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30248,7 +30234,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30260,7 +30245,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -30272,7 +30256,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30284,7 +30267,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30296,7 +30278,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30308,7 +30289,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30320,7 +30300,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30332,7 +30311,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30415,8 +30393,7 @@
             "\"THE CHOICE\" + NewLine() + \"[F] Kill him: a BRAND. His power, less max HP.\" + NewLine() + \"Hold [E] Spare him: MERCY. A gift, no HP lost.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30435,7 +30412,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30446,7 +30422,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30457,7 +30432,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30487,8 +30461,7 @@
             "\"KneelTimer\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30507,7 +30480,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30518,7 +30490,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -30530,7 +30501,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -30581,8 +30551,7 @@
             "\"[F] Kill\" + NewLine() + \"Hold [E] Spare\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30601,7 +30570,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30612,7 +30580,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30654,8 +30621,7 @@
             "\"\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30674,7 +30640,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30685,7 +30650,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "StringObjectVariable"
           },
           "parameters": [
@@ -30727,8 +30691,7 @@
             "\"\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30747,7 +30710,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30758,7 +30720,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "StringObjectVariable"
           },
           "parameters": [
@@ -30810,8 +30771,7 @@
             "\"\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30830,7 +30790,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30841,7 +30800,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberObjectVariable"
           },
           "parameters": [
@@ -30853,7 +30811,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "BooleanObjectVariable"
           },
           "parameters": [
@@ -30926,8 +30883,7 @@
             "\"THE BRAND\" + NewLine() + \"The kill cost you max HP, for good.\" + NewLine() + \"In a real fight it also gives you his power.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -30946,7 +30902,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -30957,7 +30912,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "SceneInstancesCount"
           },
           "parameters": [
@@ -30999,8 +30953,7 @@
             "\"MERCY\" + NewLine() + \"You spared him and kept all your HP.\" + NewLine() + \"In a real fight he leaves you a gift.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -31019,7 +30972,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -31030,7 +30982,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -31041,7 +30992,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -31053,7 +31003,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -31093,8 +31042,7 @@
             "\"POWERS\" + NewLine() + \"Every boss you beat leaves you a power.\" + NewLine() + \"Pick up to three at the altar in the hub.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -31113,7 +31061,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -31124,7 +31071,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -31136,7 +31082,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -31176,8 +31121,7 @@
             "\"ENERGY\" + NewLine() + \"Powers cost energy, shown bottom left.\" + NewLine() + \"A deathblow gives some back.\" + NewLine() + \"[F] Continue\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",
@@ -31196,7 +31140,6 @@
       "conditions": [
         {
           "type": {
-            "inverted": false,
             "value": "NumberVariable"
           },
           "parameters": [
@@ -31207,7 +31150,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "CompareObjectTimer"
           },
           "parameters": [
@@ -31219,7 +31161,6 @@
         },
         {
           "type": {
-            "inverted": false,
             "value": "KeyFromTextJustPressed"
           },
           "parameters": [
@@ -31280,8 +31221,7 @@
             "\"Tutorial complete.\""
           ]
         }
-      ],
-      "events": []
+      ]
     },
     {
       "type": "BuiltinCommonInstructions::Comment",

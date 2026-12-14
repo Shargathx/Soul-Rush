@@ -190,9 +190,12 @@ function makeKit(scene, CFG, defineAI) {
   const AI = defineAI(k);
   k.AI = AI;
   // A move says how long until its strike (or until it lets a projectile go): Pistol parry reads it (the boss object's __strikeIn, seconds; -1 none).
-  k.telegraph = s => { k.strikeAt = k.t + s; };
+  k.telegraph = (s, more) => { k.strikeAt = k.t + s; k.more = !!more; };   // more: further hits of the same chain follow this one
+  k.REEL = { reel: true };
+  k.reel = function* (anim) { yield* k.hold(anim, 0, 0.4); };
+  k.chain = function* (swing, anim) { try { yield* swing; } catch (e) { if (e !== k.REEL) throw e; yield* k.reel(anim); } };
   k.interrupt = function (gen, state) {
-    k.strikeAt = undefined;
+    k.strikeAt = undefined; k.reeling = false;
     k.clearHits(); k.clearZones(); k.tint(); if (AI.cleanup) AI.cleanup();
     k.air = false; if (k.y !== CFG.ground) k.y = CFG.ground;
     k.script = gen; if (state) k.setState(state);
@@ -289,11 +292,17 @@ function makeKit(scene, CFG, defineAI) {
     // Run the move.
     if (k.state !== "Dead" || k.script) {
       if (!k.script) k.script = k.state === "Idle" ? AI.idle() : AI.director();
-      const r = k.script.next();
+      let r;
+      if (k.reeling) {                                        // a mid-chain Pistol parry: this swing is cut off (a move with no chain just flinches)
+        k.reeling = false; k.strikeAt = undefined; k.clearHits(); k.clearZones(); k.tint();
+        try { r = k.script.throw(k.REEL); } catch (e) { if (e !== k.REEL) throw e; k.interrupt(AI.stagger(), "Stagger"); r = k.script.next(); }
+      } else r = k.script.next();
       if (r.done) {
         k.script = null;
       }
     }
+    o.__moreHits = !!k.more;
+    o.__parryReel = () => { k.reeling = true; };
     o.__strikeIn = k.strikeAt !== undefined && k.strikeAt >= k.t - 0.03 ? Math.max(0, k.strikeAt - k.t) : -1;
     // Hitboxes: follow the boss, expire.
     for (const r of k.hits.slice()) { if (k.t - r.born >= r.life) k.dropHit(r); else if (r.follow) k.placeHit(r); }

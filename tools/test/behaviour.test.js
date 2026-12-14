@@ -4268,7 +4268,7 @@ module.exports = [
     return bad;
   }],
 
-  ["Pistol parry (the Gunslinger's mercy gift): R is refused mid-action, on a boss that cannot be hurt or out of range; otherwise a locked 0.31 s hipshot (Player_Pistol) the way he faces (a miss if the boss is behind), the shot at 0.03 s, then the controls come back; a hit before the shot spoils it; only a shot inside the perfect deflect's window flinches the boss and adds posture, any other holds him in recovery", () => {
+  ["Pistol parry (the Gunslinger's mercy gift): R is refused mid-action, on a boss that cannot be hurt or out of range; otherwise a locked 0.31 s hipshot (Player_Pistol) the way he faces (a miss if the boss is behind), the shot on the press, then the controls come back; a hit during it gives the controls back; only a shot inside the normal deflect's window touches the boss (posture, and a flinch or, mid-chain, a stagger out of that swing only); a bad shot has no extra lock", () => {
     const code = script("Combat_Shared", "const POWER = {"), bad = [];
     const clocks = [["Samurai_Boss", "Samurai_NPC"], ["Leaf_Ranger_Boss", "Leaf_Ranger"], ["Gunslinger", "Gunslinger_NPC"], ["Fire_Knight_Boss", "Fire_Knight"]].map(([where, boss]) => script(where, 'getObjects("' + boss + '") || [])[0];\nif (o && !o.__strikeClock)'));
     if (!require("../powers/powers.js").POWERS.find(p => p.id === "pistol_parry").built) bad.push("Pistol parry must be built in the registry");
@@ -4286,7 +4286,8 @@ module.exports = [
       const fn = scriptFn(code);
       for (const c of clocks) scriptFn(c)(scene, gd);   // each event-sheet boss's own sheet hangs its strike clock on it (tools/powers/clocks)
       const frame = k => { pressed = new Set(k || []); fn(scene, gd); pressed = new Set(); };
-      return { frame, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), pv, seen, active: () => !!(scene.__powers && scene.__powers.pistol) };
+      const tick = () => { for (const c of clocks) scriptFn(c)(scene, gd); };   // (the boss sheets run theirs every frame too)
+      return { frame, tick, run: n => { for (let i = 0; i < n; i++) frame(); }, n: k => pv.get(k).getAsNumber(), pv, seen, active: () => !!(scene.__powers && scene.__powers.pistol) };
     };
     const saved = global.PIXI;
     global.PIXI = {};
@@ -4311,7 +4312,7 @@ module.exports = [
       if (shotAt > 0.04) bad.push("the shot comes about 0.03 s in (the second game frame), came at " + shotAt);
       s = make({ BossX: 1200 }); s.run(2); s.frame(["r"]); if (!s.active()) bad.push("the shot reaches 800 px: about the whole arena");
       s = make({ BossX: 200, FacingLeft: 1 }); s.run(2); s.frame(["r"]); s.run(60);
-      if (freeAt < 0.8 || freeAt > 0.95) bad.push("a mistimed shot holds him about 0.85 s, was free at " + freeAt);
+      if (freeAt < 0.28 || freeAt > 0.37) bad.push("a mistimed shot frees him as the draw ends (about 0.31 s), was free at " + freeAt);
       if (s.n("DeflectDisabled") !== 0 || s.seen.anim !== "Player_Idle" || s.active()) bad.push("afterwards: deflect open, idle, sequence over");
       // The cooldown: 10 s.
       s.frame(["r"]); if (s.active()) bad.push("Pistol parry has a cooldown");
@@ -4327,8 +4328,8 @@ module.exports = [
       }
       // A boss that cannot be hurt at the shot: a bang, no hit.
       s = make(); s.run(2); s.frame(["r"]); s.pv.get("BossVulnerable").setNumber(0); s.run(12); if (s.n("PistolHit") !== 0 || s.n("PistolFire") !== 1) bad.push("a boss that turned invulnerable: the gun fires, nothing is hit");
-      // A hit before the shot spoils it and gives the controls back.
-      s = make(); s.run(2); s.frame(["r"]); s.pv.get("IsHurt").setNumber(1); s.run(30); if (s.n("PistolFire") !== 0 || s.n("PistolHit") !== 0) bad.push("a hit before the shot spoils it"); if (s.n("ControlsLocked") !== 0 || s.n("DeflectDisabled") !== 0) bad.push("a spoiled shot gives the controls back");
+      // The shot leaves on the press; a hit right after it still gives the controls back.
+      s = make(); s.run(2); s.frame(["r"]); if (s.n("PistolFire") !== 1) bad.push("the shot leaves on the press, like a deflect raised at once"); s.pv.get("IsHurt").setNumber(1); s.run(30); if (s.n("ControlsLocked") !== 0 || s.n("DeflectDisabled") !== 0) bad.push("a hit during the shot gives the controls back");
       // A grab keeps its own lock.
       s = make(); s.run(2); s.frame(["r"]); s.run(2); s.pv.get("IsGrabbed").setNumber(1); s.run(30); if (s.n("ControlsLocked") !== 1) bad.push("a grab during the shot keeps him locked");
       s = make({}, "HUB_Area"); s.run(2); s.frame(["r"]); if (s.active()) bad.push("no Pistol parry in the hub");
@@ -4338,12 +4339,42 @@ module.exports = [
     try {
       const timed = (name, bossVars, extra) => {
         const bv = vars(bossVars), seen = {}, boss = obj(name, { extra: Object.assign({ getVariables: () => bv, setAnimationName: n => { seen.anim = n; }, setAnimationFrame: f => { seen.frame = f; } }, extra) });
-        const s = make({ DeflectWindow: 0.35 / 0.33 }, "Samurai_Fight", { [name]: [boss] }); s.run(2); s.frame(["r"]); s.run(6);   // (a wide window: these cases test WHICH wind-ups are clocked)
+        const s = make({ DeflectWindow: 0.35 }, "Samurai_Fight", { [name]: [boss] }); s.run(2); s.frame(["r"]); s.run(6);   // (a wide window: these cases test WHICH wind-ups are clocked)
         return { timed: s.n("PistolTimed") === 1, hit: s.n("PistolHit") === 1, parried: s.n("PistolParried") === 1, bv, seen };
       };
-      const sam = over => Object.assign({ AIState: "Attacking", AttackSubState: 3, SkillStep: 0, SwingPause: 0.5, DashType: "" }, over);
+      const sam = over => Object.assign({ AIState: "Attacking", ComboCount: 2, AttackSubState: 3, SkillStep: 0, SwingPause: 0.5, DashType: "" }, over);
       const swing = since => timed("Samurai_NPC", sam({}), { getAnimationFrame: () => 3, getTimerElapsedTimeInSeconds: () => since });
       let r = swing(0.3); if (!r.timed || !r.hit || !r.parried) bad.push("a shot 0.2 s before the Samurai's swing is timed");
+      // Mid-chain: no flinch (the chain goes on), the boss reels out of that swing, and the next one can be shot at once.
+      {
+        let reels = 0;
+        const boss = obj("Samurai_NPC", { extra: { __strikeClock: true, __strikeIn: 0.05, __moreHits: true, __parryReel: () => { reels++; } } });
+        const s = make({}, "Samurai_Fight", { Samurai_NPC: [boss] }); s.run(2);
+        for (let hit = 1; hit <= 3; hit++) {
+          if (hit === 3) boss.__moreHits = false;
+          s.pv.get("PistolTimed").setNumber(0); s.frame(["r"]); s.run(2);
+          if (s.n("PistolTimed") !== 1) bad.push("hit " + hit + " of a chain must be shootable");
+          if ((s.n("PistolHit") === 1) !== (hit === 3)) bad.push("only the chain's last hit flinches (hit " + hit + ")");
+          if (reels !== Math.min(hit, 2)) bad.push("a mid-chain shot makes him reel (hit " + hit + ", reels " + reels + ")");
+          s.run(30);
+        }
+      }
+      // The Samurai's and the Fire Knight's reel: the shot swing is cut off, then the next one of the same chain starts.
+      {
+        const reel = (name, bossVars, extra) => {
+          const bv = vars(bossVars), seen = {}, boss = obj(name, { extra: Object.assign({ getVariables: () => bv, setAnimationName: n => { seen.anim = n; }, setAnimationFrame: f => { seen.frame = f; } }, extra) });
+          const s = make({ DeflectWindow: 0.35 }, "Samurai_Fight", { [name]: [boss] }); s.run(2); s.frame(["r"]); s.run(3);
+          return { bv, seen, later: () => { for (let i = 0; i < 40; i++) { s.frame(); s.tick(); } } };
+        };
+        const sam = reel("Samurai_NPC", { AIState: "Attacking", AttackSubState: 3, ComboCount: 0, SwingPause: 0.5 }, { getAnimationFrame: () => 3, getTimerElapsedTimeInSeconds: () => 0.3 });
+        if (sam.bv.get("AttackSubState").getAsNumber() !== 9 || sam.seen.anim !== "Samurai_Stagger") bad.push("a shot on the Samurai's first swing: he staggers and the swing is never dealt");
+        sam.later();
+        if (sam.bv.get("ComboCount").getAsNumber() !== 1 || sam.bv.get("AttackSubState").getAsNumber() !== 1 || sam.seen.anim !== "Samurai_Attack") bad.push("after the reel the Samurai goes on with his second swing");
+        const fk = reel("Fire_Knight", { AIState: "Combo", Step: 0, StateT: 0.5, Kind: "C" }, { getAnimationFrame: () => 2, getAnimationName: () => "FK_2_atk" });
+        if (fk.bv.get("AIState").getAsString() !== "Reel" || fk.seen.anim !== "FK_take_hit") bad.push("a shot on the Fire Knight's first combo hit: he staggers");
+        fk.later();
+        if (fk.bv.get("AIState").getAsString() !== "Combo" || fk.bv.get("Step").getAsNumber() !== 1 || fk.seen.anim !== "FK_2_atk" || fk.seen.frame !== 5) bad.push("after the reel the Fire Knight's combo resumes past the first hit");
+      }
       r = swing(0.0); if (r.timed || r.hit) bad.push("a shot 0.5 s before the swing is too early: nothing happens to him");
       r = timed("Samurai_NPC", sam({ AIState: "AggroReady" }), { getAnimationFrame: () => 0 }); if (r.timed) bad.push("nothing winding up: not timed");
       r = timed("Samurai_NPC", sam({ AIState: "GrabReach", SkillStep: 1 }), { getAnimationFrame: () => 0 }); if (r.timed) bad.push("a grab cannot be parried");
@@ -4372,12 +4403,18 @@ module.exports = [
       r = timed("Cat", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Cat's own clock is read");
       r = timed("Bladekeeper", {}, { __strikeIn: -1 }); if (r.timed) bad.push("no strike coming: not timed");
       r = timed("Shade", {}, { __strikeIn: 0.2 }); if (!r.timed) bad.push("the Shade's own clock is read");
-      // The real window is the perfect deflect's (0.25 s * 0.33, about 0.08 s), and a timed shot gives the controls back sooner than a mistimed one.
-      for (const [strike, want] of [[0.05, true], [0.2, false]]) {
+      // The dash strike is invulnerable right up to the blow: a shot there still counts, as a deflect would.
+      {
+        const bv = vars({ AIState: "PassingStrike", SkillStep: 1, Invulnerable: 1 });
+        const boss = obj("Samurai_NPC", { extra: { getVariables: () => bv, getAnimationFrame: () => 1, getTimerElapsedTimeInSeconds: () => 0 } });
+        const s = make({ BossVulnerable: 0 }, "Samurai_Fight", { Samurai_NPC: [boss] }); s.run(2); s.frame(["r"]); s.run(3);
+        if (s.n("PistolTimed") !== 1 || bv.get("Invulnerable").getAsBoolean()) bad.push("a shot at the invulnerable dash strike must count and open him to it");
+      }
+      // The window is the normal deflect's (0.25 s).
+      for (const [strike, want] of [[0.05, true], [0.2, true], [0.4, false]]) {
         const s = make({}, "Samurai_Fight", { Samurai_NPC: [obj("Samurai_NPC", { extra: { __strikeClock: true, __strikeIn: strike } })] }); s.run(2); s.frame(["r"]); s.run(3);
         if ((s.n("PistolTimed") === 1) !== want) bad.push("a strike " + strike + " s off must " + (want ? "" : "not ") + "be timed");
-        s.run(24); if (!want && (s.seen.anim !== "Player_Idle" || s.n("ControlsLocked") !== 1)) bad.push("after the draw a mistimed shot stands him idle but still locked, got " + s.seen.anim);
-        if ((s.n("ControlsLocked") === 0) !== want) bad.push("0.45 s after a " + (want ? "timed shot he is free" : "mistimed shot he is still held"));
+        s.run(24); if (s.n("ControlsLocked") !== 0 || s.seen.anim !== "Player_Idle") bad.push("0.45 s after any shot he is free and idle, got " + s.seen.anim);
       }
     } finally { global.PIXI = saved; }
     // The kit: a move says when it strikes, and a timed shot cuts it off even when a flinch could not.
@@ -4385,6 +4422,12 @@ module.exports = [
       const kit = fs.readFileSync(path.join(__dirname, "..", "bosses", "kit.js"), "utf8");
       for (const need of ["k.telegraph", "__strikeIn", "PistolParried"]) if (!kit.includes(need)) bad.push("the boss kit needs " + need);
       for (const [file, least] of [["cat.js", 7], ["bladekeeper.js", 4], ["shade.js", 6]]) { const n = fs.readFileSync(path.join(__dirname, "..", "bosses", file), "utf8").split("k.telegraph(").length - 1; if (n < least) bad.push(file + " must time its attacks, found " + n); }
+    }
+    // The requests are cleared by PistolTimed (every counted shot sets it; a mid-chain one sets no PistolHit): left standing, it adds posture every frame.
+    {
+      const cs0 = load().sheets.find(x => x.name === "Combat_Shared");
+      const clear = cs0.events.find(ev => JSON.stringify(ev.actions || []).includes('"PistolTimed","=","0"'));
+      if (!clear || !JSON.stringify(clear.conditions).includes('"PistolTimed","=","1"')) bad.push("the clear event must run on PistolTimed");
     }
     // The animation and the events.
     const pl = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Soul Rush.json"), "utf8")).objects.find(o => o.name === "Player");
@@ -4414,6 +4457,33 @@ module.exports = [
       if (!(at > playerHit)) bad.push("the flinch must come after the player's hit event, or the reaction flags clear it");
     }
     if (!JSON.stringify(cs.events).includes("assets/Sfx/pistol.mp3")) bad.push("the shot has its bang");
+    return bad;
+  }],
+
+  ["Pistol parry against a kit boss's combo: each mid-chain shot cuts off that swing only (no hitbox for it), and the combo goes on to its last hit", () => {
+    const bad = [], { Scene, bossScript, arenaOffset } = require("./sim");
+    for (const [sceneName, bossName, sheet, move] of [["Cat_Fight", "Cat", "Cat_Boss", "swipeA"], ["Bladekeeper_Fight", "Bladekeeper", "Bladekeeper_Boss", "combo"], ["HUB_Shade", "Shade", "Shade_Boss", "combo"]]) {
+      const run = shoot => {
+        const json = load().scenes.find(s => s.name === sceneName), sc = new Scene(json, sceneName), OX = arenaOffset(json);
+        const boss = sc.spawn(bossName, OX + 700, 657); sc.spawn("Player", OX + 600, 457);
+        const fn = new Function("runtimeScene", "gdjs", bossScript(sheet));
+        boss.vars.get("Lives").setNumber(1);
+        const step = () => { sc.time += 1 / 60; for (const n of ["JustPostureBroken", "JustRecovered", "JustHitPlayer", "JustDodgedHit", "JustLostLife", "JustDied", "JustDeflected", "JustStaggered", "JustHitByPlayer"]) boss.vars.get(n).setBoolean(false); fn(sc, {}); };
+        step(); const kit = sc.__bossKit; kit.force(move);
+        let reels = 0, armed = true, f = 0;
+        for (; f < 600 && kit.script !== null; f++) {
+          step();
+          const near = boss.__strikeIn >= 0 && boss.__strikeIn <= 0.05;
+          if (shoot && near && armed && boss.__moreHits) { boss.__parryReel(); reels++; armed = false; }
+          if (!near) armed = true;
+        }
+        return { reels, hits: sc.created[bossName + "_Hitbox"] || 0, ended: f < 600 };
+      };
+      const plain = run(false), shot = run(true);
+      if (plain.hits < 2) bad.push(bossName + " " + move + " should be a chain, got " + plain.hits + " hits");
+      if (!shot.ended) bad.push(bossName + ": the move never ended after the reels");
+      if (shot.reels !== plain.hits - 1 || shot.hits !== 1) bad.push(bossName + ": every hit but the last must be shot off (" + plain.hits + " hits, " + shot.reels + " reels, " + shot.hits + " left)");
+    }
     return bad;
   }],
 

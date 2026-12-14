@@ -1,7 +1,7 @@
 {
   "firstLayout": "Main_Menu",
   "gdVersion": {
-    "build": 288,
+    "build": 289,
     "major": 5,
     "minor": 6,
     "revision": 0
@@ -57491,6 +57491,22 @@
       "referenceTo": "/eventsFunctionsExtensions/panelspritecontinuousbar"
     }
   ],
+  "eventsFunctionsExtensionsFolderStructure": {
+    "folderName": "__ROOT",
+    "children": [
+      {
+        "folderName": "Custom"
+      },
+      {
+        "folderName": "GDevelop Store",
+        "children": [
+          {
+            "itemName": "PanelSpriteContinuousBar"
+          }
+        ]
+      }
+    ]
+  },
   "externalLayouts": [],
   "externalLayoutsFolderStructure": {
     "folderName": "__ROOT"

@@ -91,14 +91,30 @@ function shadeAI(k) {
   const blade = (damage, w, dy, h, life, extra) => Object.assign({ dmg: damage, dx: 15, w: w || 125, dy: dy === undefined ? -100 : dy, h: h || 85, life: life || 0.15 }, extra || {});
   // One slash animation, a hitbox on each frame in `hits`: the wind-up pose is held for `windup` s with the yellow glint at its eye (the tell), then the swing, on the spot:
   // the Shade does not move with its attacks (it used to slide through the player). Chained swings use short wind-ups, so the combo flows.
-  function* slash(anim, windup, hits) {
-    const first = Math.min(...Object.keys(hits).map(Number));
-    k.telegraph(windup + (first > 1 ? k.duration(anim, 1, first - 1) : 0));
-    k.facePlayer();
-    yield* tell(windup, anim, 0);
-    swish();
-    const on = {}; for (const f of Object.keys(hits)) on[f] = () => k.hitbox(hits[f]);
-    yield* k.play(anim, { from: 1, on });
+  function* slash(anim, windup, hits, more) {
+    const frames = Object.keys(hits).map(Number).sort((a, b) => a - b), first = frames[0];
+    let at = 0, from = 1, wound = false;                      // at: the next hit still to come
+    const coming = (i, secs) => k.telegraph(secs, more || i + 1 < frames.length);
+    const on = {};
+    frames.forEach((f, i) => { on[f] = () => { at = i + 1; k.hitbox(hits[f]); if (i + 1 < frames.length) coming(i + 1, k.duration(anim, f, frames[i + 1] - 1)); }; });
+    coming(0, windup + (first > 1 ? k.duration(anim, 1, first - 1) : 0));
+    for (;;) {
+      try {
+        if (!wound) {
+          k.facePlayer();
+        yield* tell(windup, anim, 0);
+        swish();
+          wound = true;
+        }
+        yield* k.play(anim, { from, on }); return;
+      } catch (e) {                                           // a Pistol parry: reel, then play on past the blow that was shot
+        if (e !== k.REEL) throw e;
+        const f = frames[at]; if (f !== undefined) delete on[f];
+        yield* k.reel("hit");
+        if (++at >= frames.length) return;
+        from = f + 1; wound = true; coming(at, k.duration(anim, from, frames[at] - 1));
+      }
+    }
   }
   // Close the distance to the player until his centre is within `reach` px (a dash that landed long, or a player who backed off), so the next swing can connect.
   function* closeIn(reach) {
@@ -114,8 +130,8 @@ function shadeAI(k) {
     k.setState("Combo");
     yield* approach(135, 1.8); if (k.dist() > 330) return;
     const w = fast(byPhase(0.3, 0.22, 0.17)), D = dmg("SlashDamage");
-    yield* slash("atk1", w, { 1: blade(D) });
-    yield* slash("atk2", w * 0.6, { 2: blade(D, 150, -105, 100, 0.22) });            // chained: a shorter glint, then the next swing (atk2 is ONE sweep: one hit, at its arc)
+    yield* slash("atk1", w, { 1: blade(D) }, true);
+    yield* slash("atk2", w * 0.6, { 2: blade(D, 150, -105, 100, 0.22) }, phase() >= 2);            // chained: a shorter glint, then the next swing (atk2 is ONE sweep: one hit, at its arc)
     if (phase() >= 2) yield* slash("atk1", w * 0.5, { 1: blade(dmg("FinisherDamage"), 150, -110, 100) });
     yield* k.idleFor(byPhase(0.7, 0.45, 0.35));
   }
@@ -166,7 +182,7 @@ function shadeAI(k) {
     k.tint("255;170;90");
     for (let i = 0; i < 3; i++) {
       // atk2 is the one long sweep whose cut is on frame 2 (as in the combo); atk1's is on frame 1. A hitbox on the wrong frame could be deflected before the blade got there.
-      yield* slash(i === 1 ? "atk2" : "atk1", fast(byPhase(0.5, 0.4, 0.3)) * (i ? 0.7 : 1), i === 1 ? { 2: blade(D, 150, -105, 100, 0.22) } : { 1: blade(D, 150, -105, 100) });
+      yield* slash(i === 1 ? "atk2" : "atk1", fast(byPhase(0.5, 0.4, 0.3)) * (i ? 0.7 : 1), i === 1 ? { 2: blade(D, 150, -105, 100, 0.22) } : { 1: blade(D, 150, -105, 100) }, i < 2);
       // Then the flame runs on from the Shade along the floor, the Fire Knight's way: it starts AT him (the glow at his blade is the tell) and a front of fire runs forward, a hitbox
       // riding it. Slash, flame, slash, flame: deflect each in turn. The next slash waits for most of the flame to be gone.
       fireWave(D);
@@ -441,8 +457,8 @@ function shadeAI(k) {
     const D = dmg("CounterDamage"), special = Math.random() < 0.35 ? borrowed() : null;
     if (special && special !== "berserk") { yield* MOVE[special](); return; }
     const w = fast(byPhase(0.16, 0.13, 0.1));
-    yield* slash("atk1", w, { 1: blade(D) });
-    yield* slash("atk2", w * 0.7, { 2: blade(D, 150, -105, 100, 0.22) });
+    yield* slash("atk1", w, { 1: blade(D) }, true);
+    yield* slash("atk2", w * 0.7, { 2: blade(D, 150, -105, 100, 0.22) }, phase() >= 2);
     if (phase() >= 2) yield* slash("atk1", w * 0.6, { 1: blade(dmg("FinisherDamage"), 150, -110, 100) });
     yield* k.idleFor(byPhase(0.7, 0.5, 0.4));
   }
@@ -699,7 +715,7 @@ function shadeAI(k) {
     if (k.dist() > LEAD_REACH) return;
     yield* approach(135, 0.4);
     const w = fast(byPhase(0.3, 0.22, 0.17)) * 0.8, D = dmg("SlashDamage");
-    yield* slash("atk1", w, { 1: blade(D) });
+    yield* slash("atk1", w, { 1: blade(D) }, true);
     yield* slash("atk2", w * 0.6, { 2: blade(D, 150, -105, 100, 0.22) });
   }
   // One turn of the summon (one move per call of the director, so the director's pace is kept).
